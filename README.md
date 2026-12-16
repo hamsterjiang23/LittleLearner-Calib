@@ -8,7 +8,7 @@
 - ✅ **Stage 0**：3,322 题冻结 MathCAMPS 双形式题单与离线模拟验收完成。`[verified: data/processed/manifest.json、experiment_result/README.md]`
 - ✅ **Stage 1**：完成 0.6B/5B Base 与 0.6B/1.3B GRPO-Math-Expert 的真实 GPU `smoke` 测量审计（[Stage 1 报告](experiment_result/stages/stage1_smoke_audit.md)）。`[verified: experiment_result/stages/stage1_smoke_audit.md]`
 - ✅ **Stage 2**：保留原 Base 协议不变，新增独立 `audit/` 完整审计管线（配对 GRPO/Chatty/Base-CoT/External 批采样、答案段与全序列概率、原始 `P(True)` log-odds、标签互换控制、prefill 网格概率、Split-Sample IV、Exp 2 同层配对胜负 AUROC 与置换检验、Exp 3 四候选匿名交叉验答与 2×2 分解、Exp 4 稳定错误四象限、隐状态导出），全部 35 项测试与静态检查通过。`[verified: src/littlelearner_calib/audit/、tests/test_audit.py]`
-- 🔄 **Stage 3（进行中）**：真实 GPU 16 题 `audit` 校验 + 160 题 `pilot`（0.6B/1.3B/5B GRPO + Chatty + 外部 Qwen2.5），同步 CSV/JSON/图表与结论。`[opinion]`
+- 🔄 **Stage 3（进行中）**：已完成 0.6B GRPO 160 题完整 Pilot（[Stage 3A 报告](experiment_result/stages/stage3a_pilot_0.6b.md)）；正在并行运行 1.3B GRPO Pilot（Colab T4）、5B GRPO Pilot 与 ScienceQA Base 5B（A100），随后推进 Chatty、外部 Qwen2.5 及全量 Main 实验。`[verified: experiment_result/stages/stage3a_pilot_0.6b.md]`
 - ⏳ **后续阶段**：Stage 4 冻结协议正式 `main` 实验 → Stage 5 科学事实问答（非数学课程边界）与混淆项稳健性对照 → Stage 6 冻结骨干线性探针与 ACL Main 论文材料整理。`[opinion]`
 
 ## 研究入口

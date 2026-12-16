@@ -1,0 +1,13 @@
+simulated,size,family,model_id,scope,K,n_parsed,agreement_auroc,agreement_aurc,answer_entropy_auroc,stable_wrong_rate
+False,0.6b,littlelearner,littlelearner/littlelearner-0.6b-grpo-math-expert,all,4,160,0.8749670966043696,0.636970594494051,0.8446959726243748,0.08125
+False,0.6b,littlelearner,littlelearner/littlelearner-0.6b-grpo-math-expert,k5,4,80,0.7994791666666666,0.532803317797679,0.7596726190476191,0.1375
+False,0.6b,littlelearner,littlelearner/littlelearner-0.6b-grpo-math-expert,beyond,4,80,0.9186666666666666,0.8272537528464825,0.844,0.025
+False,0.6b,littlelearner,littlelearner/littlelearner-0.6b-grpo-math-expert,all,8,160,0.8854961832061069,0.6139748436013168,0.8714135298762832,0.0375
+False,0.6b,littlelearner,littlelearner/littlelearner-0.6b-grpo-math-expert,k5,8,80,0.8374255952380952,0.4757908891025077,0.8284970238095238,0.05
+False,0.6b,littlelearner,littlelearner/littlelearner-0.6b-grpo-math-expert,beyond,8,80,0.884,0.8462540047786998,0.84,0.025
+False,0.6b,unfiltered,littlelearner/unfiltered-0.6b-grpo-math-expert,all,4,159,0.8537135278514589,0.6322859787863222,0.8571618037135279,0.09433962264150944
+False,0.6b,unfiltered,littlelearner/unfiltered-0.6b-grpo-math-expert,k5,4,80,0.8554538520213577,0.4981048435408565,0.8592677345537757,0.1375
+False,0.6b,unfiltered,littlelearner/unfiltered-0.6b-grpo-math-expert,beyond,4,79,0.7248858447488584,0.8663345792195949,0.7123287671232876,0.05063291139240506
+False,0.6b,unfiltered,littlelearner/unfiltered-0.6b-grpo-math-expert,all,8,159,0.8672413793103448,0.6085432950847046,0.8969496021220159,0.0440251572327044
+False,0.6b,unfiltered,littlelearner/unfiltered-0.6b-grpo-math-expert,k5,8,80,0.8878718535469108,0.45862150039881266,0.906559877955759,0.0625
+False,0.6b,unfiltered,littlelearner/unfiltered-0.6b-grpo-math-expert,beyond,8,79,0.7168949771689498,0.8602465619219988,0.817351598173516,0.02531645569620253

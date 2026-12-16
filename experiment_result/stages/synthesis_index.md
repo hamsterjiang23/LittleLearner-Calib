@@ -1,0 +1,8 @@
+# 跨规模与跨领域实证结果总汇（自动生成）
+
+下表自动汇总 `experiment_result/audit/` 下所有非模拟的真实 GPU 实验记录。`[verified: 各目录 report/summary.json]`
+
+|运行目录|任务/协议|划分|规模|精度|样本量|报告链接|
+|---|---|---|---|---|---:|---|
+|`audit-grpo-pilot-0.6b-d4fd94968026`|mathcamps/grpo|pilot|0.6b|fp32|320|[report.md](../audit/audit-grpo-pilot-0.6b-d4fd94968026/report/report.md)|
+|`audit-grpo-smoke-0.6b-023244df6b61`|mathcamps/grpo|smoke|0.6b|fp32|32|[report.md](../audit/audit-grpo-smoke-0.6b-023244df6b61/report/report.md)|

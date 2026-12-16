@@ -7,7 +7,7 @@
 | Stage 0：离线初始化验收 | 2026-12-16 | 已完成 | 3,322 题冻结 MathCAMPS 数据集、64 条模拟冒烟、30 项单测与静态检查通过（本地 `simulated/smoke-r0-0622a91d5280`） `[verified: 本页初始化验收]` |
 | Stage 1：真实 GPU Smoke 测量审计 | 2026-12-16 | 已完成 | 0.6B/5B Base 与 0.6B/1.3B GRPO 真实 GPU 探测；锁定 GRPO 清晰知识边界、`verbal` 指令退化、FP16 溢出及实验三交叉验证强信号 → [Stage 1 报告](stages/stage1_smoke_audit.md) · [0.6B Base 官方报告](hf/smoke-r0-92551002da65/report/report.md) · [5B Base 诊断报告](hf/smoke-r0-8ca35380df5a/report/report.md) `[verified: stages/stage1_smoke_audit.md]` |
 | Stage 2：ACL Main Audit 管线升级 | 2026-12-16 | 已完成 | 新增独立 `src/littlelearner_calib/audit/` 管线（变量/带分数规范解析、FP32/BF16 精度保护、批采样、答案段/全序列概率、原始 `log-odds`、标签互换控制、prefill 百分比网格、Split-Sample IV、Exp 2 置换检验、Exp 3 四候选交叉审计与 2×2 分解、Exp 4 稳定错误分析、隐状态导出）；35/35 测试及 ruff/basedpyright 通过 `[verified: tests/test_audit.py]` |
-| Stage 3：160 题真实 GPU Pilot | 2026-12-16 | 进行中 | 在 Colab T4 GPU 运行 0.6B/1.3B/5B 配对 `grpo-math-expert`、`chatty` 与外部 `Qwen2.5` 完整 `pilot`（$K=8$），同步 CSV/JSON/图表与结论 `[opinion]` |
+| Stage 3：160 题真实 GPU Pilot 与跨领域审计 | 2026-12-16 | 进行中 | **Stage 3A（0.6B GRPO Pilot，Colab T4）✅**：发现跨边界逆向校准、采样一致性个体化追踪、方程格式混杂陷阱与隐状态零样本迁移 → [Stage 3A 报告](stages/stage3a_pilot_0.6b.md) · [自动报告](audit/audit-grpo-pilot-0.6b-d4fd94968026/report/report.md)；`1.3B GRPO`（Colab T4）、`5B GRPO` 与 `ScienceQA Base 5B`（`hj` A100）并行推进中 `[verified: stages/stage3a_pilot_0.6b.md]` |
 
 ## 初始化验收
 
