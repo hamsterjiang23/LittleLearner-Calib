@@ -6,3 +6,4 @@
 |---|---|---|---|---|---:|---|
 |`audit-grpo-pilot-0.6b-d4fd94968026`|mathcamps/grpo|pilot|0.6b|fp32|320|[report.md](../audit/audit-grpo-pilot-0.6b-d4fd94968026/report/report.md)|
 |`audit-grpo-smoke-0.6b-023244df6b61`|mathcamps/grpo|smoke|0.6b|fp32|32|[report.md](../audit/audit-grpo-smoke-0.6b-023244df6b61/report/report.md)|
+|`scienceqa-base-5b-3527c1ea6665`|scienceqa/base|test|5b|bf16|1120|[report.md](../audit/scienceqa-base-5b-3527c1ea6665/report/report.md)|

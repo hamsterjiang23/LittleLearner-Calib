@@ -23,6 +23,16 @@ def _sigmoid(z: NDArray[np.float64]) -> NDArray[np.float64]:
     return 1.0 / (1.0 + np.exp(-clipped))
 
 
+def _sanitize_matrix(x: NDArray[np.float64]) -> NDArray[np.float64]:
+    """Drop or zero any non-finite outlier channels (e.g. legacy float16 overflow > 65504)."""
+    if np.all(np.isfinite(x)):
+        return x
+    finite_cols = np.all(np.isfinite(x), axis=0)
+    if np.any(finite_cols):
+        return x[:, finite_cols]
+    return np.nan_to_num(x, nan=0.0, posinf=0.0, neginf=0.0)
+
+
 def _fit_l2_logreg(
     x_train: NDArray[np.float64],
     y_train: NDArray[np.float64],
@@ -35,6 +45,7 @@ def _fit_l2_logreg(
     Pure NumPy (zero extra dependencies, runs identically on Windows CPU and Linux).
     Standardizes features strictly using training fold statistics only.
     """
+    x_train = np.nan_to_num(x_train, nan=0.0, posinf=65504.0, neginf=-65504.0)
     mean = x_train.mean(axis=0)
     std = x_train.std(axis=0)
     std = np.where(std < 1e-8, 1.0, std)
@@ -118,6 +129,7 @@ def _predict_logreg(
     mean: NDArray[np.float64],
     std: NDArray[np.float64],
 ) -> NDArray[np.float64]:
+    x = np.nan_to_num(x, nan=0.0, posinf=65504.0, neginf=-65504.0)
     xs = (x - mean) / std
     return xs @ w + bias
 
@@ -251,7 +263,7 @@ def run_probe_suite(run_dir: Path, *, reg: float = 100.0, seed: int = 42) -> Row
                 ):
                     layer_keys = sorted(k for k in data.files if k.startswith(prefix))
                     for lk in layer_keys:
-                        x_mat = np.asarray(data[lk], dtype=np.float64)
+                        x_mat = _sanitize_matrix(np.asarray(data[lk], dtype=np.float64))
                         auroc_all, oof = _eval_group_cv(x_mat, y_corr, stds, reg=reg)
                         wg_auroc = _within_grade_mean_auroc(oof, y_corr, grades)
                         # Shuffled-label null check
@@ -368,8 +380,8 @@ def run_probe_suite(run_dir: Path, *, reg: float = 100.0, seed: int = 42) -> Row
                     nk = f"vneg_{suffix}"
                     if nk not in vdata.files:
                         continue
-                    xg = np.asarray(vdata[lk], dtype=np.float64)
-                    xn = np.asarray(vdata[nk], dtype=np.float64)
+                    xg = _sanitize_matrix(np.asarray(vdata[lk], dtype=np.float64))
+                    xn = _sanitize_matrix(np.asarray(vdata[nk], dtype=np.float64))
                     # Build stacked dataset [gold; neg] with shared question standard group (zero leakage!)
                     x_pair = np.vstack([xg, xn])
                     y_pair = np.concatenate(

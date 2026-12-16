@@ -816,7 +816,8 @@ def _save_hidden_npz(path: Path, store: dict[str, list[list[float]]], qids: list
     arrays: dict[str, Any] = {"question_ids": np.asarray(qids, dtype=object)}
     for k, vecs in store.items():
         if vecs:
-            arrays[k] = np.asarray(vecs, dtype=np.float16)
+            # Always store float32 (Qwen3/LittleLearner hidden states can exceed float16 max 65504).
+            arrays[k] = np.asarray(vecs, dtype=np.float32)
     np.savez_compressed(path, **arrays)
 
 
