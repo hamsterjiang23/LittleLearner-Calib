@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "task": "scienceqa",
+  "name": "scienceqa-base-5b-rot1",
+  "protocol": "base",
+  "sizes": [
+    "5b"
+  ],
+  "families": [
+    "littlelearner",
+    "unfiltered"
+  ],
+  "models": [
+    {
+      "size": "5b",
+      "family": "littlelearner",
+      "mode": "completion",
+      "id": "littlelearner/littlelearner-5b-base",
+      "revision": "567e19b0e0bb7593675f89bb88c1e0b15a2718c6"
+    },
+    {
+      "size": "5b",
+      "family": "unfiltered",
+      "mode": "completion",
+      "id": "littlelearner/unfiltered-5b-base",
+      "revision": "5a4b4c69fbcf940d1d19009b6c2fea37f9ee9066"
+    }
+  ],
+  "dtype": "bf16",
+  "max_questions": null,
+  "dataset_sha256": "385ce1e9124af61e6bdc7338fccfb704c2fbe1a9406022661f8d43df5d83bcb9",
+  "simulated": false,
+  "option_rotation": 1,
+  "run_id": "7f67356b4374956e918c55f6aa3dd7ba2ae27172fe8e0b716554e92fc59d3e57"
+}
