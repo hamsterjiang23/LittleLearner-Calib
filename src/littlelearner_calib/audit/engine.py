@@ -252,8 +252,18 @@ class HFAuditBackend:
         self.tokenizer.padding_side = "left"
 
         if device_map is not None:
+            load_kwargs = dict(kwargs)
+            if device_map == "auto" and self.torch.cuda.is_available():
+                n_dev = self.torch.cuda.device_count()
+                max_mem: dict[int | str, str] = {}
+                for i in range(n_dev):
+                    free_b, _ = self.torch.cuda.mem_get_info(i)
+                    # Reserve 2.2 GiB headroom per GPU for KV cache & activations
+                    usable_mib = max(1024, int(free_b / (1024**2)) - 2200)
+                    max_mem[i] = f"{usable_mib}MiB"
+                load_kwargs["max_memory"] = max_mem
             self.model = transformers.AutoModelForCausalLM.from_pretrained(
-                model_id, dtype=dtype, device_map=device_map, **kwargs
+                model_id, dtype=dtype, device_map=device_map, **load_kwargs
             )
             self.input_device = next(self.model.parameters()).device
         else:
@@ -446,7 +456,7 @@ class HFAuditBackend:
                 if not bool(torch.isfinite(sl).all().item()):
                     raise ValueError("Non-finite logits in multi-token label scoring")
                 lp = sl.log_softmax(dim=-1)
-                tgt = torch.tensor(seq, dtype=torch.long, device=self.input_device).unsqueeze(1)
+                tgt = torch.tensor(seq, dtype=torch.long, device=lp.device).unsqueeze(1)
                 scores.append(float(lp.gather(1, tgt).sum().item()))
             return scores
 
