@@ -1,0 +1,8 @@
+name: scienceqa-grpo-5b
+protocol: grpo
+sizes: [5b]
+families: [littlelearner, unfiltered]
+dtype: bf16
+bootstrap: 2000
+questions: data/processed/scienceqa_nat.jsonl
+output: experiment_result
