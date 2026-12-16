@@ -172,6 +172,30 @@ def _eval_group_cv(
     return st["auroc"], oof
 
 
+def _cosine(a: NDArray[np.float64], b: NDArray[np.float64]) -> float | None:
+    na = float(np.linalg.norm(a))
+    nb = float(np.linalg.norm(b))
+    if na <= 1e-12 or nb <= 1e-12:
+        return None
+    return float(np.dot(a, b) / (na * nb))
+
+
+def _within_grade_mean_auroc(
+    scores: NDArray[np.float64], y: NDArray[np.float64], grades: NDArray[np.int_]
+) -> float | None:
+    aurocs: list[float] = []
+    for g in sorted({int(x) for x in grades.tolist()}):
+        mask = (grades == g) & (~np.isnan(scores))
+        if np.sum(mask) < 4:
+            continue
+        yg = [bool(v > 0.5) for v in y[mask]]
+        if any(yg) and not all(yg):
+            st, _ = ranking_metrics(scores[mask].tolist(), yg)
+            if st["auroc"] is not None:
+                aurocs.append(float(st["auroc"]))
+    return float(np.mean(aurocs)) if aurocs else None
+
+
 def run_probe_suite(run_dir: Path, *, reg: float = 100.0, seed: int = 42) -> Rows:
     """Run all frozen-backbone linear probes on saved hidden states in run_dir."""
     gen_rows = [
@@ -208,7 +232,17 @@ def run_probe_suite(run_dir: Path, *, reg: float = 100.0, seed: int = 42) -> Row
                     ],
                     dtype=np.float64,
                 )
-                len_auroc, _ = _eval_group_cv(x_len, y_corr, stds, reg=1.0)
+                len_auroc, len_oof = _eval_group_cv(x_len, y_corr, stds, reg=1.0)
+                len_wg_auroc = _within_grade_mean_auroc(len_oof, y_corr, grades)
+                len_k5_auroc = None
+                if np.sum(is_k5) >= 10 and len(np.unique(y_corr[is_k5])) == 2:
+                    len_k5_auroc, _ = _eval_group_cv(
+                        x_len[is_k5],
+                        y_corr[is_k5],
+                        [stds[i] for i in range(len(rows)) if is_k5[i]],
+                        reg=1.0,
+                    )
+                y_beyond = is_by.astype(np.float64)
 
                 # Probe 1 (pre_) and Probe 2 (ret_) across layers
                 for prefix, task_name in (
@@ -219,9 +253,18 @@ def run_probe_suite(run_dir: Path, *, reg: float = 100.0, seed: int = 42) -> Row
                     for lk in layer_keys:
                         x_mat = np.asarray(data[lk], dtype=np.float64)
                         auroc_all, oof = _eval_group_cv(x_mat, y_corr, stds, reg=reg)
+                        wg_auroc = _within_grade_mean_auroc(oof, y_corr, grades)
                         # Shuffled-label null check
                         y_shuf = rng.permutation(y_corr)
                         auroc_null, _ = _eval_group_cv(x_mat, y_shuf, stds, reg=reg)
+                        # Curriculum boundary probe (can hidden state detect beyond-K-5?)
+                        boundary_auroc = None
+                        cos_corr_boundary = None
+                        if len(np.unique(y_beyond)) == 2 and len(np.unique(y_corr)) == 2:
+                            boundary_auroc, _ = _eval_group_cv(x_mat, y_beyond, stds, reg=reg)
+                            w_c_all, _, _, _ = _fit_l2_logreg(x_mat, y_corr, reg=reg)
+                            w_b_all, _, _, _ = _fit_l2_logreg(x_mat, y_beyond, reg=reg)
+                            cos_corr_boundary = _cosine(w_c_all, w_b_all)
 
                         # AUROC within Stable items (S == 1.0) using out-of-fold scores!
                         s1_mask = np.asarray(
@@ -246,6 +289,7 @@ def run_probe_suite(run_dir: Path, *, reg: float = 100.0, seed: int = 42) -> Row
                         auroc_k5_to_by = None
                         auroc_k5_to_n67 = None
                         auroc_k5_to_eq8 = None
+                        cos_k5_by_corr = None
                         if np.sum(is_k5) >= 10 and len(np.unique(y_corr[is_k5])) == 2:
                             auroc_k5_cv, _ = _eval_group_cv(
                                 x_mat[is_k5],
@@ -256,6 +300,9 @@ def run_probe_suite(run_dir: Path, *, reg: float = 100.0, seed: int = 42) -> Row
                             w_k5, b_k5, mu_k5, sd_k5 = _fit_l2_logreg(
                                 x_mat[is_k5], y_corr[is_k5], reg=reg
                             )
+                            if np.sum(is_by) >= 10 and len(np.unique(y_corr[is_by])) == 2:
+                                w_by, _, _, _ = _fit_l2_logreg(x_mat[is_by], y_corr[is_by], reg=reg)
+                                cos_k5_by_corr = _cosine(w_k5, w_by)
                             for mask, label_out in (
                                 (is_by, "by"),
                                 (is_n67, "n67"),
@@ -284,8 +331,14 @@ def run_probe_suite(run_dir: Path, *, reg: float = 100.0, seed: int = 42) -> Row
                                 "n_k5": int(np.sum(is_k5)),
                                 "n_beyond": int(np.sum(is_by)),
                                 "group_cv_auroc": auroc_all,
+                                "within_grade_auroc": wg_auroc,
                                 "length_baseline_auroc": len_auroc,
+                                "length_within_grade_auroc": len_wg_auroc,
+                                "length_k5_auroc": len_k5_auroc,
                                 "shuffled_null_auroc": auroc_null,
+                                "boundary_probe_auroc": boundary_auroc,
+                                "cos_correct_vs_boundary": cos_corr_boundary,
+                                "cos_k5_vs_beyond_correct": cos_k5_by_corr,
                                 "within_S1_auroc": auroc_s1,
                                 "k5_cv_auroc": auroc_k5_cv,
                                 "k5_to_beyond_transfer_auroc": auroc_k5_to_by,
