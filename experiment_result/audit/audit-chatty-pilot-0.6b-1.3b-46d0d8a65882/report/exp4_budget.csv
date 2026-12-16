@@ -1,0 +1,13 @@
+simulated,size,family,model_id,scope,K,n_parsed,agreement_auroc,agreement_aurc,answer_entropy_auroc,stable_wrong_rate
+False,0.6b,littlelearner,littlelearner/littlelearner-0.6b-chatty,all,4,160,0.8336681974741676,0.6434001200895455,0.8095579793340988,0.0125
+False,0.6b,littlelearner,littlelearner/littlelearner-0.6b-chatty,k5,4,80,0.7865454545454545,0.48155921553533937,0.7410909090909091,0.025
+False,0.6b,littlelearner,littlelearner/littlelearner-0.6b-chatty,beyond,4,80,1.0,0.9379315090131806,1.0,0.0
+False,0.6b,littlelearner,littlelearner/littlelearner-0.6b-chatty,all,8,160,0.8659586681974741,0.6280947409641044,0.84199196326062,0.0
+False,0.6b,littlelearner,littlelearner/littlelearner-0.6b-chatty,k5,8,80,0.8170909090909091,0.4585814608883263,0.7665454545454545,0.0
+False,0.6b,littlelearner,littlelearner/littlelearner-0.6b-chatty,beyond,8,80,1.0,0.9379315090131806,0.9936708860759493,0.0
+False,1.3b,littlelearner,littlelearner/littlelearner-1.3b-chatty,all,4,160,0.8954330270119744,0.6076266785308493,0.8517126148705096,0.00625
+False,1.3b,littlelearner,littlelearner/littlelearner-1.3b-chatty,k5,4,80,0.858909090909091,0.44325499131807433,0.8021818181818182,0.0125
+False,1.3b,littlelearner,littlelearner/littlelearner-1.3b-chatty,beyond,4,80,0.9903846153846154,0.8959151013596953,0.967948717948718,0.0
+False,1.3b,littlelearner,littlelearner/littlelearner-1.3b-chatty,all,8,160,0.9117237538290169,0.596730205809382,0.8920913394597605,0.0
+False,1.3b,littlelearner,littlelearner/littlelearner-1.3b-chatty,k5,8,80,0.8756363636363637,0.42511750325026243,0.8341818181818181,0.0
+False,1.3b,littlelearner,littlelearner/littlelearner-1.3b-chatty,beyond,8,80,0.9775641025641025,0.9031546846930288,0.9166666666666666,0.0

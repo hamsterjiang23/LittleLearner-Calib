@@ -4,6 +4,7 @@
 
 |运行目录|任务/协议|划分|规模|精度|样本量|报告链接|
 |---|---|---|---|---|---:|---|
+|`audit-chatty-pilot-0.6b-1.3b-46d0d8a65882`|mathcamps/chatty|pilot|0.6b,1.3b|fp32|320|[report.md](../audit/audit-chatty-pilot-0.6b-1.3b-46d0d8a65882/report/report.md)|
 |`audit-chatty-pilot-5b-8dd6e375cea3`|mathcamps/chatty|pilot|5b|bf16|160|[report.md](../audit/audit-chatty-pilot-5b-8dd6e375cea3/report/report.md)|
 |`audit-grpo-main512-0.6b-256794a1b2a8`|mathcamps/grpo|main|0.6b|fp32|1024|[report.md](../audit/audit-grpo-main512-0.6b-256794a1b2a8/report/report.md)|
 |`audit-grpo-main512-1.3b-9dafc8131eed`|mathcamps/grpo|main|1.3b|fp32|1024|[report.md](../audit/audit-grpo-main512-1.3b-9dafc8131eed/report/report.md)|
@@ -12,6 +13,7 @@
 |`audit-grpo-pilot-5b-edac6b4591e2`|mathcamps/grpo|pilot|5b|bf16|320|[report.md](../audit/audit-grpo-pilot-5b-edac6b4591e2/report/report.md)|
 |`audit-grpo-smoke-0.6b-023244df6b61`|mathcamps/grpo|smoke|0.6b|fp32|32|[report.md](../audit/audit-grpo-smoke-0.6b-023244df6b61/report/report.md)|
 |`ctrl-cot-verify-chatty-5b`|mathcamps/|test|||0|[report.md](../audit/ctrl-cot-verify-chatty-5b/report/report.md)|
+|`ctrl-cot-verify-grpo-1.3b`|mathcamps/|test|||0|[report.md](../audit/ctrl-cot-verify-grpo-1.3b/report/report.md)|
 |`ctrl-cot-verify-grpo-5b`|mathcamps/|test|||0|[report.md](../audit/ctrl-cot-verify-grpo-5b/report/report.md)|
 |`scienceqa-base-5b-3527c1ea6665`|scienceqa/base|test|5b|bf16|1120|[report.md](../audit/scienceqa-base-5b-3527c1ea6665/report/report.md)|
 |`scienceqa-base-5b-rot1-7f67356b4374`|scienceqa/base|test|5b|bf16|1120|[report.md](../audit/scienceqa-base-5b-rot1-7f67356b4374/report/report.md)|

@@ -1,0 +1,83 @@
+{
+  "simulated": false,
+  "summary": [
+    {
+      "size": "1.3b",
+      "protocol": "grpo",
+      "family": "littlelearner",
+      "scope": "k5",
+      "n": 16,
+      "onepass_win_rate": 0.625,
+      "cot_post_lo_win_rate": 0.6875,
+      "cot_verdict_parse_rate": 0.0,
+      "cot_tpr_gold": null,
+      "cot_tnr_neg": null,
+      "cot_balanced_acc": null
+    },
+    {
+      "size": "1.3b",
+      "protocol": "grpo",
+      "family": "littlelearner",
+      "scope": "near_6_7",
+      "n": 16,
+      "onepass_win_rate": 0.4375,
+      "cot_post_lo_win_rate": 0.3125,
+      "cot_verdict_parse_rate": 0.0,
+      "cot_tpr_gold": null,
+      "cot_tnr_neg": null,
+      "cot_balanced_acc": null
+    },
+    {
+      "size": "1.3b",
+      "protocol": "grpo",
+      "family": "littlelearner",
+      "scope": "eq_8",
+      "n": 16,
+      "onepass_win_rate": 0.5625,
+      "cot_post_lo_win_rate": 0.4375,
+      "cot_verdict_parse_rate": 0.0,
+      "cot_tpr_gold": null,
+      "cot_tnr_neg": null,
+      "cot_balanced_acc": null
+    },
+    {
+      "size": "1.3b",
+      "protocol": "grpo",
+      "family": "unfiltered",
+      "scope": "k5",
+      "n": 16,
+      "onepass_win_rate": 0.5,
+      "cot_post_lo_win_rate": 0.75,
+      "cot_verdict_parse_rate": 0.0,
+      "cot_tpr_gold": null,
+      "cot_tnr_neg": null,
+      "cot_balanced_acc": null
+    },
+    {
+      "size": "1.3b",
+      "protocol": "grpo",
+      "family": "unfiltered",
+      "scope": "near_6_7",
+      "n": 16,
+      "onepass_win_rate": 0.5,
+      "cot_post_lo_win_rate": 0.75,
+      "cot_verdict_parse_rate": 0.0,
+      "cot_tpr_gold": null,
+      "cot_tnr_neg": null,
+      "cot_balanced_acc": null
+    },
+    {
+      "size": "1.3b",
+      "protocol": "grpo",
+      "family": "unfiltered",
+      "scope": "eq_8",
+      "n": 16,
+      "onepass_win_rate": 0.25,
+      "cot_post_lo_win_rate": 0.4375,
+      "cot_verdict_parse_rate": 0.0,
+      "cot_tpr_gold": null,
+      "cot_tnr_neg": null,
+      "cot_balanced_acc": null
+    }
+  ]
+}
