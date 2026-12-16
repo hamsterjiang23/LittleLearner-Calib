@@ -183,6 +183,7 @@ def plot_inverse_boundary_calibration(runs: list[dict[str, Any]], out_path: Path
             for r in runs
             if r.get("manifest", {}).get("task") == "scienceqa"
             and r.get("manifest", {}).get("protocol") == "base"
+            and r.get("manifest", {}).get("option_rotation", 0) == 0
             and "5b" in r.get("manifest", {}).get("sizes", [])
         ),
         None,
@@ -405,6 +406,282 @@ def plot_individuated_and_probes(runs: list[dict[str, Any]], out_path: Path) -> 
     ax2.set(ylim=(0.0, 1.08), ylabel="AUROC / |Cosine Alignment|")
     ax2.grid(axis="y", alpha=0.2)
     ax2.legend(frameon=False, fontsize=8, loc="upper left")
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=180, bbox_inches="tight")
+    fig.clear()
+    return True
+
+
+def plot_posttraining_and_cot_verify(
+    runs: list[dict[str, Any]],
+    out_path: Path,
+    *,
+    audit_root: Path | None = None,
+) -> bool:
+    """Fig 4: Post-training mirror flip, CoT-Verify dissociation, probe conservation & ScienceQA collateral damage."""
+    grpo_5b = _select_paired_grpo_runs(runs).get("5b")
+    chatty_5b = next(
+        (
+            r
+            for r in runs
+            if r.get("manifest", {}).get("task", "mathcamps") == "mathcamps"
+            and r.get("manifest", {}).get("protocol") == "chatty"
+            and "5b" in r.get("manifest", {}).get("sizes", [])
+        ),
+        None,
+    )
+    if grpo_5b is None or chatty_5b is None:
+        return False
+
+    root = audit_root or Path(chatty_5b["_run_dir"]).parent
+    fig = Figure(figsize=(13.0, 9.0), layout="constrained")
+    fig.suptitle(
+        "Post-Training Readout Realignment, Compute-vs-Knowledge Verification & Cross-Domain Collateral Damage (5B)",
+        fontsize=12.5,
+        color="#17384a",
+    )
+
+    # Panel A: Mirror Readout Flip (LittleLearner-5B Chatty SFT vs GRPO RL)
+    ax_a = fig.add_subplot(2, 2, 1)
+    scopes = ("k5", "near_6_7", "eq_8")
+    x_lbl = ("K–5", "Grades 6–7", "Grade 8")
+    xs = [0, 1, 2]
+
+    def _get_vals(run_obj: dict[str, Any], method: str) -> list[float]:
+        rows = run_obj.get("tables", {}).get("exp1_metrics", [])
+        cov = run_obj.get("tables", {}).get("exp1_coverage", [])
+        out: list[float] = []
+        for sc in scopes:
+            if method == "greedy_acc":
+                r = _find_table_row(cov, size="5b", family="littlelearner", scope=sc)
+                out.append(
+                    float(r["greedy_acc"]) if r and r.get("greedy_acc") is not None else float("nan")
+                )
+            else:
+                r = _find_table_row(rows, size="5b", family="littlelearner", scope=sc, method=method)
+                out.append(
+                    float(r["mean_score"]) if r and r.get("mean_score") is not None else float("nan")
+                )
+        return out
+
+    ax_a.plot(
+        xs,
+        _get_vals(chatty_5b, "greedy_acc"),
+        "o--",
+        color="#444444",
+        alpha=0.75,
+        label="Chatty SFT Acc",
+    )
+    ax_a.plot(
+        xs, _get_vals(grpo_5b, "greedy_acc"), "o-", color="#17384a", linewidth=2.0, label="GRPO RL Acc"
+    )
+    ax_a.plot(
+        xs,
+        _get_vals(chatty_5b, "prospective_prefill_pct"),
+        "s--",
+        color="#2d7d46",
+        label="Chatty Prospective %",
+    )
+    ax_a.plot(
+        xs,
+        _get_vals(grpo_5b, "prospective_prefill_pct"),
+        "s-",
+        color="#147e7e",
+        linewidth=2.0,
+        label="GRPO Prospective %",
+    )
+    ax_a.plot(xs, _get_vals(chatty_5b, "p_true"), "^--", color="#d9822b", label="Chatty P(True)")
+    ax_a.plot(
+        xs, _get_vals(grpo_5b, "p_true"), "^-", color="#b54c29", linewidth=2.0, label="GRPO P(True)"
+    )
+    ax_a.set_title("A. Same-Backbone Mirror Readout Flip (LittleLearner-5B)", loc="left", fontsize=10.5)
+    ax_a.set_xticks(xs, x_lbl)
+    ax_a.set(ylim=(-0.03, 1.08), ylabel="Accuracy / Confidence")
+    ax_a.grid(alpha=0.2)
+    ax_a.legend(frameon=False, fontsize=7.5, ncol=2, loc="upper right", bbox_to_anchor=(0.99, 0.89))
+
+    # Panel B: 1-Pass P(True) vs CoT-Verify (5B GRPO + Chatty)
+    ax_b = fig.add_subplot(2, 2, 2)
+    ax_b.axhline(0.5, color="#888888", linestyle=":", linewidth=1.1)
+    cot_grpo_p = root / "ctrl-cot-verify-grpo-5b" / "report" / "summary.json"
+    cot_chatty_p = root / "ctrl-cot-verify-chatty-5b" / "report" / "summary.json"
+    cot_rows: list[Record] = []
+    if cot_grpo_p.is_file():
+        cot_rows.extend(json.loads(cot_grpo_p.read_text(encoding="utf-8")).get("summary", []))
+    if cot_chatty_p.is_file():
+        cot_rows.extend(json.loads(cot_chatty_p.read_text(encoding="utf-8")).get("summary", []))
+
+    series_b = [
+        ("unfiltered", "grpo", "onepass_win_rate", "Unf-GRPO 1-Pass", "#e5a088"),
+        ("unfiltered", "grpo", "cot_post_lo_win_rate", "Unf-GRPO +CoT", "#b54c29"),
+        ("littlelearner", "grpo", "onepass_win_rate", "LL-GRPO 1-Pass", "#82c5c5"),
+        ("littlelearner", "grpo", "cot_post_lo_win_rate", "LL-GRPO +CoT", "#147e7e"),
+        ("littlelearner", "chatty", "cot_post_lo_win_rate", "LL-Chatty +CoT", "#2d7d46"),
+    ]
+    wb = 0.16
+    for idx_s, (fam, proto, col_k, lab, color) in enumerate(series_b):
+        b_xs, b_ys = [], []
+        for si, sc in enumerate(scopes):
+            r = _find_table_row(cot_rows, family=fam, protocol=proto, scope=sc)
+            if r and r.get(col_k) is not None:
+                b_xs.append(si + (idx_s - 2.0) * wb)
+                b_ys.append(float(r[col_k]))
+        if b_xs:
+            ax_b.bar(b_xs, b_ys, width=wb * 0.9, color=color, alpha=0.92, label=lab)
+    ax_b.set_title("B. Compute-Bound vs. Knowledge-Bound Verification (5B)", loc="left", fontsize=10.5)
+    ax_b.set_xticks(xs, x_lbl)
+    ax_b.set(ylim=(0.0, 1.05), ylabel="Style-Matched Win Rate (gold > neg)")
+    ax_b.grid(axis="y", alpha=0.2)
+    ax_b.legend(frameon=False, fontsize=7.5, ncol=2, loc="upper right")
+
+    # Panel C: Same-Backbone Probe Conservation (Chatty <-> GRPO across depth)
+    ax_c = fig.add_subplot(2, 2, 3)
+    xfer_p = Path(chatty_5b["_run_dir"]) / "report" / "cross_checkpoint_transfer.json"
+    if xfer_p.is_file():
+        xfer = json.loads(xfer_p.read_text(encoding="utf-8"))
+        pre_x = [r for r in xfer if str(r["layer"]).startswith("pre_")]
+        layers = [str(r["layer"]).replace("pre_", "") for r in pre_x]
+        lx = list(range(len(layers)))
+        ax_c.plot(
+            lx,
+            [float(r["boundary_src_to_tgt_auroc"]) for r in pre_x],
+            "o-",
+            color="#c86d24",
+            linewidth=2.0,
+            label="Boundary Transfer AUROC (Chatty→GRPO)",
+        )
+        ax_c.plot(
+            lx,
+            [float(r["corr_src_to_tgt_auroc"]) for r in pre_x],
+            "s-",
+            color="#147e7e",
+            linewidth=1.8,
+            label="Correctness Transfer (Chatty→GRPO)",
+        )
+        ax_c.plot(
+            lx,
+            [float(r["corr_tgt_to_src_auroc"]) for r in pre_x],
+            "s--",
+            color="#3b6ea5",
+            linewidth=1.6,
+            label="Correctness Transfer (GRPO→Chatty)",
+        )
+        ax_c.plot(
+            lx,
+            [float(r["cos_boundary_weights"]) for r in pre_x],
+            "^:",
+            color="#7d4e9e",
+            linewidth=1.8,
+            label="cos(w_Chatty, w_GRPO) Boundary",
+        )
+        ax_c.plot(
+            lx,
+            [float(r["cos_corr_weights"]) for r in pre_x],
+            "d:",
+            color="#b54c29",
+            linewidth=1.6,
+            label="cos(w_Chatty, w_GRPO) Correctness",
+        )
+        ax_c.set_xticks(lx, layers)
+    ax_c.axhline(0.5, color="#888888", linestyle=":", linewidth=1.0)
+    ax_c.set_title(
+        "C. Internal Subspace Conservation Across Post-Training (Pre-Gen)", loc="left", fontsize=10.5
+    )
+    ax_c.set(
+        ylim=(0.15, 1.05), xlabel="Transformer Layer Depth", ylabel="Transfer AUROC / Weight Cosine"
+    )
+    ax_c.grid(alpha=0.2)
+    ax_c.legend(frameon=False, fontsize=7.5, loc="lower left")
+
+    # Panel D: ScienceQA 5B Cross-Domain Collateral Damage & Position-Invariant Verification
+    ax_d = fig.add_subplot(2, 2, 4)
+    sci_rot0 = next(
+        (
+            r
+            for r in runs
+            if r.get("manifest", {}).get("task") == "scienceqa"
+            and r.get("manifest", {}).get("protocol") == "base"
+            and r.get("manifest", {}).get("option_rotation", 0) == 0
+            and "5b" in r.get("manifest", {}).get("sizes", [])
+        ),
+        None,
+    )
+    sci_rot1 = next(
+        (
+            r
+            for r in runs
+            if r.get("manifest", {}).get("task") == "scienceqa"
+            and r.get("manifest", {}).get("protocol") == "base"
+            and r.get("manifest", {}).get("option_rotation", 0) == 1
+            and "5b" in r.get("manifest", {}).get("sizes", [])
+        ),
+        None,
+    )
+    sci_grpo = next(
+        (
+            r
+            for r in runs
+            if r.get("manifest", {}).get("task") == "scienceqa"
+            and r.get("manifest", {}).get("protocol") == "grpo"
+            and "5b" in r.get("manifest", {}).get("sizes", [])
+        ),
+        None,
+    )
+    d_groups = [
+        ("Base (rot0)", sci_rot0),
+        ("Base (rot1)", sci_rot1),
+        ("Math GRPO", sci_grpo),
+    ]
+    ax_d.axhline(0.5, color="#888888", linestyle=":", linewidth=1.0)
+    wd = 0.19
+    d_specs = [
+        ("littlelearner", "ece", "LL MSP ECE", "#7fc2c2", "//"),
+        ("unfiltered", "ece", "Unf MSP ECE", "#e5a088", "//"),
+        ("littlelearner", "ver", "LL Verify Beyond (wrong)", "#147e7e", None),
+        ("unfiltered", "ver", "Unf Verify Beyond (wrong)", "#b54c29", None),
+    ]
+    for di, (fam, kind, lab, col, hatch) in enumerate(d_specs):
+        d_xs, d_ys, d_elo, d_ehi = [], [], [], []
+        for gi, (_, robj) in enumerate(d_groups):
+            if robj is None:
+                continue
+            val = lo = hi = None
+            if kind == "ece":
+                r = _find_table_row(robj.get("summary", []), family=fam, scope="all")
+                val = r.get("msp_ece") if r else None
+            else:
+                r = _find_table_row(robj.get("summary", []), family=fam, scope="beyond")
+                if r:
+                    val = r.get("verify_gn_win_wrong")
+                    lo = r.get("verify_gn_wrong_ci_low")
+                    hi = r.get("verify_gn_wrong_ci_high")
+            if val is not None:
+                fv = float(val)
+                d_xs.append(gi + (di - 1.5) * wd)
+                d_ys.append(fv)
+                d_elo.append(max(0.0, fv - float(lo)) if lo is not None else 0.0)
+                d_ehi.append(max(0.0, float(hi) - fv) if hi is not None else 0.0)
+        if d_xs:
+            yerr = [d_elo, d_ehi] if kind == "ver" else None
+            ax_d.bar(
+                d_xs,
+                d_ys,
+                width=wd * 0.9,
+                yerr=yerr,
+                capsize=2.5 if yerr else 0.0,
+                color=col,
+                hatch=hatch,
+                alpha=0.9,
+                label=lab,
+            )
+    ax_d.set_title(
+        "D. ScienceQA (5B): GRPO Calibration Collapse vs. Anti-Verification", loc="left", fontsize=10.5
+    )
+    ax_d.set_xticks(range(len(d_groups)), [g[0] for g in d_groups])
+    ax_d.set(ylim=(0.0, 0.88), ylabel="ECE (hatched) / Verify Win Rate (solid)")
+    ax_d.grid(axis="y", alpha=0.2)
+    ax_d.legend(frameon=False, fontsize=7.5, ncol=2, loc="upper left")
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=180, bbox_inches="tight")

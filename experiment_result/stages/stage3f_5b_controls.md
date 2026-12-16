@@ -54,3 +54,17 @@
 `[verified: ../audit/scienceqa-grpo-5b-6fbaff9e4e99/report/summary.json、../audit/scienceqa-base-5b-3527c1ea6665/report/summary.json]`
 
 **定性发现**：领域特化强化学习（数学 GRPO）对**非数学科学领域**造成了严重的跨域校准灾难——两模型的选项最大概率均被大幅推高、校准误差剧增数倍、排序能力退化至随机附近、且即便面对自然科学选择题也出现全面口头指令劫持与超纲答前逆相关。然而，匿名验答上的预训练暴露鸿沟（对照模型显著高于随机、受限模型停滞于随机及以下）与冻结隐状态中的“课程边界与正确性严格正交”几何结构均完整保留，且对照模型在去混杂线性探针的跨边界迁移上仍明显领先受限模型。`[opinion]`
+
+## 四、增补对照：同底座 SFT（`5B-Chatty`）思维链验答对照（Exp 3 + 5）
+
+为检验上述 CoT 验答差异是否源于数学 GRPO 破坏了验答指令遵循，我们在同一 48 题分层子集上补充了同底座对话微调模型 `littlelearner-5b-chatty` 的单步 `P(True)` 与 256-token 逐步 CoT 验答对照（`experiment_result/audit/ctrl-cot-verify-chatty-5b`，原生 BF16）。
+
+| 模型协议 | 课程范围 | 题数 | 单步 `P(True)` 胜率 | CoT 后 Log-Odds 胜率 | 显式 `Verdict:` 产出率（前 160 字符） | 解析裁决 TPR / TNR | 角色复读循环比例 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `littlelearner-5b-chatty` | K–5 | 16 | 56.2% | 56.2% | 56.2% | 100.0% / 10.0% | 75.0% |
+| `littlelearner-5b-chatty` | Grades 6–7 | 16 | 50.0% | 31.2% | 59.4% | 100.0% / 0.0% | 75.0% |
+| `littlelearner-5b-chatty` | Grade 8 (`8.EE.C.7`) | 16 | 37.5% | 43.8% | 3.1% | — / 0.0% | 96.9% |
+
+`[verified: ../audit/ctrl-cot-verify-chatty-5b/report/report.md、../audit/ctrl-cot-verify-chatty-5b/records.jsonl]`
+
+**定性发现**：对照同底座 SFT 与 GRPO 的 CoT 验答揭示了第二层机制——对话微调确实在课程内外保留了较高的显式裁决指令遵循度（直至八年级线性方程才发生指令崩塌并退化为几乎全部的候选答案复读循环），但即便在遵循指令的样本上也表现为极端的肯定阿谀偏置（几乎对所有金标与错解都输出 `Verdict: True` 或复读候选值），导致其 CoT 后 Log-Odds 验答不仅未能提升、反而在超纲 6–7 年级低于单步基线。换言之，仅靠 SFT 的通用指令遵循无法激活数学验答，而数学 GRPO 则像放大器一样只激活了“预训练已经具备知识”的范围（`Unfiltered` 全面跃升、`LittleLearner` 仅限 K–5 提升而超纲继续受限于知识边界）。`[opinion]`

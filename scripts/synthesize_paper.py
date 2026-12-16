@@ -7,6 +7,7 @@ from littlelearner_calib.audit.synthesize import (
     load_run_summaries,
     plot_individuated_and_probes,
     plot_inverse_boundary_calibration,
+    plot_posttraining_and_cot_verify,
     plot_scaling_summary,
 )
 from littlelearner_calib.study import ROOT
@@ -20,8 +21,11 @@ def main() -> None:
     p1 = plot_inverse_boundary_calibration(runs, out_dir / "fig1_inverse_boundary_calibration.png")
     p2 = plot_individuated_and_probes(runs, out_dir / "fig2_individuated_and_probes.png")
     p3 = plot_scaling_summary(runs, out_dir / "fig_scaling_gen_vs_verify.png")
+    p4 = plot_posttraining_and_cot_verify(
+        runs, out_dir / "fig4_posttraining_and_cot_verify.png", audit_root=audit_root
+    )
     print(
-        f"Synthesized {len(runs)} real runs -> {md} (fig1={p1}, fig2={p2}, fig3={p3})",
+        f"Synthesized {len(runs)} real runs -> {md} (fig1={p1}, fig2={p2}, fig3={p3}, fig4={p4})",
         flush=True,
     )
 
