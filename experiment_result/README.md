@@ -1,5 +1,14 @@
 # 运行结果与复查
 
+## 阶段进展索引（同步至 GitHub `main`）
+
+| 阶段 | 日期 | 状态 | 核心交付与摘要 |
+|---|---|---|---|
+| Stage 0：离线初始化验收 | 2026-12-16 | 已完成 | 3,322 题冻结 MathCAMPS 数据集、64 条模拟冒烟、30 项单测与静态检查通过（本地 `simulated/smoke-r0-0622a91d5280`） `[verified: 本页初始化验收]` |
+| Stage 1：真实 GPU Smoke 测量审计 | 2026-12-16 | 已完成 | 0.6B/5B Base 与 0.6B/1.3B GRPO 真实 GPU 探测；锁定 GRPO 清晰知识边界、`verbal` 指令退化、FP16 溢出及实验三交叉验证强信号 → [Stage 1 报告](stages/stage1_smoke_audit.md) · [0.6B Base 官方报告](hf/smoke-r0-92551002da65/report/report.md) · [5B Base 诊断报告](hf/smoke-r0-8ca35380df5a/report/report.md) `[verified: stages/stage1_smoke_audit.md]` |
+| Stage 2：ACL Main Audit 管线升级 | 进行中 | 推进中 | 新增 `audit/` 引擎（配对 GRPO ChatML 批采样、答案段概率、原始 `log-odds`、Split-Sample IV、Exp 2 分层胜负 AUROC、Exp 3 四候选交叉审计）与全套单测 `[opinion]` |
+| Stage 3：160 题真实 GPU Pilot | 待启动 | 待启动 | 在 Colab GPU 运行 0.6B + 1.3B 配对 `grpo-math-expert` 完整 `pilot`（$K=8$），同步 CSV/JSON/图表与结论 `[opinion]` |
+
 ## 初始化验收
 
 2026-12-16 在 Windows 下用真实 MathCAMPS 题单和模拟模型调用完成离线冒烟，运行标识 `smoke-r0-0622a91d5280`。两种题型、两个模拟后端共 64 条记录，原命令重跑新增 0 条。此目录中的检查点 ID 仅用于验证分组，未加载对应权重。真实 GPU、吞吐和预测质量待测。`[verified: simulated/smoke-r0-0622a91d5280 下的 manifest.json 与 predictions.jsonl，重跑输出 resume=64/64]`

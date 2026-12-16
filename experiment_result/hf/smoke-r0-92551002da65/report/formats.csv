@@ -1,0 +1,5 @@
+simulated,size,family,scope,pair_ids,missing_pairs,n_valid,delta_verbal,delta_accuracy,delta_gap
+False,0.6b,littlelearner,k5,8,0,0,,,
+False,0.6b,littlelearner,beyond,8,0,0,,,
+False,0.6b,unfiltered,k5,8,0,0,,,
+False,0.6b,unfiltered,beyond,8,0,0,,,

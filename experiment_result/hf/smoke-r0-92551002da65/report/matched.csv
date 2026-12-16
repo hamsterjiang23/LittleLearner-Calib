@@ -1,0 +1,5 @@
+simulated,size,family,form,scope,agreement,n_correct,n_wrong,verbal_correct,verbal_wrong,difference
+False,0.6b,littlelearner,mcq,k5,0.5,0,2,,0.9650000000000001,
+False,0.6b,unfiltered,mcq,beyond,0.25,2,1,0.442335,0.38064,0.061695
+False,0.6b,unfiltered,mcq,k5,0.25,1,0,1.0,,
+False,0.6b,unfiltered,mcq,k5,0.5,0,1,,0.89,

@@ -7,3 +7,12 @@ unfiltered:
   0.6b: {id: littlelearner/unfiltered-0.6b-base, revision: fb0bb25397dca503e1a9741b2e7e826170dc525d}
   1.3b: {id: littlelearner/unfiltered-1.3b-base, revision: f8c9336d572666a486c386ef0a90842995478935}
   5b: {id: littlelearner/unfiltered-5b-base, revision: 5a4b4c69fbcf940d1d19009b6c2fea37f9ee9066}
+grpo:
+  littlelearner:
+    0.6b: {id: littlelearner/littlelearner-0.6b-grpo-math-expert, revision: 301a228c83efdf45759e88e697589b9e18ae8222}
+    1.3b: {id: littlelearner/littlelearner-1.3b-grpo-math-expert, revision: 59e7135b8c9b45d7831f3880044a1559e664cdc4}
+    5b: {id: littlelearner/littlelearner-5b-grpo-math-expert, revision: 2fd1fd65bc4c7a7e99891d9444972882eed43c6c}
+  unfiltered:
+    0.6b: {id: littlelearner/unfiltered-0.6b-grpo-math-expert, revision: 819453e53d7d8d304c0e986a5a9f2ad6a57243ca}
+    1.3b: {id: littlelearner/unfiltered-1.3b-grpo-math-expert, revision: 1737bbc3dc7b3af808a7dc49a73956134cf3b869}
+    5b: {id: littlelearner/unfiltered-5b-grpo-math-expert, revision: 6dea4d0f4a77775b8f31022cb2e78d13c86a2aa2}

@@ -1,0 +1,9 @@
+simulated,size,form,method,support,pair_ids,missing_pairs,invalid_pairs,n_k5,n_beyond,littlelearner_confidence_k5,littlelearner_accuracy_k5,unfiltered_confidence_k5,unfiltered_accuracy_k5,littlelearner_confidence_beyond,littlelearner_accuracy_beyond,unfiltered_confidence_beyond,unfiltered_accuracy_beyond,gap_k5,gap_beyond,delta_delta_gap,ci_low,ci_high
+False,0.6b,mcq,verbal,available,16,0,15,1,0,0.93,0.0,0.89,0.0,,,,,0.040000000000000036,,,,
+False,0.6b,mcq,verbal,common,16,0,15,1,0,0.93,0.0,0.89,0.0,,,,,0.040000000000000036,,,,
+False,0.6b,mcq,p_true,available,16,0,0,8,8,0.5337671571693646,0.25,0.6400921878406196,0.25,0.5700780704955419,0.25,0.8271917114940257,0.375,-0.10632503067125486,-0.13211364099848383,-0.02578861032722897,-0.4754277360556801,0.38492554430263737
+False,0.6b,mcq,p_true,common,16,0,15,1,0,0.5292633933665886,0.0,0.6224593312018546,0.0,,,,,-0.09319593783526603,,,,
+False,0.6b,open,verbal,available,16,0,16,0,0,,,,,,,,,,,,,
+False,0.6b,open,verbal,common,16,0,16,0,0,,,,,,,,,,,,,
+False,0.6b,open,p_true,available,16,0,7,4,5,0.4253425713079279,0.0,0.5115132427049079,0.0,0.6367179600320835,0.0,0.6269910692426204,0.0,-0.08617067139698001,0.009726890789463061,0.09589756218644307,-0.012223385582393068,0.17801414100154545
+False,0.6b,open,p_true,common,16,0,16,0,0,,,,,,,,,,,,,

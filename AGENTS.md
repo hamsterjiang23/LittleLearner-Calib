@@ -7,3 +7,10 @@
 - 分开写模拟验收、真实运行、科学结论。课程标签不是逐题暴露证明。共同有效题、全量正确率、拒答及解析失败分列。`[verified: experiment_plan/statistical_analysis.md「从覆盖率开始读」]`
 - 固定题单后不得根据正式集改模板或筛题。算法或数据协议变更时保留旧报告，记录新哈希与理由。`[opinion]`
 - 使用 uv、Python 3.11–3.12、完整类型注解。执行 `uv run pytest -q`、`uv run ruff check .`、`uv run ruff format --check .`、`uv run basedpyright`。新文档用中文并在事实和研究判断后保留证据标记。`[verified: pyproject.toml、README.md「本机离线验证」]`
+- **持续状态维护与阶段同步**：每次完成阶段性进展，必须更新 [README.md](README.md)、本文件状态区与 [experiment_result/README.md](experiment_result/README.md)，并将新增报告、表格与图表同步提交并推送至 `origin/main`（`https://github.com/hamsterjiang23/LittleLearner-Calib.git`），不上传大体积原始权重、密钥或未过滤的大文件。`[opinion]`
+
+## 当前项目状态（2026-12-16）
+
+- **已授权长期研究 Goal**：运行中（目标 ACL Main，冻结 LLM 主实验为主，必要时允许冻结骨干轻量线性探针）。`[opinion]`
+- **远程算力**：已接入 Google Colab `ll-calib`（Tesla T4 16GB，免密 `ssh colab` / `ssh colab-ll`）；**禁止主动释放该 GPU 会话**，且 T4 上 Qwen3/LittleLearner 权重禁止使用 `float16`（已实测溢出 `inf/nan`，0.6B/1.3B 改用原生 FP32）。`[verified: experiment_result/stages/stage1_smoke_audit.md]`
+- **阶段进度**：Stage 0（离线初始化）✅ · Stage 1（真实 GPU Smoke 审计：0.6B/5B Base + 0.6B/1.3B GRPO）✅ · Stage 2（独立 `audit/` 完整实验管线升级）🔄 · Stage 3（160 题真实 GPU Pilot）⏳。`[verified: experiment_result/README.md]`

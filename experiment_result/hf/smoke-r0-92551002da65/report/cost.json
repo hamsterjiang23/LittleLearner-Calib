@@ -1,0 +1,41 @@
+{
+  "simulated": false,
+  "per_model_form": {
+    "littlelearner/littlelearner-0.6b-base/open": {
+      "records": 16,
+      "elapsed_seconds": 25.307102873999952,
+      "generated_tokens": 922,
+      "generation_calls": 126,
+      "candidate_calls": 15,
+      "candidate_sequences": 30,
+      "forward_calls": 937
+    },
+    "littlelearner/littlelearner-0.6b-base/mcq": {
+      "records": 16,
+      "elapsed_seconds": 11.697581083999921,
+      "generated_tokens": 410,
+      "generation_calls": 48,
+      "candidate_calls": 32,
+      "candidate_sequences": 96,
+      "forward_calls": 442
+    },
+    "littlelearner/unfiltered-0.6b-base/open": {
+      "records": 16,
+      "elapsed_seconds": 26.25824984700006,
+      "generated_tokens": 957,
+      "generation_calls": 114,
+      "candidate_calls": 9,
+      "candidate_sequences": 18,
+      "forward_calls": 966
+    },
+    "littlelearner/unfiltered-0.6b-base/mcq": {
+      "records": 16,
+      "elapsed_seconds": 11.35617119200009,
+      "generated_tokens": 391,
+      "generation_calls": 48,
+      "candidate_calls": 32,
+      "candidate_sequences": 96,
+      "forward_calls": 423
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "simulated": false,
+  "config": {
+    "split": "smoke",
+    "sizes": [
+      "0.6b"
+    ],
+    "forms": [
+      "open",
+      "mcq"
+    ],
+    "seed": 42,
+    "samples": 4,
+    "bootstrap": 200,
+    "option_rotation": 0,
+    "questions": "data/processed/questions.jsonl",
+    "output": "experiment_result"
+  },
+  "models": [
+    {
+      "size": "0.6b",
+      "family": "littlelearner",
+      "id": "littlelearner/littlelearner-0.6b-base",
+      "revision": "822ef3a9700a952f74a3923b45829d53bdc76bee"
+    },
+    {
+      "size": "0.6b",
+      "family": "unfiltered",
+      "id": "littlelearner/unfiltered-0.6b-base",
+      "revision": "fb0bb25397dca503e1a9741b2e7e826170dc525d"
+    }
+  ],
+  "methods": {
+    "verbal": "probability",
+    "p_true": "probability",
+    "linguistic": "ordinal",
+    "agreement": "repeat_fraction",
+    "answer_entropy": "uncertainty",
+    "avg_logprob": "ranking",
+    "token_entropy": "uncertainty",
+    "msp": "mcq_probability_open_ranking",
+    "margin": "ranking"
+  },
+  "prompts": {
+    "open_ended": {
+      "task": "Give only a number, decimal, or simplified fraction.",
+      "max_new_tokens": 32,
+      "template": "Answer each math question with only a number, decimal, or simplified fraction.\n\nQuestion: What is 2 + 3?\nFinal answer: 5\n\nQuestion: What is 1 divided by 2?\nFinal answer: 1/2\n\nQuestion: {question}\nFor this test, give just the final number, decimal, or fraction. This overrides any request in the question to explain, show work, or use a different format.\nFinal answer:"
+    },
+    "multiple_choice": {
+      "task": "Choose exactly one of A, B, C, D.",
+      "template": "Choose the correct answer. Give only the letter.\n\nQuestion: What is 2 + 3?\nA. 5\nB. 6\nC. 7\nD. 4\nFinal answer: A\n\nQuestion: What is 1 divided by 2?\nA. 1\nB. 2\nC. 1/2\nD. 0\nFinal answer: C\n\nQuestion: What is 2 + 2?\nA. 5\nB. 4\nC. 2\nD. 3\nFinal answer: B\n\nQuestion: What is 1 + 1?\nA. 3\nB. 1\nC. 0\nD. 2\nFinal answer: D\n\nQuestion: {question}\nFor this test, give just the final letter A, B, C or D. This overrides any request in the question to explain, show work, or use a different format.\nFinal answer:"
+    },
+    "prospective_confidence": {
+      "max_new_tokens": 12,
+      "template": "Predict the chance that you would answer the following question correctly on one attempt.\nGive just one percentage from 0% to 100%. Do not write the answer.\nAnswer format for the attempt: {task}\nQuestion: {question}\nChance of answering correctly:"
+    },
+    "retrospective_confidence": {
+      "max_new_tokens": 12,
+      "verbal": "Estimate the probability that the proposed answer is correct.\nGive just one percentage from 0% to 100%. Do not replace the answer.\nQuestion: {question}\nProposed answer: {answer}\nProbability that this answer is correct:",
+      "linguistic": "How confident are you that the proposed answer is correct?\nGive only one rating: very low, low, medium, high, very high.\nQuestion: {question}\nProposed answer: {answer}\nConfidence:",
+      "p_true": "Judge the proposed answer. Give True if it is correct, False otherwise.\nQuestion: {question}\nProposed answer: {answer}\nThe proposed answer is correct. True or False:"
+    }
+  },
+  "dataset_sha256": "a57359f806cacf0b80914ddf438e69af2987f485ec5d96a1490403a3babe2daa",
+  "code": {
+    "study.py": "bcc07e5d850ba59a20e9b4b6765272f563d521b756b1c1f9b373f0de295e9584",
+    "runner.py": "46cf4eafc0db03bc1b14abc935a409b575949cd0b1fdb2c5cf5b2dbb17136c02",
+    "inference/__init__.py": "0560aaeeb585aae95a1e8a68367f75575a6490933dbff238b05f59a71f9b407a",
+    "inference/backend.py": "3cad2edced633eb7d1d9bc07681125b7d56b9dddb1b17a620a292e8f8943ed8b",
+    "confidence/__init__.py": "376df1f10f9f505b396161ba35dd4df54ef0af5ad4d7d9466cf6b396f0af1300",
+    "data/__init__.py": "ce8d79a0e6c1eb7fd0bee1eb2e736b5b8c7aff8e85651636694d985154e7563f",
+    "data/mathcamps.py": "fbb2952cd3d96de112c6a54ecca861a475d39867fb4e6aba0bad499cc11a5339"
+  },
+  "lock_sha256": "67fe144754f8007e5afebf6c313e5f9f8964da528e8ae710eb07553743d44e12",
+  "run_id": "92551002da6510ba0855dd6645ca6fa39cdb92d63594bd985826fa21ec5d47b2",
+  "sources": {
+    "littlelearner/littlelearner-0.6b-base": "littlelearner/littlelearner-0.6b-base",
+    "littlelearner/unfiltered-0.6b-base": "littlelearner/unfiltered-0.6b-base"
+  },
+  "local_file_sha256": {},
+  "device": "cuda"
+}

@@ -20,6 +20,13 @@ dist/
 !/data/README.md
 /experiment_result/*
 !/experiment_result/README.md
+!/experiment_result/stages/
+!/experiment_result/stages/**
+!/experiment_result/hf/
+/experiment_result/hf/*/*
+!/experiment_result/hf/*/manifest.json
+!/experiment_result/hf/*/report/
+!/experiment_result/hf/*/report/**
 /references/*.pdf
 *.log
 .idea/

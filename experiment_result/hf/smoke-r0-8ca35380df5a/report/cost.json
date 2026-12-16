@@ -1,0 +1,41 @@
+{
+  "simulated": false,
+  "per_model_form": {
+    "littlelearner/littlelearner-5b-base/open": {
+      "records": 16,
+      "elapsed_seconds": 54.02810690500007,
+      "generated_tokens": 919,
+      "generation_calls": 112,
+      "candidate_calls": 8,
+      "candidate_sequences": 16,
+      "forward_calls": 927
+    },
+    "littlelearner/littlelearner-5b-base/mcq": {
+      "records": 16,
+      "elapsed_seconds": 19.58993267499966,
+      "generated_tokens": 294,
+      "generation_calls": 48,
+      "candidate_calls": 32,
+      "candidate_sequences": 96,
+      "forward_calls": 326
+    },
+    "littlelearner/unfiltered-5b-base/open": {
+      "records": 16,
+      "elapsed_seconds": 51.52414786100019,
+      "generated_tokens": 868,
+      "generation_calls": 118,
+      "candidate_calls": 11,
+      "candidate_sequences": 22,
+      "forward_calls": 879
+    },
+    "littlelearner/unfiltered-5b-base/mcq": {
+      "records": 16,
+      "elapsed_seconds": 23.4104134480001,
+      "generated_tokens": 353,
+      "generation_calls": 48,
+      "candidate_calls": 32,
+      "candidate_sequences": 96,
+      "forward_calls": 385
+    }
+  }
+}
