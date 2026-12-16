@@ -1,0 +1,9 @@
+{
+  "name": "ctrl-cot-verify-chatty-1.3b",
+  "protocol": "chatty",
+  "size": "1.3b",
+  "dtype": "fp32",
+  "per_stratum": 16,
+  "n_questions": 48,
+  "simulated": false
+}

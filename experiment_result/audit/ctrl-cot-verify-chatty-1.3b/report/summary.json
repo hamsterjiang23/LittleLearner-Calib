@@ -1,0 +1,44 @@
+{
+  "simulated": false,
+  "summary": [
+    {
+      "size": "1.3b",
+      "protocol": "chatty",
+      "family": "littlelearner",
+      "scope": "k5",
+      "n": 16,
+      "onepass_win_rate": 0.5,
+      "cot_post_lo_win_rate": 0.5625,
+      "cot_verdict_parse_rate": 0.125,
+      "cot_tpr_gold": 1.0,
+      "cot_tnr_neg": 0.0,
+      "cot_balanced_acc": 0.5
+    },
+    {
+      "size": "1.3b",
+      "protocol": "chatty",
+      "family": "littlelearner",
+      "scope": "near_6_7",
+      "n": 16,
+      "onepass_win_rate": 0.625,
+      "cot_post_lo_win_rate": 0.4375,
+      "cot_verdict_parse_rate": 0.0,
+      "cot_tpr_gold": null,
+      "cot_tnr_neg": null,
+      "cot_balanced_acc": null
+    },
+    {
+      "size": "1.3b",
+      "protocol": "chatty",
+      "family": "littlelearner",
+      "scope": "eq_8",
+      "n": 16,
+      "onepass_win_rate": 0.5625,
+      "cot_post_lo_win_rate": 0.625,
+      "cot_verdict_parse_rate": 0.125,
+      "cot_tpr_gold": 0.6666666666666666,
+      "cot_tnr_neg": 0.0,
+      "cot_balanced_acc": 0.3333333333333333
+    }
+  ]
+}
