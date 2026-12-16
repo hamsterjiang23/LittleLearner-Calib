@@ -4,13 +4,14 @@
 
 **ACL Main 工作题目**　*Does Confidence Track Knowledge? Evaluating Language Models under Controlled Pretraining Exposure*。以冻结的 LittleLearner 和 Unfiltered 为对照，检验自报置信度能否追踪各自的解题能力，并区分题目难度、输出一致性和看过答案后的验答能力。详见[投稿定位与证据要求](experiment_plan/related_work_and_novelty.md)。`[opinion]`
 
-**当前研究状态（2026-12-16）**：已进入真实 GPU 科研审计阶段（目标 ACL Main，冻结模型参数为主，详见 [实验进展总索引](experiment_result/README.md)）。
+**当前研究状态（2026-12-16）**：已完成 ACL Main 全流程科研实验、机制分析、外部复验与论文交付包（共 **24 项真实 GPU 运行**，详见 [实验进展总索引](experiment_result/README.md) 与 **[ACL Main 论文研究交付包](experiment_result/stages/acl_main_paper_package.md)**）。
 - ✅ **Stage 0**：3,322 题冻结 MathCAMPS 双形式题单与离线模拟验收完成。`[verified: data/processed/manifest.json、experiment_result/README.md]`
 - ✅ **Stage 1**：完成 0.6B/5B Base 与 0.6B/1.3B GRPO-Math-Expert 的真实 GPU `smoke` 测量审计（[Stage 1 报告](experiment_result/stages/stage1_smoke_audit.md)）。`[verified: experiment_result/stages/stage1_smoke_audit.md]`
 - ✅ **Stage 2**：保留原 Base 协议不变，新增独立 `audit/` 完整审计管线（配对 GRPO/Chatty/Base-CoT/External 批采样、答案段与全序列概率、原始 `P(True)` log-odds、标签互换控制、prefill 网格概率、Split-Sample IV、Exp 2 同层配对胜负 AUROC 与置换检验、Exp 3 四候选匿名交叉验答与 2×2 分解、Exp 4 稳定错误四象限、去混杂线性探针、跨检查点探针迁移及 Fig 1–4 论文级聚合图），全部 41 项测试与静态检查通过。`[verified: src/littlelearner_calib/audit/、tests/test_audit.py、tests/test_probes.py、tests/test_science_qa.py]`
 - ✅ **Stage 3**：已完成全三规模配对 GRPO Pilot（[3A](experiment_result/stages/stage3a_pilot_0.6b.md) · [3D](experiment_result/stages/stage3d_pilot_1.3b.md) · [3C](experiment_result/stages/stage3c_pilot_5b.md)）、ScienceQA 5B Base（[3B](experiment_result/stages/stage3b_scienceqa_5b_base.md)）、全三规模 `Chatty` SFT 因果对照与跨检查点探针迁移（[3E](experiment_result/stages/stage3e_chatty_5b_exp5.md)）、及全三规模 GRPO/Chatty CoT-Verify、ScienceQA-GRPO 与选项旋转 `rot1` 对照（[3F](experiment_result/stages/stage3f_5b_controls.md)）。`[verified: experiment_result/stages/stage3f_5b_controls.md]`
 - ✅ **Stage 4（全三规模 `0.6B` / `1.3B` / `5B` 确认性主实验完成）**：基于预注册分层题单（`Main-512`，全 35 知识点、全量 52 道八年级方程、$K=16$ 共 49,152 次采样），全部三规模已完成并在未触碰主集上系统确认预注册假设 H1–H4（[Stage 4 三规模总报告](experiment_result/stages/stage4_main512_report.md) · [Fig 1–4 总览](experiment_result/stages/synthesis_index.md)）。`[verified: experiment_result/stages/stage4_main512_report.md]`
-- 🔄 **Stage 5（收尾中）**：已完成外部开源模型 `Qwen2.5-1.5B`（Base vs. Instruct，MathCAMPS + ScienceQA）、`0.6B Base-CoT` 及 `0.6B/1.3B ScienceQA Base`；`hj` GPU 0 正收尾最后一项 `0.6B/1.3B ScienceQA GRPO & Chatty`。`[verified: experiment_result/stages/synthesis_index.md]`
+- ✅ **Stage 5（外部复验与全尺度消融完成）**：已完成外部开源模型 `Qwen2.5-1.5B`（Base vs. Instruct，MathCAMPS + ScienceQA + 跨检查点探针迁移）、全三规模 `ScienceQA`（Base / Chatty / GRPO + 选项旋转）、`0.6B Base-CoT` 地板对照及全三规模 `CoT-Verify` 矩阵（[Stage 5 总报告](experiment_result/stages/stage5_external_and_ablations.md)）。`[verified: experiment_result/stages/stage5_external_and_ablations.md]`
+- ✅ **Stage 6（ACL Main 论文交付包完成）**：已形成完整论文叙事、五大核心贡献、形式化 Method、图表编排、Related Work 差异矩阵、诚实负结果与 Limitations 及可复现性清单（[ACL Main 论文交付包](experiment_result/stages/acl_main_paper_package.md)）。`[verified: experiment_result/stages/acl_main_paper_package.md]`
 
 ## 研究入口
 

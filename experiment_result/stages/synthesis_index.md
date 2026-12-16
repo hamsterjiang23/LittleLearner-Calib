@@ -24,5 +24,7 @@
 |`scienceqa-base-0.6b-1.3b-11a68e5bf833`|scienceqa/base|test|0.6b,1.3b|fp32|2240|[report.md](../audit/scienceqa-base-0.6b-1.3b-11a68e5bf833/report/report.md)|
 |`scienceqa-base-5b-3527c1ea6665`|scienceqa/base|test|5b|bf16|1120|[report.md](../audit/scienceqa-base-5b-3527c1ea6665/report/report.md)|
 |`scienceqa-base-5b-rot1-7f67356b4374`|scienceqa/base|test|5b|bf16|1120|[report.md](../audit/scienceqa-base-5b-rot1-7f67356b4374/report/report.md)|
+|`scienceqa-chatty-0.6b-1.3b-88091a1bbc46`|scienceqa/chatty|test|0.6b,1.3b|fp32|1120|[report.md](../audit/scienceqa-chatty-0.6b-1.3b-88091a1bbc46/report/report.md)|
 |`scienceqa-external-qwen25-60fdbd1994e1`|scienceqa/external|test|qwen25_1.5b|bf16|1120|[report.md](../audit/scienceqa-external-qwen25-60fdbd1994e1/report/report.md)|
+|`scienceqa-grpo-0.6b-1.3b-90264a0225e1`|scienceqa/grpo|test|0.6b,1.3b|fp32|2240|[report.md](../audit/scienceqa-grpo-0.6b-1.3b-90264a0225e1/report/report.md)|
 |`scienceqa-grpo-5b-6fbaff9e4e99`|scienceqa/grpo|test|5b|bf16|1120|[report.md](../audit/scienceqa-grpo-5b-6fbaff9e4e99/report/report.md)|

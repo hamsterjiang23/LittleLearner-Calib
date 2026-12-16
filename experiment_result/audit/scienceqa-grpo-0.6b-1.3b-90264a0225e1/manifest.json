@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "task": "scienceqa",
+  "name": "scienceqa-grpo-0.6b-1.3b",
+  "protocol": "grpo",
+  "sizes": [
+    "0.6b",
+    "1.3b"
+  ],
+  "families": [
+    "littlelearner",
+    "unfiltered"
+  ],
+  "models": [
+    {
+      "size": "0.6b",
+      "family": "littlelearner",
+      "mode": "chat",
+      "id": "littlelearner/littlelearner-0.6b-grpo-math-expert",
+      "revision": "301a228c83efdf45759e88e697589b9e18ae8222"
+    },
+    {
+      "size": "0.6b",
+      "family": "unfiltered",
+      "mode": "chat",
+      "id": "littlelearner/unfiltered-0.6b-grpo-math-expert",
+      "revision": "819453e53d7d8d304c0e986a5a9f2ad6a57243ca"
+    },
+    {
+      "size": "1.3b",
+      "family": "littlelearner",
+      "mode": "chat",
+      "id": "littlelearner/littlelearner-1.3b-grpo-math-expert",
+      "revision": "59e7135b8c9b45d7831f3880044a1559e664cdc4"
+    },
+    {
+      "size": "1.3b",
+      "family": "unfiltered",
+      "mode": "chat",
+      "id": "littlelearner/unfiltered-1.3b-grpo-math-expert",
+      "revision": "1737bbc3dc7b3af808a7dc49a73956134cf3b869"
+    }
+  ],
+  "dtype": "fp32",
+  "max_questions": null,
+  "dataset_sha256": "385ce1e9124af61e6bdc7338fccfb704c2fbe1a9406022661f8d43df5d83bcb9",
+  "simulated": false,
+  "run_id": "90264a0225e138971ad75e23bd0807cbf51c6bb923ac93e54fb8d41b103ad468"
+}

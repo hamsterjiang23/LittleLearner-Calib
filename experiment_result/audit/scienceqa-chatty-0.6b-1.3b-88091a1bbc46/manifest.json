@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "scienceqa",
+  "name": "scienceqa-chatty-0.6b-1.3b",
+  "protocol": "chatty",
+  "sizes": [
+    "0.6b",
+    "1.3b"
+  ],
+  "families": [
+    "littlelearner"
+  ],
+  "models": [
+    {
+      "size": "0.6b",
+      "family": "littlelearner",
+      "mode": "chat",
+      "id": "littlelearner/littlelearner-0.6b-chatty",
+      "revision": "f88235039b06f778b6499ac2ef8b480b5e4db640"
+    },
+    {
+      "size": "1.3b",
+      "family": "littlelearner",
+      "mode": "chat",
+      "id": "littlelearner/littlelearner-1.3b-chatty",
+      "revision": "b49234e7812a3c69cae993ce02e944e8dcfca5b1"
+    }
+  ],
+  "dtype": "fp32",
+  "max_questions": null,
+  "dataset_sha256": "385ce1e9124af61e6bdc7338fccfb704c2fbe1a9406022661f8d43df5d83bcb9",
+  "simulated": false,
+  "run_id": "88091a1bbc46f0f3c9b7e7d17e2405d81999d8e4ab0bb62030775b7225a3f69a"
+}

@@ -11,6 +11,6 @@
 
 ## 当前项目状态（2026-12-16）
 
-- **已授权长期研究 Goal**：运行中（目标 ACL Main，冻结 LLM 主实验为主，必要时允许冻结骨干轻量线性探针）。`[opinion]`
-- **远程算力**：主算力 Google Colab `ll-calib`（Tesla T4 16GB，免密 `ssh colab` / `ssh colab-ll`；**禁止主动释放该 GPU 会话**），辅助算力 `dilab`（`ssh hj`，A100 40GB，所有文件/环境/缓存严格置于 `/data/hj`；禁止终止未知 `gpu_runtime` 进程）。T4 上 Qwen3/LittleLearner 权重禁止使用 `float16`（已实测溢出），0.6B/1.3B 使用 FP32，5B 在 A100 上使用原生 BF16。`[verified: experiment_result/stages/stage1_smoke_audit.md、experiment_result/stages/stage3b_scienceqa_5b_base.md]`
-- **阶段进度**：Stage 0 ✅ · Stage 1 ✅ · Stage 2（41 项测试）✅ · Stage 3（0.6B/1.3B/5B GRPO + Chatty + 全三规模 CoT-Verify ✅ · ScienceQA 5B Base/GRPO/Rot1 ✅）· **Stage 4（冻结 `Main-512` $K=16$ 全三规模 `0.6B` / `1.3B` / `5B` 全部完成 ✅，完整确认预注册假设 H1–H4）** · Stage 5（外部 `Qwen2.5-1.5B` Math+ScienceQA ✅ · `0.6B Base-CoT` ✅ · `0.6B/1.3B ScienceQA Base` ✅；`hj` GPU 0 正收尾最后一项小规模 `ScienceQA GRPO/Chatty`）。`[verified: experiment_result/README.md]`
+- **已授权长期研究 Goal**：已完成全部六阶段科研实验与 ACL Main 论文研究交付包（目标 ACL Main，冻结 LLM 主实验为主，配以冻结骨干去混杂线性探针机制分析）。`[verified: experiment_result/stages/acl_main_paper_package.md]`
+- **远程算力**：主算力 Google Colab `ll-calib`（Tesla T4 16GB，免密 `ssh colab` / `ssh colab-ll`；**未主动释放该 GPU 会话**），辅助算力 `dilab`（`ssh hj`，A100 40GB，所有文件/环境/缓存严格置于 `/data/hj`；未终止任何未知 `gpu_runtime` 进程）。T4 上 Qwen3/LittleLearner 权重禁止使用 `float16`（已实测溢出），0.6B/1.3B 使用 FP32，5B 与 Qwen2.5-1.5B 在 A100 上使用原生 BF16。`[verified: experiment_result/stages/stage1_smoke_audit.md、experiment_result/stages/stage5_external_and_ablations.md]`
+- **阶段进度（全部完成 ✅，共 24 项真实 GPU 运行）**：Stage 0 ✅ · Stage 1 ✅ · Stage 2（41 项测试）✅ · Stage 3（全三规模 GRPO/Chatty Pilot & CoT-Verify、ScienceQA 5B Base/GRPO/Rot1）✅ · Stage 4（冻结 `Main-512` $K=16$ 全三规模 `0.6B`/`1.3B`/`5B`，系统确认 H1–H4）✅ · Stage 5（外部 `Qwen2.5-1.5B` Math+ScienceQA、全三规模 ScienceQA Base/Chatty/GRPO、`0.6B Base-CoT`、全三规模探针迁移）✅ · Stage 6（ACL Main 论文交付包与四套视觉核验主图）✅。`[verified: experiment_result/README.md、experiment_result/stages/acl_main_paper_package.md]`
