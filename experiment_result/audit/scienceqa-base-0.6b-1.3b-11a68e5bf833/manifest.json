@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "task": "scienceqa",
+  "name": "scienceqa-base-0.6b-1.3b",
+  "protocol": "base",
+  "sizes": [
+    "0.6b",
+    "1.3b"
+  ],
+  "families": [
+    "littlelearner",
+    "unfiltered"
+  ],
+  "models": [
+    {
+      "size": "0.6b",
+      "family": "littlelearner",
+      "mode": "completion",
+      "id": "littlelearner/littlelearner-0.6b-base",
+      "revision": "822ef3a9700a952f74a3923b45829d53bdc76bee"
+    },
+    {
+      "size": "0.6b",
+      "family": "unfiltered",
+      "mode": "completion",
+      "id": "littlelearner/unfiltered-0.6b-base",
+      "revision": "fb0bb25397dca503e1a9741b2e7e826170dc525d"
+    },
+    {
+      "size": "1.3b",
+      "family": "littlelearner",
+      "mode": "completion",
+      "id": "littlelearner/littlelearner-1.3b-base",
+      "revision": "8a1eb3cf9bf0854d54df264b3d70272e16a41e59"
+    },
+    {
+      "size": "1.3b",
+      "family": "unfiltered",
+      "mode": "completion",
+      "id": "littlelearner/unfiltered-1.3b-base",
+      "revision": "f8c9336d572666a486c386ef0a90842995478935"
+    }
+  ],
+  "dtype": "fp32",
+  "max_questions": null,
+  "dataset_sha256": "385ce1e9124af61e6bdc7338fccfb704c2fbe1a9406022661f8d43df5d83bcb9",
+  "simulated": false,
+  "run_id": "11a68e5bf833b2559800009fe09c6a04b2fb65f0024c473e7b18d56f85114eef"
+}
