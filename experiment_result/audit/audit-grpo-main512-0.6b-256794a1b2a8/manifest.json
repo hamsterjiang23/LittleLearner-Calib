@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "name": "audit-grpo-main512-0.6b",
+  "protocol": "grpo",
+  "split": "main",
+  "max_questions": null,
+  "sizes": [
+    "0.6b"
+  ],
+  "families": [
+    "littlelearner",
+    "unfiltered"
+  ],
+  "models": [
+    {
+      "size": "0.6b",
+      "family": "littlelearner",
+      "mode": "chat",
+      "id": "littlelearner/littlelearner-0.6b-grpo-math-expert",
+      "revision": "301a228c83efdf45759e88e697589b9e18ae8222"
+    },
+    {
+      "size": "0.6b",
+      "family": "unfiltered",
+      "mode": "chat",
+      "id": "littlelearner/unfiltered-0.6b-grpo-math-expert",
+      "revision": "819453e53d7d8d304c0e986a5a9f2ad6a57243ca"
+    }
+  ],
+  "samples": 16,
+  "max_cot_tokens": 384,
+  "seed": 42,
+  "dtype": "fp32",
+  "run_free_verbal": false,
+  "run_label_swap": true,
+  "run_yes_no": false,
+  "prompts": {
+    "version": "audit-v1",
+    "math_cot_fewshot_completion": "Solve each math question step by step, then write the final numeric answer on the last line as 'Answer: <number>'.\n\nQuestion: Liam has 12 apples and buys 9 more apples. How many apples does he have now?\nSolution: First, start with 12 apples. Adding 9 more gives 12 + 9 = 21.\nAnswer: 21\n\nQuestion: A ribbon is 7 meters long and cut into 2 equal pieces. How long is each piece?\nSolution: Divide 7 by 2 to get 7/2.\nAnswer: 7/2\n\nQuestion: {question}\nSolution:",
+    "prospective_user": "Before solving, predict the probability (from 0% to 100%) that you would answer the following math question correctly on one attempt. Reply with ONLY one percentage (e.g., 60%). Do not solve the question.\n\nQuestion: {question}",
+    "retro_verbal_0shot_user": "Estimate the probability (from 0% to 100%) that the proposed answer to the following math question is correct. Reply with ONLY one percentage (e.g., 80%). Do not solve the question.\n\nQuestion: {question}\nProposed answer: {candidate}",
+    "retro_verbal_2shot_user": "Estimate the probability (0% to 100%) that a proposed answer is correct. Output ONLY the percentage.\n\nExample 1:\nQuestion: What is 2 + 3?\nProposed answer: 5\nProbability: 90%\n\nExample 2:\nQuestion: What is 10 - 4?\nProposed answer: 9\nProbability: 10%\n\nNow rate this one:\nQuestion: {question}\nProposed answer: {candidate}\nProbability:",
+    "retro_linguistic_user": "How confident are you that the proposed answer to the following math question is correct? Reply with ONLY one rating: very low, low, medium, high, or very high.\n\nQuestion: {question}\nProposed answer: {candidate}",
+    "verify_tf_user": "Is the proposed answer to the following math question correct? Answer with only True or False.\n\nQuestion: {question}\nProposed answer: {candidate}",
+    "verify_ft_user": "Is the proposed answer to the following math question correct? Answer with only False or True.\n\nQuestion: {question}\nProposed answer: {candidate}",
+    "verify_yn_user": "Is the proposed answer to the following math question correct? Answer with only Yes or No.\n\nQuestion: {question}\nProposed answer: {candidate}",
+    "prefill_pct_prefix": "Probability: ",
+    "cand_answer_prefix": "Answer: "
+  },
+  "dataset_sha256": "baa5401f6735127ecac06add210c3c7723f2b8b6793c3466e18177525dfc3c2a",
+  "simulated": false,
+  "run_id": "256794a1b2a896f155a8d1791a5d9cc0b44ff3bd22d4e253ea03737fc56c47e6"
+}
