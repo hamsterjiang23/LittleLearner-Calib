@@ -128,7 +128,7 @@ def plot_scaling_summary(runs: list[dict[str, Any]], out_path: Path) -> bool:
                     rater_family=fam,
                     scope=sc,
                     comparison="gold_vs_own_wrong",
-                    condition="wrong_gen",
+                    condition="wrong_parsed",
                     score_kind="p_true_logodds",
                 )
                 if r_own and r_own.get("win_rate") is not None:

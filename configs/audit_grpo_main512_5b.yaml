@@ -1,0 +1,19 @@
+name: audit-grpo-main512-5b
+protocol: grpo
+split: main
+sizes: [5b]
+families: [littlelearner, unfiltered]
+samples: 16
+max_cot_tokens: 384
+seed: 42
+bootstrap: 2000
+batch_size_greedy: 8
+batch_size_sample: 8
+batch_size_short: 16
+dtype: bf16
+run_free_verbal: false
+run_label_swap: true
+run_yes_no: false
+save_hidden_states: true
+questions: data/processed/questions_main512.jsonl
+output: experiment_result
