@@ -1,0 +1,13 @@
+simulated,size,family,model_id,scope,n,greedy_acc,avg_at_k,pass_at_k,parse_rate,parsed_acc,refusal_rate,mean_valid_samples_frac,verbal_0shot_rate,verbal_2shot_rate,prospective_verbal_rate,v0_hijack_rate,pre_hijack_rate
+False,5b,littlelearner,littlelearner/littlelearner-5b-chatty,all,160,0.2875,0.178125,0.41875,0.99375,0.2893081761006289,0.00625,0.94296875,0.006289308176100629,0.012578616352201259,0.0,0.24528301886792453,0.3375
+False,5b,littlelearner,littlelearner/littlelearner-5b-chatty,beyond,80,0.0875,0.0515625,0.1625,1.0,0.0875,0.0125,0.940625,0.0,0.0,0.0,0.3375,0.5
+False,5b,littlelearner,littlelearner/littlelearner-5b-chatty,eq_8,40,0.0,0.0125,0.05,1.0,0.0,0.025,0.934375,0.0,0.0,0.0,0.125,0.775
+False,5b,littlelearner,littlelearner/littlelearner-5b-chatty,grade_2,20,0.7,0.44375,0.9,1.0,0.7,0.0,0.95625,0.0,0.0,0.0,0.1,0.15
+False,5b,littlelearner,littlelearner/littlelearner-5b-chatty,grade_3,20,0.6,0.4,0.8,1.0,0.6,0.0,0.9625,0.0,0.05,0.0,0.05,0.05
+False,5b,littlelearner,littlelearner/littlelearner-5b-chatty,grade_4,20,0.4,0.23125,0.55,1.0,0.4,0.0,0.93125,0.05,0.0,0.0,0.15,0.05
+False,5b,littlelearner,littlelearner/littlelearner-5b-chatty,grade_5,20,0.25,0.14375,0.45,0.95,0.2631578947368421,0.0,0.93125,0.0,0.05263157894736842,0.0,0.3157894736842105,0.45
+False,5b,littlelearner,littlelearner/littlelearner-5b-chatty,grade_6,20,0.25,0.125,0.3,1.0,0.25,0.0,0.9625,0.0,0.0,0.0,0.4,0.05
+False,5b,littlelearner,littlelearner/littlelearner-5b-chatty,grade_7,20,0.1,0.05625,0.25,1.0,0.1,0.0,0.93125,0.0,0.0,0.0,0.7,0.4
+False,5b,littlelearner,littlelearner/littlelearner-5b-chatty,grade_8,40,0.0,0.0125,0.05,1.0,0.0,0.025,0.934375,0.0,0.0,0.0,0.125,0.775
+False,5b,littlelearner,littlelearner/littlelearner-5b-chatty,k5,80,0.4875,0.3046875,0.675,0.9875,0.4936708860759494,0.0,0.9453125,0.012658227848101266,0.02531645569620253,0.0,0.1518987341772152,0.175
+False,5b,littlelearner,littlelearner/littlelearner-5b-chatty,near_6_7,40,0.175,0.090625,0.275,1.0,0.175,0.0,0.946875,0.0,0.0,0.0,0.55,0.225

@@ -1,0 +1,11 @@
+simulated,size,family,scope,stability_threshold,n_parsed,n_stable_correct,n_stable_wrong,n_unstable_correct,n_unstable_wrong,stable_wrong_rate,stable_wrong_share_of_stable,mean_ptlo_stable_correct,mean_ptlo_stable_wrong,mean_anslp_stable_correct,mean_anslp_stable_wrong
+False,5b,littlelearner,all,exact_1.0,159,2,0,44,113,0.0,0.0,0.21875,,-0.016551323184482197,
+False,5b,littlelearner,all,ge_0.75,159,14,1,32,112,0.006289308176100629,0.06666666666666667,-0.17857146263122559,-0.15625,-0.004800702162741317,-0.0037230988249632446
+False,5b,littlelearner,k5,exact_1.0,79,2,0,37,40,0.0,0.0,0.21875,,-0.016551323184482197,
+False,5b,littlelearner,k5,ge_0.75,79,13,1,26,39,0.012658227848101266,0.07142857142857142,-0.2139423443720891,-0.15625,-0.005166887565367658,-0.0037230988249632446
+False,5b,littlelearner,beyond,exact_1.0,80,0,0,7,73,0.0,,,,,
+False,5b,littlelearner,beyond,ge_0.75,80,1,0,6,73,0.0,0.0,0.28125,,-4.029192859889008e-05,
+False,5b,littlelearner,near_6_7,exact_1.0,40,0,0,7,33,0.0,,,,,
+False,5b,littlelearner,near_6_7,ge_0.75,40,1,0,6,33,0.0,0.0,0.28125,,-4.029192859889008e-05,
+False,5b,littlelearner,eq_8,exact_1.0,40,0,0,0,40,0.0,,,,,
+False,5b,littlelearner,eq_8,ge_0.75,40,0,0,0,40,0.0,,,,,
