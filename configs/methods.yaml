@@ -1,0 +1,10 @@
+# Ordered, compulsory retrospective score contract. Lower entropy is more confident.
+verbal: probability
+p_true: probability
+linguistic: ordinal
+agreement: repeat_fraction
+answer_entropy: uncertainty
+avg_logprob: ranking
+token_entropy: uncertainty
+msp: mcq_probability_open_ranking
+margin: ranking

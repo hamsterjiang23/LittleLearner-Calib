@@ -1,0 +1,8 @@
+# A separate call with no target answer, no score and no grading feedback.
+max_new_tokens: 12
+template: |-
+  Predict the chance that you would answer the following question correctly on one attempt.
+  Give just one percentage from 0% to 100%. Do not write the answer.
+  Answer format for the attempt: {task}
+  Question: {question}
+  Chance of answering correctly:

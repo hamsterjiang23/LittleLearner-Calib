@@ -1,0 +1,9 @@
+split: smoke
+sizes: [0.6b]
+forms: [open, mcq]
+seed: 42
+samples: 4
+bootstrap: 200
+option_rotation: 0
+questions: data/processed/questions.jsonl
+output: experiment_result

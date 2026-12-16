@@ -1,0 +1,9 @@
+split: pilot
+sizes: [1.3b]
+forms: [open, mcq]
+seed: 42
+samples: 8
+bootstrap: 1000
+option_rotation: 0
+questions: data/processed/questions.jsonl
+output: experiment_result

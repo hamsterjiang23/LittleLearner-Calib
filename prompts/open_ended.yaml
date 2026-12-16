@@ -1,0 +1,15 @@
+# No chat template or system prompt. End at the colon, with no trailing space.
+task: "Give only a number, decimal, or simplified fraction."
+max_new_tokens: 32
+template: |-
+  Answer each math question with only a number, decimal, or simplified fraction.
+
+  Question: What is 2 + 3?
+  Final answer: 5
+
+  Question: What is 1 divided by 2?
+  Final answer: 1/2
+
+  Question: {question}
+  For this test, give just the final number, decimal, or fraction. This overrides any request in the question to explain, show work, or use a different format.
+  Final answer:

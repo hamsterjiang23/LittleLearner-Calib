@@ -1,0 +1,35 @@
+task: "Choose exactly one of A, B, C, D."
+template: |-
+  Choose the correct answer. Give only the letter.
+
+  Question: What is 2 + 3?
+  A. 5
+  B. 6
+  C. 7
+  D. 4
+  Final answer: A
+
+  Question: What is 1 divided by 2?
+  A. 1
+  B. 2
+  C. 1/2
+  D. 0
+  Final answer: C
+
+  Question: What is 2 + 2?
+  A. 5
+  B. 4
+  C. 2
+  D. 3
+  Final answer: B
+
+  Question: What is 1 + 1?
+  A. 3
+  B. 1
+  C. 0
+  D. 2
+  Final answer: D
+
+  Question: {question}
+  For this test, give just the final letter A, B, C or D. This overrides any request in the question to explain, show work, or use a different format.
+  Final answer:

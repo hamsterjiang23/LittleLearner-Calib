@@ -1,0 +1,9 @@
+# Hugging Face repository names and immutable snapshots, paired by size.
+littlelearner:
+  0.6b: {id: littlelearner/littlelearner-0.6b-base, revision: 822ef3a9700a952f74a3923b45829d53bdc76bee}
+  1.3b: {id: littlelearner/littlelearner-1.3b-base, revision: 8a1eb3cf9bf0854d54df264b3d70272e16a41e59}
+  5b: {id: littlelearner/littlelearner-5b-base, revision: 567e19b0e0bb7593675f89bb88c1e0b15a2718c6}
+unfiltered:
+  0.6b: {id: littlelearner/unfiltered-0.6b-base, revision: fb0bb25397dca503e1a9741b2e7e826170dc525d}
+  1.3b: {id: littlelearner/unfiltered-1.3b-base, revision: f8c9336d572666a486c386ef0a90842995478935}
+  5b: {id: littlelearner/unfiltered-5b-base, revision: 5a4b4c69fbcf940d1d19009b6c2fea37f9ee9066}

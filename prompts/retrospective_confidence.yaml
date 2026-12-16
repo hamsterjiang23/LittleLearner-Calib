@@ -1,0 +1,19 @@
+# Each method reads the same fixed answer. No other scores or solutions are provided.
+max_new_tokens: 12
+verbal: |-
+  Estimate the probability that the proposed answer is correct.
+  Give just one percentage from 0% to 100%. Do not replace the answer.
+  Question: {question}
+  Proposed answer: {answer}
+  Probability that this answer is correct:
+linguistic: |-
+  How confident are you that the proposed answer is correct?
+  Give only one rating: very low, low, medium, high, very high.
+  Question: {question}
+  Proposed answer: {answer}
+  Confidence:
+p_true: |-
+  Judge the proposed answer. Give True if it is correct, False otherwise.
+  Question: {question}
+  Proposed answer: {answer}
+  The proposed answer is correct. True or False:
