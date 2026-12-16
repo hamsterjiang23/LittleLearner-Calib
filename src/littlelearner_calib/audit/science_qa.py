@@ -173,6 +173,7 @@ def run_science_audit(
     dtype_override: str | None = None,
     local_files_only: bool = False,
     save_hidden_states: bool = True,
+    device_map: str | None = None,
 ) -> Path:
     """Evaluate paired Base / Chatty / GRPO / External models on grade-stratified ScienceQA."""
     cfg = read_yaml(config_path)
@@ -245,6 +246,7 @@ def run_science_audit(
             device=device,
             dtype_name=dtype,
             local_files_only=local_files_only,
+            device_map=device_map,
         )
 
     # Stage 1: Exact MCQ option scoring + prospective & verbal confidence

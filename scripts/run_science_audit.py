@@ -16,6 +16,7 @@ def main() -> None:
     parser.add_argument("--simulate", action="store_true")
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--dtype", choices=["fp32", "bf16"], default=None)
+    parser.add_argument("--device-map", default=None)
     parser.add_argument("--local-files-only", action="store_true")
     parser.add_argument("--no-hidden-states", action="store_true")
     args = parser.parse_args()
@@ -33,6 +34,7 @@ def main() -> None:
         dtype_override=args.dtype,
         local_files_only=args.local_files_only,
         save_hidden_states=not args.no_hidden_states,
+        device_map=args.device_map,
     )
     print(f"ScienceQA audit complete -> {out / 'report/report.md'}", flush=True)
 
