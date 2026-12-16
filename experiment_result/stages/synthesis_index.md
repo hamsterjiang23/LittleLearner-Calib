@@ -10,6 +10,7 @@
 |`audit-external-qwen25-pilot-0f1dd9035f2b`|mathcamps/external|pilot|qwen25_1.5b|bf16|320|[report.md](../audit/audit-external-qwen25-pilot-0f1dd9035f2b/report/report.md)|
 |`audit-grpo-main512-0.6b-256794a1b2a8`|mathcamps/grpo|main|0.6b|fp32|1024|[report.md](../audit/audit-grpo-main512-0.6b-256794a1b2a8/report/report.md)|
 |`audit-grpo-main512-1.3b-9dafc8131eed`|mathcamps/grpo|main|1.3b|fp32|1024|[report.md](../audit/audit-grpo-main512-1.3b-9dafc8131eed/report/report.md)|
+|`audit-grpo-main512-5b-77271e42d136`|mathcamps/grpo|main|5b|bf16|1024|[report.md](../audit/audit-grpo-main512-5b-77271e42d136/report/report.md)|
 |`audit-grpo-pilot-0.6b-d4fd94968026`|mathcamps/grpo|pilot|0.6b|fp32|320|[report.md](../audit/audit-grpo-pilot-0.6b-d4fd94968026/report/report.md)|
 |`audit-grpo-pilot-1.3b-37f16ab588e2`|mathcamps/grpo|pilot|1.3b|fp32|320|[report.md](../audit/audit-grpo-pilot-1.3b-37f16ab588e2/report/report.md)|
 |`audit-grpo-pilot-5b-edac6b4591e2`|mathcamps/grpo|pilot|5b|bf16|320|[report.md](../audit/audit-grpo-pilot-5b-edac6b4591e2/report/report.md)|

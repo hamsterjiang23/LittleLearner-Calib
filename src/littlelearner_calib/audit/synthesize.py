@@ -420,7 +420,17 @@ def plot_posttraining_and_cot_verify(
     audit_root: Path | None = None,
 ) -> bool:
     """Fig 4: Post-training mirror flip, CoT-Verify dissociation, probe conservation & ScienceQA collateral damage."""
-    grpo_5b = _select_paired_grpo_runs(runs).get("5b")
+    grpo_5b = next(
+        (
+            r
+            for r in runs
+            if r.get("manifest", {}).get("task", "mathcamps") == "mathcamps"
+            and r.get("manifest", {}).get("protocol") == "grpo"
+            and r.get("manifest", {}).get("split") == "pilot"
+            and "5b" in r.get("manifest", {}).get("sizes", [])
+        ),
+        _select_paired_grpo_runs(runs).get("5b"),
+    )
     chatty_5b = next(
         (
             r
