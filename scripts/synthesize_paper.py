@@ -5,6 +5,8 @@ from __future__ import annotations
 from littlelearner_calib.audit.synthesize import (
     build_synthesis_markdown,
     load_run_summaries,
+    plot_individuated_and_probes,
+    plot_inverse_boundary_calibration,
     plot_scaling_summary,
 )
 from littlelearner_calib.study import ROOT
@@ -15,8 +17,13 @@ def main() -> None:
     runs = load_run_summaries(audit_root)
     out_dir = ROOT / "experiment_result/stages"
     md = build_synthesis_markdown(runs, out_dir / "synthesis_index.md")
-    plotted = plot_scaling_summary(runs, out_dir / "fig_scaling_gen_vs_verify.png")
-    print(f"Synthesized {len(runs)} real runs -> {md} (scaling_plot={plotted})", flush=True)
+    p1 = plot_inverse_boundary_calibration(runs, out_dir / "fig1_inverse_boundary_calibration.png")
+    p2 = plot_individuated_and_probes(runs, out_dir / "fig2_individuated_and_probes.png")
+    p3 = plot_scaling_summary(runs, out_dir / "fig_scaling_gen_vs_verify.png")
+    print(
+        f"Synthesized {len(runs)} real runs -> {md} (fig1={p1}, fig2={p2}, fig3={p3})",
+        flush=True,
+    )
 
 
 if __name__ == "__main__":

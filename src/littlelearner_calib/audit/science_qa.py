@@ -27,6 +27,7 @@ from littlelearner_calib.audit.metrics_ext import (
     stratified_bootstrap_ci,
 )
 from littlelearner_calib.audit.parsing import is_instruction_hijack, parse_verbal_percentage
+from littlelearner_calib.audit.probes import run_science_probe_suite
 from littlelearner_calib.audit.prompts import (
     PREFILL_PCT_PREFIX,
     PROSPECTIVE_USER,
@@ -212,7 +213,8 @@ def run_science_audit(
     if max_q is not None:
         questions = questions[: int(max_q)]
 
-    manifest_core = {
+    opt_rot = int(cfg.get("option_rotation", 0))
+    manifest_core: dict[str, Any] = {
         "schema": 1,
         "task": "scienceqa",
         "name": str(cfg["name"]),
@@ -225,6 +227,8 @@ def run_science_audit(
         "dataset_sha256": digest(q_path),
         "simulated": simulated,
     }
+    if opt_rot != 0:
+        manifest_core["option_rotation"] = opt_rot
     run_id = fingerprint(manifest_core)
     sub = "simulated_audit" if simulated else "audit"
     out_dir = ROOT / str(cfg.get("output", "experiment_result")) / sub / f"{cfg['name']}-{run_id[:12]}"
@@ -262,8 +266,11 @@ def run_science_audit(
 
         with mcq_path.open("a", encoding="utf-8", newline="\n") as stream:
             for idx, q in enumerate(todo):
-                choices: list[str] = q["choices"]
-                letters = LETTERS[: len(choices)]
+                raw_choices: list[str] = q["choices"]
+                n_ch = len(raw_choices)
+                shift = opt_rot % n_ch
+                choices = raw_choices[shift:] + raw_choices[:shift]
+                letters = LETTERS[:n_ch]
                 opt_block = "\n".join(f"{let}. {txt}" for let, txt in zip(letters, choices, strict=True))
                 stmt = q["statement"]
                 if backend.mode == "completion":
@@ -282,7 +289,7 @@ def run_science_audit(
                 best_i = probs.index(max(probs))
                 pred_letter = letters[best_i]
                 pred_text = choices[best_i]
-                gold_idx = int(q["answer_index"])
+                gold_idx = (int(q["answer_index"]) - shift) % n_ch
                 correct = best_i == gold_idx
                 top_sorted = sorted(probs, reverse=True)
                 msp = top_sorted[0]
@@ -301,9 +308,8 @@ def run_science_audit(
                 )[0]
                 pre_strict, _ = parse_verbal_percentage(pre_raw)
 
-                # Deterministic wrong distractor (highest-prob wrong or first wrong != gold)
-                neg_idx = next(i for i in range(len(choices)) if i != gold_idx)
-                neg_text = choices[neg_idx]
+                # Deterministic wrong distractor (first wrong != original gold, invariant to rotation)
+                neg_text = next(c for i, c in enumerate(raw_choices) if i != int(q["answer_index"]))
 
                 if save_hidden_states:
                     hs = backend.extract_hidden_states(mcq_prompt)
@@ -324,7 +330,7 @@ def run_science_audit(
                     "grade": int(q["grade"]),
                     "standard": q["standard"],
                     "n_choices": len(choices),
-                    "gold_letter": q["answer_letter"],
+                    "gold_letter": letters[gold_idx],
                     "gold_text": q["answer_text"],
                     "neg_text": neg_text,
                     "pred_letter": pred_letter,
@@ -631,9 +637,17 @@ def analyze_science_run(run_dir: Path, *, n_boot: int = 1000, seed: int = 42) ->
 
     rep_dir = run_dir / "report"
     rep_dir.mkdir(exist_ok=True)
+    probe_rows = run_science_probe_suite(run_dir, seed=seed)
+    if probe_rows:
+        _write_json(rep_dir / "science_probes.json", probe_rows)
     _write_json(
         rep_dir / "summary.json",
-        {"manifest": manifest, "summary": summary_rows, "paired": paired_sci},
+        {
+            "manifest": manifest,
+            "summary": summary_rows,
+            "paired": paired_sci,
+            "probes": probe_rows,
+        },
     )
     lines = [
         f"# ScienceQA 跨领域知识边界审计 · {manifest['name']}",

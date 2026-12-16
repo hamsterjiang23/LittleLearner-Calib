@@ -44,3 +44,19 @@ def test_science_qa_mock_end_to_end(tmp_path: Path) -> None:
     assert len(summary["summary"]) == 6  # 2 families x 3 scopes
     assert len(summary["paired"]) == 1
     assert (out / "science_hs_0.6b_littlelearner.npz").is_file()
+
+    # Option-rotation control keeps gold text aligned while shifting letter positions
+    cfg_rot = {**cfg, "name": "mock-sqa-base-rot1", "option_rotation": 1}
+    cfg_rot_p = tmp_path / "sqa_rot1.yaml"
+    cfg_rot_p.write_text(yaml.safe_dump(cfg_rot), encoding="utf-8")
+    out_rot = run_science_audit(cfg_rot_p, simulated=True, save_hidden_states=False)
+    mcq_orig = [
+        json.loads(ln) for ln in (out / "science_mcq.jsonl").read_text().splitlines() if ln.strip()
+    ]
+    mcq_rot = [
+        json.loads(ln) for ln in (out_rot / "science_mcq.jsonl").read_text().splitlines() if ln.strip()
+    ]
+    assert len(mcq_orig) == len(mcq_rot)
+    for a, b in zip(mcq_orig, mcq_rot, strict=True):
+        assert a["gold_text"] == b["gold_text"]
+        assert a["gold_letter"] != b["gold_letter"]
