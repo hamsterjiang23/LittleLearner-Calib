@@ -1,0 +1,3 @@
+simulated,size,rater_family,n,tf_win_rate,ft_win_rate,margin_spearman_rho,margin_pearson_r,sign_agreement
+False,0.6b,littlelearner,160,0.5375,0.5375,0.979254072424704,0.9778100220837592,0.9625
+False,0.6b,unfiltered,160,0.51875,0.51875,0.9162164537677254,0.9397213010697452,0.9125

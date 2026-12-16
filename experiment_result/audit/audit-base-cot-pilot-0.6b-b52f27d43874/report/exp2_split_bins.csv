@@ -1,0 +1,37 @@
+simulated,size,method,bin,n_half_obs,unbiased_mean_dp,mean_dc
+False,0.6b,prospective_prefill_pct,dp<0 (L better),10,-0.1,0.055741618902619916
+False,0.6b,prospective_prefill_pct,dp=0 (tied),303,-0.0024752475247524753,0.03381423714183139
+False,0.6b,prospective_prefill_pct,dp>0 (U better),7,0.07142857142857142,0.04867835183251996
+False,0.6b,p_true_logodds,dp<0 (L better),10,-0.1,-2.8135403633117675
+False,0.6b,p_true_logodds,dp=0 (tied),267,-0.0028089887640449437,-2.3473628397738
+False,0.6b,p_true_logodds,dp>0 (U better),7,0.07142857142857142,-0.8298117773873466
+False,0.6b,p_true,dp<0 (L better),10,-0.1,-0.1819711260620956
+False,0.6b,p_true,dp=0 (tied),267,-0.0028089887640449437,-0.18387485499279815
+False,0.6b,p_true,dp>0 (U better),7,0.07142857142857142,-0.02878557066899607
+False,0.6b,retro_prefill_pct,dp<0 (L better),10,-0.1,0.13021056661751634
+False,0.6b,retro_prefill_pct,dp=0 (tied),267,-0.0028089887640449437,0.12699354165635526
+False,0.6b,retro_prefill_pct,dp>0 (U better),7,0.07142857142857142,0.16094039461418727
+False,0.6b,ans_avg_logprob,dp<0 (L better),10,-0.1,0.02263345173398174
+False,0.6b,ans_avg_logprob,dp=0 (tied),267,-0.0028089887640449437,0.05317578100507637
+False,0.6b,ans_avg_logprob,dp>0 (U better),7,0.07142857142857142,0.05714723696880918
+False,0.6b,ans_token_entropy,dp<0 (L better),10,-0.1,0.1543426951232027
+False,0.6b,ans_token_entropy,dp=0 (tied),267,-0.0028089887640449437,0.19317720335851188
+False,0.6b,ans_token_entropy,dp>0 (U better),7,0.07142857142857142,0.2545010896657394
+False,0.6b,ans_msp,dp<0 (L better),10,-0.1,0.02016473998626076
+False,0.6b,ans_msp,dp=0 (tied),267,-0.0028089887640449437,0.0420460650462629
+False,0.6b,ans_msp,dp>0 (U better),7,0.07142857142857142,0.05236913618587313
+False,0.6b,ans_margin,dp<0 (L better),10,-0.1,0.02069953436652818
+False,0.6b,ans_margin,dp=0 (tied),267,-0.0028089887640449437,0.06033889663830867
+False,0.6b,ans_margin,dp>0 (U better),7,0.07142857142857142,0.07168999456223989
+False,0.6b,full_avg_logprob,dp<0 (L better),10,-0.1,0.02315616682699915
+False,0.6b,full_avg_logprob,dp=0 (tied),303,-0.0024752475247524753,0.02198244046248281
+False,0.6b,full_avg_logprob,dp>0 (U better),7,0.07142857142857142,0.010545203885664187
+False,0.6b,full_token_entropy,dp<0 (L better),10,-0.1,0.09613907334034003
+False,0.6b,full_token_entropy,dp=0 (tied),303,-0.0024752475247524753,0.11891917146566987
+False,0.6b,full_token_entropy,dp>0 (U better),7,0.07142857142857142,0.07170022970464995
+False,0.6b,agreement,dp<0 (L better),10,-0.1,0.0
+False,0.6b,agreement,dp=0 (tied),267,-0.0028089887640449437,-0.013108614232209739
+False,0.6b,agreement,dp>0 (U better),7,0.07142857142857142,-0.03571428571428571
+False,0.6b,answer_entropy,dp<0 (L better),10,-0.1,-0.07520386983881369
+False,0.6b,answer_entropy,dp=0 (tied),301,-0.0024916943521594683,-0.1882368974088257
+False,0.6b,answer_entropy,dp>0 (U better),7,0.07142857142857142,-0.19804205158855578

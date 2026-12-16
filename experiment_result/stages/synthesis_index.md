@@ -4,6 +4,7 @@
 
 |运行目录|任务/协议|划分|规模|精度|样本量|报告链接|
 |---|---|---|---|---|---:|---|
+|`audit-base-cot-pilot-0.6b-b52f27d43874`|mathcamps/base_cot|pilot|0.6b|fp32|320|[report.md](../audit/audit-base-cot-pilot-0.6b-b52f27d43874/report/report.md)|
 |`audit-chatty-pilot-0.6b-1.3b-46d0d8a65882`|mathcamps/chatty|pilot|0.6b,1.3b|fp32|320|[report.md](../audit/audit-chatty-pilot-0.6b-1.3b-46d0d8a65882/report/report.md)|
 |`audit-chatty-pilot-5b-8dd6e375cea3`|mathcamps/chatty|pilot|5b|bf16|160|[report.md](../audit/audit-chatty-pilot-5b-8dd6e375cea3/report/report.md)|
 |`audit-grpo-main512-0.6b-256794a1b2a8`|mathcamps/grpo|main|0.6b|fp32|1024|[report.md](../audit/audit-grpo-main512-0.6b-256794a1b2a8/report/report.md)|
