@@ -27,6 +27,11 @@ dist/
 !/experiment_result/hf/*/manifest.json
 !/experiment_result/hf/*/report/
 !/experiment_result/hf/*/report/**
+!/experiment_result/audit/
+/experiment_result/audit/*/*
+!/experiment_result/audit/*/manifest.json
+!/experiment_result/audit/*/report/
+!/experiment_result/audit/*/report/**
 /references/*.pdf
 *.log
 .idea/

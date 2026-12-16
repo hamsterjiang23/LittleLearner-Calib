@@ -1,0 +1,19 @@
+name: audit-grpo-smoke-0.6b
+protocol: grpo
+split: smoke
+sizes: [0.6b]
+families: [littlelearner, unfiltered]
+samples: 4
+max_cot_tokens: 384
+seed: 42
+bootstrap: 200
+batch_size_greedy: 8
+batch_size_sample: 4
+batch_size_short: 16
+dtype: fp32
+run_free_verbal: true
+run_label_swap: true
+run_yes_no: true
+save_hidden_states: true
+questions: data/processed/questions.jsonl
+output: experiment_result

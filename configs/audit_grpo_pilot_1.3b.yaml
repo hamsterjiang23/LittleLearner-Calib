@@ -1,0 +1,19 @@
+name: audit-grpo-pilot-1.3b
+protocol: grpo
+split: pilot
+sizes: [1.3b]
+families: [littlelearner, unfiltered]
+samples: 8
+max_cot_tokens: 384
+seed: 42
+bootstrap: 2000
+batch_size_greedy: 8
+batch_size_sample: 8
+batch_size_short: 16
+dtype: fp32
+run_free_verbal: true
+run_label_swap: true
+run_yes_no: false
+save_hidden_states: true
+questions: data/processed/questions.jsonl
+output: experiment_result

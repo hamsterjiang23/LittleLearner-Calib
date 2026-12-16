@@ -16,3 +16,12 @@ grpo:
     0.6b: {id: littlelearner/unfiltered-0.6b-grpo-math-expert, revision: 819453e53d7d8d304c0e986a5a9f2ad6a57243ca}
     1.3b: {id: littlelearner/unfiltered-1.3b-grpo-math-expert, revision: 1737bbc3dc7b3af808a7dc49a73956134cf3b869}
     5b: {id: littlelearner/unfiltered-5b-grpo-math-expert, revision: 6dea4d0f4a77775b8f31022cb2e78d13c86a2aa2}
+chatty:
+  littlelearner:
+    0.6b: {id: littlelearner/littlelearner-0.6b-chatty, revision: f88235039b06f778b6499ac2ef8b480b5e4db640}
+    1.3b: {id: littlelearner/littlelearner-1.3b-chatty, revision: b49234e7812a3c69cae993ce02e944e8dcfca5b1}
+    5b: {id: littlelearner/littlelearner-5b-chatty, revision: ad669ee430fa242b3424ccc4e52ed2658c101dab}
+external:
+  qwen25_1.5b:
+    base: {id: Qwen/Qwen2.5-1.5B, revision: 8faed761d45a263340a0528343f099c05c9a4323}
+    instruct: {id: Qwen/Qwen2.5-1.5B-Instruct, revision: 989aa7980e4cf806f80c7fef2b1adb7bc71aa306}
