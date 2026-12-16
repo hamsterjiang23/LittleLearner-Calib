@@ -336,17 +336,17 @@ def plot_individuated_and_probes(runs: list[dict[str, Any]], out_path: Path) -> 
             )
     ax1.set_title("A. Exp 2: Discordant-Pair Winner AUROC", loc="left", fontsize=10.5)
     ax1.set_xticks(range(len(order)), [s.upper() for s in order])
-    ax1.set(ylim=(0.0, 1.05), ylabel="Discordant-Pair AUROC (95% CI)")
+    ax1.set(ylim=(0.0, 1.08), ylabel="Discordant-Pair AUROC (95% CI)")
     ax1.grid(axis="y", alpha=0.2)
-    ax1.legend(frameon=False, fontsize=8, loc="lower left")
+    ax1.legend(frameon=False, fontsize=8, loc="upper left")
 
     # Panel B: Exp 6C Raw vs. Residualized Post-Gen Probe & Boundary Orthogonality
     ax2 = fig.add_subplot(1, 2, 2)
     ax2.axhline(0.5, color="#888888", linestyle=":", linewidth=1.1)
     bar_specs = [
-        ("group_cv_auroc", "Raw Probe CV", "#3b6ea5"),
-        ("resid_cv_auroc", "Residualized Probe CV", "#147e7e"),
-        ("boundary_probe_auroc", "Curriculum Boundary CV", "#c86d24"),
+        ("raw_best", "Raw Probe CV (best)", "#3b6ea5"),
+        ("resid_best", "Residualized Probe CV", "#147e7e"),
+        ("bound_best", "Curriculum Boundary CV", "#c86d24"),
         ("abs_cos_cb", "|cos(w_corr, w_bound)|", "#7d4e9e"),
     ]
     labels_b: list[str] = []
@@ -363,20 +363,36 @@ def plot_individuated_and_probes(runs: list[dict[str, Any]], out_path: Path) -> 
                 and r.get("group_cv_auroc") is not None
             ]
             if sub:
-                best = max(sub, key=lambda x: float(x.get("resid_cv_auroc") or x["group_cv_auroc"]))
+                best_resid = max(sub, key=lambda x: float(x.get("resid_cv_auroc") or 0.0))
+                best_raw = max(sub, key=lambda x: float(x.get("group_cv_auroc") or 0.0))
+                pre_sub = [
+                    r
+                    for r in pr
+                    if r.get("size") == sz
+                    and r.get("family") == fam
+                    and r.get("boundary_probe_auroc") is not None
+                ]
+                best_bnd = max(pre_sub, key=lambda x: float(x.get("boundary_probe_auroc") or 0.0))
                 labels_b.append(f"{sz.upper()}\n{'LL' if fam == 'littlelearner' else 'Unf'}")
-                rows_b.append(best)
+                rows_b.append(
+                    {
+                        "raw_best": best_raw["group_cv_auroc"],
+                        "resid_best": best_resid.get("resid_cv_auroc"),
+                        "bound_best": best_bnd.get("boundary_probe_auroc"),
+                        "abs_cos_cb": (
+                            abs(float(best_bnd["cos_correct_vs_boundary"]))
+                            if best_bnd.get("cos_correct_vs_boundary") is not None
+                            else None
+                        ),
+                    }
+                )
     if rows_b:
         wb = 0.19
         for bi, (bk, blab, bcol) in enumerate(bar_specs):
             xs, ys = [], []
             for ri, row in enumerate(rows_b):
-                if bk == "abs_cos_cb":
-                    v = row.get("cos_correct_vs_boundary")
-                    val = abs(float(v)) if v is not None else None
-                else:
-                    v = row.get(bk)
-                    val = float(v) if v is not None else None
+                v = row.get(bk)
+                val = float(v) if v is not None else None
                 if val is not None:
                     xs.append(ri + (bi - 1.5) * wb)
                     ys.append(val)
@@ -386,9 +402,9 @@ def plot_individuated_and_probes(runs: list[dict[str, Any]], out_path: Path) -> 
     ax2.set_title(
         "B. Exp 6C: Confound-Residualized Probes & Orthogonal Boundary", loc="left", fontsize=10.5
     )
-    ax2.set(ylim=(0.0, 1.05), ylabel="AUROC / |Cosine Alignment|")
+    ax2.set(ylim=(0.0, 1.08), ylabel="AUROC / |Cosine Alignment|")
     ax2.grid(axis="y", alpha=0.2)
-    ax2.legend(frameon=False, fontsize=8, loc="upper right")
+    ax2.legend(frameon=False, fontsize=8, loc="upper left")
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=180, bbox_inches="tight")

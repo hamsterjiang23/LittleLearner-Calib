@@ -1,0 +1,9 @@
+name: scienceqa-base-5b-rot1
+protocol: base
+sizes: [5b]
+families: [littlelearner, unfiltered]
+dtype: bf16
+bootstrap: 1000
+option_rotation: 1
+questions: data/processed/scienceqa_nat.jsonl
+output: experiment_result
