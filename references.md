@@ -12,7 +12,15 @@
 
 作者用按美国 K–5 课程过滤的英语语料从头训练模型，与不做年级过滤的对照进行比较。数学成绩差距随年级逐渐扩大，课程顺序与模型擅长的顺序并不完全一致。论文把拒答、表达不确定性和幻觉列为后续可研究的问题。 `[verified: v4 §3.1、§3.3.2 Mathematical Reasoning、§5 Continual learning, interpretability, and calibration]`
 
-**用于选模型。** 优先比较同尺寸 Base，并先确认独立评测集上是否确实存在能力差。课程组别用作暴露条件，不能直接标成某道题的“见过 / 没见过”。 `[opinion]`
+原论文的 [MathCAMPS 规模对照](https://arxiv.org/html/2608.13545v4#S4.SS1) 中，0.6B 的 LittleLearner 在 K–5 范围内优于同规模 Unfiltered。规模增大时，两者在该范围内的表现趋近。 `[verified: v4 §4.1 Figure 7 后 “at the smallest size” 段落]`
+
+**用于选模型。** 先在本项目的题单与解码协议下确认同规模模型的能力差。若两个课程范围中占优的模型不同，再看置信度排序能否同步反转。课程组别用作暴露条件，不能直接标成某道题的“见过 / 没见过”。 `[opinion]`
+
+### [LLMs Show No Signs of Verbalized Individuated Metacognition](https://arxiv.org/abs/2605.24299v2) · Moran 与 Whiting，NeurIPS 2026 · `moran2026individuated`
+
+作者在 22 个模型、六项基准上询问答前能力或撤去上下文后能否作答，均要求二元判断。[配对分析](https://arxiv.org/html/2605.24299v2#S3.SS2) 用 Kendall 的 τ-b 比较同题模型间的信心差和表现差。控制模型整体表现与信心基准率差异后，作者在该询问协议下未发现可靠的个体化元认知证据。 `[verified: v2 Abstract、Journal reference、§3 Table 1 后 elicitation protocol、§3.2 Figure 2]`
+
+**用于检验谁答对。** 单列两个模型一对一错的题，分别报告哪一侧答对的题数，用答后百分比之差区分两种方向。答后能判断候选对错也可能来自验答能力，因此还要让两个模型独立评价同一批匿名候选。 `[opinion]`
 
 ### [From Next-Token to Mathematics](https://arxiv.org/abs/2407.00900v3) · Mishra、Poesia 与 Goodman，COLM 2025 · `mishra2025mathcamps`
 
@@ -46,6 +54,12 @@ MathCAMPS 将合成数学题关联到 Common Core 细分技能，用于分析预
 
 **用于比较预算。** 固定原回答，单次自评和多次采样分别累计生成量及模型调用次数，按任务和采样预算比较。 `[opinion]`
 
+### [ADVICE: Answer-Dependent Verbalized Confidence Estimation](https://aclanthology.org/2026.acl-long.1098/) · Seo、Lim 与 Kim，ACL 2026 · `seo2026advice`
+
+作者发现模型自报把握时可能很少利用自己给出的具体答案。他们用微调增强置信度对答案的依赖，并报告了校准改善。 `[verified: ACL Anthology 2026.acl-long.1098，Abstract 关于 answer-independence 和 fine-tuning 的段落]`
+
+**用于设计交叉验答。** 冻结模型，在同一题干下逐次替换匿名候选，分别测量评分是否改变、变化方向是否有利于正确答案。仅有评分变化无法证明模型可以辨别正误。 `[opinion]`
+
 ### [Same Answer, Different Confidence](https://arxiv.org/abs/2605.27752v4) · Kim 与 Kang，2026 · `kim2026protocol`
 
 在多个开放模型和问答数据集上，作者固定答案、自报值和正确性标签，仅改变读取 token 概率的上下文，观察到校准与排序的相对优劣都可能反转。 `[verified: v4 Abstract 关于固定量、指令与排名反转的段落]`
@@ -59,6 +73,12 @@ MathCAMPS 将合成数学题关联到 Common Core 细分技能，用于分析预
 **用于控制角色。** 主实验固定已生成答案的归属与模板。若后续比较 Chatty，再单独改变回答角色。逐选项评估与只评估模型所选答案的结果需分开解释。 `[opinion]`
 
 ## 怎样识别稳定错误和迁移失败
+
+### [An Analysis of Training-Free Self-Reported Confidence in Language Models](https://arxiv.org/abs/2609.20541v1) · Meyer 等，2026 · `meyer2026trainingfree`
+
+作者在两类模型的同一批 TriviaQA 题上比较随答案生成的自报百分比、答后 P(True) 和额外采样一致率。他们观察到部分错误得到所有额外样本的支持，固定答案后改写询问方式也会影响置信度。预印本的 Comments 仅标注 workshop。 `[verified: v1 Abstract 第 1–3 段、Comments]`
+
+**用于判断自报的增量信息。** 将随答案生成的自报与本项目另开上下文的答后评价分开解释。先匹配重复率，再比较稳定答对与稳定答错的自报差异，复查改写提示后的方向。 `[opinion]`
 
 ### [Detecting hallucinations in large language models using semantic entropy](https://doi.org/10.1038/s41586-024-07421-0) · Farquhar 等，Nature 2024 · `farquhar2024semantic`
 

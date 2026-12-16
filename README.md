@@ -1,8 +1,8 @@
 # LittleLearner-Calib
 
-**模型说自己有多大把握，能否反映它实际会做什么？**
+**同一道题，预训练范围不同的两个模型谁更有把握？谁更可能答对？**
 
-暂定题目 *Do Language Models Know When They Don't Know? Confidence Estimation Under Controlled Knowledge Exposure*。项目以冻结的配对 Base 为起点，研究同一个模型稳定答错时，口头置信度能否给出比重复率更有用的警告。`[opinion]`
+**ACL Main 工作题目**　*Does Confidence Track Knowledge? Evaluating Language Models under Controlled Pretraining Exposure*。以冻结的 LittleLearner 和 Unfiltered 为对照，检验自报置信度能否追踪各自的解题能力，并区分题目难度、输出一致性和看过答案后的验答能力。详见[投稿定位与证据要求](experiment_plan/related_work_and_novelty.md)。`[opinion]`
 
 **当前阶段为离线验收。** 已准备真实 MathCAMPS 题目和模拟后端，真实检查点的推理、论文结果和硬件吞吐均待测。模拟报告用于检查数据和指标流转，禁止用它评价任一模型。`[verified: experiment_result/README.md「初始化验收」、runner.py 的 FixtureBackend]`
 
@@ -10,13 +10,15 @@
 
 |想了解什么|先读|
 |---|---|
-|问题从哪里来，怎样区分正确性、难度和重复率|[五个研究问题](experiment_plan/research_questions.md) · [与已有工作的区别](experiment_plan/related_work_and_novelty.md) `[verified: research_questions.md「自报百分比的三个解释」]`|
-|哪些论文值得复查|[12 篇中文导读](references.md) · [BibTeX](references/papers.bib) `[verified: references.md 的 12 个引用键]`|
+|什么发现值得投稿，如何排除其他解释|[研究优先级与竞争假设](experiment_plan/research_questions.md) · [最接近的论文和贡献边界](experiment_plan/related_work_and_novelty.md) `[opinion]`|
+|哪些论文值得复查|[15 篇中文导读](references.md) · [BibTeX](references/papers.bib) `[verified: references.md 的论文标题与 references/papers.bib 的 15 个条目键]`|
 |用什么数据、模型和对照|[实验矩阵](experiment_plan/experiment_matrix.md) · [数据构造](experiment_plan/dataset_construction.md) · [六个检查点](configs/models.yaml) `[verified: experiment_matrix.md「运行矩阵」]`|
 |置信度究竟预测什么|[数学定义](experiment_plan/mathematical_formulation.md) · [九种答后方法与答前估计](experiment_plan/confidence_methods.md) `[verified: confidence_methods.md「各列怎么读」]`|
 |如何解释结果|[统计协议](experiment_plan/statistical_analysis.md) · [报告与原始记录说明](experiment_result/README.md) `[verified: statistical_analysis.md「配对与可反驳的判断」]`|
 
-**主分析**固定 5B 配对模型、开放题和答后自报百分比。先比较同题准确率差和置信度差，再比较课程范围内外的差异。选择题、小规模模型、同一致率下的错误及答前预测提供补充证据。`[opinion]`
+**现有主检验**保留 5B 配对模型、开放题、答后百分比。比较两模型在课程内外的平均自报偏差变化，同时展示准确率差和自报差。该统计量无法单独回答哪一个模型在某道题上更可靠。`[verified: analysis/paired.py L29–72 的 paired_estimates]` `[opinion]`
+
+**投稿补充实验（计划）**沿着四个问题推进。能力差变化时，答前预测是否跟上？同题一对一错时，答后分差能否识别谁对？两模型匿名交叉评分后，能否区分生成与验答？固定结论能否在普通模型和独立事实问答上复验？[运行矩阵与实现状态](experiment_plan/experiment_matrix.md)区分了能复用的记录和需要新增的推理。`[opinion]`
 
 课程范围只是预训练暴露的近似指标。当前八年级样本只覆盖一元一次方程，不能据此推断模型逐题训练史或全部高年级能力。`[verified: LittleLearner §3.1.6、§3.3.2，数据 manifest 的 main.standards]` `[opinion]`
 
@@ -55,4 +57,6 @@ CUDA_VISIBLE_DEVICES=0 bash scripts/run_single_gpu.sh configs/smoke.yaml
 
 ## 当前边界
 
-首版冻结全部模型参数。未实现探针训练、Chatty/GRPO 变体、跨模型家族迁移、科学问答和文本语义聚类。这些扩展及进入条件记录于[实验矩阵](experiment_plan/experiment_matrix.md)。`[verified: configs/models.yaml、configs/methods.yaml、experiment_matrix.md「何时需要改变解释」]`
+现有脚本读取六个 Base 检查点，答后只评价本模型生成的候选。当前报告没有逐题跨模型胜负分析、匿名交叉评分或外部模型结果。`[verified: configs/models.yaml L1–9，inference/__init__.py L121–143，analysis/__init__.py L64–66、L87–89]`
+
+投稿计划保持 Training-free，不更新 LLM 权重，不拟合校准器。外部复验纳入论文计划。内部 Probe、Chatty/GRPO 变体与开放文本语义聚类留作后续独立研究。`[opinion]`

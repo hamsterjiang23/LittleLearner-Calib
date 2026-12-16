@@ -34,6 +34,8 @@
 
 ## 解释边界
 
+**答后分数的含义。** 当前提示用 `Proposed answer` 隐去候选来源，记录的是同一模型在新上下文中对自己生成的候选给出的评分。这个协议也允许模型重新解题或检查候选。要区分验答与自我预测，计划在相同提示下引入另一模型的答案，比较[匿名交叉评分](experiment_matrix.md)与独立答前预测。两种事件分别计分。`[verified: prompts/retrospective_confidence.yaml L3–19，inference/__init__.py L121–132]` `[opinion]`
+
 参考 [Kadavath 等的 P(True) 与 P(IK)](https://arxiv.org/abs/2207.05221)，这里没有训练 P(IK) 预测器。答前使用自然语言询问，答后估计具体答案的正确性。两者回答不同问题。`[verified: 论文 Abstract 关于 P(True) 与 P(IK) 的段落，prompts/prospective_confidence.yaml、retrospective_confidence.yaml]`
 
 固定答案与角色可以减少提取协议造成的变化。若模型自报高置信度且多次答成同一错误答案，先检验它是否主要追踪输出一致性，再讨论知识暴露。[Same Answer, Different Confidence](https://arxiv.org/abs/2605.27752) 和 [Yax 等](https://arxiv.org/html/2609.33886#S3.SS2) 分别提供协议敏感性和一致性机制的参考。后者的训练读出不等同于本项目的免训练自报。`[verified: 2605.27752 Abstract，2609.33886 §2.4、§3.1–3.3]` `[opinion]`
