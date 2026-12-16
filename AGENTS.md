@@ -13,4 +13,4 @@
 
 - **已授权长期研究 Goal**：运行中（目标 ACL Main，冻结 LLM 主实验为主，必要时允许冻结骨干轻量线性探针）。`[opinion]`
 - **远程算力**：主算力 Google Colab `ll-calib`（Tesla T4 16GB，免密 `ssh colab` / `ssh colab-ll`；**禁止主动释放该 GPU 会话**），辅助算力 `dilab`（`ssh hj`，A100 40GB，所有文件/环境/缓存严格置于 `/data/hj`；禁止终止未知 `gpu_runtime` 进程）。T4 上 Qwen3/LittleLearner 权重禁止使用 `float16`（已实测溢出），0.6B/1.3B 使用 FP32，5B 在 A100 上使用原生 BF16。`[verified: experiment_result/stages/stage1_smoke_audit.md、experiment_result/stages/stage3b_scienceqa_5b_base.md]`
-- **阶段进度**：Stage 0（离线初始化）✅ · Stage 1（真实 GPU Smoke 审计）✅ · Stage 2（独立 `audit/` 管线与探针/ScienceQA 模块，37 项测试）✅ · Stage 3（Pilot 与跨领域审计：0.6B GRPO ✅ · ScienceQA 5B Base ✅；1.3B/5B GRPO 与 5B Chatty 🔄）。`[verified: experiment_result/README.md]`
+- **阶段进度**：Stage 0（离线初始化）✅ · Stage 1（真实 GPU Smoke 审计）✅ · Stage 2（独立 `audit/` 管线与探针/ScienceQA 模块，40 项测试）✅ · Stage 3（Pilot 与跨领域审计：0.6B GRPO ✅ · ScienceQA 5B Base ✅ · 5B GRPO ✅；1.3B GRPO、5B Chatty 与 5B ScienceQA GRPO/CoT-Verify 🔄）。`[verified: experiment_result/README.md]`

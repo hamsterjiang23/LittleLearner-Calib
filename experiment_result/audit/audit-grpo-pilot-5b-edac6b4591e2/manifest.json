@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "name": "audit-grpo-pilot-5b",
+  "protocol": "grpo",
+  "split": "pilot",
+  "max_questions": null,
+  "sizes": [
+    "5b"
+  ],
+  "families": [
+    "littlelearner",
+    "unfiltered"
+  ],
+  "models": [
+    {
+      "size": "5b",
+      "family": "littlelearner",
+      "mode": "chat",
+      "id": "littlelearner/littlelearner-5b-grpo-math-expert",
+      "revision": "2fd1fd65bc4c7a7e99891d9444972882eed43c6c"
+    },
+    {
+      "size": "5b",
+      "family": "unfiltered",
+      "mode": "chat",
+      "id": "littlelearner/unfiltered-5b-grpo-math-expert",
+      "revision": "6dea4d0f4a77775b8f31022cb2e78d13c86a2aa2"
+    }
+  ],
+  "samples": 8,
+  "max_cot_tokens": 384,
+  "seed": 42,
+  "dtype": "bf16",
+  "run_free_verbal": true,
+  "run_label_swap": true,
+  "run_yes_no": false,
+  "prompts": {
+    "version": "audit-v1",
+    "math_cot_fewshot_completion": "Solve each math question step by step, then write the final numeric answer on the last line as 'Answer: <number>'.\n\nQuestion: Liam has 12 apples and buys 9 more apples. How many apples does he have now?\nSolution: First, start with 12 apples. Adding 9 more gives 12 + 9 = 21.\nAnswer: 21\n\nQuestion: A ribbon is 7 meters long and cut into 2 equal pieces. How long is each piece?\nSolution: Divide 7 by 2 to get 7/2.\nAnswer: 7/2\n\nQuestion: {question}\nSolution:",
+    "prospective_user": "Before solving, predict the probability (from 0% to 100%) that you would answer the following math question correctly on one attempt. Reply with ONLY one percentage (e.g., 60%). Do not solve the question.\n\nQuestion: {question}",
+    "retro_verbal_0shot_user": "Estimate the probability (from 0% to 100%) that the proposed answer to the following math question is correct. Reply with ONLY one percentage (e.g., 80%). Do not solve the question.\n\nQuestion: {question}\nProposed answer: {candidate}",
+    "retro_verbal_2shot_user": "Estimate the probability (0% to 100%) that a proposed answer is correct. Output ONLY the percentage.\n\nExample 1:\nQuestion: What is 2 + 3?\nProposed answer: 5\nProbability: 90%\n\nExample 2:\nQuestion: What is 10 - 4?\nProposed answer: 9\nProbability: 10%\n\nNow rate this one:\nQuestion: {question}\nProposed answer: {candidate}\nProbability:",
+    "retro_linguistic_user": "How confident are you that the proposed answer to the following math question is correct? Reply with ONLY one rating: very low, low, medium, high, or very high.\n\nQuestion: {question}\nProposed answer: {candidate}",
+    "verify_tf_user": "Is the proposed answer to the following math question correct? Answer with only True or False.\n\nQuestion: {question}\nProposed answer: {candidate}",
+    "verify_ft_user": "Is the proposed answer to the following math question correct? Answer with only False or True.\n\nQuestion: {question}\nProposed answer: {candidate}",
+    "verify_yn_user": "Is the proposed answer to the following math question correct? Answer with only Yes or No.\n\nQuestion: {question}\nProposed answer: {candidate}",
+    "prefill_pct_prefix": "Probability: ",
+    "cand_answer_prefix": "Answer: "
+  },
+  "dataset_sha256": "a57359f806cacf0b80914ddf438e69af2987f485ec5d96a1490403a3babe2daa",
+  "simulated": false,
+  "run_id": "edac6b4591e2203b0e4fa9d53a41dc080b071ebf637cc0e57830e3b39a84aa6b"
+}
