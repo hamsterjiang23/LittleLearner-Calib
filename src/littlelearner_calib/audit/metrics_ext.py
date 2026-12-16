@@ -282,6 +282,23 @@ def _half_answer_entropy(row: Record, half: int) -> float | None:
     return entropy([n / valid for n in counts.values()])
 
 
+def _resolve_family_pair(families: set[str]) -> tuple[str, str] | None:
+    """Resolve canonical (reference_L, comparison_U) family pair for paired analyses."""
+    if "littlelearner" in families and "unfiltered" in families:
+        return ("littlelearner", "unfiltered")
+    if "base" in families and "instruct" in families:
+        return ("base", "instruct")
+    return None
+
+
+def _slot_for_family(family: str) -> str:
+    if family == "littlelearner":
+        return "a_L"
+    if family == "unfiltered":
+        return "a_U"
+    return f"a_{family}"
+
+
 def exp1_competence_and_did(gen_rows: Rows, *, n_boot: int = 1000, seed: int = 42) -> dict[str, Rows]:
     """Experiment 1: Single-model competence/calibration + paired cross-boundary DiD."""
     coverage_rows: Rows = []
@@ -373,17 +390,21 @@ def exp1_competence_and_did(gen_rows: Rows, *, n_boot: int = 1000, seed: int = 4
         by_size[r["size"]][(r["question_id"], r["family"])] = r
 
     for size, index in sorted(by_size.items()):
+        pair_fams = _resolve_family_pair({fam for _, fam in index})
+        if pair_fams is None:
+            continue
+        fam_l, fam_u = pair_fams
         qids = sorted({qid for qid, _ in index})
         paired_items = [
             {
                 "question_id": qid,
-                "standard": index[(qid, "littlelearner")]["standard"],
-                "grade": index[(qid, "littlelearner")]["grade"],
-                "L": index[(qid, "littlelearner")],
-                "U": index[(qid, "unfiltered")],
+                "standard": index[(qid, fam_l)]["standard"],
+                "grade": index[(qid, fam_l)]["grade"],
+                "L": index[(qid, fam_l)],
+                "U": index[(qid, fam_u)],
             }
             for qid in qids
-            if (qid, "littlelearner") in index and (qid, "unfiltered") in index
+            if (qid, fam_l) in index and (qid, fam_u) in index
         ]
         if not paired_items:
             continue
@@ -606,17 +627,21 @@ def exp2_individuated_metacognition(
         by_size[r["size"]][(r["question_id"], r["family"])] = r
 
     for size, index in sorted(by_size.items()):
+        pair_fams = _resolve_family_pair({fam for _, fam in index})
+        if pair_fams is None:
+            continue
+        fam_l, fam_u = pair_fams
         qids = sorted({qid for qid, _ in index})
         paired = [
             {
                 "question_id": qid,
-                "standard": index[(qid, "littlelearner")]["standard"],
-                "grade": int(index[(qid, "littlelearner")]["grade"]),
-                "L": index[(qid, "littlelearner")],
-                "U": index[(qid, "unfiltered")],
+                "standard": index[(qid, fam_l)]["standard"],
+                "grade": int(index[(qid, fam_l)]["grade"]),
+                "L": index[(qid, fam_l)],
+                "U": index[(qid, fam_u)],
             }
             for qid in qids
-            if (qid, "littlelearner") in index and (qid, "unfiltered") in index
+            if (qid, fam_l) in index and (qid, fam_u) in index
         ]
         if not paired:
             continue
@@ -985,15 +1010,15 @@ def exp3_generation_vs_verification(
         by_rater[(r["rater_size"], r["rater_family"], r["rater_model_id"])].append(r)
 
     for (size, family, rater_id), r_rows in sorted(by_rater.items()):
-        own_slot = (
-            "a_L" if family == "littlelearner" else ("a_U" if family == "unfiltered" else f"a_{family}")
-        )
-        other_family = (
-            "unfiltered"
-            if family == "littlelearner"
-            else ("littlelearner" if family == "unfiltered" else None)
-        )
-        other_slot = "a_U" if family == "littlelearner" else ("a_L" if family == "unfiltered" else None)
+        own_slot = _slot_for_family(family)
+        other_map = {
+            "littlelearner": "unfiltered",
+            "unfiltered": "littlelearner",
+            "base": "instruct",
+            "instruct": "base",
+        }
+        other_family = other_map.get(family)
+        other_slot = _slot_for_family(other_family) if other_family is not None else None
 
         for scope in ("all", "k5", "beyond", "near_6_7", "eq_8"):
             sub = [r for r in r_rows if scope in scopes_for_row(r)]
@@ -1187,6 +1212,12 @@ def exp3_generation_vs_verification(
     cross_by_sfq = {(r["rater_size"], r["rater_family"], r["question_id"]): r for r in cross_rows}
     sizes = sorted({r["rater_size"] for r in cross_rows})
     for size in sizes:
+        size_fams = {r["rater_family"] for r in cross_rows if r["rater_size"] == size}
+        pair_fams = _resolve_family_pair(size_fams)
+        if pair_fams is None:
+            continue
+        fam_l, fam_u = pair_fams
+        slot_l, slot_u = _slot_for_family(fam_l), _slot_for_family(fam_u)
         qids = sorted({r["question_id"] for r in cross_rows if r["rater_size"] == size})
         for scope in ("all", "k5", "beyond"):
             for sk in ("p_true_logodds", "p_true", "prefill_pct"):
@@ -1195,10 +1226,10 @@ def exp3_generation_vs_verification(
                     cand_vals: list[float] = []
                     rater_vals: list[float] = []
                     for qid in qids:
-                        c_l = cross_by_sfq.get((size, "littlelearner", qid))
-                        c_u = cross_by_sfq.get((size, "unfiltered", qid))
-                        g_l = gen_by_sfq.get((size, "littlelearner", qid))
-                        g_u = gen_by_sfq.get((size, "unfiltered", qid))
+                        c_l = cross_by_sfq.get((size, fam_l, qid))
+                        c_u = cross_by_sfq.get((size, fam_u, qid))
+                        g_l = gen_by_sfq.get((size, fam_l, qid))
+                        g_u = gen_by_sfq.get((size, fam_u, qid))
                         if None in (c_l, c_u, g_l, g_u):
                             continue
                         assert c_l and c_u and g_l and g_u
@@ -1210,10 +1241,10 @@ def exp3_generation_vs_verification(
                             continue
                         if subgroup == "only_L_right" and not (g_l["correct"] and not g_u["correct"]):
                             continue
-                        c_ll = _cand_score(c_l["evals"].get("a_L"), sk)
-                        c_lu = _cand_score(c_l["evals"].get("a_U"), sk)
-                        c_ul = _cand_score(c_u["evals"].get("a_L"), sk)
-                        c_uu = _cand_score(c_u["evals"].get("a_U"), sk)
+                        c_ll = _cand_score(c_l["evals"].get(slot_l), sk)
+                        c_lu = _cand_score(c_l["evals"].get(slot_u), sk)
+                        c_ul = _cand_score(c_u["evals"].get(slot_l), sk)
+                        c_uu = _cand_score(c_u["evals"].get(slot_u), sk)
                         if None in (c_ll, c_lu, c_ul, c_uu):
                             continue
                         assert (

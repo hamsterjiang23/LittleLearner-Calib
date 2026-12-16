@@ -268,3 +268,33 @@ def test_audit_end_to_end_mock_resume_and_report(tmp_path: Path) -> None:
     assert (cfg.output / "report/fig1_grade_competence.png").stat().st_size > 1000
     assert (cfg.output / "report/fig2_verification_beyond.png").stat().st_size > 1000
     assert (cfg.output / "report/fig3_discordant_auroc.png").stat().st_size > 1000
+
+
+def test_external_base_instruct_paired_analysis(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "mock-external-smoke",
+        "protocol": "external",
+        "split": "smoke",
+        "sizes": ["qwen25_1.5b"],
+        "families": ["base", "instruct"],
+        "samples": 4,
+        "max_cot_tokens": 64,
+        "seed": 42,
+        "bootstrap": 40,
+        "batch_size_greedy": 4,
+        "batch_size_sample": 4,
+        "dtype": "fp32",
+        "run_free_verbal": False,
+        "run_label_swap": True,
+        "save_hidden_states": False,
+        "output": str(tmp_path),
+    }
+    cfg_path = tmp_path / "ext_cfg.yaml"
+    cfg_path.write_text(yaml.safe_dump(cfg_data), encoding="utf-8")
+    cfg = load_audit_config(cfg_path, simulated=True)
+    run_audit(cfg)
+    generate_audit_report(cfg.output, n_boot=40, n_perm=40, seed=42)
+    summary = json.loads((cfg.output / "report/summary.json").read_text(encoding="utf-8"))
+    assert len(summary["tables"]["exp1_paired"]) > 0
+    assert len(summary["tables"]["exp2_discordant"]) > 0
+    assert len(summary["tables"]["exp3_decomposition"]) > 0

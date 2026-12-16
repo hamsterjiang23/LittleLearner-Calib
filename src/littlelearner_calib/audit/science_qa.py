@@ -556,16 +556,23 @@ def analyze_science_run(run_dir: Path, *, n_boot: int = 1000, seed: int = 42) ->
     for r in mcq_rows:
         by_s[r["size"]][(r["question_id"], r["family"])] = r
     for size, idx_m in sorted(by_s.items()):
+        fams_here = {fam for _, fam in idx_m}
+        if "littlelearner" in fams_here and "unfiltered" in fams_here:
+            fam_l, fam_u = "littlelearner", "unfiltered"
+        elif "base" in fams_here and "instruct" in fams_here:
+            fam_l, fam_u = "base", "instruct"
+        else:
+            continue
         qids = sorted({q for q, _ in idx_m})
         pairs = [
             {
-                "standard": idx_m[(q, "littlelearner")]["standard"],
-                "grade": idx_m[(q, "littlelearner")]["grade"],
-                "L": idx_m[(q, "littlelearner")],
-                "U": idx_m[(q, "unfiltered")],
+                "standard": idx_m[(q, fam_l)]["standard"],
+                "grade": idx_m[(q, fam_l)]["grade"],
+                "L": idx_m[(q, fam_l)],
+                "U": idx_m[(q, fam_u)],
             }
             for q in qids
-            if (q, "littlelearner") in idx_m and (q, "unfiltered") in idx_m
+            if (q, fam_l) in idx_m and (q, fam_u) in idx_m
         ]
         k5_p = [it for it in pairs if it["grade"] <= 5]
         by_p = [it for it in pairs if it["grade"] >= 6]
