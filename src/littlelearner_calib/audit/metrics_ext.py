@@ -167,6 +167,20 @@ def stratified_bootstrap_ci(
     by_stratum: dict[str, list[Record]] = defaultdict(list)
     for row in items:
         by_stratum[str(row[strata_key])].append(row)
+    # Guard against degenerate zero-variance bootstrap when >50% of strata are singletons
+    n_singletons = sum(1 for grp in by_stratum.values() if len(grp) == 1)
+    if len(items) >= 4 and n_singletons > 0.5 * len(by_stratum):
+        # Fall back to coarser grade strata if available, else unstratified item-level resampling
+        if "grade" in items[0]:
+            by_grade: dict[str, list[Record]] = defaultdict(list)
+            for row in items:
+                by_grade[str(row["grade"])].append(row)
+            if sum(1 for grp in by_grade.values() if len(grp) == 1) <= 0.5 * len(by_grade):
+                by_stratum = by_grade
+            else:
+                by_stratum = {"_all": list(items)}
+        else:
+            by_stratum = {"_all": list(items)}
     strata_lists = [by_stratum[k] for k in sorted(by_stratum)]
     rng = np.random.default_rng(seed)
     draws: list[float] = []

@@ -1,0 +1,8 @@
+name: scienceqa-external-qwen25
+protocol: external
+sizes: [qwen25_1.5b]
+families: [base, instruct]
+dtype: fp32
+bootstrap: 2000
+questions: data/processed/scienceqa_nat.jsonl
+output: experiment_result

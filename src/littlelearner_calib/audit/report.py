@@ -10,6 +10,7 @@ from typing import Any
 from matplotlib.figure import Figure
 
 from littlelearner_calib.audit.metrics_ext import Rows, analyze_all_audit
+from littlelearner_calib.audit.probes import run_probe_suite
 
 COLORS = {
     "littlelearner": "#147e7e",
@@ -412,6 +413,9 @@ def generate_audit_report(
         else []
     )
     tables = analyze_all_audit(gen_rows, cross_rows, n_boot=n_boot, n_perm=n_perm, seed=seed)
+    probe_rows = run_probe_suite(run_dir, seed=seed)
+    if probe_rows:
+        tables["exp6_probes"] = probe_rows
 
     out_dir = run_dir / "report"
     out_dir.mkdir(parents=True, exist_ok=True)

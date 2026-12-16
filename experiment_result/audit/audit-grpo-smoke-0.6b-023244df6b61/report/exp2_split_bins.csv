@@ -1,0 +1,25 @@
+simulated,size,method,bin,n_half_obs,unbiased_mean_dp,mean_dc
+False,0.6b,prospective_prefill_pct,dp<0 (L better),1,0.0,0.030211017050866373
+False,0.6b,prospective_prefill_pct,dp=0 (tied),31,-0.03225806451612903,0.08034060207429994
+False,0.6b,p_true_logodds,dp<0 (L better),1,0.0,2.9827537536621094
+False,0.6b,p_true_logodds,dp=0 (tied),31,-0.03225806451612903,1.205508570517263
+False,0.6b,p_true,dp<0 (L better),1,0.0,0.45177604206676625
+False,0.6b,p_true,dp=0 (tied),31,-0.03225806451612903,0.1776864638697033
+False,0.6b,retro_prefill_pct,dp<0 (L better),1,0.0,-0.04045448157324094
+False,0.6b,retro_prefill_pct,dp=0 (tied),31,-0.03225806451612903,-0.052811852327344706
+False,0.6b,ans_avg_logprob,dp<0 (L better),1,0.0,6.357818899497639e-07
+False,0.6b,ans_avg_logprob,dp=0 (tied),31,-0.03225806451612903,0.006166261626890872
+False,0.6b,ans_token_entropy,dp<0 (L better),1,0.0,9.431701755602262e-06
+False,0.6b,ans_token_entropy,dp=0 (tied),31,-0.03225806451612903,0.015291295088171574
+False,0.6b,ans_msp,dp<0 (L better),1,0.0,6.357828775671592e-07
+False,0.6b,ans_msp,dp=0 (tied),31,-0.03225806451612903,0.005615809811608224
+False,0.6b,ans_margin,dp<0 (L better),1,0.0,1.0728836059570312e-06
+False,0.6b,ans_margin,dp=0 (tied),31,-0.03225806451612903,0.011229213490830402
+False,0.6b,full_avg_logprob,dp<0 (L better),1,0.0,0.0005847888869216882
+False,0.6b,full_avg_logprob,dp=0 (tied),31,-0.03225806451612903,0.02102773635171273
+False,0.6b,full_token_entropy,dp<0 (L better),1,0.0,-0.007093031222754322
+False,0.6b,full_token_entropy,dp=0 (tied),31,-0.03225806451612903,0.04354744103437536
+False,0.6b,agreement,dp<0 (L better),1,0.0,0.5
+False,0.6b,agreement,dp=0 (tied),31,-0.03225806451612903,0.14516129032258066
+False,0.6b,answer_entropy,dp<0 (L better),1,0.0,-0.6931471805599453
+False,0.6b,answer_entropy,dp=0 (tied),31,-0.03225806451612903,0.04471917293935131

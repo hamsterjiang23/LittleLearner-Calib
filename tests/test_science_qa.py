@@ -1,0 +1,46 @@
+"""Offline unit tests for Experiment 6A ScienceQA audit pipeline."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import yaml
+
+from littlelearner_calib.audit.science_qa import run_science_audit
+
+
+def test_science_qa_mock_end_to_end(tmp_path: Path) -> None:
+    q_path = tmp_path / "sqa.jsonl"
+    rows = [
+        {
+            "question_id": f"sqa-{i}",
+            "grade": 3 if i < 6 else 7,
+            "subject": "natural science",
+            "standard": f"g{3 if i < 6 else 7}.physics",
+            "statement": f"Science question {i}?",
+            "choices": ["Alpha", "Beta", "Gamma"],
+            "answer_index": i % 3,
+            "answer_letter": ("A", "B", "C")[i % 3],
+            "answer_text": ("Alpha", "Beta", "Gamma")[i % 3],
+        }
+        for i in range(12)
+    ]
+    q_path.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    cfg = {
+        "name": "mock-sqa-base",
+        "protocol": "base",
+        "sizes": ["0.6b"],
+        "families": ["littlelearner", "unfiltered"],
+        "questions": str(q_path),
+        "bootstrap": 40,
+        "output": str(tmp_path),
+    }
+    cfg_path = tmp_path / "sqa.yaml"
+    cfg_path.write_text(yaml.safe_dump(cfg), encoding="utf-8")
+    out = run_science_audit(cfg_path, simulated=True, save_hidden_states=True)
+    assert (out / "report/report.md").is_file()
+    summary = json.loads((out / "report/summary.json").read_text(encoding="utf-8"))
+    assert len(summary["summary"]) == 6  # 2 families x 3 scopes
+    assert len(summary["paired"]) == 1
+    assert (out / "science_hs_0.6b_littlelearner.npz").is_file()
