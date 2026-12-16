@@ -8,7 +8,7 @@
 - ✅ **Stage 0**：3,322 题冻结 MathCAMPS 双形式题单与离线模拟验收完成。`[verified: data/processed/manifest.json、experiment_result/README.md]`
 - ✅ **Stage 1**：完成 0.6B/5B Base 与 0.6B/1.3B GRPO-Math-Expert 的真实 GPU `smoke` 测量审计（[Stage 1 报告](experiment_result/stages/stage1_smoke_audit.md)）。`[verified: experiment_result/stages/stage1_smoke_audit.md]`
 - ✅ **Stage 2**：保留原 Base 协议不变，新增独立 `audit/` 完整审计管线（配对 GRPO/Chatty/Base-CoT/External 批采样、答案段与全序列概率、原始 `P(True)` log-odds、标签互换控制、prefill 网格概率、Split-Sample IV、Exp 2 同层配对胜负 AUROC 与置换检验、Exp 3 四候选匿名交叉验答与 2×2 分解、Exp 4 稳定错误四象限、隐状态导出），全部 35 项测试与静态检查通过。`[verified: src/littlelearner_calib/audit/、tests/test_audit.py]`
-- 🔄 **Stage 3（进行中）**：已完成 0.6B GRPO Pilot（[Stage 3A](experiment_result/stages/stage3a_pilot_0.6b.md)）、ScienceQA 5B 纯预训练 Base 跨领域审计（[Stage 3B](experiment_result/stages/stage3b_scienceqa_5b_base.md)）与 5B GRPO Pilot（[Stage 3C](experiment_result/stages/stage3c_pilot_5b.md)）；正在并行运行 1.3B GRPO Pilot（Colab T4）、5B Chatty Pilot 与 5B ScienceQA GRPO / CoT-Verify / 选项旋转对照（A100），随后进入冻结协议正式 `Main` 实验。`[verified: experiment_result/stages/stage3c_pilot_5b.md]`
+- 🔄 **Stage 3（进行中）**：已完成 **0.6B / 1.3B / 5B 全部三规模配对 GRPO Pilot**（[Stage 3A](experiment_result/stages/stage3a_pilot_0.6b.md) · [Stage 3D](experiment_result/stages/stage3d_pilot_1.3b.md) · [Stage 3C](experiment_result/stages/stage3c_pilot_5b.md)）与 ScienceQA 5B 纯预训练 Base 审计（[Stage 3B](experiment_result/stages/stage3b_scienceqa_5b_base.md)）；正在收尾全规模 `Chatty` SFT 对照、`ScienceQA 5B GRPO / 选项旋转` 与 `1.3B/5B CoT-Verify`，随后启动预注册 `Main-512`（$K=16$）正式实验。`[verified: experiment_result/stages/stage3d_pilot_1.3b.md]`
 - ⏳ **后续阶段**：Stage 4 冻结协议正式 `main` 实验 → Stage 5 科学事实问答（非数学课程边界）与混淆项稳健性对照 → Stage 6 冻结骨干线性探针与 ACL Main 论文材料整理。`[opinion]`
 
 ## 研究入口
