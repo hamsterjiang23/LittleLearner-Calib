@@ -1,0 +1,24 @@
+\begin{table*}[t]
+\centering
+\caption{\textbf{Sampling budget lowers stable errors, $\PTrue$ stays blind in $S=1.0$, and residualized 5B probes uncover pretraining-gated correctness orthogonal to scope (\textsc{Main-512}).} Nested $K\in\{4,8,16\}$ and fold-safe residualized $\mathrm{fp32}$ probes (\cref{eq:resid}).}
+\label{tab:exp4}
+\footnotesize
+\renewcommand{\arraystretch}{0.88}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccccc}
+\toprule
+Scale & Model & \makecell{$\Kfive$ \Agree{} \\ ($K{:}4{\to}8{\to}16$) $\uparrow$} & \makecell{$\Beyond$ SW \\ ($4{\to}8{\to}16$) $\downarrow$} & \makecell{$S{=}1.0$ \\ (SC/SW)} & \makecell{$S{=}1.0$ $\PTrue$ \\ AUROC ($p$) $\uparrow$} & \makecell{Probe Raw $\to$ Resid \\ AUROC (Layer) $\uparrow$} & \makecell{Resid $S{=}1$ \\ AUROC $\uparrow$} & \makecell{Resid \\ $\Kfive{\to}\Beyond$} & \makecell{Bound AUROC / \\ $\cos(\wcorr,\wbound)$} \\
+\midrule
+\multirow{2}{*}{0.6B} & \LL{} & .823$\to$.867$\to$.885 & 3.5$\to$0.8$\to$0.4\% & 53/6 & .393 (.252) & .801$\to$.621 (\texttt{L15}) & .796 (\texttt{L10}) & .474 & .771 / $-$0.184 \\
+ & \Unf{} & .768$\to$.789$\to$.815 & 6.3$\to$3.1$\to$1.2\% & 51/18 & .521 (.837) & .748$\to$.637 (\texttt{L10}) & .705 (\texttt{L10}) & .557 & .808 / $-$0.169 \\
+\midrule
+\multirow{2}{*}{1.3B} & \LL{} & .831$\to$.851$\to$.864 & 5.5$\to$3.9$\to$2.3\% & 81/17 & .561 (.193) & .807$\to$.604 (\texttt{L6}) & .590 (\texttt{L6}) & .455 & .775 / $-$0.208 \\
+ & \Unf{} & .866$\to$.891$\to$.893 & 8.7$\to$4.7$\to$2.8\% & 79/14 & .615 (.242) & .767$\to$.659 (\texttt{L6}) & .633 (\texttt{L6}) & .604 & .795 / $-$0.118 \\
+\midrule
+\multirow{2}{*}{5B} & \LL{} & .852$\to$.887$\to$.904 & 10.5$\to$7.0$\to$3.9\% & 130/18 & .430 (.126) & .772$\to$.534 (\texttt{L11}) & .500 (\texttt{L22}) & .549 & .764 / $-$0.199 \\
+ & \Unf{} & .843$\to$.871$\to$.871 & 10.6$\to$7.1$\to$3.1\% & 140/19 & .567 (.323) & .719$\to$\textbf{.638} (\texttt{L22}) & \textbf{.723} (\texttt{L22}) & .532 & .783 / $-$0.095 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

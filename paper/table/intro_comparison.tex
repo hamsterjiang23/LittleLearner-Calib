@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Positioning against closest calibration, metacognition, and probing studies.} \textbf{CPE}: controlled pretraining exposure pairs. \textbf{IM}: item-level individuated metacognition without inline CoT. \textbf{AV}: style-matched anonymous cross-verification and rater decomposition. \textbf{XD-RL}: cross-domain RLVR vs.\ SFT causal audit. \textbf{CRP}: fold-safe confound-residualized hidden-state probes.}
+\label{tab:intro-comparison}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.05}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Study & CPE & IM & AV & XD-RL & CRP \\
+\midrule
+\citet{kadavath2022know} & \xmark & \xmark & \xmark & \xmark & \xmark \\
+\citet{sanzguerrero2026own} & \xmark & \xmark & \cmark & \xmark & \xmark \\
+\citet{moran2026individuated} & \xmark & \cmark & \xmark & \xmark & \xmark \\
+\citet{bereket2025grpo} & \xmark & \xmark & \xmark & \xmark & \xmark \\
+\citet{wang2026capo} & \xmark & \xmark & \xmark & \xmark & \xmark \\
+\citet{moreno2025noanswer} & \xmark & \xmark & \xmark & \xmark & \xmark \\
+\citet{sahoo2026format} & \xmark & \xmark & \xmark & \xmark & \cmark \\
+\framework{} (Ours) & \cmark & \cmark & \cmark & \cmark & \cmark \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

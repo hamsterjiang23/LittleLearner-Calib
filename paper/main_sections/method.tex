@@ -1,0 +1,88 @@
+\section{Controlled Pretraining Audit Framework}
+\label{sec:method}
+
+Given frozen model pairs $(L, U)$ sharing architecture, parameter scale, and post-training while differing in known pretraining exposure, \framework{} tests whether confidence and verification track competence across a curriculum boundary (\cref{fig:overview}).
+All LLM weights remain frozen; complete notation and statistical proofs appear in \cref{app:notation,app:stats}.
+
+\subsection{Preliminaries and Boundary DiD}
+\label{sec:method-boundary}
+
+Each question $x \in \mathcal{X}$ carries grade $g(x)$ and topic standard $k(x)$, partitioning $\mathcal{X}$ into in-scope $\Kfive$ ($g(x) \le 5$) and out-of-scope $\Beyond$ ($g(x) \ge 6$).
+On \MathC{} \citep{mishra2025mathcamps}, we split $\Beyond$ into Grades~6--7 non-equations ($\Near$) and Grade~8 linear equations ($\EqEight$) so answer-format shifts do not mask arithmetic reasoning.
+For each model $m \in \{L, U\}$, greedy decoding yields canonical answer $a_m(x)$ and correctness $y_m(x) \in \{0, 1\}$, while $K$ stochastic rollouts yield empirical success $p_m(x) = \frac{1}{K}\sum_{r=1}^{K}\Ind{\hat{a}_m^{(r)}(x) = a^\star(x)}$, pass rate, and answer agreement $\Agree_m(x) = \frac{1}{K}\sum_{r=1}^{K}\Ind{\hat{a}_m^{(r)}(x) = a_m(x)}$.
+
+To test whether confidence $c_m(x)$ tracks a genuine capability gap rather than shared difficulty, we define paired contrasts on each item $x$:
+\begin{equation}
+\begin{aligned}
+\dpq(x) &= p_U(x) - p_L(x), \\
+\dcq(x) &= c_U(x) - c_L(x).
+\end{aligned}
+\label{eq:paired-diffs}
+\end{equation}
+For bounded scores $c_m(x) \in [0, 1]$, we evaluate the cross-boundary overconfidence difference-in-differences:
+\begin{equation}
+\begin{aligned}
+\ddg &= \E_{\Beyond}\!\big[(c_L - p_L) - (c_U - p_U)\big] \\
+     &\quad - \E_{\Kfive}\!\big[(c_L - p_L) - (c_U - p_U)\big].
+\end{aligned}
+\label{eq:ddg}
+\end{equation}
+A positive $\ddg$ indicates that $L$ becomes more overconfident relative to $U$ beyond its boundary; when $\ddp > 0$ and $\ddc < 0$, confidence moves opposite to competence (\emph{inverse boundary calibration}).
+All CIs and $p$-values use standard-stratified bootstrap with Benjamini--Hochberg FDR control \citep{benjamini1995controlling}.
+\input{table/main_exp1}
+
+\subsection{Zero-CoT Grids and Individuated Metacognition}
+\label{sec:method-indiv}
+
+Verbal confidence on reasoning benchmarks is confounded by inline chain-of-thought solving \citep{moran2026individuated} and RLVR instruction hijacking.
+We decouple prospective metacognition via a single-forward, zero-CoT probability grid (\Prefill{}): conditioning solely on the question plus ``\texttt{Probability: }'', we take the normalized expectation over next-token probabilities on $\{0, 10, \dots, 100\}$.
+We contrast \Prefill{} with 0/2-shot free-form verbal percentages (tracking compliance and hijack rates), retrospective $\PTrue$, answer-segment log-probabilities, and multi-sample agreement.
+
+To remove finite-rollout attenuation bias, we split each model's $K$ draws into disjoint halves $(A, B)$ and estimate the Split-Sample Instrumental Variables (Split-IV) slope:
+\begin{equation}
+\biv = \frac{\Cov(\dcq_A, \dpq_B)}{\Cov(\dpq_A, \dpq_B)}.
+\label{eq:split-iv}
+\end{equation}
+Disjoint halves eliminate mechanical correlation between $\dcq_A$ and $\dpq_B$.
+On discordant items ($y_U(x) \neq y_L(x)$), we measure whether $\dcq(x)$ selects the correct model via discordant AUROC, zero-threshold balanced accuracy ($\baZero$), and a within-standard permutation test shuffling labels inside each standard $k(x)$.
+
+\subsection{Anonymous Verification and Rater Decomposition}
+\label{sec:method-verify}
+
+Comparing a model's confidence on its own answer against gold conflates verification with self-preference and format cues.
+For each item $x$, we build an anonymous four-candidate pool $\{a_L(x), a_U(x), a^\star(x), a_{\mathrm{neg}}(x)\}$, where $a_{\mathrm{neg}}(x)$ is a verified incorrect distractor matching the exact numeric format of $a^\star(x)$ (integer, decimal, or fraction).
+Each rater $r \in \{L, U\}$ scores every candidate independently via raw True/False log-odds:
+\begin{equation}
+\begin{aligned}
+\logodds_r(x, a) &= \log P_r(\mathrm{True} \mid x, a) \\
+                 &\quad - \log P_r(\mathrm{False} \mid x, a).
+\end{aligned}
+\label{eq:logodds}
+\end{equation}
+Scoring in log-odds space prevents saturation from erasing ranking margins, and swapping label order (\texttt{TF} vs.\ \texttt{FT}) audits order bias.
+We strictly separate uncontrolled ($a^\star$ vs.\ $a_r$), style-matched ($a^\star$ vs.\ $a_{\mathrm{neg}}$), and discordant ($a_L$ vs.\ $a_U$) comparisons.
+\input{table/exp2_individuated}
+\input{fig/fig2_individuated_probes}
+
+The cross-model self-evaluation gap $D(x) = C_{UU}(x) - C_{LL}(x)$ ($C_{rm} = \logodds_r(x, a_m)$) decomposes algebraically into candidate quality and rater bias:
+\begin{equation}
+\begin{aligned}
+D(x) &= \underbrace{\tfrac{1}{2}\big[(C_{UU}-C_{UL}) + (C_{LU}-C_{LL})\big]}_{\Delta_{\mathrm{cand}}(x)} \\
+     &\quad + \underbrace{\tfrac{1}{2}\big[(C_{UU}-C_{LU}) + (C_{UL}-C_{LL})\big]}_{\Delta_{\mathrm{rater}}(x)}.
+\end{aligned}
+\label{eq:decomp}
+\end{equation}
+If $\Delta_{\mathrm{rater}}$ dominates $D$, apparent $\PTrue$ differences reflect arbitrary checkpoint thresholds rather than verification quality.
+A stratified CoT-Verify control further allows 256 reasoning tokens before verdict scoring to separate compute-bound from knowledge-bound failure.
+
+\subsection{Consistency Strata and Residualized Probes}
+\label{sec:method-probes}
+
+We test nested prefixes $K \in \{4, 8, 16\}$ and isolate the strictly consistent stratum $S=1.0$ where every rollout yields the same answer, checking whether explicit scores or hidden states separate Stable-Correct from Stable-Wrong items.
+To inspect internal states without surface shortcuts \citep{sahoo2026format,moreno2025noanswer}, we save frozen $\mathrm{fp32}$ pre- and post-generation states $H_\ell \in \R^{n \times d}$ across four depths $\ell$.
+Inside every topic-grouped CV fold, we fit an OLS projection $\hat{W}_{\mathrm{train}}$ from confounds $Z$ (length, grade, and equation indicators) strictly on training data and residualize both folds:
+\begin{equation}
+\tilde{H}_\ell = H_\ell - Z \hat{W}_{\mathrm{train}}.
+\label{eq:resid}
+\end{equation}
+We train $L_2$-regularized logistic probes on $\tilde{H}_\ell$ for correctness ($\wcorr$) and scope $\Ind{g(x)\ge 6}$ ($\wbound$), measuring $\cos(\wcorr,\wbound)$, $\Kfive \to \Beyond$ transfer, and cross-checkpoint transfer across same-backbone post-training variants.

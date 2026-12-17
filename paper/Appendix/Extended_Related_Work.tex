@@ -1,0 +1,50 @@
+\section{Extended Related Work}
+\label{app:related}
+
+This section expands \cref{sec:related} by situating \framework{} across four research lines: LLM calibration and verbalized confidence, individuated metacognition and exposure awareness, verification versus generation, and hidden-state probing plus post-training calibration dynamics.
+
+\paragraph{Calibration and protocol sensitivity.}
+Early calibration work showed that pretrained language models exhibit reasonable probability calibration on multiple-choice questions and that binary $\PTrue$ self-evaluation improves with scale \citep{kadavath2022know}.
+Subsequent studies shifted toward verbalized confidence for instruction-tuned and RLHF models \citep{tian2023just,xiong2024uncertainty}, while semantic entropy demonstrated that multi-sample output dispersion reliably detects hallucinations \citep{farquhar2024semantic}.
+More recent analyses show that elicited confidence is highly sensitive to prompt structure, response conditioning, and task format \citep{kim2026protocol,jang2026universal,seo2026advice,meyer2026trainingfree}.
+Our study extends this literature by holding architecture, scale, and post-training constant while manipulating the exact pretraining curriculum boundary, revealing a sharp double dissociation between zero-CoT prospective grids, binary $\PTrue$, free-form verbal reports, and behavioral rollout agreement.
+
+\paragraph{Individuated metacognition and training-exposure awareness.}
+A growing line of work asks whether LLMs know what they specifically can solve or have seen during training.
+\citet{moran2026individuated} found that frontier LLMs show no reliable verbalized individuated metacognition across model pairs, though their evaluation relies on heterogeneous off-the-shelf models and free-form chain-of-thought confidence prompts.
+\citet{lehmann2026seen} probes familiarity with training data, \citet{suslov2026exposure} models exposure prediction with specialized architectures, and \citet{yax2026metacognition} trains models explicitly to predict their own accuracy.
+In contrast, \framework{} freezes all LLM weights and exploits the pedagogically controlled \LL{} corpus \citep{li2026littlelearner} alongside \MathC{} \citep{mishra2025mathcamps} and \SciQA{} \citep{lu2022scienceqa}, showing that single-pass explicit scores can acquire coarse domain-level awareness at 5B without acquiring item-level individuated metacognition, whereas disjoint multi-sample consistency succeeds at every scale.
+
+\paragraph{Generation, verification, and self-preference.}
+\citet{sanzguerrero2026own} documented that LLMs are overconfident in their own responses relative to alternatives.
+Our anonymous four-candidate audit sharpens this diagnosis along three dimensions: (i) exact $2\times 2$ log-odds decomposition separates checkpoint rater bias from candidate quality, showing that cross-model $\PTrue$ gaps reflect arbitrary rater thresholds rather than verification quality; (ii) format-matched distractors eliminate illusory gains caused by comparing integer model errors against fraction gold answers; and (iii) step-by-step CoT-Verify cleanly separates compute-bound failure in \Unf{} from knowledge-bound limits in \LL{} and sycophancy in dialogue SFT.
+
+\paragraph{Hidden-state probes and post-training calibration collapse.}
+Question-only linear probes can predict downstream accuracy \citep{moreno2025noanswer}, yet \citet{sahoo2026format} caution that raw hidden-state probes readily exploit surface format cues instead of reasoning states.
+On the optimization side, \citet{bereket2025grpo} and \citet{wang2026capo} show that verifiable-reward RL such as GRPO \citep{shao2024deepseekmath} induces overconfidence and motivate calibration-aware objectives.
+Our fold-safe confound-residualized probes and multi-scale same-backbone transfer analysis connect these two lines directly: pretraining-gated correctness survives strict length, grade, and equation residualization only in \Unf{}-5B (even inside strictly stable $S=1.0$ items), curriculum scope lies nearly orthogonal to correctness, and post-training conserves internal linear subspaces across depth while progressively rotating final readout layers and causing severe cross-domain calibration collapse on non-math \SciQA{}.
+We replicate the core elicitation dissociation, RL/Instruct overconfidence, and subspace conservation externally on \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Extended literature comparison across empirical design and mechanistic scope.}}
+\label{tab:app-related}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lp{3.4cm}p{3.8cm}p{4.2cm}}
+\toprule
+Work & Controlled Variable & Elicitation / Analysis Scope & Key Difference in \framework{} \\
+\midrule
+\citet{kadavath2022know} & Scale \& prompting & $\PTrue$, MCQ calibration & Controlled pretraining pairs; shows $\PTrue$ fails across boundary \\
+\citet{tian2023just} & RLHF verbal prompts & Verbalized \% vs.\ logit prob & Isolates RLVR task hijacking vs.\ zero-CoT prefill grid \\
+\citet{farquhar2024semantic} & Multi-sample dispersion & Semantic entropy & Evaluates disjoint rollout agreement for individuated self-knowledge \\
+\citet{kim2026protocol} & Confidence protocol & Cross-protocol sensitivity & Ties elicitation double dissociation to pretraining boundary \& scale \\
+\citet{moran2026individuated} & Cross-model pairs & CoT verbalized confidence & Pretraining-matched pairs; separates coarse domain awareness from item skill \\
+\citet{sanzguerrero2026own} & Own vs.\ other answers & Retrospective confidence & Anonymous 4-candidate pool, $2\times 2$ rater decomposition, style matching \\
+\citet{bereket2025grpo} & GRPO on math/reasoning & Outcome overconfidence & Cross-domain science collapse + same-backbone SFT/RLVR probe transfer \\
+\citet{sahoo2026format} & Hidden-state probing & Raw vs.\ format confounds & Fold-safe OLS residualization + $S=1.0$ isolation + $\cos(\wcorr,\wbound)$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

@@ -1,0 +1,10 @@
+\begin{abstract}
+Reliable language model deployment requires confidence estimates that track what an individual model actually knows.
+Prior evaluations compare heterogeneous models with unknown training corpora and mixed post-training recipes, which confounds self-knowledge with shared item difficulty and arbitrary readout bias.
+We present \framework{}, the first controlled pretraining audit that decouples generation, anonymous verification, zero-CoT metacognition, and verbalization across frozen, architecture-matched \LL{} and \Unf{} pairs in math and science alongside an external open-source family.
+Explicit confidence fails to track knowledge boundaries uniformly.
+Single-pass $\PTrue$ exhibits inverse boundary calibration driven almost entirely by checkpoint rater bias, and a prefill prospective grid undergoes a scale transition that detects coarse curriculum shifts yet falls to chance on within-scope individuated comparisons.
+Disjoint multi-sample agreement outperforms all explicit signals on item-level competence differences across every tested scale and passes strict within-standard permutation tests.
+Style-matched verification and step-by-step CoT controls show that beyond-boundary verification stays bounded by pretraining exposure.
+Confound-residualized probes on frozen hidden states locate the mechanism: models encode curriculum boundaries along a subspace nearly orthogonal to correctness, and post-training shifts late-layer readouts while preserving internal subspaces across checkpoints.
+\end{abstract}

@@ -1,0 +1,27 @@
+\begin{table*}[t]
+\centering
+\caption{\textbf{Single-pass explicit scores fail item-level individuated metacognition, whereas disjoint agreement succeeds everywhere (\textsc{Main-512}, $K=16$).} Discordant ($U/L$) AUROC with within-standard permutation $p$, $\baZero$, and Split-IV $\biv$ [95\% CI].}
+\label{tab:exp2}
+\footnotesize
+\renewcommand{\arraystretch}{0.88}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccccc}
+\toprule
+Scale & Scope & \makecell{Disc. \\ ($U/L$)} & \makecell{\Prefill{} \\ AUROC ($p$) $\uparrow$} & \makecell{$\logodds$ \\ AUROC ($p$) $\uparrow$} & \makecell{Ans Log-Prob \\ AUROC ($p$) $\uparrow$} & \makecell{Disjoint \Agree{} \\ AUROC [95\% CI] $\uparrow$} & \makecell{$\baZero$ \\ ($p$) $\uparrow$} & \makecell{Split-IV $\biv$ \\ {[95\% CI]} $\uparrow$} \\
+\midrule
+\multirow{3}{*}{0.6B} & All & 48 / 46 & .372 (.580) & .483 (.996) & .442 (.423) & \textbf{.763} [.68, .84] & .695 (\textbf{.001}) & \textbf{+.385} [+.29, +.48] \\
+ & $\Kfive$ & 23 / 33 & .343 (.302) & .545 (.737) & .451 (.525) & \textbf{.759} [.65, .85] & .694 (\textbf{.001}) & \textbf{+.407} [+.29, +.53] \\
+ & $\Beyond$ & 25 / 13 & .431 (.746) & .572 (.464) & .418 (.437) & \textbf{.754} [.62, .88] & .679 (\textbf{.021}) & \textbf{+.348} [+.18, +.53] \\
+\midrule
+\multirow{3}{*}{1.3B} & All & 87 / 30 & .523 (.644) & .575 (.295) & .448 (.893) & \textbf{.754} [.67, .84] & .688 (\textbf{.008}) & \textbf{+.326} [+.24, +.41] \\
+ & $\Kfive$ & 37 / 25 & .638 (.110) & .508 (.846) & .570 (.328) & \textbf{.744} [.64, .84] & .695 (\textbf{.006}) & \textbf{+.274} [+.18, +.38] \\
+ & $\Beyond$ & 50 / 5 & .488 (.924) & .596 (.224) & .608 (.455) & .644 [.40, .86] & .555 (.347) & \textbf{+.342} [+.20, +.48] \\
+\midrule
+\multirow{3}{*}{5B} & All & 98 / 37 & .542 (.515) & .388 (.748) & .459 (.356) & \textbf{.869} [.81, .92] & .768 (\textbf{.001}) & \textbf{+.391} [+.31, +.47] \\
+ & $\Kfive$ & 32 / 26 & .364 (.970) & .533 (.662) & .596 (.283) & \textbf{.860} [.77, .94] & .789 (\textbf{.001}) & \textbf{+.427} [+.30, +.56] \\
+ & $\Beyond$ & 66 / 11 & \textbf{.672} (.045) & .439 (.520) & .364 (.126) & \textbf{.850} [.74, .93] & .701 (\textbf{.003}) & \textbf{+.321} [+.21, +.42] \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

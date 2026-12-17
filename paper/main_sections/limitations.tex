@@ -1,0 +1,14 @@
+\section*{Limitations}
+
+Several boundaries scope our conclusions and guide future work.
+First, our pure-Base \SciQA{} option-rotation control (\texttt{rot1}) demonstrates that letter-based multiple-choice accuracy and marginal cross-boundary MSP gaps in pure pretrained models are sensitive to option-position priors; accordingly, our cross-domain verification claims rely strictly on letter-free anonymous text verification, which remained invariant and sharpened under rotation.
+Second, Grade~8 problems in \MathC{} cover a single curricular standard (linear equations, \texttt{8.EE.C.7}), so our Grade~8 results do not directly test higher-grade geometry, probability, or proof domains.
+Third, because official pure-Base checkpoints sit near an accuracy floor on open-ended math even with two-shot CoT prompting, open-ended math boundary audits rely on official matched \textsc{GRPO-Math-Expert} checkpoints complemented by pure-Base \SciQA{} evaluations and same-backbone \textsc{Chatty} SFT contrasts; moreover, official \textsc{Chatty} checkpoints exist only on the \LL{} side, restricting SFT comparisons to longitudinal same-backbone analyses rather than paired pretraining contrasts.
+Fourth, curriculum grade labels serve as a corpus-level exposure proxy rather than a proof of item-level pretraining inclusion or exclusion.
+Fifth, the full four-candidate cross-evaluation matrix on \textsc{Main-512} uses single-pass log-odds for computational tractability and confound control, and must be interpreted jointly with our stratified CoT-Verify experiments.
+
+\section*{Ethics Statement}
+
+All experiments evaluate publicly available frozen model checkpoints and established educational math and science datasets without collecting private user data or training new models.
+Our findings highlight safety risks in deploying RLVR-tuned language models for high-stakes abstention or automated grading: domain-specialized reinforcement learning can severely degrade calibration and hijack uncertainty prompts even on unrelated domains.
+We release full evaluation code, pre-registered split manifests, and structured logs to support reproducible calibration auditing.

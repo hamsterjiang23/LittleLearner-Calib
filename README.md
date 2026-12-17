@@ -12,6 +12,7 @@
 - ✅ **Stage 4（全三规模 `0.6B` / `1.3B` / `5B` 确认性主实验完成）**：基于预注册分层题单（`Main-512`，全 35 知识点、全量 52 道八年级方程、$K=16$ 共 49,152 次采样），全部三规模已完成并在未触碰主集上系统确认预注册假设 H1–H4（[Stage 4 三规模总报告](experiment_result/stages/stage4_main512_report.md) · [Fig 1–4 总览](experiment_result/stages/synthesis_index.md)）。`[verified: experiment_result/stages/stage4_main512_report.md]`
 - ✅ **Stage 5（外部复验与全尺度消融完成）**：已完成外部开源模型 `Qwen2.5-1.5B`（Base vs. Instruct，MathCAMPS + ScienceQA + 跨检查点探针迁移）、全三规模 `ScienceQA`（Base / Chatty / GRPO + 选项旋转）、`0.6B Base-CoT` 地板对照及全三规模 `CoT-Verify` 矩阵（[Stage 5 总报告](experiment_result/stages/stage5_external_and_ablations.md)）。`[verified: experiment_result/stages/stage5_external_and_ablations.md]`
 - ✅ **Stage 6（ACL Main 论文交付包完成）**：已形成完整论文叙事、五大核心贡献、形式化 Method、图表编排、Related Work 差异矩阵、诚实负结果与 Limitations 及可复现性清单（[ACL Main 论文交付包](experiment_result/stages/acl_main_paper_package.md)）。`[verified: experiment_result/stages/acl_main_paper_package.md]`
+- ✅ **Stage 7（ACL Main 模块化 LaTeX 论文成稿与 PDF 编译验收）**：按 GLES/VERPO 模块化工程结构与 `bestpaper-writing` 规范完成完整双栏 ACL 审稿版论文（[paper/main.tex](paper/main.tex) · **[paper/main.pdf](paper/main.pdf)** · [paper/report.md](paper/report.md)），含 4 张矢量 PDF 数据主图、1 张 TikZ 架构总图、6 张正文章节 `booktabs` 表格与 4 节可点击红色附录目录（8.0 页正文严格合规、Limitations/Ethics 与参考文献衔接第 9 页、0 错误 / 0 警告 / 0 越界、全页 PNG 视觉验收通过）。`[verified: paper/main.pdf、paper/report.md]`
 
 ## 研究入口
 

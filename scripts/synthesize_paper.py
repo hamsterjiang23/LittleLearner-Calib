@@ -24,6 +24,17 @@ def main() -> None:
     p4 = plot_posttraining_and_cot_verify(
         runs, out_dir / "fig4_posttraining_and_cot_verify.png", audit_root=audit_root
     )
+    paper_fig = ROOT / "paper/fig"
+    if paper_fig.parent.is_dir():
+        plot_inverse_boundary_calibration(runs, paper_fig / "fig1_inverse_boundary.pdf", paper_mode=True)
+        plot_individuated_and_probes(runs, paper_fig / "fig2_individuated_probes.pdf", paper_mode=True)
+        plot_scaling_summary(runs, paper_fig / "fig3_gen_vs_verify.pdf", paper_mode=True)
+        plot_posttraining_and_cot_verify(
+            runs,
+            paper_fig / "fig4_posttraining_cot.pdf",
+            audit_root=audit_root,
+            paper_mode=True,
+        )
     print(
         f"Synthesized {len(runs)} real runs -> {md} (fig1={p1}, fig2={p2}, fig3={p3}, fig4={p4})",
         flush=True,

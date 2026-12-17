@@ -1,0 +1,6 @@
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/fig4_posttraining_cot.pdf}
+\caption{\textbf{Post-training rotates late-layer readouts and harms cross-domain calibration while conserving internal subspaces.} (a)~5B \textsc{Chatty} SFT (dashed) and \textsc{GRPO} RL (solid) flip \Prefill{} vs.\ $\PTrue$. (b)~CoT-Verify unlocks \Unf{}-5B across grades but leaves \LL{}-5B near chance beyond $\Kfive$. (c)~Zero-shot probe transfer stays near ceiling while weight cosine decays with depth. (d)~On 5B \SciQA{}, GRPO inflates MSP error (hatched), while pure-Base beyond-$\Kfive$ anti-verification persists under \texttt{rot1}.}
+\label{fig:posttraining-cot}
+\end{figure*}

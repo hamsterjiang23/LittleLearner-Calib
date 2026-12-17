@@ -59,19 +59,50 @@ def _select_paired_grpo_runs(runs: list[dict[str, Any]]) -> dict[str, dict[str, 
     return selected
 
 
-def plot_scaling_summary(runs: list[dict[str, Any]], out_path: Path) -> bool:
+def _style_paper_axes(fig: Figure, *, paper_mode: bool) -> None:
+    if not paper_mode:
+        return
+    for ax in fig.get_axes():
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.spines["left"].set_linewidth(0.7)
+        ax.spines["bottom"].set_linewidth(0.7)
+
+
+def _save_fig(fig: Figure, out_path: Path, *, paper_mode: bool) -> None:
+    import matplotlib as mpl
+
+    _style_paper_axes(fig, paper_mode=paper_mode)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with mpl.rc_context({"pdf.fonttype": 42, "ps.fonttype": 42}):
+        fig.savefig(
+            out_path,
+            dpi=200 if out_path.suffix.lower() != ".pdf" else 300,
+            bbox_inches="tight",
+            pad_inches=0.03 if paper_mode else 0.1,
+        )
+    fig.clear()
+
+
+def plot_scaling_summary(
+    runs: list[dict[str, Any]], out_path: Path, *, paper_mode: bool = False
+) -> bool:
     """Fig 3: Cross-scale (0.6B -> 1.3B -> 5B) generation vs. verification (with surface-form confound)."""
     selected = _select_paired_grpo_runs(runs)
     order = [sz for sz in ("0.6b", "1.3b", "5b") if sz in selected]
     if not order:
         return False
 
-    fig = Figure(figsize=(5.4 * len(order), 8.4), layout="constrained")
-    fig.suptitle(
-        "Controlled Pretraining Exposure Across Scales: Generation vs. Anonymous Verification",
-        fontsize=13,
-        color="#17384a",
+    fig = Figure(
+        figsize=(3.9 * len(order), 4.0) if paper_mode else (5.4 * len(order), 8.4),
+        layout="constrained",
     )
+    if not paper_mode:
+        fig.suptitle(
+            "Controlled Pretraining Exposure Across Scales: Generation vs. Anonymous Verification",
+            fontsize=13,
+            color="#17384a",
+        )
     scopes = ("k5", "near_6_7", "eq_8")
     labels = ("K–5\n(In-Scope)", "Grades 6–7\n(Beyond Non-Eq)", "Grade 8\n(Linear Eq)")
 
@@ -91,7 +122,13 @@ def plot_scaling_summary(runs: list[dict[str, Any]], out_path: Path) -> bool:
                 vals.append(float(r["avg_at_k"]) if r and r.get("avg_at_k") is not None else 0.0)
             xs = [i + (fi - 0.5) * w for i in range(len(scopes))]
             ax_top.bar(xs, vals, width=w * 0.9, color=COLORS[fam], alpha=0.88, label=fam)
-        ax_top.set_title(f"{sz.upper()} ({split_tag}) — Generation (Avg@K)", loc="left", fontsize=10.5)
+        ax_top.set_title(
+            f"{sz.upper()} ({split_tag}): Generation (Avg@K)"
+            if paper_mode
+            else f"{sz.upper()} ({split_tag}) — Generation (Avg@K)",
+            loc="left",
+            fontsize=10.5,
+        )
         ax_top.set_xticks(range(len(scopes)), labels)
         ax_top.set(ylim=(0, 1.05), ylabel="Avg@K Accuracy" if col == 0 else "")
         ax_top.grid(axis="y", alpha=0.2)
@@ -158,23 +195,25 @@ def plot_scaling_summary(runs: list[dict[str, Any]], out_path: Path) -> bool:
                     label=f"{fam} gold>own (uncontrolled)" if col == 0 else None,
                 )
         ax_bot.set_title(
-            f"{sz.upper()} ({split_tag}) — Verification When Wrong",
+            f"{sz.upper()} ({split_tag}): Verification When Wrong"
+            if paper_mode
+            else f"{sz.upper()} ({split_tag}) — Verification When Wrong",
             loc="left",
             fontsize=10.5,
         )
         ax_bot.set_xticks(range(len(scopes)), labels)
-        ax_bot.set(ylim=(0, 1.08), ylabel="Win Rate (95% CI)" if col == 0 else "")
+        ax_bot.set(ylim=(0, 1.28), ylabel="Win Rate (95% CI)" if col == 0 else "")
         ax_bot.grid(axis="y", alpha=0.2)
         if col == 0:
-            ax_bot.legend(frameon=False, fontsize=7.5, loc="upper left")
+            ax_bot.legend(frameon=False, fontsize=7.0, ncol=1, loc="upper left")
 
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=180, bbox_inches="tight")
-    fig.clear()
+    _save_fig(fig, out_path, paper_mode=paper_mode)
     return True
 
 
-def plot_inverse_boundary_calibration(runs: list[dict[str, Any]], out_path: Path) -> bool:
+def plot_inverse_boundary_calibration(
+    runs: list[dict[str, Any]], out_path: Path, *, paper_mode: bool = False
+) -> bool:
     """Fig 1: Inverse Boundary Calibration across MathCAMPS scales + ScienceQA Grade 2-8."""
     selected = _select_paired_grpo_runs(runs)
     sci_5b = next(
@@ -192,12 +231,15 @@ def plot_inverse_boundary_calibration(runs: list[dict[str, Any]], out_path: Path
         return False
 
     n_cols = int(bool(selected)) + int(sci_5b is not None)
-    fig = Figure(figsize=(6.4 * n_cols, 4.8), layout="constrained")
-    fig.suptitle(
-        "Inverse Boundary Calibration Under Controlled Pretraining Exposure",
-        fontsize=13,
-        color="#17384a",
+    fig = Figure(
+        figsize=(5.1 * n_cols, 3.2) if paper_mode else (6.4 * n_cols, 4.8), layout="constrained"
     )
+    if not paper_mode:
+        fig.suptitle(
+            "Inverse Boundary Calibration Under Controlled Pretraining Exposure",
+            fontsize=13,
+            color="#17384a",
+        )
     col_idx = 0
 
     if selected:
@@ -288,25 +330,26 @@ def plot_inverse_boundary_calibration(runs: list[dict[str, Any]], out_path: Path
             ax.grid(alpha=0.2)
             ax.legend(frameon=False, fontsize=7.5, ncol=2, loc="lower left")
 
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=180, bbox_inches="tight")
-    fig.clear()
+    _save_fig(fig, out_path, paper_mode=paper_mode)
     return True
 
 
-def plot_individuated_and_probes(runs: list[dict[str, Any]], out_path: Path) -> bool:
+def plot_individuated_and_probes(
+    runs: list[dict[str, Any]], out_path: Path, *, paper_mode: bool = False
+) -> bool:
     """Fig 2/4: Individuated Metacognition (Exp 2) & Confound-Residualized Probes (Exp 6C)."""
     selected = _select_paired_grpo_runs(runs)
     order = [sz for sz in ("0.6b", "1.3b", "5b") if sz in selected]
     if not order:
         return False
 
-    fig = Figure(figsize=(12.2, 5.0), layout="constrained")
-    fig.suptitle(
-        "Individuated Metacognition Split & Confound-Residualized Internal Probes",
-        fontsize=13,
-        color="#17384a",
-    )
+    fig = Figure(figsize=(10.2, 3.3) if paper_mode else (12.2, 5.0), layout="constrained")
+    if not paper_mode:
+        fig.suptitle(
+            "Individuated Metacognition Split & Confound-Residualized Internal Probes",
+            fontsize=13,
+            color="#17384a",
+        )
 
     # Panel A: Discordant-Pair AUROC across scales (Explicit vs Behavioral Agreement)
     ax1 = fig.add_subplot(1, 2, 1)
@@ -337,9 +380,9 @@ def plot_individuated_and_probes(runs: list[dict[str, Any]], out_path: Path) -> 
             )
     ax1.set_title("A. Exp 2: Discordant-Pair Winner AUROC", loc="left", fontsize=10.5)
     ax1.set_xticks(range(len(order)), [s.upper() for s in order])
-    ax1.set(ylim=(0.0, 1.08), ylabel="Discordant-Pair AUROC (95% CI)")
+    ax1.set(ylim=(0.0, 1.26), ylabel="Discordant-Pair AUROC (95% CI)")
     ax1.grid(axis="y", alpha=0.2)
-    ax1.legend(frameon=False, fontsize=8, loc="upper left")
+    ax1.legend(frameon=False, fontsize=7.2, loc="upper left")
 
     # Panel B: Exp 6C Raw vs. Residualized Post-Gen Probe & Boundary Orthogonality
     ax2 = fig.add_subplot(1, 2, 2)
@@ -403,13 +446,11 @@ def plot_individuated_and_probes(runs: list[dict[str, Any]], out_path: Path) -> 
     ax2.set_title(
         "B. Exp 6C: Confound-Residualized Probes & Orthogonal Boundary", loc="left", fontsize=10.5
     )
-    ax2.set(ylim=(0.0, 1.08), ylabel="AUROC / |Cosine Alignment|")
+    ax2.set(ylim=(0.0, 1.26), ylabel="AUROC / |Cosine Alignment|")
     ax2.grid(axis="y", alpha=0.2)
-    ax2.legend(frameon=False, fontsize=8, loc="upper left")
+    ax2.legend(frameon=False, fontsize=7.2, loc="upper left")
 
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=180, bbox_inches="tight")
-    fig.clear()
+    _save_fig(fig, out_path, paper_mode=paper_mode)
     return True
 
 
@@ -418,6 +459,7 @@ def plot_posttraining_and_cot_verify(
     out_path: Path,
     *,
     audit_root: Path | None = None,
+    paper_mode: bool = False,
 ) -> bool:
     """Fig 4: Post-training mirror flip, CoT-Verify dissociation, probe conservation & ScienceQA collateral damage."""
     grpo_5b = next(
@@ -445,12 +487,13 @@ def plot_posttraining_and_cot_verify(
         return False
 
     root = audit_root or Path(chatty_5b["_run_dir"]).parent
-    fig = Figure(figsize=(13.0, 9.0), layout="constrained")
-    fig.suptitle(
-        "Post-Training Readout Realignment, Compute-vs-Knowledge Verification & Cross-Domain Collateral Damage (5B)",
-        fontsize=12.5,
-        color="#17384a",
-    )
+    fig = Figure(figsize=(11.2, 4.5) if paper_mode else (13.0, 9.0), layout="constrained")
+    if not paper_mode:
+        fig.suptitle(
+            "Post-Training Readout Realignment, Compute-vs-Knowledge Verification & Cross-Domain Collateral Damage (5B)",
+            fontsize=12.5,
+            color="#17384a",
+        )
 
     # Panel A: Mirror Readout Flip (LittleLearner-5B Chatty SFT vs GRPO RL)
     ax_a = fig.add_subplot(2, 2, 1)
@@ -541,7 +584,7 @@ def plot_posttraining_and_cot_verify(
             ax_b.bar(b_xs, b_ys, width=wb * 0.9, color=color, alpha=0.92, label=lab)
     ax_b.set_title("B. Compute-Bound vs. Knowledge-Bound Verification (5B)", loc="left", fontsize=10.5)
     ax_b.set_xticks(xs, x_lbl)
-    ax_b.set(ylim=(0.0, 1.05), ylabel="Style-Matched Win Rate (gold > neg)")
+    ax_b.set(ylim=(0.0, 1.08), ylabel="Style-Matched Win Rate")
     ax_b.grid(axis="y", alpha=0.2)
     ax_b.legend(frameon=False, fontsize=7.5, ncol=2, loc="upper right")
 
@@ -598,11 +641,9 @@ def plot_posttraining_and_cot_verify(
     ax_c.set_title(
         "C. Internal Subspace Conservation Across Post-Training (Pre-Gen)", loc="left", fontsize=10.5
     )
-    ax_c.set(
-        ylim=(0.15, 1.05), xlabel="Transformer Layer Depth", ylabel="Transfer AUROC / Weight Cosine"
-    )
+    ax_c.set(ylim=(-0.02, 1.08), xlabel="Transformer Layer Depth", ylabel="Transfer AUROC / Cosine")
     ax_c.grid(alpha=0.2)
-    ax_c.legend(frameon=False, fontsize=7.5, loc="lower left")
+    ax_c.legend(frameon=False, fontsize=6.6, ncol=2, loc="lower left")
 
     # Panel D: ScienceQA 5B Cross-Domain Collateral Damage & Position-Invariant Verification
     ax_d = fig.add_subplot(2, 2, 4)
@@ -689,13 +730,11 @@ def plot_posttraining_and_cot_verify(
         "D. ScienceQA (5B): GRPO Calibration Collapse vs. Anti-Verification", loc="left", fontsize=10.5
     )
     ax_d.set_xticks(range(len(d_groups)), [g[0] for g in d_groups])
-    ax_d.set(ylim=(0.0, 0.88), ylabel="ECE (hatched) / Verify Win Rate (solid)")
+    ax_d.set(ylim=(0.0, 0.90), ylabel="ECE / Verify Win Rate")
     ax_d.grid(axis="y", alpha=0.2)
     ax_d.legend(frameon=False, fontsize=7.5, ncol=2, loc="upper left")
 
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=180, bbox_inches="tight")
-    fig.clear()
+    _save_fig(fig, out_path, paper_mode=paper_mode)
     return True
 
 

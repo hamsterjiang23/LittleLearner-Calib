@@ -1,0 +1,38 @@
+\section{Introduction}
+\label{sec:intro}
+
+Confidence calibration and self-verification allow language models to abstain, route queries, and select reliable answers \citep{kadavath2022know,tian2023just,xiong2024uncertainty}.
+Recent systems express well-calibrated probabilities on familiar tasks \citep{tian2023just} and improve answer selection through semantic consistency \citep{farquhar2024semantic} or self-critique \citep{seo2026advice}.
+When a model crosses its pretraining knowledge boundary, does its confidence still track its actual competence?
+
+Existing evaluations cannot isolate this question because they compare heterogeneous models whose pretraining corpora, architectures, and post-training recipes vary together.
+Apparent calibration then reflects a shared population-level difficulty axis instead of model-specific self-knowledge \citep{moran2026individuated}.
+Reasoning benchmarks add a second confound because models estimate confidence after solving problems inside chain-of-thought traces \citep{moran2026individuated}.
+Reinforcement learning with verifiable rewards (RLVR) such as GRPO \citep{shao2024deepseekmath} raises math accuracy while inducing severe overconfidence \citep{bereket2025grpo,wang2026capo}, and linear hidden-state probes can exploit surface task format \citep{sahoo2026format}.
+On a Grade~8 linear equation whose gold answer is a fraction, a restricted model frequently guesses an integer; an uncontrolled verifier mistakes format rejection for mathematical understanding.
+
+\input{table/intro_comparison}
+\input{fig/fig1_inverse_boundary}
+
+Separating genuine metacognition from shared difficulty, format shortcuts, and post-training bias requires frozen model pairs with matched architecture, scale, and post-training but controlled pretraining exposure (\cref{tab:intro-comparison}).
+This gap raises a direct question: \emph{When controlled pretraining exposure creates a sharp competence boundary between matched models, do explicit confidence, anonymous verification, and internal representations track what each model actually knows?}
+
+To answer this question, we introduce \framework{}, a training-free audit built on frozen \LL{} and \Unf{} pairs \citep{li2026littlelearner} across three scales (0.6B, 1.3B, 5B) and three post-training stages (Base, dialogue SFT, math GRPO).
+We evaluate these matched pairs on grade-stratified \MathC{} \citep{mishra2025mathcamps}, \SciQA{} \citep{lu2022scienceqa}, and an external family (\textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}).
+\framework{} decouples generation, zero-CoT prospective grids, free-form verbalization, style-matched anonymous cross-verification with label-swap and CoT controls, and fold-safe confound-residualized linear probes (\cref{fig:overview}).
+\input{fig/fig_overview}
+
+Our pre-registered audit uncovers four systematic dissociations (\cref{fig:inverse-boundary}).
+First, boundary tracking splits by elicitation method: zero-CoT prospective grids transition from inverse boundary calibration at small scales to coarse alignment at 5B, whereas binary $\PTrue$ stays miscalibrated due to checkpoint rater bias.
+Second, coarse domain awareness fails item-level self-assessment, because the emergent 5B grid falls back to chance on within-scope discordant pairs while disjoint rollout agreement outperforms every explicit signal across all scales and passes within-standard permutation tests (\cref{tab:exp2}).
+Third, style-matched verification collapses near chance beyond $\Kfive$, step-by-step CoT separates compute-bound failure in \Unf{} from knowledge-bound limits in \LL{}, and pure-Base \LL{} shows position-invariant anti-verification on non-math \SciQA{}.
+Fourth, same-backbone Base, SFT, and GRPO comparisons reveal cross-domain RLVR calibration collapse on science alongside its internal geometry: hidden states encode curriculum scope nearly orthogonally to correctness, while post-training rotates late readouts without erasing shared subspaces.
+
+Whereas \citet{moran2026individuated} compare heterogeneous frontier models without pretraining control, \framework{} isolates pretraining exposure on matched pairs and separates emergent domain awareness from behavioral individuation.
+Whereas recent RLVR calibration work targets in-domain objectives \citep{bereket2025grpo,wang2026capo}, we reveal training-free cross-domain collateral damage on science and trace it to late-layer readout shifts.
+We make three contributions.
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=2pt,parsep=0pt]
+\item We build the first controlled, training-free pretraining audit decoupling generation, verification, prospective and individuated metacognition, and verbalization across matched pairs and an external family (\cref{sec:method}).
+\item We establish an elicitation double dissociation, a split between coarse boundary awareness and behavioral individuation, and a compute-versus-knowledge verification boundary on pre-registered multi-scale benchmarks (\cref{sec:exp1,sec:exp2,sec:exp3}).
+\item We uncover cross-domain RLVR calibration collapse and trace its mechanism via confound-residualized probes separating orthogonal boundary encoding from late-layer readout rotation (\cref{sec:exp4,sec:exp5}).
+\end{itemize}

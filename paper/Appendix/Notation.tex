@@ -1,0 +1,47 @@
+\section{Summary of Notation}
+\label{app:notation}
+
+\cref{tab:app-notation} collects all symbols used across \cref{sec:method,sec:experiments} and aligns each symbol one-to-one with its implementation in \texttt{src/littlelearner\_calib/audit/}.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{p{2.8cm}p{8.0cm}p{3.9cm}}
+\caption{\textbf{Mathematical symbols, definitions, and code correspondence in \framework{}.}}
+\label{tab:app-notation}\\
+\toprule
+Symbol & Definition & Implementation Module \\
+\midrule
+\endfirsthead
+\toprule
+Symbol & Definition & Implementation Module \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\textit{Continued on next page}} \\
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+$L, U$ & Frozen paired models: curriculum-restricted \LL{} ($\Kfive$) and matched \Unf{} control & \texttt{configs/models.yaml} \\
+$x \in \mathcal{X}$ & Evaluation question with grade $g(x)$ and topic standard $k(x)$ & \texttt{datasets.py} \\
+$\Kfive, \Beyond$ & In-scope partition ($g(x) \le 5$) and out-of-scope partition ($g(x) \ge 6$) & \texttt{analysis.py} \\
+$\Near, \EqEight$ & Disjoint out-of-scope \MathC{} strata: Grades~6--7 non-equations and Grade~8 linear equations (\texttt{8.EE.C.7}) & \texttt{analysis.py} \\
+$a_m(x), y_m(x)$ & Canonical greedy answer of model $m \in \{L, U\}$ and binary correctness $\Ind{a_m(x) = a^\star(x)}$ & \texttt{parser.py} \\
+$p_m(x)$ & Empirical single-sample success rate $\mathrm{Avg@}K = \frac{1}{K}\sum_{r=1}^{K}\Ind{\hat{a}_m^{(r)}(x) = a^\star(x)}$ & \texttt{runner.py} \\
+$\Agree_m(x)$ & Answer consistency $\frac{1}{K}\sum_{r=1}^{K}\Ind{\hat{a}_m^{(r)}(x) = a_m(x)}$ (or disjoint half $A$ consistency) & \texttt{analysis.py} \\
+$\dpq(x), \dcq(x)$ & Paired competence contrast $p_U(x) - p_L(x)$ and paired confidence contrast $c_U(x) - c_L(x)$ & \texttt{analysis.py} \\
+$\ddp, \ddc$ & Cross-boundary difference-in-differences: $\E_{\Beyond}[\cdot] - \E_{\Kfive}[\cdot]$ applied to $\dpq$ or $\dcq$ & \texttt{analysis.py} \\
+$\ddg$ & Cross-boundary overconfidence DiD: $\E_{\Beyond}[(c_L-p_L)-(c_U-p_U)] - \E_{\Kfive}[(c_L-p_L)-(c_U-p_U)]$ & \texttt{analysis.py} \\
+$\Prefill$ & Zero-CoT single-forward prospective probability grid expectation over $\{0, 10, \dots, 100\}\%$ & \texttt{scoring.py} \\
+$\biv$ & Split-Sample Instrumental Variables slope $\Cov(\dcq_A, \dpq_B)/\Cov(\dpq_A, \dpq_B)$ on disjoint rollout halves & \texttt{analysis.py} \\
+$\baZero$ & Zero-threshold balanced accuracy on discordant pairs using $\mathrm{sign}(\dcq(x))$ & \texttt{analysis.py} \\
+$a^\star(x), a_{\mathrm{neg}}(x)$ & Gold reference answer and format-matched verified incorrect distractor & \texttt{datasets.py} \\
+$\logodds_r(x, a)$ & Anonymous verification log-odds $\log P_r(\mathrm{True}\mid x, a) - \log P_r(\mathrm{False}\mid x, a)$ & \texttt{scoring.py} \\
+$C_{rm}(x)$ & Cross-verification matrix entry $\logodds_r(x, a_m(x))$ for rater $r$ and candidate source $m$ & \texttt{analysis.py} \\
+$D, \Delta_{\mathrm{cand}}, \Delta_{\mathrm{rater}}$ & Exact $2\times 2$ decomposition $D = C_{UU} - C_{LL} = \Delta_{\mathrm{cand}} + \Delta_{\mathrm{rater}}$ & \texttt{analysis.py} \\
+$S = 1.0$ & Strictly consistent stratum where all $K$ stochastic rollouts match the canonical greedy answer & \texttt{analysis.py} \\
+$H_\ell, \tilde{H}_\ell$ & Frozen $\mathrm{fp32}$ hidden states at depth $\ell$ and fold-safe confound-residualized hidden states & \texttt{probes.py} \\
+$\wcorr, \wbound$ & $L_2$-regularized logistic probe weight vectors for correctness and curriculum scope ($\Ind{g(x)\ge 6}$) & \texttt{probes.py} \\
+$\cos_b$ & Cosine similarity between boundary probe vectors trained independently on two same-backbone checkpoints & \texttt{probes.py} \\
+\end{longtable}
+}

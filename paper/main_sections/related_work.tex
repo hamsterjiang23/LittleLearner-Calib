@@ -1,0 +1,11 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Confidence elicitation and protocol sensitivity.}
+Prior studies elicit confidence via $\PTrue$ \citep{kadavath2022know}, verbalized probabilities \citep{tian2023just,xiong2024uncertainty}, semantic entropy \citep{farquhar2024semantic}, and answer-dependent estimation \citep{seo2026advice}, documenting protocol sensitivity \citep{kim2026protocol}, task-dependent emergence \citep{jang2026universal}, and self-response overconfidence \citep{sanzguerrero2026own,meyer2026trainingfree}.
+We audit all elicitation families jointly under controlled pretraining exposure, isolating an elicitation double dissociation and quantifying rater bias via exact $2\times 2$ decomposition.
+
+\paragraph{Metacognition, RLVR overconfidence, and probing.}
+\citet{moran2026individuated} find verbalized confidence across heterogeneous models tracks shared difficulty rather than individuated self-knowledge, while \citet{yax2026metacognition} study learned accuracy prediction, \citet{li2026littlelearner} introduce \LL{} pairs, and \citet{suslov2026exposure} predict exposure in expert models.
+Separately, GRPO \citep{shao2024deepseekmath} induces overconfidence \citep{bereket2025grpo,wang2026capo}, while probes predict accuracy \citep{moreno2025noanswer} and familiarity \citep{lehmann2026seen} yet risk format shortcuts \citep{sahoo2026format}.
+We unite these threads via training-free boundary audits, cross-domain science collapse, fold-safe residualized probes, and same-backbone transfer (\cref{app:related}).

@@ -34,5 +34,14 @@ dist/
 !/experiment_result/audit/*/report/**
 /references/*.pdf
 *.log
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.out
+paper/*.toc
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.synctex.gz
+paper/build*.out
 .idea/
 .vscode/

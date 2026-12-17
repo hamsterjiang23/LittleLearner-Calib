@@ -1,0 +1,42 @@
+\section{Statistical Protocol and Derivations}
+\label{app:stats}
+
+All inferential statistics in \framework{} are implemented deterministically with fixed random seeds and audited by automated unit tests (\texttt{tests/test\_audit.py}, \texttt{tests/test\_probes.py}, \texttt{tests/test\_science\_qa.py}).
+
+\subsection{Standard-Stratified Bootstrap and Multiple Testing}
+Because \MathC{} items are clustered within $35$ curriculum standards $k(x)$, naive item-level resampling ignores topic-level correlation.
+For every paired difference ($\dpq$, $\dcq$), cross-boundary DiD ($\ddp$, $\ddg$), discordant AUROC, verification win rate, and Split-IV slope, we draw $B = 1{,}000$ bootstrap replicates by resampling items with replacement independently within each topic standard $k(x)$ while preserving stratum sample sizes.
+Two-sided $p$-values are computed from the centered bootstrap distribution (or sign-flip/permutation distribution where specified), with floor $1/(B+1) \approx 0.001$.
+Within each hypothesis family (e.g., all confidence signals in Exp~1, or all verification contrasts per scale in Exp~3), we control the false discovery rate via Benjamini--Hochberg adjusted $q$-values \citep{benjamini1995controlling}.
+
+\subsection{Split-Sample Instrumental Variables Derivation}
+Let $\hat{p}_{m,A}(x)$ and $\hat{p}_{m,B}(x)$ denote empirical success rates of model $m \in \{L, U\}$ computed on two disjoint halves of its $K$ i.i.d.\ stochastic rollouts ($K/2$ draws each), so that $\hat{p}_{m,A}(x) = p_m^\star(x) + \varepsilon_{m,A}(x)$ and $\hat{p}_{m,B}(x) = p_m^\star(x) + \varepsilon_{m,B}(x)$ with zero-mean, mutually independent finite-sample noise ($\varepsilon_{m,A} \perp \varepsilon_{m,B}$ conditional on $x$).
+An ordinary regression of $\dcq(x)$ on $\widehat{\dpq}(x)$ suffers classical attenuation bias proportional to $\Var(\dpq^\star)/(\Var(\dpq^\star) + \Var(\varepsilon_U - \varepsilon_L))$, and if $c_m$ itself uses rollouts from the same draws, shares mechanical noise with $\hat{p}_m$.
+Partitioning into disjoint halves $(A, B)$ yields the consistent Split-IV estimator (\cref{eq:split-iv}):
+\begin{equation}
+\biv = \frac{\Cov(\dcq_A, \dpq_B)}{\Cov(\dpq_A, \dpq_B)}
+\xrightarrow{p}
+\frac{\Cov(\dcq^\star, \dpq^\star)}{\Var(\dpq^\star)},
+\end{equation}
+provided the first-stage covariance $\Cov(\dpq_A, \dpq_B) > 0$ (verified across all scales on \textsc{Main-512}) and rollout noise in half $A$ is independent of half $B$.
+
+\subsection{Within-Standard Permutation Test for Individuated Metacognition}
+On discordant items where $y_U(x) \neq y_L(x)$, define binary label $z(x) = \Ind{y_U(x) = 1, y_L(x) = 0}$ and score $\dcq(x) = c_U(x) - c_L(x)$.
+A global AUROC above $0.5$ can arise purely from topic-level base-rate differences (e.g., if $U$ wins almost exclusively on Grade~8 standards where $\dcq$ also shifts).
+Our within-standard permutation null holds topic difficulty fixed by randomly permuting the labels $z(x)$ strictly inside each standard $k(x)$ that contains at least two discordant items, recomputing AUROC across $1{,}000$ permutations, and reporting the two-sided empirical $p$-value.
+
+\subsection{Exact \texorpdfstring{$2 \times 2$}{2x2} Rater-Bias Identity}
+For any question $x$ with anonymous cross-verification matrix $C_{rm}(x) = \logodds_r(x, a_m(x))$ for $r, m \in \{L, U\}$, expanding \cref{eq:decomp} directly confirms an exact algebraic identity holding item-by-item and in expectation:
+\begin{align}
+\Delta_{\mathrm{cand}}(x) + \Delta_{\mathrm{rater}}(x)
+&= \tfrac{1}{2}\big(C_{UU} - C_{UL} + C_{LU} - C_{LL}\big)
+ + \tfrac{1}{2}\big(C_{UU} - C_{LU} + C_{UL} - C_{LL}\big) \nonumber\\
+&= C_{UU}(x) - C_{LL}(x) = D(x).
+\end{align}
+Here $\Delta_{\mathrm{cand}}(x)$ averages the preference for $a_U$ over $a_L$ across both raters (holding rater fixed), while $\Delta_{\mathrm{rater}}(x)$ averages the harshness difference between rater $U$ and rater $L$ across both candidates (holding candidate fixed).
+Consequently, the ratio $\E[\Delta_{\mathrm{rater}}]/\E[D]$ quantifies the exact share of the observed cross-model $\PTrue$ gap attributable to checkpoint threshold shifts; values slightly exceeding $100\%$ occur whenever $\E[\Delta_{\mathrm{cand}}]$ and $\E[\Delta_{\mathrm{rater}}]$ have opposite signs.
+
+\subsection{Fold-Safe Confound Residualization for Linear Probes}
+To prevent surface shortcuts from inflating probe accuracy \citep{sahoo2026format}, we assemble a confound design matrix $Z \in \R^{n \times q}$ consisting of an intercept, standardized character length and token length of the prompt (and of the generated response for post-generation states), numeric grade $g(x)$, and a Grade~8 equation indicator $\Ind{g(x)=8}$.
+In $5$-fold group cross-validation grouped by curriculum standard $k(x)$ (preventing same-topic leakage across folds), we estimate $\hat{W}_{\mathrm{train}} = (Z_{\mathrm{train}}^\top Z_{\mathrm{train}} + \lambda I)^{-1} Z_{\mathrm{train}}^\top H_{\ell,\mathrm{train}}$ with tiny ridge stabilizer $\lambda = 10^{-6}$ strictly inside the training fold, project out $Z\hat{W}_{\mathrm{train}}$ from both training and validation hidden states (\cref{eq:resid}), standardize features using training-fold statistics only, and fit an $L_2$-regularized logistic regression classifier ($C=1.0$).
+When evaluating inside the strictly consistent $S=1.0$ stratum or zero-shot across the curriculum boundary ($\Kfive \to \Beyond$) or across checkpoints (\textsc{Chatty} $\leftrightarrow$ \textsc{GRPO}), the exact same fold-safe pipeline ensures zero test-set leakage.

@@ -1,0 +1,45 @@
+\begin{figure*}[t]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\footnotesize,
+    >=Stealth,
+    node distance=3.5mm and 6mm,
+    box/.style={draw=ACLNavy!70, rounded corners=3pt, thick, align=center, inner sep=3.5pt, minimum height=7.5mm},
+    frozen/.style={box, fill=gray!12, draw=gray!65},
+    tealbox/.style={box, fill=ACLTeal!12, draw=ACLTeal!85},
+    terrabox/.style={box, fill=ACLTerracotta!12, draw=ACLTerracotta!85},
+    purplebox/.style={box, fill=ACLPurple!12, draw=ACLPurple!85},
+    arrow/.style={->, thick, draw=ACLNavy!80}
+]
+% Column 1: Controlled Inputs
+\node[frozen, text width=2.8cm] (data) {\textbf{Curriculum Split}\\ \MathC{} / \SciQA{} ($\Kfive$ vs.\ $\Beyond$)};
+\node[tealbox, below=2.5mm of data, text width=2.8cm] (ll) {\textbf{\LL{} ($L$)}\\ Frozen $\Kfive$-only (Base/SFT/GRPO)};
+\node[terrabox, below=2.5mm of ll, text width=2.8cm] (unf) {\textbf{\Unf{} ($U$)}\\ Frozen Full-Corpus (Base/GRPO)};
+
+% Column 2: Generation & Rollouts
+\node[box, fill=blue!6, right=8mm of data, yshift=-3mm, text width=3.3cm] (gen) {\textbf{1. Generation \& Rollouts}\\ Greedy $a_m$ + $K$ draws, halves $(A,B)$\\ $\dpq(x)$, $\Agree$, $S{=}1.0$};
+\node[box, fill=ACLGreen!10, draw=ACLGreen!80, below=3mm of gen, text width=3.3cm] (meta) {\textbf{2. Prospective \& Verbal}\\ Zero-CoT \Prefill{} grid\\ 0/2-shot verbal \%, hijack audit};
+
+% Column 3: Anonymous Cross-Eval & Probes
+\node[box, fill=orange!10, draw=orange!75!black, right=8mm of gen, text width=3.6cm] (ver) {\textbf{3. Anonymous Verification}\\ Pool $\{a_L, a_U, a^\star, a_{\mathrm{neg}}\}$, log-odds $s$\\ TF/FT swap, $2{\times}2$ decomp., CoT-Verify};
+\node[purplebox, below=3mm of ver, text width=3.6cm] (probe) {\textbf{4. Residualized Probes}\\ Frozen $\mathrm{fp32}$ states $H_\ell$, fold-safe $\tilde{H}_\ell$\\ $\cos(\wcorr,\wbound)$, cross-ckpt transfer};
+
+% Column 4: Confirmatory Diagnostics
+\node[box, fill=ACLNavy!8, draw=ACLNavy, right=8mm of ver, yshift=-6.5mm, text width=3.1cm] (diag) {\textbf{Confirmatory Audits}\\ $\ddg$ boundary DiD (Exp 1)\\ Split-IV $\biv$, perm.\ $p$ (Exp 2)\\ Style-matched win (Exp 3)\\ $S{=}1$, $K$-sweep (Exp 4--6)};
+
+% Arrows
+\draw[arrow] (data.east) -- ++(3mm,0) |- (gen.west);
+\draw[arrow] (ll.east) -- ++(3.5mm,0) |- (gen.west);
+\draw[arrow] (ll.east) -- ++(3.5mm,0) |- (meta.west);
+\draw[arrow] (unf.east) -- ++(3.5mm,0) |- (meta.west);
+\draw[arrow] (gen.east) -- (ver.west);
+\draw[arrow] (meta.east) -- (probe.west);
+\draw[arrow] (gen.east) -- ++(3.5mm,0) |- (probe.west);
+\draw[arrow] (ver.east) -- ++(3.5mm,0) |- (diag.west);
+\draw[arrow] (probe.east) -- ++(3.5mm,0) |- (diag.west);
+\end{tikzpicture}%
+}
+\caption{\textbf{Overview of \framework{}.} Frozen \LL{} (teal, $\Kfive$-only) and \Unf{} (terracotta, full corpus) pairs are audited across four decoupled constructs: (1)~disjoint rollouts, (2)~zero-CoT grids and verbalization, (3)~anonymous four-candidate verification with swap/CoT controls, and (4)~fold-safe residualized probes.}
+\label{fig:overview}
+\end{figure*}
