@@ -298,3 +298,39 @@ def test_external_base_instruct_paired_analysis(tmp_path: Path) -> None:
     assert len(summary["tables"]["exp1_paired"]) > 0
     assert len(summary["tables"]["exp2_discordant"]) > 0
     assert len(summary["tables"]["exp3_decomposition"]) > 0
+
+
+def test_olmo2_math_grading_and_distractor_matching() -> None:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "run_olmo2_external", Path(__file__).resolve().parents[1] / "scripts/run_olmo2_external.py"
+    )
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    # Nested \boxed extraction
+    assert mod.extract_math_answer(r"Therefore the result is \boxed{\frac{3}{4}}.") == r"\frac{3}{4}"
+    assert mod.extract_math_answer(r"First \boxed{1}, actually \boxed{\sqrt{2}+1}.") == r"\sqrt{2}+1"
+    assert mod.extract_math_answer("Final answer: 42.") == "42"
+
+    # Equivalence across formatting variants
+    assert mod.math_answers_equal(r"\dfrac{3}{4}", "3/4")
+    assert mod.math_answers_equal("1,200", "1200")
+    assert mod.math_answers_equal(r"2\pi", r"2*\pi")
+    assert mod.math_answers_equal("15", r"15\mbox{ cm}^2")
+    assert mod.math_answers_equal(r"15 \text{ square centimeters}", r"15\mbox{ cm}^2")
+    assert not mod.math_answers_equal("5", "6")
+
+    # Format-matched distractor preserves fraction / integer / symbolic format class
+    neg_frac = mod.make_format_matched_neg(r"\frac{3}{4}", ["5", r"\frac{5}{4}"], "q1")
+    assert neg_frac == r"\frac{5}{4}"
+    neg_int = mod.make_format_matched_neg("17", [r"\frac{1}{2}"], "q2")
+    assert mod._answer_format_class(neg_int) == "integer" and not mod.math_answers_equal(neg_int, "17")
+
+    # 1-scalar temperature scaling reduces NLL on overconfident logits
+    logits = [[6.0, 0.0, 0.0, 0.0]] * 6 + [[0.0, 6.0, 0.0, 0.0]] * 4
+    gold = [0] * 6 + [0] * 4  # 60% acc with 99.3% raw MSP -> T* should be > 2.0
+    t_star = mod._fit_temperature_scalar(logits, gold)
+    assert t_star > 2.0

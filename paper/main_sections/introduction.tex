@@ -2,33 +2,24 @@
 \label{sec:intro}
 
 Confidence calibration and self-verification allow language models to abstain, route queries, and select reliable answers \citep{kadavath2022know,tian2023just,xiong2024uncertainty}.
-Recent systems express calibrated probabilities on familiar tasks \citep{tian2023just} and improve selection via semantic consistency \citep{farquhar2024semantic} or self-critique \citep{seo2026advice}.
-When a model crosses its pretraining knowledge boundary, does its confidence track its competence, and which parts of post-training calibration failure can backbone-frozen readout heads or layer-wise weight edits actually repair?
+Recent systems produce calibrated probabilities on familiar benchmarks \citep{tian2023just} and improve answer selection via semantic consistency \citep{farquhar2024semantic} or self-critique \citep{seo2026advice}.
+Consider a Grade~8 linear equation whose gold answer is a fraction, where a model pretrained only on elementary math guesses an integer and an uncontrolled verifier mistakes surface format rejection for mathematical understanding.
 
-Existing evaluations cannot isolate this question because they compare heterogeneous models whose pretraining corpora, architectures, and post-training recipes vary together.
-Apparent calibration then reflects shared difficulty rather than model-specific self-knowledge \citep{moran2026individuated}.
-Reasoning benchmarks add inline chain-of-thought solving confounds \citep{moran2026individuated}, verifiable-reward reinforcement learning (RLVR) such as GRPO \citep{shao2024deepseekmath} induces overconfidence \citep{bereket2025grpo,wang2026capo}, and raw hidden-state probes exploit surface format shortcuts \citep{sahoo2026format}.
-On a Grade~8 equation with a fractional gold answer, a restricted model frequently guesses an integer; an uncontrolled verifier mistakes format rejection for understanding.
+Existing audits cannot isolate whether confidence tracks knowledge because they compare heterogeneous models whose corpora, architectures, and post-training recipes vary together, causing apparent calibration to reflect shared difficulty \citep{moran2026individuated}.
+Reasoning tasks add inline chain-of-thought solving confounds \citep{moran2026individuated}, verifiable-reward reinforcement learning (RLVR) such as GRPO \citep{shao2024deepseekmath} induces severe overconfidence \citep{bereket2025grpo,wang2026capo}, and raw hidden-state probes exploit surface format cues \citep{sahoo2026format}.
 
 \input{table/intro_comparison}
 \input{fig/fig1_inverse_boundary}
 
-Separating genuine metacognition from shared difficulty, format shortcuts, and post-training shifts requires frozen pairs matched in architecture and scale under controlled pretraining exposure (\cref{tab:intro-comparison}).
-We ask: \emph{When controlled pretraining exposure creates a sharp competence boundary between matched models, do explicit confidence, anonymous verification, and internal representations track what each model knows, and where do backbone-frozen interventions hit a blind-spot ceiling?}
+Separating genuine metacognition from shared difficulty, format shortcuts, and post-training shifts therefore requires architecture-matched frozen pairs under controlled exposure paired with cross-family multi-stage external replication (\cref{tab:intro-comparison}).
+We present \framework{}, structured across two explicit tiers of claims.
+\textbf{Tier~1 (controlled exposure causality)} audits frozen \LL{} and \Unf{} pairs \citep{li2026littlelearner} across three scales (0.6B, 1.3B, 5B) and three stages (Base, dialogue SFT, math GRPO) on \MathC{} \citep{mishra2025mathcamps} and \SciQA{} \citep{lu2022scienceqa}.
+\textbf{Tier~2 (cross-family readout replication)} tests transferable post-training mechanisms on an independent non-Qwen 7B chain (\textsc{OLMo-2-1124-7B}, \citealp{olmo2025two}: Base$\to$SFT$\to$DPO$\to$RLVR) over \textsc{MATH} \citep{hendrycks2021math,lightman2024verify}, \textsc{MMLU} \citep{hendrycks2021mmlu}, and \SciQA{}, plus \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
+Across four research questions, we test boundary tracking (RQ1, \cref{fig:inverse-boundary}), compute-matched individuation and style-matched verification (RQ2), linear/nonlinear geometry and multi-stage overconfidence (RQ3), and causal depth localization versus frozen-head recovery (RQ4).
 
-We introduce \framework{}, a controlled pretraining audit and mechanistic intervention suite on frozen \LL{} and \Unf{} pairs \citep{li2026littlelearner} across three scales (0.6B, 1.3B, 5B) and three post-training stages (Base, dialogue SFT, math GRPO), evaluated on \MathC{} \citep{mishra2025mathcamps}, \SciQA{} \citep{lu2022scienceqa}, and external \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
-\framework{} decouples generation, zero-CoT grids, compute-matched baselines, style-matched verification, residualized probes, post-hoc heads, and causal merging (\cref{fig:overview}).
-\input{fig/fig_overview}
-\input{table/main_exp1}
-
-Our pre-registered audit uncovers five core results (\cref{fig:inverse-boundary,fig:remedies}).
-First, binary $\PTrue$ stays inversely calibrated from checkpoint rater bias across GRPO and zero-GRPO 5B pure Base, while three-way same-backbone controls (Base, \textsc{Chatty} SFT, \textsc{GRPO}) prove that 5B \Prefill{} alignment is a GRPO readout rotation rather than a scale transition.
-Second, behavioral dispersion beats every explicit score on discordant competence even at matched rollout compute, passing within-standard permutation tests (\cref{tab:exp2}).
-Third, style-matched verification collapses near chance beyond $\Kfive$, CoT-Verify separates compute-bound \Unf{} from knowledge-bound \LL{}, and 5B pure-Base \LL{} shows position-invariant anti-verification on \SciQA{}.
-Fourth, fixed mid-layer probes rule out above-null residualized scope coupling while contrasting pre-generation subspace conservation against post-generation collapse on restricted models.
-Fifth, causal layer-wise merging separates late-layer logit sharpening from distributed hijacking, while backbone-frozen distillation cuts single-pass risk sharply yet confirms via \DualGate{} that linear heads cannot overcome unlearned blind spots.
-
-We contribute:
-(1)~a controlled pretraining audit decoupling exposure, compute, format cues, and post-training shifts (\cref{sec:method});
-(2)~pre-registered multi-scale evidence of rater-dominated $\PTrue$ failure, compute-matched behavioral individuation, verification limits, and pre-versus-post-generation probe dynamics (\cref{sec:exp1,sec:exp2,sec:exp3,sec:exp4,sec:exp5}); and
-(3)~causal depth-graded merging and backbone-frozen stress tests ($T^\star$, distillation, \DualGate{}) that isolate hijacking depth and bound the blind-spot ceiling (\cref{sec:method-remedies,sec:exp6}).
+In summary, our work makes three contributions:
+\begin{itemize}[leftmargin=*,nosep,topsep=2pt]
+\item A two-tier audit framework decoupling pretraining exposure, rollout compute, format shortcuts, and post-training shifts across matched pairs and an open 7B four-stage chain (\cref{sec:method}).
+\item Controlled-exposure causal evidence that explicit boundary tracking fails, style-matched verification stays exposure-bounded, and neither linear nor two-layer MLP probes break the blind spot (\cref{sec:rq1,sec:rq2,sec:rq3}).
+\item Cross-family replication of rater-bias dominance, compute-matched dispersion superiority, multi-stage overconfidence, $1$-scalar $T^\star$, and depth-graded merging across \LL{}-5B and non-Qwen 7B \textsc{OLMo-2} (\cref{sec:rq2,sec:rq3,sec:rq4}).
+\end{itemize}

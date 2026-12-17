@@ -32,6 +32,8 @@ dist/
 !/experiment_result/audit/*/manifest.json
 !/experiment_result/audit/*/report/
 !/experiment_result/audit/*/report/**
+!/experiment_result/audit/external-olmo2-7b/*.json
+/figures/
 /references/*.pdf
 *.log
 paper/*.aux

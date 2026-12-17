@@ -1,6 +1,6 @@
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig/fig2_individuated_probes.pdf}
-\caption{\textbf{Behavioral dispersion drives individuated metacognition at matched compute, while residualized correctness shows no above-null scope alignment.} (a)~Discordant-pair AUROC (\textsc{Main-512}, $95\%$ CIs): Mean-$\PTrue$@8 stays at chance while \Agree{}@8/@16 succeed at every scale. (b)~Fixed $50\%$ mid-layer probes (\texttt{L10}/\texttt{L13}/\texttt{L22}, $95\%$ CIs): once grade is residualized, $|\cos(\wcorr^{\mathrm{resid}},\wbound)|$ lies inside the empirical $95$th-pct permutation null (dashed) across all six models.}
-\label{fig:individuated-probes}
+\includegraphics[width=\textwidth]{fig/fig3_rq2_indiv_verify.pdf}
+\caption{\textbf{Behavioral dispersion individuates competence at matched compute, while CoT-Verify separates compute- from knowledge-bound limits (RQ2).} (a)~Discordant-pair AUROC (\textsc{Main-512}, $95\%$ CIs): Mean-$\PTrue$@8 stays near chance across scales, whereas \Agree{}@8 and \Agree{}@16 win significantly everywhere. (b)~5B style-matched verification ($95\%$ Wilson CIs): 256-token CoT unlocks \Unf{}-5B across grades but leaves \LL{}-5B near chance beyond $\Kfive$.}
+\label{fig:rq2-indiv-verify}
 \end{figure*}

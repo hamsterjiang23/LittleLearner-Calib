@@ -1,6 +1,6 @@
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig/fig4_posttraining_cot.pdf}
-\caption{\textbf{Post-training rotates late readouts and harms science calibration over conserved subspaces (5B).} (a)~Base (dotted) and \textsc{Chatty} SFT (dashed) drift upward on \Prefill{}, whereas \textsc{GRPO} flips downward while saturating $\PTrue$ ($95\%$ CIs). (b)~CoT-Verify ($95\%$ Wilson CIs) unlocks \Unf{}-5B but leaves \LL{}-5B near chance beyond $\Kfive$. (c)~OOF transfer (\textsc{Chatty}$\to$\textsc{GRPO}) stays positive after residualization while weight cosine decays with depth. (d)~1-scalar $T^\star$ eliminates \SciQA{} GRPO ECE, while pure-Base anti-verification persists under \texttt{rot1}.}
-\label{fig:posttraining-cot}
+\includegraphics[width=\textwidth]{fig/fig4_rq34_transfer_merge.pdf}
+\caption{\textbf{Pre-generation solvability survives post-training while post-generation states collapse, and causal merging separates late logit sharpening from distributed hijacking (RQ3--RQ4).} (a)~5B strict out-of-fold \textsc{Chatty}$\to$\textsc{GRPO} transfer: pre-generation probes remain strong across depth even after residualization, whereas post-generation states (\texttt{ret}) collapse. (b)~5B causal layer-wise merging: rolling back late layers (\texttt{late25}/\texttt{gradual}) recovers \SciQA{} ECE with hijacking intact, whereas uniform rollback suppresses hijacking at sharp math cost.}
+\label{fig:rq34-transfer-merge}
 \end{figure*}

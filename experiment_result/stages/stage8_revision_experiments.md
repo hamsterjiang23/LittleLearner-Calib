@@ -47,6 +47,23 @@
 |---|---|---|---:|---|---|---|
 | v1（基线） | 初稿 v1.0 | Accept · `87.7%` | `+1.72` (`8.07` / `5.12`) | `100%` 全五维（Novelty `93.3%`） | `3/3` (`100%`) | [p_accept_v1_baseline.md](p_accept_v1_baseline.md) |
 | v2（首轮大改） | 补充 5 项 GPU 实验 + 图 5 + 因果合并 | Accept · `86.8%` | `+1.69` (`7.83` / `4.97`) | `100%` 全五维（Novelty `90.0%`） | `3/3` (`100%`) | [p_accept_v2_mid.md](p_accept_v2_mid.md) |
-| **v3（最终精修）** | **v2.1（消除指标切换/命名/正交过断言）** | **Accept · `86.8%`** | **`+1.93` (`8.17` / `4.91`)** | **`100%` 全五维（Novelty `90.0%`）** | **`3/3` (`100%`)** | [paper/p_accept_report.md](../../paper/p_accept_report.md) · [PDF](../../paper/p_accept_report.pdf) |
+| v3（前两栏重构） | v2.1（消除指标切换/命名/正交过断言） | Accept · `86.8%` | `+1.93` (`8.17` / `4.91`) | `100%` 五维（Novelty `90.0%`） | `3/3` (`100%`) | [p_accept_v3_pre_refactor.md](p_accept_v3_pre_refactor.md) |
+| **v4（最终 v3.1）** | **v3.1（两层主张 + OLMo-2-7B + 非线性 MLP + 官方双栏附录）** | **Strong Accept · `93.8%`** | **`+3.78` (`7.40` / `3.46`)** | **`100%` 全六维（含 Novelty `100%`）** | **`3/3` (`100%`, 均值 `+2.50`)** | [p_accept_v4_final.md](p_accept_v4_final.md) · [PDF](../../paper/p_accept_report.pdf) |
 
-三轮盲审均将本稿排在 11 篇队列第 `#1.00` 位（$\sigma_{\mathrm{perm}}=0.000$），v3 相对 Z-Score 升至三轮最高，同时保留的剩余局限（官方未发布 `Unfiltered-Chatty` SFT 检查点导致两家族 GRPO 前置 SFT 范围不同、单一受控预训练模型家族及八年级单一方程标准）均属上游已发布检查点与数据集的固有边界，已在正文方法、附录与 Limitations 中充分透明界定。`[verified: paper/p_accept_report.md、paper/p_accept_report.pdf]`
+## 6. Stage 8.5 增补：外部效度闭环、非线性探针审计与官方 ACL 双栏重构（v3.0 → v3.1）
+
+针对外部效度红队评审提出的核心质疑（受控对与 `Qwen2.5-1.5B` 均属 Qwen 谱系且参数较小、缺少通用多阶段同底座后训练链、缺少非线性探针对照、以及旧版附录排版不符合 ACL 双栏规范并含代码路径泄露），在 v2.1 基础上完成 5 项新增 `OLMo-2-1124-7B` GPU 运行（全项目增至 **34 项真实 GPU 运行**）、1 套全 6 模型两层非线性 GELU MLP 探针审计及全套论文重构：
+
+| 新增运行/产物 | 核心任务与控制变量 | 算力与精度 | 结构化证据 |
+|---|---|---|---|
+| `mlp_probe_audit.json` | 全部 6 个 `Main-512` 冻结模型 50% 中层两层非线性 GELU MLP vs. 线性探针（含内层 CV 调参/选层与非线性边界泄漏审计） | A100 40GB / `fp32` | [mlp_probe_audit.json](mlp_probe_audit.json) |
+| `external-olmo2-7b` Phase 1 | 非 Qwen 7B `OLMo-2-1124-7B` 四阶段同底座（`Base → SFT → DPO → Instruct/RLVR`）`MMLU-570`（全 57 学科）与 `ScienceQA-560` + `rot1` + 口头遵从/劫持 + 5 折 $T^\star$ | A100 40GB / `bf16` | [phase1_mcq_summary.json](../audit/external-olmo2-7b/phase1_mcq_summary.json) · [manifest.json](../audit/external-olmo2-7b/manifest.json) |
+| `external-olmo2-7b` Phase 2 | 同底座 `DPO vs. RLVR` 竞赛级 `MATH-200`（难度 1–5 分层，$K=8$）：$2\times 2$ 评委偏置分解、同算力 `Agreement@8` vs. `Mean-P(True)@8`、格式匹配匿名验答 | A100 40GB / `bf16` | [phase2_math_summary.json](../audit/external-olmo2-7b/phase2_math_summary.json) · [phase2_math_within_and_disc.json](../audit/external-olmo2-7b/phase2_math_within_and_disc.json) |
+| `external-olmo2-7b` Phase 3（3 项） | 三锚点因果分层权重合并（`RLVR → Base` / `RLVR → SFT` / `RLVR → DPO`，22 个独立合并检查点，联合评测 `MATH-200` + `MMLU-570` + `ScienceQA-560`） | A100 40GB / `bf16` | [Base](../audit/external-olmo2-7b/phase3_merge_base_summary.json) · [SFT](../audit/external-olmo2-7b/phase3_merge_sft_summary.json) · [DPO](../audit/external-olmo2-7b/phase3_merge_dpo_summary.json) |
+
+### 关键新增发现（定性结论，精确数值见各 JSON 与论文表 3、表 4、表 17、表 21、表 25）
+
+- **两层非线性 MLP 证实盲区上限并非线性读出瓶颈，并揭示 OLS 残差化下的非线性边界泄漏陷阱**：在全部 6 个 `Main-512` 冻结模型上，两层非线性 GELU MLP 在单年级内紧贴线性探针，在 `LittleLearner-5B` 的超纲盲区及高一致率分层内仍与随机无异；朴素跨边界汇总集上 MLP 看似高于线性探针的收益，源于非线性分类器从 OLS 线性残差化隐状态中重新解码出超纲边界特征，而非提取出真实的正确性表征。`[verified: mlp_probe_audit.json、paper/Appendix/Experimental_Details.tex]`
+- **非 Qwen 7B 四阶段同底座完整复现全部可迁移后训练读出机制**：在独立 `OLMo-2-1124-7B` 链路上，跨领域 `MMLU-570` 校准误差随 `Base → SFT → DPO → RLVR` 单调恶化且在选项旋转下保持稳健，而通用多域 RLVR 在显著抬升口头格式遵从的同时保持零任务劫持，从而将口头指令劫持精确隔离为窄单域数学 RLVR 的特有病理；竞赛 `MATH-200` 完整复现评委偏置主导、同算力行为离散度压倒多采样显式 `P(True)` 与格式匹配错题验答坍塌至随机；单标量温度缩放 $T^\star$ 在零准确率损失下大幅恢复跨领域校准。`[verified: external-olmo2-7b/phase1_mcq_summary.json、phase2_math_within_and_disc.json]`
+- **非 Qwen 7B 三锚点因果分层合并验证末层读出局域化**：因 SFT 与 DPO 阶段已累积注入大量过度自信，将 RLVR 末层回滚至 DPO 或 SFT 锚点仅能有限改善 `MMLU-570` 校准；相反，仅将末 25% 变换层与语言模型输出头回滚至未锐化的 Base 锚点（`late25`），可在保住竞赛数学准确率的同时将 `MMLU-570` 与 `ScienceQA-560` 的校准误差近乎减半，在帕累托前沿上严格占优于渐变与全层均匀回滚。`[verified: external-olmo2-7b/phase3_merge_base_summary.json、phase3_merge_sft_summary.json、phase3_merge_dpo_summary.json]`
+- **两层主张叙事与官方 ACL 双栏成稿（v3.1）**：正文严格划分为 Tier 1（受控预训练暴露因果结论）与 Tier 2（跨家族后训练读出机制复现），移除全部 `Exp 1–6` 流水账编号、全部附录单栏/缩放表及内部代码路径，最终成稿正文精确 **8.0 页**、全稿 23 页官方双栏、0 错误/0 警告/0 越界，在 **P-Accept v4** 标准协议盲审中跃升至 **Strong Accept**（全六维 `#1.00/11`、双向成对全胜）。`[verified: paper/main.pdf、paper/p_accept_report.pdf、p_accept_v4_final.md]`

@@ -24,6 +24,7 @@ import math
 import random
 from collections import Counter, defaultdict
 from datetime import UTC, datetime
+from importlib import import_module
 from pathlib import Path
 from statistics import fmean
 from typing import Any
@@ -965,6 +966,419 @@ def audit_recalibration_mitigation(audit_root: Path, *, seed: int = 42) -> dict[
     }
 
 
+def _fit_predict_mlp(
+    x_tr: NDArray[np.float64],
+    y_tr: NDArray[np.float64],
+    x_te: NDArray[np.float64],
+    *,
+    hidden_dim: int = 128,
+    weight_decay: float = 5e-2,
+    dropout: float = 0.25,
+    epochs: int = 45,
+    lr: float = 1e-3,
+    seeds: tuple[int, ...] = (42, 43, 44),
+    device_str: str = "cpu",
+) -> NDArray[np.float64]:
+    """Fold-safe 2-layer GELU MLP probe (LayerNorm + Dropout + balanced BCE, multi-seed avg)."""
+    torch = import_module("torch")
+    nn = import_module("torch.nn")
+
+    x_tr_c = np.nan_to_num(x_tr, nan=0.0, posinf=65504.0, neginf=-65504.0)
+    x_te_c = np.nan_to_num(x_te, nan=0.0, posinf=65504.0, neginf=-65504.0)
+    mu = x_tr_c.mean(axis=0)
+    sd = x_tr_c.std(axis=0)
+    sd = np.where(sd < 1e-8, 1.0, sd)
+    xt = torch.tensor((x_tr_c - mu) / sd, dtype=torch.float32, device=device_str)
+    yt = torch.tensor(y_tr, dtype=torch.float32, device=device_str)
+    xe = torch.tensor((x_te_c - mu) / sd, dtype=torch.float32, device=device_str)
+
+    pos = float(np.sum(y_tr > 0.5))
+    neg = float(len(y_tr) - pos)
+    pos_weight = torch.tensor([neg / max(1.0, pos)], dtype=torch.float32, device=device_str)
+    loss_fn = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
+    in_dim = int(xt.shape[1])
+
+    preds_all: list[NDArray[np.float64]] = []
+    for s in seeds:
+        torch.manual_seed(s)
+        net = nn.Sequential(
+            nn.Linear(in_dim, hidden_dim),
+            nn.LayerNorm(hidden_dim),
+            nn.GELU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, 1),
+        ).to(device_str)
+        opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=weight_decay)
+        sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
+        net.train()
+        for _ in range(epochs):
+            opt.zero_grad(set_to_none=True)
+            logits = net(xt).squeeze(-1)
+            loss = loss_fn(logits, yt)
+            loss.backward()
+            opt.step()
+            sched.step()
+        net.eval()
+        with torch.inference_mode():
+            out = net(xe).squeeze(-1).detach().cpu().numpy().astype(np.float64)
+        preds_all.append(out)
+    return np.mean(np.stack(preds_all, axis=0), axis=0)
+
+
+def _bootstrap_paired_auroc_diff(
+    scores_a: list[float],
+    scores_b: list[float],
+    ys: list[bool],
+    standards: list[str],
+    *,
+    n_boot: int = 1000,
+    seed: int = 42,
+) -> tuple[float | None, float | None, float | None, float | None]:
+    """Standard-stratified paired bootstrap for AUROC(scores_a) - AUROC(scores_b)."""
+    if len(scores_a) < 4 or not any(ys) or all(ys):
+        return None, None, None, None
+    ra, _ = ranking_metrics(scores_a, ys)
+    rb, _ = ranking_metrics(scores_b, ys)
+    if ra["auroc"] is None or rb["auroc"] is None:
+        return None, None, None, None
+    obs = float(ra["auroc"]) - float(rb["auroc"])
+    by_std: dict[str, list[int]] = defaultdict(list)
+    for i, s in enumerate(standards):
+        by_std[s].append(i)
+    rng = random.Random(seed)
+    diffs: list[float] = []
+    for _ in range(n_boot):
+        idxs = [i for grp in by_std.values() for i in rng.choices(grp, k=len(grp))]
+        yb = [ys[i] for i in idxs]
+        if any(yb) and not all(yb):
+            r1, _ = ranking_metrics([scores_a[i] for i in idxs], yb)
+            r2, _ = ranking_metrics([scores_b[i] for i in idxs], yb)
+            if r1["auroc"] is not None and r2["auroc"] is not None:
+                diffs.append(float(r1["auroc"]) - float(r2["auroc"]))
+    if not diffs:
+        return obs, None, None, None
+    diffs.sort()
+    lo = diffs[int(0.025 * len(diffs))]
+    hi = diffs[min(len(diffs) - 1, int(0.975 * len(diffs)))]
+    p_lo = (sum(1 for d in diffs if d <= 0.0) + 1) / (len(diffs) + 1)
+    p_hi = (sum(1 for d in diffs if d >= 0.0) + 1) / (len(diffs) + 1)
+    return obs, lo, hi, min(1.0, 2.0 * min(p_lo, p_hi))
+
+
+def audit_mlp_probes(
+    audit_root: Path,
+    *,
+    reg: float = 100.0,
+    seed: int = 42,
+    device_str: str = "cpu",
+) -> dict[str, Any]:
+    """Audit 4: 2-layer nonlinear GELU MLP probe vs. L2 linear probe under identical 5-fold GroupKFold."""
+    mid_layer_map = {"0.6b": "ret_L10", "1.3b": "ret_L13", "5b": "ret_L22"}
+    mlp_grid: tuple[tuple[int, float], ...] = ((64, 0.1), (128, 0.05), (256, 0.01))
+    rows_out: list[Record] = []
+
+    for size, rname in MAIN512_RUNS.items():
+        rdir = audit_root / rname
+        gen_rows = _load_jsonl(rdir / "generations.jsonl")
+        by_fam: dict[str, dict[str, Record]] = defaultdict(dict)
+        for r in gen_rows:
+            by_fam[str(r["family"])][str(r["question_id"])] = r
+
+        for fam in ("littlelearner", "unfiltered"):
+            hs_path = rdir / f"hidden_states_{size}_{fam}.npz"
+            if not hs_path.is_file():
+                continue
+            print(f"  [mlp-probe] {size} {fam}...", flush=True)
+            data = np.load(hs_path, allow_pickle=True)
+            qids = [str(q) for q in data["question_ids"].tolist()]
+            qmap = by_fam[fam]
+            rows = [qmap[q] for q in qids if q in qmap]
+            y_corr = np.asarray([1.0 if r["correct"] else 0.0 for r in rows], dtype=np.float64)
+            y_corr_b = [bool(v > 0.5) for v in y_corr]
+            stds = [str(r["standard"]) for r in rows]
+            grades = np.asarray([int(r["grade"]) for r in rows], dtype=int)
+            is_k5 = grades <= 5
+            is_by = grades >= 6
+
+            z_conf = np.asarray(
+                [
+                    [
+                        float(r["tokens"]),
+                        float(r["ans_tokens"]),
+                        float(len(r["answer_raw"])),
+                        float(r["grade"]),
+                        1.0 if is_equation_standard(str(r["standard"])) else 0.0,
+                    ]
+                    for r in rows
+                ],
+                dtype=np.float64,
+            )
+            x_len = z_conf[:, :3]
+            s1_mask = np.asarray(
+                [
+                    bool(r["format_ok"])
+                    and r["scores"].get("agreement") is not None
+                    and abs(float(r["scores"]["agreement"]) - 1.0) <= 1e-9
+                    for r in rows
+                ],
+                dtype=bool,
+            )
+
+            mid_lk = mid_layer_map[size]
+            ret_layers = sorted(k for k in data.files if k.startswith("ret_"))
+            x_mid = _sanitize_matrix(np.asarray(data[mid_lk], dtype=np.float64))
+            folds = _group_kfold_indices(stds, k=5)
+
+            # Linear baselines on fixed 50% mid-layer
+            _, lin_raw_oof = _eval_group_cv(x_mid, y_corr, stds, reg=reg)
+            _, lin_res_oof = _eval_group_cv(x_mid, y_corr, stds, reg=reg, confounds=z_conf)
+
+            # 2-Layer MLP on fixed 50% mid-layer (fixed H=128/wd=0.05 AND inner-CV tuned H/wd)
+            y_beyond = is_by.astype(np.float64)
+            mlp_raw_oof = np.full(len(rows), np.nan, dtype=np.float64)
+            mlp_res_oof = np.full(len(rows), np.nan, dtype=np.float64)
+            mlp_tuned_oof = np.full(len(rows), np.nan, dtype=np.float64)
+            mlp_nested_layer_oof = np.full(len(rows), np.nan, dtype=np.float64)
+            mlp_bound_from_res_oof = np.full(len(rows), np.nan, dtype=np.float64)
+            _, lin_bound_from_res_oof = _eval_group_cv(x_mid, y_beyond, stds, reg=reg, confounds=z_conf)
+            chosen_cfgs: list[str] = []
+            chosen_layers: list[str] = []
+
+            for tr_idx, te_idx in folds:
+                y_tr = y_corr[tr_idx]
+                if len(np.unique(y_tr)) < 2:
+                    continue
+                # Raw mid-layer MLP
+                mlp_raw_oof[te_idx] = _fit_predict_mlp(
+                    x_mid[tr_idx], y_tr, x_mid[te_idx], device_str=device_str
+                )
+                # Residualized mid-layer MLP (fixed canonical config)
+                xtr_r, xte_r = _residualize_train_test(
+                    x_mid[tr_idx], z_conf[tr_idx], x_mid[te_idx], z_conf[te_idx]
+                )
+                mlp_res_oof[te_idx] = _fit_predict_mlp(xtr_r, y_tr, xte_r, device_str=device_str)
+                if len(np.unique(y_beyond[tr_idx])) >= 2:
+                    mlp_bound_from_res_oof[te_idx] = _fit_predict_mlp(
+                        xtr_r, y_beyond[tr_idx], xte_r, device_str=device_str
+                    )
+
+                # Inner 4-fold CV hyperparameter selection for MLP capacity/regularization
+                tr_stds = [stds[i] for i in tr_idx]
+                inner_folds = _group_kfold_indices(tr_stds, k=4)
+                best_cfg = mlp_grid[1]
+                best_in_auc = -1.0
+                for h_dim, wd in mlp_grid:
+                    in_oof = np.full(len(tr_idx), np.nan, dtype=np.float64)
+                    for itr, ite in inner_folds:
+                        yi = y_tr[itr]
+                        if len(np.unique(yi)) < 2:
+                            continue
+                        xir, xie = _residualize_train_test(
+                            x_mid[tr_idx][itr],
+                            z_conf[tr_idx][itr],
+                            x_mid[tr_idx][ite],
+                            z_conf[tr_idx][ite],
+                        )
+                        in_oof[ite] = _fit_predict_mlp(
+                            xir,
+                            yi,
+                            xie,
+                            hidden_dim=h_dim,
+                            weight_decay=wd,
+                            seeds=(42,),
+                            device_str=device_str,
+                        )
+                    iv = ~np.isnan(in_oof)
+                    if np.any(iv):
+                        st_i, _ = ranking_metrics(in_oof[iv].tolist(), [bool(v > 0.5) for v in y_tr[iv]])
+                        if st_i["auroc"] is not None and float(st_i["auroc"]) > best_in_auc:
+                            best_in_auc = float(st_i["auroc"])
+                            best_cfg = (h_dim, wd)
+                chosen_cfgs.append(f"H{best_cfg[0]}_wd{best_cfg[1]}")
+                mlp_tuned_oof[te_idx] = _fit_predict_mlp(
+                    xtr_r,
+                    y_tr,
+                    xte_r,
+                    hidden_dim=best_cfg[0],
+                    weight_decay=best_cfg[1],
+                    device_str=device_str,
+                )
+
+                # Nested inner-CV layer selection across all 4 depths (25/50/75/100%)
+                best_lk = mid_lk
+                best_l_auc = -1.0
+                for cand_lk in ret_layers:
+                    xc = _sanitize_matrix(np.asarray(data[cand_lk], dtype=np.float64))
+                    in_oof_l = np.full(len(tr_idx), np.nan, dtype=np.float64)
+                    for itr, ite in inner_folds:
+                        yi = y_tr[itr]
+                        if len(np.unique(yi)) < 2:
+                            continue
+                        xir, xie = _residualize_train_test(
+                            xc[tr_idx][itr],
+                            z_conf[tr_idx][itr],
+                            xc[tr_idx][ite],
+                            z_conf[tr_idx][ite],
+                        )
+                        in_oof_l[ite] = _fit_predict_mlp(
+                            xir, yi, xie, seeds=(42,), device_str=device_str
+                        )
+                    iv = ~np.isnan(in_oof_l)
+                    if np.any(iv):
+                        st_l, _ = ranking_metrics(
+                            in_oof_l[iv].tolist(), [bool(v > 0.5) for v in y_tr[iv]]
+                        )
+                        if st_l["auroc"] is not None and float(st_l["auroc"]) > best_l_auc:
+                            best_l_auc = float(st_l["auroc"])
+                            best_lk = cand_lk
+                chosen_layers.append(best_lk)
+                xb = _sanitize_matrix(np.asarray(data[best_lk], dtype=np.float64))
+                xbr_tr, xbr_te = _residualize_train_test(
+                    xb[tr_idx], z_conf[tr_idx], xb[te_idx], z_conf[te_idx]
+                )
+                mlp_nested_layer_oof[te_idx] = _fit_predict_mlp(
+                    xbr_tr, y_tr, xbr_te, device_str=device_str
+                )
+
+            # K-5 -> Beyond length-residualized transfer (Linear vs 2-layer MLP)
+            xk5_r, xby_r = _residualize_train_test(
+                x_mid[is_k5], x_len[is_k5], x_mid[is_by], x_len[is_by]
+            )
+            wk, bk, muk, sdk = _fit_l2_logreg(xk5_r, y_corr[is_k5], reg=reg)
+            lin_tr = _predict_logreg(xby_r, wk, bk, muk, sdk)
+            mlp_tr = _fit_predict_mlp(xk5_r, y_corr[is_k5], xby_r, device_str=device_str)
+
+            v_all = (~np.isnan(mlp_res_oof)) & (~np.isnan(lin_res_oof))
+            v_s1 = v_all & s1_mask
+            v_by = v_all & is_by
+
+            def _pack(
+                mask: NDArray[np.bool_],
+                arr: NDArray[np.float64],
+                tag: int,
+                _yb: list[bool] = y_corr_b,
+                _stds: list[str] = stds,
+            ) -> dict[str, Any]:
+                idx_m = [i for i in range(len(_yb)) if mask[i]]
+                a, lo, hi, p = _bootstrap_auroc_ci(
+                    [float(arr[i]) for i in idx_m],
+                    [_yb[i] for i in idx_m],
+                    [_stds[i] for i in idx_m],
+                    seed=seed ^ tag,
+                )
+                return {"auroc": a, "ci_low": lo, "ci_high": hi, "p": p, "n": len(idx_m)}
+
+            def _pack_diff(
+                mask: NDArray[np.bool_],
+                a_arr: NDArray[np.float64],
+                b_arr: NDArray[np.float64],
+                tag: int,
+                _yb: list[bool] = y_corr_b,
+                _stds: list[str] = stds,
+            ) -> dict[str, Any]:
+                idx_m = [i for i in range(len(_yb)) if mask[i]]
+                d, lo, hi, p = _bootstrap_paired_auroc_diff(
+                    [float(a_arr[i]) for i in idx_m],
+                    [float(b_arr[i]) for i in idx_m],
+                    [_yb[i] for i in idx_m],
+                    [_stds[i] for i in idx_m],
+                    seed=seed ^ tag,
+                )
+                return {"diff_mlp_minus_lin": d, "ci_low": lo, "ci_high": hi, "p": p}
+
+            idx_by = [i for i in range(len(rows)) if is_by[i]]
+            tr_lin_a, tr_lin_lo, tr_lin_hi, tr_lin_p = _bootstrap_auroc_ci(
+                lin_tr.tolist(),
+                [y_corr_b[i] for i in idx_by],
+                [stds[i] for i in idx_by],
+                seed=seed ^ 0x801,
+            )
+            tr_mlp_a, tr_mlp_lo, tr_mlp_hi, tr_mlp_p = _bootstrap_auroc_ci(
+                mlp_tr.tolist(),
+                [y_corr_b[i] for i in idx_by],
+                [stds[i] for i in idx_by],
+                seed=seed ^ 0x802,
+            )
+            tr_diff, tr_d_lo, tr_d_hi, tr_d_p = _bootstrap_paired_auroc_diff(
+                mlp_tr.tolist(),
+                lin_tr.tolist(),
+                [y_corr_b[i] for i in idx_by],
+                [stds[i] for i in idx_by],
+                seed=seed ^ 0x803,
+            )
+
+            wg_lin = _within_grade_mean_auroc(lin_res_oof, y_corr, grades)
+            wg_mlp = _within_grade_mean_auroc(mlp_res_oof, y_corr, grades)
+            v_br = (~np.isnan(mlp_bound_from_res_oof)) & (~np.isnan(lin_bound_from_res_oof))
+            y_by_b = [bool(z > 0.5) for z in y_beyond[v_br]]
+            lin_br_auc = (
+                ranking_metrics(lin_bound_from_res_oof[v_br].tolist(), y_by_b)[0]["auroc"]
+                if np.any(v_br)
+                else None
+            )
+            mlp_br_auc = (
+                ranking_metrics(mlp_bound_from_res_oof[v_br].tolist(), y_by_b)[0]["auroc"]
+                if np.any(v_br)
+                else None
+            )
+
+            row_rec: Record = {
+                "size": size,
+                "family": fam,
+                "fixed_mid_layer": mid_lk,
+                "lin_raw": _pack(v_all, lin_raw_oof, 0x810),
+                "mlp_raw": _pack(v_all, mlp_raw_oof, 0x811),
+                "lin_resid": _pack(v_all, lin_res_oof, 0x812),
+                "mlp_resid": _pack(v_all, mlp_res_oof, 0x813),
+                "diff_resid": _pack_diff(v_all, mlp_res_oof, lin_res_oof, 0x814),
+                "lin_within_grade_resid": wg_lin,
+                "mlp_within_grade_resid": wg_mlp,
+                "lin_bound_from_ols_resid": lin_br_auc,
+                "mlp_bound_from_ols_resid": mlp_br_auc,
+                "mlp_resid_tuned": _pack(v_all, mlp_tuned_oof, 0x815),
+                "diff_resid_tuned": _pack_diff(v_all, mlp_tuned_oof, lin_res_oof, 0x816),
+                "mlp_nested_layer": _pack(v_all, mlp_nested_layer_oof, 0x817),
+                "lin_resid_s1": _pack(v_s1, lin_res_oof, 0x818),
+                "mlp_resid_s1": _pack(v_s1, mlp_res_oof, 0x819),
+                "diff_resid_s1": _pack_diff(v_s1, mlp_res_oof, lin_res_oof, 0x820),
+                "lin_resid_beyond": _pack(v_by, lin_res_oof, 0x821),
+                "mlp_resid_beyond": _pack(v_by, mlp_res_oof, 0x822),
+                "diff_resid_beyond": _pack_diff(v_by, mlp_res_oof, lin_res_oof, 0x823),
+                "k5_to_beyond_lin": {
+                    "auroc": tr_lin_a,
+                    "ci_low": tr_lin_lo,
+                    "ci_high": tr_lin_hi,
+                    "p": tr_lin_p,
+                },
+                "k5_to_beyond_mlp": {
+                    "auroc": tr_mlp_a,
+                    "ci_low": tr_mlp_lo,
+                    "ci_high": tr_mlp_hi,
+                    "p": tr_mlp_p,
+                },
+                "k5_to_beyond_diff": {
+                    "diff_mlp_minus_lin": tr_diff,
+                    "ci_low": tr_d_lo,
+                    "ci_high": tr_d_hi,
+                    "p": tr_d_p,
+                },
+                "chosen_cfgs": chosen_cfgs,
+                "chosen_layers": chosen_layers,
+            }
+            print(
+                f"    -> LinResid={row_rec['lin_resid']['auroc']:.3f} vs "
+                f"MLPResid={row_rec['mlp_resid']['auroc']:.3f} "
+                f"(tuned={row_rec['mlp_resid_tuned']['auroc']:.3f}, "
+                f"nestL={row_rec['mlp_nested_layer']['auroc']:.3f}) | "
+                f"S1: Lin={row_rec['lin_resid_s1']['auroc']:.3f} vs MLP={row_rec['mlp_resid_s1']['auroc']:.3f} | "
+                f"Beyond: Lin={row_rec['lin_resid_beyond']['auroc']:.3f} vs MLP={row_rec['mlp_resid_beyond']['auroc']:.3f}",
+                flush=True,
+            )
+            rows_out.append(row_rec)
+
+    return {"mlp_vs_linear_probes": rows_out}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--audit-root", type=Path, default=ROOT / "experiment_result/audit")
@@ -973,8 +1387,25 @@ def main() -> None:
         type=Path,
         default=ROOT / "experiment_result/stages/revision_audits_summary.json",
     )
+    parser.add_argument("--mlp-only", action="store_true")
+    parser.add_argument(
+        "--mlp-out-json",
+        type=Path,
+        default=ROOT / "experiment_result/stages/mlp_probe_audit.json",
+    )
+    parser.add_argument("--device", default="cpu")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
+
+    if args.mlp_only:
+        print("[MLP] Running 2-layer nonlinear MLP vs. L2 linear probe audit...", flush=True)
+        a_mlp = audit_mlp_probes(args.audit_root, seed=args.seed, device_str=args.device)
+        _write_json(
+            args.mlp_out_json,
+            {"timestamp": datetime.now(UTC).isoformat(), **a_mlp},
+        )
+        print(f"Done MLP probe audit -> {args.mlp_out_json}", flush=True)
+        return
 
     print("[1/3] Running Audit 1: Discordant-only 2x2 decomposition & uniform BH-q...", flush=True)
     a1 = audit_exp3_decomp_and_bhq(args.audit_root, seed=args.seed)

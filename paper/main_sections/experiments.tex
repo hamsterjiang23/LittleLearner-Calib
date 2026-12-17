@@ -1,79 +1,82 @@
 \section{Experiments}
 \label{sec:experiments}
+\input{table/main_exp1}
 
-We evaluate \framework{} across twenty-nine real GPU runs plus offline mechanistic audits covering controlled pairs, pure-Base and post-training controls, science transfer, an external family, backbone-frozen post-hoc heads, and causal weight merging.
+We evaluate \framework{} across thirty-four real GPU runs and offline mechanistic audits, organizing our empirical results around RQ1 through RQ4.
 
 \subsection{Experimental Setup}
 \label{sec:setup}
-\input{table/exp4_probes}
-\input{table/exp5_crossdomain}
 
-\paragraph{Models, recipes, and precision.}
-We audit frozen \LL{} ($\Kfive$-only) and \Unf{} checkpoints \citep{li2026littlelearner} at 0.6B, 1.3B, and 5B across pure Base, official \textsc{GRPO-Math-Expert}, and \LL{} \textsc{Chatty} SFT (official \textsc{Chatty} exists only for \LL{}), plus external \textsc{Qwen2.5-1.5B} Base/Instruct \citep{qwen2025qwen25}.
-Official model cards confirm that both families' \textsc{GRPO} stages train on an identical strictly $\Kfive$ math pool while preceding SFT stages differ in chat scope and RL temperature (\cref{app:details}); we therefore pair GRPO audits with pure-Base MCQ/CoT, same-backbone SFT, and pure-Base \SciQA{} controls.
-Avoiding T4 $\mathrm{fp16}$ overflow, 0.6B/1.3B run in $\mathrm{fp32}$, 5B/\textsc{Qwen2.5} in A100 $\mathrm{bf16}$, and all exported states in $\mathrm{fp32}$.
+\paragraph{Models and controls.}
+We organize evaluation across two explicit tiers.
+In \textbf{Tier~1 (controlled pretraining exposure)}, we audit frozen \LL{} ($\Kfive$-only) and \Unf{} checkpoints \citep{li2026littlelearner} at 0.6B, 1.3B, and 5B across pure Base, official \textsc{GRPO-Math-Expert}, and \LL{} \textsc{Chatty} SFT (official \textsc{Chatty} exists only for \LL{}).
+Official model cards confirm that both families' \textsc{GRPO} stages train on an identical strictly $\Kfive$ math pool while preceding SFT chat scopes and RL temperatures differ (\cref{app:details}); we therefore pair GRPO audits with zero-GRPO 5B pure-Base CoT, three-scale pure-Base MCQ, three-way same-backbone SFT controls, and pure-Base \SciQA{}.
+In \textbf{Tier~2 (cross-family readout replication)}, we test transferable post-training mechanisms on an independent non-Qwen 7B four-stage chain (\textsc{OLMo-2-1124-7B}, \citealp{olmo2025two}: Base$\to$SFT$\to$DPO$\to$Instruct/RLVR) alongside \textsc{Qwen2.5-1.5B} Base and Instruct \citep{qwen2025qwen25}.
+To avoid T4 $\mathrm{fp16}$ overflow, 0.6B/1.3B run in $\mathrm{fp32}$, 5B/\textsc{Qwen2.5}/\textsc{OLMo-2} in A100 $\mathrm{bf16}$, and exported states in $\mathrm{fp32}$.
 
-\paragraph{Datasets and pre-registration.}
-We use grade-stratified \MathC{} \citep{mishra2025mathcamps} and text-only \SciQA{} Grades~2--8 \citep{lu2022scienceqa}.
-After \textsc{Pilot} development, we froze untouched \textsc{Main-512} ($K{=}16$) spanning all standards and Grade~8 equations with full-set accuracy, parse/hijack rates, $95\%$ CIs, and uniform BH-$q$.
+\paragraph{Datasets and protocol.}
+Tier~1 uses grade-stratified \MathC{} \citep{mishra2025mathcamps} (frozen \textsc{Main-512}, $K{=}16$, after \textsc{Pilot} development) and text-only \SciQA{} Grades~2--8 \citep{lu2022scienceqa}.
+Tier~2 evaluates \textsc{OLMo-2-7B} on competition \textsc{MATH-200} (stratified across Levels~1--5, $K{=}8$; \citealp{hendrycks2021math,lightman2024verify}), \textsc{MMLU-570} (all 57 subjects; \citealp{hendrycks2021mmlu}), and \SciQA{}-560, reporting full-set accuracy, parse/hijack rates, $95\%$ CIs, and uniform BH-$q$.
 
-\subsection{Boundary Calibration and Base Controls (Exp~1)}
-\label{sec:exp1}
+\subsection{RQ1: Does Explicit Confidence Track Pretraining Boundaries?}
+\label{sec:rq1}
+
+\rqfinding{RQ1}{Explicit confidence fails to track controlled pretraining boundaries: $\PTrue$ stays inversely calibrated across GRPO and zero-GRPO 5B pure Base, while downward 5B \Prefill{} alignment reflects GRPO readout rotation rather than a scale transition.}
+
+\paragraph{Controlled pretraining creates a sharp competence chasm.}
+On \textsc{Main-512} (\cref{tab:exp1}, \cref{tab:app-main512-full}), answer parsing is nearly complete across all six \textsc{GRPO} models: inside $\Kfive$, \LL{} matches or edges \Unf{}, whereas beyond $\Kfive$ \Unf{} opens a widening competence lead across all scales.
+Small-scale pure-Base CoT and three-scale four-choice MCQ sit at the chance floor (\cref{tab:app-base-mcq,tab:app-basecot}), yet \textbf{5B pure-Base two-shot CoT} ties inside $\Kfive$ under greedy decoding and opens significant greedy and pass-rate boundary chasms without any post-training (whereas pooled $T{=}0.7$ Avg@8 DiD stays near zero because \Unf{} also leads inside $\Kfive$ under Base sampling variance).
+
+\paragraph{Explicit readouts fail uniformly; 5B \Prefill{} flips only under GRPO.}
+Binary $\PTrue$ exhibits inverse boundary calibration across \textsc{GRPO} scales and replicates significantly on zero-GRPO 5B pure Base against its matched greedy event (\cref{tab:exp1}, \cref{fig:inverse-boundary}a).
+Three-way same-backbone controls on \LL{}-5B (\cref{fig:inverse-boundary}b) confirm that downward 5B \Prefill{} alignment is a GRPO readout rotation: both pure Base (even against near-zero Avg@8 DiD in CoT, and in MCQ) and \textsc{Chatty} SFT drift upward beyond $\Kfive$, flipping downward only after GRPO.
+
+\subsection{RQ2: Can Models Individuate Competence or Verify Beyond Pretraining?}
+\label{sec:rq2}
+\input{fig/fig2_individuated_probes}
+\input{table/exp2_individuated}
+
+\rqfinding{RQ2}{Behavioral dispersion individuates competence across scales even at matched rollout compute, whereas $\PTrue$ gaps are dominated by checkpoint rater bias and style-matched verification remains bounded by pretraining exposure.}
+
+\paragraph{Dispersion beats explicit scores at matched rollout compute.}
+On discordant pairs (\cref{tab:exp2}, \cref{fig:rq2-indiv-verify}a, \cref{tab:app-exp2-full}), single-pass $\PTrue$, \Prefill{}, and answer-span log-probabilities fail within-standard permutation tests across scales.
+Granting $\PTrue$ identical $K/2{=}8$ rollout compute (Mean-$\PTrue$@8 and Maj-$\logodds$@8) delivers zero gain, staying at or below chance everywhere.
+Under the exact same $K/2{=}8$ budget, disjoint \Agree{}@8 and Neg-Ent@8 strongly outperform every explicit readout and pass within-standard permutation tests across all scales, with \Agree{}@16 yielding positive Split-IV slopes everywhere and replicating cleanly on zero-GRPO 5B pure Base (\cref{tab:exp2}).
+Crucially, this same dissociation replicates in Tier~2 on non-Qwen 7B \textsc{OLMo-2-7B} (DPO vs.\ RLVR) on competition \textsc{MATH-200} (\cref{tab:exp2}, \cref{tab:app-olmo2}B): \Agree{}@8 decisively wins both within-model selective prediction and discordant winner selection under within-level permutation testing, whereas single-pass $\PTrue$, Mean-$\PTrue$@8, and Maj-$\logodds$@8 remain at or below chance.
+
+\paragraph{Rater bias explains $\PTrue$ gaps, and verification respects pretraining bounds.}
+Exact $2\times 2$ decomposition (\cref{tab:exp2}, \cref{tab:app-decomp,tab:app-olmo2}B) proves that checkpoint rater bias accounts for nearly the entire cross-model $\PTrue$ gap on both all and discordant items across every controlled scale, 5B pure Base, and same-backbone \textsc{OLMo-2-7B} DPO versus RLVR on \textsc{MATH-200}, while \texttt{TF}/\texttt{FT} swaps rule out order artifacts (\cref{tab:app-exp3-full}).
+Style-matched distractors (\texttt{gold>neg}) eliminate integer-versus-fraction shortcuts that artificially inflate uncontrolled \texttt{gold>own} scores (\cref{fig:app-gen-vs-verify}), collapsing \LL{} to chance beyond $\Kfive$ under uniform BH-FDR and collapsing both \textsc{OLMo-2-7B} DPO and RLVR to chance on wrong \textsc{MATH-200} items.
+Granting 256 reasoning tokens in CoT-Verify (\cref{fig:rq2-indiv-verify}b, \cref{tab:app-cotverify}) cleanly splits compute-bound \Unf{}-5B (strong cross-grade recovery) from knowledge-bound \LL{}-5B (chance beyond $\Kfive$) and sycophantic \textsc{Chatty} SFT.
+
+\subsection{RQ3: Is Knowledge Signal Missing Internally or Rotated by Post-Training?}
+\label{sec:rq3}
 \input{fig/fig4_posttraining_cot}
+
+\rqfinding{RQ3}{Pre-generation solvability subspaces survive post-training while stereotyped GRPO trajectories overwrite post-generation states on \LL{}-5B; math GRPO simultaneously triggers severe cross-domain \SciQA{} calibration collapse.}
+
+\paragraph{Fixed mid-layer probes reveal pre- vs.\ post-generation divergence.}
+Auditing frozen $\mathrm{fp32}$ states at the canonical $50\%$ mid-layer (verified by nested inner-CV, \cref{tab:app-probes-full,fig:app-probes}) exposes pretraining capacity at 5B: residualized post-generation correctness collapses to chance on \LL{}-5B overall and inside the consistent $S{=}1.0$ stratum, whereas \Unf{}-5B stays significant in both regimes.
+Replacing linear probes with fold-safe two-layer GELU MLPs (including inner-CV capacity and depth tuning, \cref{tab:app-mlp-probes}) confirms this ceiling is not merely linear: \LL{}-5B remains at chance inside both $\Beyond$ and $S{=}1.0$, tracking linear probes within individual grades across all six checkpoints, while exposing a probing hazard---naive pooled MLP gains stem from nonlinearly reconstructing the $\Beyond$ boundary from OLS-residualized activations rather than recovering correctness features.
+After grade residualization, $|\cos(\wcorr^{\mathrm{resid}}, \wbound)|$ lies inside the $95$th-pct permutation null everywhere (vacuous on chance-level \LL{}-5B; ruling out strong beyond-grade linear coupling on \Unf{}).
+Strict OOF \textsc{Chatty}$\to$\textsc{GRPO} transfer (\cref{fig:rq34-transfer-merge}a, \cref{tab:app-transfer}) resolves the mechanism: pre-generation solvability transfers positively across depth with monotonic cosine decay, whereas post-generation states (\texttt{ret}) collapse as stereotyped GRPO trajectories overwrite pre-generation cues.
+
+\paragraph{Post-training degrades cross-domain calibration across families and stages.}
+On non-math \SciQA{} (\cref{tab:exp6}B, \cref{tab:app-scienceqa-full}), narrow math GRPO severely inflates MSP calibration error and causes total verbal hijacking across all six checkpoints, unlike pure Base and dialogue SFT (while 5B pure-Base \LL{} exhibits position-invariant anti-verification under \texttt{rot1}, scoped strictly to 5B).
+Tier~2 four-stage tracking on non-Qwen 7B \textsc{OLMo-2-7B} (\cref{tab:app-olmo2}A) reveals how this failure generalizes beyond narrow K--5 recipes: on \textsc{MMLU-570}, calibrated pure Base degrades monotonically across SFT and DPO and stays severely overconfident through RLVR (persisting under \texttt{rot1}), with parallel \SciQA{} sharpening after DPO/RLVR; critically, general-purpose RLVR raises verbal compliance without inducing task hijacking, isolating verbal hijacking as a narrow single-domain RLVR pathology.
+External \textsc{Qwen2.5-1.5B} (\cref{tab:app-external-qwen}) likewise replicates Grade~8 verification collapse alongside strong agreement, Instruct \SciQA{} overconfidence, and conserved pre-generation boundary subspaces, while strong verbal AUROC despite poor \Prefill{} highlights \Prefill{} prompt sensitivity.
+
+\subsection{RQ4: Where Does Miscalibration Live, and How Far Can Frozen Calibration Go?}
+\label{sec:rq4}
 \input{table/exp6_remedies}
 
-\paragraph{Controlled pretraining creates a sharp math chasm on \textsc{GRPO} and 5B pure-Base greedy/pass@8.}
-On \textsc{Main-512} (\cref{tab:exp1}, \cref{fig:app-gen-vs-verify}), answer parsing stays nearly complete across all six \textsc{GRPO} models: inside $\Kfive$, \LL{} matches or edges \Unf{}, whereas beyond $\Kfive$ \Unf{} pulls decisively ahead with a widening positive $\ddp$.
-Pure-Base 0.6B two-shot CoT and three-scale four-choice MCQ (\cref{tab:app-base-mcq,tab:app-basecot}) sit at the chance floor, whereas \textbf{5B pure-Base two-shot CoT} achieves high parsing, ties inside $\Kfive$ under greedy decoding, and opens significant greedy and pass-rate boundary chasms without any post-training (\cref{tab:exp1}); under $T{=}0.7$ sampling, \Unf{}-5B-Base also leads \LL{}-5B-Base inside $\Kfive$, leaving pooled Avg@8 $\ddp$ near zero despite a clear Grade~8 divergence (\cref{tab:app-basecot}).
+\rqfinding{RQ4}{Causal merging isolates late-layer logit sharpening across both \LL{}-5B and non-Qwen 7B \textsc{OLMo-2}, whereas single-head frozen distillation slashes 1-pass risk yet confirms via \DualGate{} an irreducible readout ceiling beyond training-scope features.}
 
-\paragraph{Both $\PTrue$ and pure-Base \Prefill{} are inversely calibrated; 5B \textsc{GRPO} \Prefill{} is a readout rotation.}
-Binary $\PTrue$ exhibits inverse boundary calibration across \textsc{GRPO} scales and replicates significantly on zero-GRPO 5B pure Base against its matched greedy competence event (\cref{tab:exp1}, \cref{fig:inverse-boundary}a).
-Three-way same-backbone controls on 5B \LL{} (\cref{fig:posttraining-cot}a) confirm that downward 5B \Prefill{} alignment is a GRPO readout rotation rather than a pretraining scale transition: both pure Base (in MCQ and CoT, where \Prefill{} still yields significant negative $\ddc$ and positive $\ddg$ even against near-zero Avg@8 $\ddp$) and \textsc{Chatty} SFT drift upward beyond $\Kfive$, flipping downward only after GRPO.
-Only multi-sample agreement shifts monotonically with competence across regimes.
+\paragraph{Causal layer-wise merging isolates late-layer logit sharpening across families.}
+Interpolating same-backbone \LL{}-5B \textsc{GRPO} and \textsc{Chatty} SFT weights (\cref{tab:exp6}B, \cref{fig:rq34-transfer-merge}b, \cref{tab:app-merge}) tests depth causally: rolling back late layers (\texttt{late25}/\texttt{gradual}) recovers most \SciQA{} ECE while preserving math accuracy far better than uniform rollback yet leaves hijacking intact, whereas uniform rollback suppresses hijacking at steep math cost (and 1.3B ECE requires uniform rollback).
+This late-layer localization replicates in Tier~2 on non-Qwen \textsc{OLMo-2-7B} (\cref{tab:exp6}B, \cref{tab:app-olmo2-merge}): because SFT and DPO already inject most logit sharpening, merging RLVR toward DPO or SFT leaves \textsc{MMLU-570} overconfident, whereas rolling only the final $25\%$ layers and LM head back to Base (\texttt{late25}, $\lambda{=}1$) cuts both \textsc{MMLU-570} and \SciQA{} ECE nearly in half while retaining strong \textsc{MATH-200} accuracy, strictly Pareto-dominating gradual and uniform rollbacks.
+Meanwhile, $1$-scalar $T^\star$ yields zero-accuracy-loss recovery on both \textsc{OLMo-2-7B} (\textsc{MMLU-570}, \SciQA{}, \texttt{rot1}) and \textsc{Qwen2.5-1.5B-Instruct} via interior scalars, while on near-chance GRPO \SciQA{} it flattens logits toward chance (\cref{tab:app-ts,tab:app-olmo2}A).
 
-\subsection{Compute-Matched Individuation (Exp~2)}
-\label{sec:exp2}
-\input{fig/fig5_remedies}
-
-\paragraph{Explicit scores fail even at matched rollout compute, while behavioral dispersion succeeds.}
-\Cref{tab:exp2} and \cref{fig:individuated-probes}a separate domain awareness from item-level self-knowledge on discordant pairs.
-Single-pass $\PTrue$ and \Prefill{} fail within-standard permutation tests across all scales, and 5B \Prefill{} falls below chance on within-scope $\Kfive$ pairs despite coarse beyond-$\Kfive$ sensitivity.
-Granting $\PTrue$ identical $K/2{=}8$ rollout compute (Mean-$\PTrue$@8 and Maj-$\logodds$@8) produces zero benefit, staying at or below chance everywhere.
-At the exact same $K/2{=}8$ budget, disjoint \Agree{}@8 and Neg-Ent@8 strongly outperform every explicit readout and pass within-standard permutation tests overall and inside $\Kfive$ across all scales (\cref{tab:exp2}); full \Agree{}@16 strengthens these gains with positive Split-IV slopes everywhere (noting a wider CI on the sparse 1.3B $\Beyond$ cell), and zero-GRPO 5B pure Base replicates the exact split (\cref{tab:app-basecot}).
-
-\subsection{Generation Versus Verification (Exp~3)}
-\label{sec:exp3}
-
-\paragraph{Rater bias dominates all and discordant $\PTrue$ gaps; format shortcuts collapse under matching.}
-Exact $2\times 2$ decomposition (\cref{tab:exp3}, \cref{tab:app-decomp}) proves that checkpoint rater bias explains almost the entire cross-model $\PTrue$ log-odds gap across every scale on both all and discordant-only items (and replicates on zero-GRPO 5B pure Base, \cref{tab:app-basecot}): $\Delta_{\mathrm{cand}}$ flips to the right sign on $U$-wins versus $L$-wins subsets yet is overwhelmed by an order-of-magnitude larger $\Delta_{\mathrm{rater}}$, while \texttt{TF}/\texttt{FT} swaps rule out order artifacts.
-On wrongly answered Grade~8 equations, uncontrolled \texttt{gold>own} artificially inflates \LL{} win rates via integer-versus-fraction mismatch (\cref{fig:app-gen-vs-verify}); style-matched distractors (\texttt{gold>neg}) collapse \LL{} to chance or below under uniform BH-FDR, with \LL{} and \Unf{} behaving identically on 5B $\Near$ without surviving correction.
-Targeted verification can still succeed where knowledge exists (e.g., \Unf{}-0.6B on $\EqEight$), and 256-token CoT-Verify (\cref{fig:posttraining-cot}b, \cref{tab:app-cotverify}) cleanly splits compute-bound \Unf{}-5B (strong gains across grades) from knowledge-bound \LL{}-5B (chance beyond $\Kfive$) and sycophantic \textsc{Chatty} SFT.
-
-\subsection{Consistency and Residualized Probe Geometry (Exp~4)}
-\label{sec:exp4}
-
-\paragraph{Fixed mid-layer probes uncover pretraining-gated correctness and rule out above-null scope coupling.}
-Sweeping $K \in \{4, 8, 16\}$ (\cref{tab:exp4}) monotonically shrinks beyond-$\Kfive$ stable errors, yet $\PTrue$ stays blind inside $S{=}1.0$.
-Evaluating strictly at the canonical $50\%$ mid-layer and confirming via nested inner-CV removes layer-selection optimism (\cref{tab:exp4}, \cref{fig:individuated-probes}b).
-At 5B, residualization cleanly exposes pretraining capacity: \LL{}-5B post-generation correctness collapses to chance overall and inside $S{=}1.0$, whereas \Unf{}-5B retains significant discrimination in both regimes (noting wider CIs on modest $S{=}1.0$ error counts at small scales).
-Raw correctness probes align negatively with raw $\wbound$ through shared grade correlation, whereas once grade is residualized, $|\cos(\wcorr^{\mathrm{resid}}, \wbound)|$ falls inside the $95$th-percentile permutation null across all six models: this is vacuous on chance-level \LL{}-5B, yet on above-chance \Unf{} probes it rules out strong linear coupling beyond grade confounding without overclaiming exact geometric orthogonality.
-
-\subsection{Cross-Domain Collapse, OOF Transfer, and External Family (Exp~5)}
-\label{sec:exp5}
-
-\paragraph{Pre- vs.\ post-generation transfer resolves the \LL{}-5B gap; GRPO damages science and replicates externally.}
-Strict out-of-fold \textsc{Chatty}$\to$\textsc{GRPO} transfer (\cref{fig:posttraining-cot}c, \cref{tab:app-transfer}) reconciles pre-generation conservation with post-generation collapse on \LL{}-5B: pre-generation solvability probes transfer positively after residualization with monotonic weight-cosine decay, whereas post-generation states (\texttt{ret\_L11}--\texttt{L44}) collapse as stereotyped GRPO trajectories overwrite pre-generation cues.
-On non-math \SciQA{} (\cref{tab:exp5}, \cref{fig:posttraining-cot}d), math GRPO inflates MSP error and causes total verbal hijacking across all six models, unlike dialogue SFT; option rotation (\texttt{rot1}) confirms position-invariant letter-free anti-verification in pure-Base \LL{} specifically at 5B (reversing at smaller scales alongside a narrow 5B MCQ gap).
-External \textsc{Qwen2.5-1.5B} (\cref{tab:exp5}) replicates Grade~8 verification collapse, strong agreement, Instruct \SciQA{} overconfidence, and conserved boundary subspaces, while strong verbal AUROC despite poor zero-CoT \Prefill{} highlights \Prefill{} prompt sensitivity.
-
-\subsection{Backbone-Frozen Calibration and Causal Depth Dissection (Exp~6)}
-\label{sec:exp6}
-
-\paragraph{Layer-wise merging causally separates late-layer logit sharpening from distributed hijacking.}
-Interpolating same-backbone \LL{} \textsc{GRPO} and \textsc{Chatty} SFT weights (\cref{tab:exp6}B, \cref{fig:remedies}b, \cref{tab:app-merge}) tests depth causally: at 5B, rolling back late layers (\texttt{late25}/\texttt{gradual}) recovers most \SciQA{} ECE with intact math accuracy yet preserves verbal hijacking, whereas uniform rollback suppresses hijacking only at sharp math cost (and 1.3B ECE requires uniform rollback).
-On \SciQA{}, $1$-scalar $T^\star$ yields zero-accuracy-loss recovery on high-accuracy \textsc{Qwen2.5-1.5B-Instruct} via an interior scalar, while on near-chance GRPO \SciQA{} it predictably flattens logits toward the choice-count chance rate (\cref{tab:exp6}B, \cref{tab:app-ts}).
-
-\paragraph{Single-head distillation cuts 1-pass risk; \DualGate{} exposes an irreducible blind-spot ceiling.}
-On \MathC{} (\cref{tab:exp6}A, \cref{fig:remedies}a, \cref{tab:app-dualgate}), Platt scaling fixes $\PTrue$ ECE without lifting chance AUROC, whereas backbone-frozen single-head $1\times$ consistency distillation (no boundary labels) slashes ECE and AURC across all six models with non-overlapping $95\%$ CIs over explicit single-pass scores.
-Crucially, explicit boundary gating (\DualGate{}, \cref{eq:dualgate}) yields an instructive negative result: supervised boundary labels fail to beat plain single-head distillation on \LL{}-5B (matching or trailing at matched pre-generation timing), and pairing \DualGate{} with \Agree{}@16 trims ECE without improving AURC.
-While Gate-1 abstention lifts accepted accuracy, single-pass heads still decay sharply inside $\Beyond$ where multi-rollout dispersion stays reliable, quantifying the blind-spot ceiling of linear readouts.
+\paragraph{Single-head distillation slashes 1-pass risk; \DualGate{} bounds the readout ceiling.}
+On \MathC{} (\cref{tab:exp6}A, \cref{tab:app-dualgate,fig:app-dualgate}), backbone-frozen single-head $1\times$ consistency distillation (zero boundary labels) slashes ECE and AURC across all six models with non-overlapping $95\%$ CIs over every explicit single-pass readout.
+Adding supervised boundary labels (\DualGate{}) yields an instructive negative result: it fails to beat plain distillation on \LL{}-5B and trims \Agree{}@16 ECE without lowering AURC, while both linear and two-layer MLP single-pass probes decay sharply inside $\Beyond$ where multi-rollout dispersion stays strong.

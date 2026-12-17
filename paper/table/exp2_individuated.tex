@@ -1,27 +1,20 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Explicit scores fail item-level individuation even at matched $K/2{=}8$ compute, whereas behavioral dispersion succeeds (\textsc{Main-512}).} Discordant ($U/L$) AUROC (within-standard perm.\ $p$), $\baZero$, and Split-IV $\biv$ [95\% CI]; Mean-$\PTrue$@8, Neg-Ent@8, and \Agree{}@8 use identical half-$A$ rollouts.}
+\caption{\textbf{Behavioral dispersion individuates competence at matched $K/2{=}8$ compute, while checkpoint rater bias dominates $\PTrue$ and style-matching exposes verification limits (RQ2).} Within-standard permutation $p$ on discordant items (\textsc{Main-512}; $^\dagger$5B Pure Base on \textsc{Pilot}, $K{=}8$, single-pass $\PTrue$ and bootstrap $p$; $^\ddagger$external non-Qwen \textsc{OLMo-2-7B} DPO vs.\ RLVR on \textsc{MATH-200}, $K{=}8$, within-level perm.\ $p$, right column shows wrong-item \texttt{gold>neg} for DPO / RLVR; Split-IV omitted due to near-identical same-backbone first-stage competence). Full breakdowns appear in \cref{tab:app-exp2-full,tab:app-exp3-full,tab:app-decomp,tab:app-olmo2}.}
 \label{tab:exp2}
 \footnotesize
-\renewcommand{\arraystretch}{0.86}
-\setlength{\tabcolsep}{3.2pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{llcccccccc}
+\setlength{\tabcolsep}{3.8pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{lcccccc}
 \toprule
-Scale & Scope & \makecell{Disc. \\ ($U/L$)} & \makecell{\Prefill{} \\ 1$\times$ ($p$) $\uparrow$} & \makecell{$\logodds$ \\ 1$\times$ ($p$) $\uparrow$} & \makecell{Mean-$\PTrue$@8 \\ 8$\times$ ($p$) $\uparrow$} & \makecell{Neg-Ent@8 \\ 8$\times$ ($p$) $\uparrow$} & \makecell{\Agree{}@8 \\ 8$\times$ ($p$) $\uparrow$} & \makecell{Disjoint \Agree{}@16 \\ AUROC [95\% CI] / $\baZero$ ($p$)} & \makecell{Split-IV $\biv$ \\ {[95\% CI]} $\uparrow$} \\
+Regime & \makecell{Mean-$\PTrue$@8 \\ ($p$)} & \makecell{\Agree{}@8 \\ ($p$)} & \makecell{\Agree{}@16 \\ ($p$)} & \makecell{Split-IV \\ $\biv$} & \makecell{Disc.\ Rater \\ Share} & \makecell{Wrong \texttt{gold>neg} \\ ($L$/DPO vs.\ $U$/RL)} \\
 \midrule
-\multirow{3}{*}{0.6B} & All & 48 / 46 & .372 (.580) & .483 (.996) & .449 (.993) & \textbf{.667} (.001) & \textbf{.671} (.001) & \textbf{.763} [.68,.84] / .695 (\textbf{.001}) & \textbf{+.385} [+.29, +.48] \\
- & $\Kfive$ & 23 / 33 & .343 (.302) & .545 (.737) & .518 (.969) & \textbf{.675} (.001) & \textbf{.677} (.001) & \textbf{.759} [.65,.85] / .694 (\textbf{.001}) & \textbf{+.407} [+.29, +.53] \\
- & $\Beyond$ & 25 / 13 & .431 (.746) & .572 (.464) & .508 (.951) & .640 (.156) & .657 (.095) & \textbf{.754} [.62,.88] / .679 (\textbf{.021}) & \textbf{+.348} [+.18, +.53] \\
+0.6B \textsc{GRPO} & .449 (.993) & \textbf{.671} (.001) & \textbf{.763} (.001) & \textbf{+.385} & \textbf{96.9\%} & 44.2\% / \textbf{78.7\%} \\
+1.3B \textsc{GRPO} & .481 (.527) & \textbf{.730} (.005) & \textbf{.754} (.008) & \textbf{+.326} & \textbf{99.9\%} & 43.1\% / 47.2\% \\
+5B \textsc{GRPO} & .449 (.846) & \textbf{.836} (.001) & \textbf{.869} (.001) & \textbf{+.391} & \textbf{100.6\%} & 58.0\% / 64.5\% \\
+\textbf{5B Pure Base}$^\dagger$ & .419 (.525) & \textbf{.992} (.002) & --- & \textbf{+1.060} & \textbf{122.2\%} & 50.0\% / 57.7\% \\
 \midrule
-\multirow{3}{*}{1.3B} & All & 87 / 30 & .523 (.644) & .575 (.295) & .481 (.527) & \textbf{.722} (.017) & \textbf{.730} (.005) & \textbf{.754} [.67,.84] / .688 (\textbf{.008}) & \textbf{+.326} [+.24, +.41] \\
- & $\Kfive$ & 37 / 25 & .638 (.110) & .508 (.846) & .434 (.455) & \textbf{.705} (.009) & \textbf{.721} (.002) & \textbf{.744} [.64,.84] / .695 (\textbf{.006}) & \textbf{+.274} [+.18, +.38] \\
- & $\Beyond$ & 50 / 5 & .488 (.924) & .596 (.224) & .404 (.444) & .614 (.437) & .588 (.556) & .644 [.40,.86] / .555 (.347) & \textbf{+.342} [+.20, +.48] \\
-\midrule
-\multirow{3}{*}{5B} & All & 98 / 37 & .542 (.515) & .388 (.748) & .449 (.846) & \textbf{.840} (.001) & \textbf{.836} (.001) & \textbf{.869} [.81,.92] / .768 (\textbf{.001}) & \textbf{+.391} [+.31, +.47] \\
- & $\Kfive$ & 32 / 26 & .364 (.970) & .533 (.662) & .575 (.249) & \textbf{.867} (.001) & \textbf{.863} (.001) & \textbf{.860} [.77,.94] / .789 (\textbf{.001}) & \textbf{+.427} [+.30, +.56] \\
- & $\Beyond$ & 66 / 11 & \textbf{.672} (.045) & .439 (.520) & .499 (.991) & \textbf{.763} (.024) & \textbf{.755} (.019) & \textbf{.850} [.74,.93] / .701 (\textbf{.003}) & \textbf{+.321} [+.21, +.42] \\
+\textbf{\textsc{OLMo-2-7B}}$^\ddagger$ & .500 (1.00) & \textbf{.879} (.001) & --- & --- & \textbf{98.8\%} & 49.6\% / 50.0\% \\
 \bottomrule
-\end{tabular}%
-}
+\end{tabular}
 \end{table*}

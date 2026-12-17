@@ -25,6 +25,7 @@ packages = ["src/littlelearner_calib"]
 [tool.ruff]
 line-length = 105
 target-version = "py311"
+extend-exclude = ["figures"]
 
 [tool.ruff.lint]
 select = ["E4","E7","E9","F","I","UP","B","ANN"]

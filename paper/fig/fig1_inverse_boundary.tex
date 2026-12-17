@@ -1,6 +1,6 @@
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig/fig1_inverse_boundary.pdf}
-\caption{\textbf{Explicit confidence diverges across protocols at the pretraining boundary.} (a)~\textsc{Main-512} (\textsc{GRPO}, $95\%$ CIs): competence DiD ($\ddp$, navy) widens; \Prefill{} ($\ddg$, teal) shifts downward only under 5B \textsc{GRPO} (reversing under Base/SFT in \cref{fig:posttraining-cot}a), while $\PTrue$ worsens. (b)~Pure-Base 5B \SciQA{}: \LL{} drops below chance in beyond-$\Kfive$ verification while \Unf{} stays above chance (shaded: $\Beyond$; $95\%$ CIs).}
+\includegraphics[width=\textwidth]{fig/fig1_rq1_boundary_flip.pdf}
+\caption{\textbf{Explicit confidence fails to track controlled pretraining boundaries and flips only under GRPO.} (a)~\textsc{Main-512} (\textsc{GRPO}, $95\%$ CIs): competence DiD ($\ddp$, navy) widens with scale, yet $\PTrue$ overconfidence ($\ddg$, terracotta) stays positive while \Prefill{} (teal) turns downward only at 5B. (b)~Three-way same-backbone control on \LL{}-5B: both pure Base (dotted blue) and \textsc{Chatty} SFT (dashed green) drift upward beyond $\Kfive$, proving downward 5B \Prefill{} is a GRPO readout rotation.}
 \label{fig:inverse-boundary}
 \end{figure*}

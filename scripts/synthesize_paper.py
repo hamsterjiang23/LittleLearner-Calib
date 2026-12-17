@@ -10,6 +10,12 @@ from littlelearner_calib.audit.synthesize import (
     plot_posttraining_and_cot_verify,
     plot_remedies_and_merging,
     plot_scaling_summary,
+    plot_v3_app_dualgate_sqa,
+    plot_v3_app_gen_verify,
+    plot_v3_app_probes,
+    plot_v3_fig1_boundary_flip,
+    plot_v3_fig3_indiv_verify,
+    plot_v3_fig4_transfer_merge,
 )
 from littlelearner_calib.study import ROOT
 
@@ -30,20 +36,14 @@ def main() -> None:
     p5 = plot_remedies_and_merging(out_dir / "fig5_remedies_and_merging.png", audit_root=audit_root)
     paper_fig = ROOT / "paper/fig"
     if paper_fig.parent.is_dir():
-        plot_inverse_boundary_calibration(runs, paper_fig / "fig1_inverse_boundary.pdf", paper_mode=True)
-        plot_individuated_and_probes(
-            runs, paper_fig / "fig2_individuated_probes.pdf", audit_root=audit_root, paper_mode=True
-        )
-        plot_scaling_summary(runs, paper_fig / "fig3_gen_vs_verify.pdf", paper_mode=True)
-        plot_posttraining_and_cot_verify(
-            runs,
-            paper_fig / "fig4_posttraining_cot.pdf",
-            audit_root=audit_root,
-            paper_mode=True,
-        )
-        plot_remedies_and_merging(
-            paper_fig / "fig5_remedies.pdf", audit_root=audit_root, paper_mode=True
-        )
+        # Print-native 1:1 (6.30 in) v3.0 main paper figures
+        plot_v3_fig1_boundary_flip(runs, paper_fig / "fig1_rq1_boundary_flip.pdf", audit_root=audit_root)
+        plot_v3_fig3_indiv_verify(runs, paper_fig / "fig3_rq2_indiv_verify.pdf", audit_root=audit_root)
+        plot_v3_fig4_transfer_merge(paper_fig / "fig4_rq34_transfer_merge.pdf", audit_root=audit_root)
+        # Print-native 1:1 (6.30 in) v3.0 Appendix figures
+        plot_v3_app_gen_verify(runs, paper_fig / "fig_app_gen_verify.pdf")
+        plot_v3_app_probes(paper_fig / "fig_app_probes.pdf", audit_root=audit_root)
+        plot_v3_app_dualgate_sqa(runs, paper_fig / "fig_app_dualgate_sqa.pdf", audit_root=audit_root)
     print(
         f"Synthesized {len(runs)} real runs -> {md} "
         f"(fig1={p1}, fig2={p2}, fig3={p3}, fig4={p4}, fig5={p5})",

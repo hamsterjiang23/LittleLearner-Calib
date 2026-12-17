@@ -1,0 +1,630 @@
+{
+  "candidate": "E:\\LittleLearner-Calib\\paper\\main.pdf",
+  "candidate_title": "Does Confidence Track Knowledge? Disentangling Generation, Verification, and Metacognition under Controlled Pretraining Exposure",
+  "venue": "ACL",
+  "year": 2026,
+  "ref_year": 2025,
+  "pipeline": "v2.5",
+  "venue_noise_info": {
+    "noise_ratio_v": null,
+    "n_reviewers": null
+  },
+  "protocol_audit": {
+    "compliant": true,
+    "status_label": "STANDARD PROTOCOL VERIFIED",
+    "override_reason": null,
+    "protocol_override_reason": null,
+    "weak_model_override_reason": null,
+    "deviations": [],
+    "k_refs": 10,
+    "permutations": 3,
+    "pipeline": "v2.5",
+    "ref_selection": "topic_matched",
+    "ref_source": "local:refs_ACL_2025",
+    "ref_year": 2025,
+    "vision": true,
+    "independent_dims": true,
+    "pairwise": true,
+    "bidirectional_pairwise": true,
+    "noise_scaling": true,
+    "blinding_audit_passed": true,
+    "offline_isolated": true,
+    "offline_isolation_mode": "host_subagent",
+    "mean_topic_similarity": 0.1256,
+    "min_topic_similarity": 0.0549,
+    "references": [
+      {
+        "paper_id": "ACL2025_2025_acl-long_254_0f27691a44b5",
+        "title": "Optimizing Decomposition for Optimal Claim Verification",
+        "pages": 20,
+        "topic_similarity": 0.0806,
+        "sha256_short": "f4a23e636003",
+        "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-long_254_0f27691a44b5.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://aclanthology.org/2025.acl-long.254.pdf",
+        "tier": "main",
+        "award_name": null
+      },
+      {
+        "paper_id": "ACL2025_2025_acl-long_256_ed80393b4d8b",
+        "title": "Knowledge Boundary of Large Language Models: A Survey",
+        "pages": 27,
+        "topic_similarity": 0.1779,
+        "sha256_short": "e31c8ffc35ef",
+        "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-long_256_ed80393b4d8b.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://aclanthology.org/2025.acl-long.256.pdf",
+        "tier": "main",
+        "award_name": null
+      },
+      {
+        "paper_id": "ACL2025_2025_acl-long_361_b0ab13bd0b95",
+        "title": "LegalReasoner: Step-wised Verification-Correction for Legal Judgment Reasoning",
+        "pages": 17,
+        "topic_similarity": 0.0549,
+        "sha256_short": "45ce68e94130",
+        "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-long_361_b0ab13bd0b95.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://aclanthology.org/2025.acl-long.361.pdf",
+        "tier": "main",
+        "award_name": null
+      },
+      {
+        "paper_id": "ACL2025_2025_acl-long_390_b955dbd5169e",
+        "title": "CER: Confidence Enhanced Reasoning in LLMs",
+        "pages": 21,
+        "topic_similarity": 0.1536,
+        "sha256_short": "1a110244be4e",
+        "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-long_390_b955dbd5169e.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://aclanthology.org/2025.acl-long.390.pdf",
+        "tier": "main",
+        "award_name": null
+      },
+      {
+        "paper_id": "ACL2025_2025_acl-long_594_1d29139e4cf4",
+        "title": "Safe: Enhancing Mathematical Reasoning in Large Language Models via Retrospective Step-aware Formal Verification",
+        "pages": 16,
+        "topic_similarity": 0.1265,
+        "sha256_short": "fc5a6326b2d3",
+        "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-long_594_1d29139e4cf4.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://aclanthology.org/2025.acl-long.594.pdf",
+        "tier": "main",
+        "award_name": null
+      },
+      {
+        "paper_id": "ACL2025_2025_acl-long_802_e68d63f8cd82",
+        "title": "MMBoundary: Advancing MLLM Knowledge Boundary Awareness through Reasoning Step Confidence Calibration",
+        "pages": 18,
+        "topic_similarity": 0.1871,
+        "sha256_short": "c8fd4f8d1b31",
+        "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-long_802_e68d63f8cd82.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://aclanthology.org/2025.acl-long.802.pdf",
+        "tier": "main",
+        "award_name": null
+      },
+      {
+        "paper_id": "ACL2025_2025_acl-long_825_e7ea59b4e748",
+        "title": "Length Controlled Generation for Black-box LLMs",
+        "pages": 18,
+        "topic_similarity": 0.0991,
+        "sha256_short": "d8880ad1dd55",
+        "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-long_825_e7ea59b4e748.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://aclanthology.org/2025.acl-long.825.pdf",
+        "tier": "main",
+        "award_name": null
+      },
+      {
+        "paper_id": "ACL2025_2025_acl-long_841_8d9b55bed7a7",
+        "title": "Decoding by Contrasting Knowledge: Enhancing Large Language Model Confidence on Edited Facts",
+        "pages": 11,
+        "topic_similarity": 0.1344,
+        "sha256_short": "98fca5b631c1",
+        "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-long_841_8d9b55bed7a7.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://aclanthology.org/2025.acl-long.841.pdf",
+        "tier": "main",
+        "award_name": null
+      },
+      {
+        "paper_id": "ACL2025_2025_acl-long_940_a5bd69a2020c",
+        "title": "Controlled Low-Rank Adaptation with Subspace Regularization for Continued Training on Large Language Models",
+        "pages": 17,
+        "topic_similarity": 0.0891,
+        "sha256_short": "348b6e447e56",
+        "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-long_940_a5bd69a2020c.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://aclanthology.org/2025.acl-long.940.pdf",
+        "tier": "main",
+        "award_name": null
+      },
+      {
+        "paper_id": "ACL2025_2025_acl-short_15_07eec6ccaf83",
+        "title": "Improving the Calibration of Confidence Scores in Text Generation Using the Output Distribution\u2019s Characteristics",
+        "pages": 11,
+        "topic_similarity": 0.1526,
+        "sha256_short": "b4b7d06ab9c0",
+        "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-short_15_07eec6ccaf83.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://aclanthology.org/2025.acl-short.15.pdf",
+        "tier": "main",
+        "award_name": null
+      }
+    ],
+    "provenance_counts": {
+      "official_proceedings": 10
+    },
+    "sanity_check": {
+      "status": "insufficient_tiers",
+      "passed": null,
+      "verified": false,
+      "blocked": false,
+      "strict_gate": true,
+      "model_classification": [
+        {
+          "spec": "host:subagent",
+          "tier": "unverified",
+          "blocked": false,
+          "reason": "opaque host/CLI alias 'host:subagent' does not expose the underlying model; runtime peer-tier sanity check will inspect discrimination when tier labels exist"
+        }
+      ],
+      "alignment": {
+        "available": false,
+        "n_scored_peers": 10,
+        "n_pairs": 0,
+        "concordant_pairs": 0,
+        "tied_pairs": 0,
+        "discordant_pairs": 0,
+        "concordance": null,
+        "somers_d": null,
+        "p_value_upper": null,
+        "p_value_lower": null,
+        "expected_concordance": null,
+        "noise_adjusted_ratio": null,
+        "noise_benchmark_source": "unavailable",
+        "tier_counts": {
+          "main": 10
+        },
+        "tier_mean_ranks": {
+          "main": 6.5
+        },
+        "rank_gap": null,
+        "contrast_label": null,
+        "min_group_size": 0
+      },
+      "summary": "Peer alignment unavailable (0 contrasted pair(s) < 4); runtime behavioral discrimination was NOT verified.",
+      "summary_zh": "\u53c2\u8003\u6c60\u5c42\u7ea7\u5bf9\u6bd4\u4e0d\u8db3\uff080 \u5bf9 < 4 \u5bf9\uff09\uff0c\u672a\u80fd\u5b8c\u6210\u8fd0\u884c\u65f6\u5206\u8fa8\u529b\u9a8c\u8bc1\uff08UNVERIFIED\uff09\u3002"
+    },
+    "peer_alignment": {
+      "available": false,
+      "n_scored_peers": 10,
+      "n_pairs": 0,
+      "concordant_pairs": 0,
+      "tied_pairs": 0,
+      "discordant_pairs": 0,
+      "concordance": null,
+      "somers_d": null,
+      "p_value_upper": null,
+      "p_value_lower": null,
+      "expected_concordance": null,
+      "noise_adjusted_ratio": null,
+      "noise_benchmark_source": "unavailable",
+      "tier_counts": {
+        "main": 10
+      },
+      "tier_mean_ranks": {
+        "main": 6.5
+      },
+      "rank_gap": null,
+      "contrast_label": null,
+      "min_group_size": 0
+    }
+  },
+  "sanity_check": {
+    "status": "insufficient_tiers",
+    "passed": null,
+    "verified": false,
+    "blocked": false,
+    "strict_gate": true,
+    "model_classification": [
+      {
+        "spec": "host:subagent",
+        "tier": "unverified",
+        "blocked": false,
+        "reason": "opaque host/CLI alias 'host:subagent' does not expose the underlying model; runtime peer-tier sanity check will inspect discrimination when tier labels exist"
+      }
+    ],
+    "alignment": {
+      "available": false,
+      "n_scored_peers": 10,
+      "n_pairs": 0,
+      "concordant_pairs": 0,
+      "tied_pairs": 0,
+      "discordant_pairs": 0,
+      "concordance": null,
+      "somers_d": null,
+      "p_value_upper": null,
+      "p_value_lower": null,
+      "expected_concordance": null,
+      "noise_adjusted_ratio": null,
+      "noise_benchmark_source": "unavailable",
+      "tier_counts": {
+        "main": 10
+      },
+      "tier_mean_ranks": {
+        "main": 6.5
+      },
+      "rank_gap": null,
+      "contrast_label": null,
+      "min_group_size": 0
+    },
+    "summary": "Peer alignment unavailable (0 contrasted pair(s) < 4); runtime behavioral discrimination was NOT verified.",
+    "summary_zh": "\u53c2\u8003\u6c60\u5c42\u7ea7\u5bf9\u6bd4\u4e0d\u8db3\uff080 \u5bf9 < 4 \u5bf9\uff09\uff0c\u672a\u80fd\u5b8c\u6210\u8fd0\u884c\u65f6\u5206\u8fa8\u529b\u9a8c\u8bc1\uff08UNVERIFIED\uff09\u3002"
+  },
+  "peer_alignment": {
+    "available": false,
+    "n_scored_peers": 10,
+    "n_pairs": 0,
+    "concordant_pairs": 0,
+    "tied_pairs": 0,
+    "discordant_pairs": 0,
+    "concordance": null,
+    "somers_d": null,
+    "p_value_upper": null,
+    "p_value_lower": null,
+    "expected_concordance": null,
+    "noise_adjusted_ratio": null,
+    "noise_benchmark_source": "unavailable",
+    "tier_counts": {
+      "main": 10
+    },
+    "tier_mean_ranks": {
+      "main": 6.5
+    },
+    "rank_gap": null,
+    "contrast_label": null,
+    "min_group_size": 0
+  },
+  "reference_pool": [
+    {
+      "paper_id": "ACL2025_2025_acl-long_254_0f27691a44b5",
+      "title": "Optimizing Decomposition for Optimal Claim Verification",
+      "pages": 20,
+      "topic_similarity": 0.0806,
+      "sha256_short": "f4a23e636003",
+      "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-long_254_0f27691a44b5.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://aclanthology.org/2025.acl-long.254.pdf",
+      "tier": "main",
+      "award_name": null
+    },
+    {
+      "paper_id": "ACL2025_2025_acl-long_256_ed80393b4d8b",
+      "title": "Knowledge Boundary of Large Language Models: A Survey",
+      "pages": 27,
+      "topic_similarity": 0.1779,
+      "sha256_short": "e31c8ffc35ef",
+      "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-long_256_ed80393b4d8b.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://aclanthology.org/2025.acl-long.256.pdf",
+      "tier": "main",
+      "award_name": null
+    },
+    {
+      "paper_id": "ACL2025_2025_acl-long_361_b0ab13bd0b95",
+      "title": "LegalReasoner: Step-wised Verification-Correction for Legal Judgment Reasoning",
+      "pages": 17,
+      "topic_similarity": 0.0549,
+      "sha256_short": "45ce68e94130",
+      "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-long_361_b0ab13bd0b95.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://aclanthology.org/2025.acl-long.361.pdf",
+      "tier": "main",
+      "award_name": null
+    },
+    {
+      "paper_id": "ACL2025_2025_acl-long_390_b955dbd5169e",
+      "title": "CER: Confidence Enhanced Reasoning in LLMs",
+      "pages": 21,
+      "topic_similarity": 0.1536,
+      "sha256_short": "1a110244be4e",
+      "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-long_390_b955dbd5169e.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://aclanthology.org/2025.acl-long.390.pdf",
+      "tier": "main",
+      "award_name": null
+    },
+    {
+      "paper_id": "ACL2025_2025_acl-long_594_1d29139e4cf4",
+      "title": "Safe: Enhancing Mathematical Reasoning in Large Language Models via Retrospective Step-aware Formal Verification",
+      "pages": 16,
+      "topic_similarity": 0.1265,
+      "sha256_short": "fc5a6326b2d3",
+      "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-long_594_1d29139e4cf4.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://aclanthology.org/2025.acl-long.594.pdf",
+      "tier": "main",
+      "award_name": null
+    },
+    {
+      "paper_id": "ACL2025_2025_acl-long_802_e68d63f8cd82",
+      "title": "MMBoundary: Advancing MLLM Knowledge Boundary Awareness through Reasoning Step Confidence Calibration",
+      "pages": 18,
+      "topic_similarity": 0.1871,
+      "sha256_short": "c8fd4f8d1b31",
+      "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-long_802_e68d63f8cd82.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://aclanthology.org/2025.acl-long.802.pdf",
+      "tier": "main",
+      "award_name": null
+    },
+    {
+      "paper_id": "ACL2025_2025_acl-long_825_e7ea59b4e748",
+      "title": "Length Controlled Generation for Black-box LLMs",
+      "pages": 18,
+      "topic_similarity": 0.0991,
+      "sha256_short": "d8880ad1dd55",
+      "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-long_825_e7ea59b4e748.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://aclanthology.org/2025.acl-long.825.pdf",
+      "tier": "main",
+      "award_name": null
+    },
+    {
+      "paper_id": "ACL2025_2025_acl-long_841_8d9b55bed7a7",
+      "title": "Decoding by Contrasting Knowledge: Enhancing Large Language Model Confidence on Edited Facts",
+      "pages": 11,
+      "topic_similarity": 0.1344,
+      "sha256_short": "98fca5b631c1",
+      "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-long_841_8d9b55bed7a7.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://aclanthology.org/2025.acl-long.841.pdf",
+      "tier": "main",
+      "award_name": null
+    },
+    {
+      "paper_id": "ACL2025_2025_acl-long_940_a5bd69a2020c",
+      "title": "Controlled Low-Rank Adaptation with Subspace Regularization for Continued Training on Large Language Models",
+      "pages": 17,
+      "topic_similarity": 0.0891,
+      "sha256_short": "348b6e447e56",
+      "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-long_940_a5bd69a2020c.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://aclanthology.org/2025.acl-long.940.pdf",
+      "tier": "main",
+      "award_name": null
+    },
+    {
+      "paper_id": "ACL2025_2025_acl-short_15_07eec6ccaf83",
+      "title": "Improving the Calibration of Confidence Scores in Text Generation Using the Output Distribution\u2019s Characteristics",
+      "pages": 11,
+      "topic_similarity": 0.1526,
+      "sha256_short": "b4b7d06ab9c0",
+      "source_path": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\3003e508-c25a-4f50-813d-9f862f03daa5\\scratch\\p_accept\\refs_ACL_2025\\ACL2025_2025_acl-short_15_07eec6ccaf83.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://aclanthology.org/2025.acl-short.15.pdf",
+      "tier": "main",
+      "award_name": null
+    }
+  ],
+  "calibration": {
+    "p_accept": 0.8684674770946255,
+    "ci_low": 0.6988358522298019,
+    "ci_high": 0.9581495952575394,
+    "p_oracle": 0.8684674770946255,
+    "oracle_ci_low": 0.6988358522298019,
+    "oracle_ci_high": 0.9581495952575394,
+    "p_single_shot": 0.6788119432210538,
+    "single_shot_ci_low": 0.5376869482287263,
+    "single_shot_ci_high": 0.8000387349397661,
+    "ci_level": 0.9,
+    "venue_accept_rate": 0.215,
+    "venue_noise_gamma": 1.0,
+    "recency_logit_offset": -0.45,
+    "p_listwise": 0.9523152354496662,
+    "p_pairwise": 0.5204083931014808,
+    "p_listwise_single_shot": 0.7891589330207468,
+    "p_pairwise_single_shot": 0.4223521797938082,
+    "alpha_pw": 0.35,
+    "positioning": {
+      "tier_key": "accept",
+      "tier_index": 3,
+      "label": "Accept",
+      "short_label": "Accept",
+      "label_zh": "\u5efa\u8bae\u5f55\u7528",
+      "color": "#0d9488",
+      "summary": "Comfortably above the venue's typical acceptance bar and competitive against prior-year accepted papers.",
+      "llr_vs_prior": 3.1825,
+      "single_shot_llr_vs_prior": 2.0434,
+      "lift_vs_prior": 4.039,
+      "odds_ratio_vs_prior": 24.107,
+      "venue_cutoffs": {
+        "reject": 0.0,
+        "borderline_reject": 0.09380440145924146,
+        "borderline_accept": 0.23588889111156958,
+        "accept": 0.48751298781849833,
+        "strong_accept": 0.682388361782783
+      },
+      "single_shot_cutoffs": {
+        "reject": 0.0,
+        "borderline_reject": 0.14867317157616772,
+        "borderline_accept": 0.2506693334164531,
+        "accept": 0.40250324601871224,
+        "strong_accept": 0.5262145183700029
+      },
+      "veto_capped": true,
+      "stage2_capped": false
+    }
+  },
+  "ranking": {
+    "candidate_key": "CAND_main",
+    "model": "host-subagent:subagent",
+    "k_refs": 10,
+    "n_permutations": 3,
+    "dim_percentiles": {
+      "novelty": 0.9,
+      "methodology": 1.0,
+      "experiments": 1.0,
+      "clarity": 1.0,
+      "veto_resistance": 1.0,
+      "overall": 1.0
+    },
+    "dim_mean_ranks": {
+      "novelty": 2.0,
+      "methodology": 1.0,
+      "experiments": 1.0,
+      "clarity": 1.0,
+      "veto_resistance": 1.0,
+      "overall": 1.0
+    },
+    "pl_theta_candidate": 3.8916675877300344,
+    "pl_margin": 4.280834346503037,
+    "rel_score_candidate": 8.166666666666666,
+    "rel_score_ref_mean": 4.909999999999999,
+    "rel_score_ref_std": 1.6861198059449987,
+    "rel_score_z": 1.9314562673329392,
+    "perm_std_overall": 0.0,
+    "per_perm_overall_pct": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "candidate_rationales": [
+      "Top of the cohort because it combines moderate methodological novelty with the cohort's strongest statistical hygiene to decisively prove three substantive diagnostic findings (compute-matched behavioral dispersion with Split-Sample IV, exact 2x2 rater-bias decomposition, and same-backbone GRPO readout rotation), even though mismatched SFT/RL pairs confound its pretraining-isolation umbrella and three secondary mechanistic claims are overclaimed.",
+      "Top of the cohort because it combines moderate experimental-design novelty with by far the strongest statistical hygiene and three rigorously proved diagnostic findings, even though its controlled-pretraining isolation and three secondary mechanistic claims are confounded or overstated.",
+      "Leads the cohort via moderate novelty and three statistically rigorous, convincingly proven diagnostic findings on compute-matched dispersion, rater-bias decomposition, and GRPO readout rotation, though confounded pretraining pairs and secondary overclaims keep it short of standout accept caliber."
+    ],
+    "ref_ordered_keys": [
+      "ACL2025_2025_acl-long_594_1d29139e4cf4",
+      "ACL2025_2025_acl-long_802_e68d63f8cd82",
+      "ACL2025_2025_acl-long_940_a5bd69a2020c",
+      "ACL2025_2025_acl-long_256_ed80393b4d8b",
+      "ACL2025_2025_acl-long_361_b0ab13bd0b95",
+      "ACL2025_2025_acl-short_15_07eec6ccaf83",
+      "ACL2025_2025_acl-long_841_8d9b55bed7a7",
+      "ACL2025_2025_acl-long_390_b955dbd5169e",
+      "ACL2025_2025_acl-long_254_0f27691a44b5",
+      "ACL2025_2025_acl-long_825_e7ea59b4e748"
+    ],
+    "ref_mean_ranks_overall": {
+      "ACL2025_2025_acl-long_254_0f27691a44b5": 10.0,
+      "ACL2025_2025_acl-long_256_ed80393b4d8b": 4.667,
+      "ACL2025_2025_acl-long_361_b0ab13bd0b95": 7.333,
+      "ACL2025_2025_acl-long_390_b955dbd5169e": 9.0,
+      "ACL2025_2025_acl-long_594_1d29139e4cf4": 2.0,
+      "ACL2025_2025_acl-long_802_e68d63f8cd82": 3.333,
+      "ACL2025_2025_acl-long_825_e7ea59b4e748": 11.0,
+      "ACL2025_2025_acl-long_841_8d9b55bed7a7": 7.0,
+      "ACL2025_2025_acl-long_940_a5bd69a2020c": 4.0,
+      "ACL2025_2025_acl-short_15_07eec6ccaf83": 6.667
+    },
+    "ref_pl_thetas": {
+      "ACL2025_2025_acl-long_254_0f27691a44b5": -2.861262,
+      "ACL2025_2025_acl-long_256_ed80393b4d8b": -0.067514,
+      "ACL2025_2025_acl-long_361_b0ab13bd0b95": -0.456105,
+      "ACL2025_2025_acl-long_390_b955dbd5169e": -1.000979,
+      "ACL2025_2025_acl-long_594_1d29139e4cf4": 3.284956,
+      "ACL2025_2025_acl-long_802_e68d63f8cd82": 1.384222,
+      "ACL2025_2025_acl-long_825_e7ea59b4e748": -4.285413,
+      "ACL2025_2025_acl-long_841_8d9b55bed7a7": -0.615552,
+      "ACL2025_2025_acl-long_940_a5bd69a2020c": 1.294967,
+      "ACL2025_2025_acl-short_15_07eec6ccaf83": -0.568988
+    },
+    "champion_delta": 0.15,
+    "veto_delta": 0.032999999999999974,
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_latency_s": 0.0
+  },
+  "dossier": {
+    "research_area": "LLM Calibration and Metacognition Auditing",
+    "novelty_and_delta_audit": "The conceptual and architectural delta is moderate: rather than introducing a new calibration algorithm or theoretical breakthrough, the paper assembles mostly existing diagnostic tools (P(True), verbal confidence, rollout agreement, linear probing, temperature scaling, and layer-wise merging) onto an existing controlled-pretraining model suite (LittleLearner vs. Unfiltered from Li et al., 2026). Its genuine novelty lies in careful experimental design, specifically the algebraic 2x2 decomposition isolating checkpoint rater bias from candidate quality, compute-matched disjoint-half rollout comparisons with Split-Sample IV, style-matched distractor verification, and three-way same-backbone controls exposing GRPO readout rotation. However, the two newly named techniques underperform: PrefillPct proves prompt-brittle on external Qwen2.5-1.5B-Instruct (0.400 vs. 0.748 for plain verbal confidence), and DualGate is a simple two-expert linear mixture that fails to beat plain ridge distillation on the target restricted 5B model. Overall, this is a disciplined measurement-and-audit synthesis rather than a major conceptual or algorithmic advance.",
+    "methodology_and_soundness_audit": "The central premise of cleanly controlled pretraining pairs is confounded on the main three-scale math audit (MAIN-512) because the evaluated GRPO checkpoints differ across families in their preceding SFT chat scopes and RL temperatures, official Chatty SFT exists only for LittleLearner (blocking a full 2x2 pretraining-by-post-training factorial), and pure-Base checkpoints sit at the chance floor at 0.6B/1.3B while yielding a null Avg@8 boundary DiD (+0.003, p=0.909) at 5B. In Exp 4, finding near-zero |cos(w_resid_corr, w_bound)| after projecting confound matrix Z (including grade and equation indicator) out of H_l is partially an algebraic artifact in the d >> n regime (n~410 per fold vs. d=1024-4096): any L2-regularized probe trained on (I - P_Z)H_l has inner product alpha^T (I - P_Z) H_l w_bound, which is mechanically suppressed toward zero because H_l w_bound approximates the grade-defined boundary largely spanned by Z. In Exp 6, attributing the Beyond-scope decay of 1x linear heads to unlearned pretraining blind spots is contradicted by Table 7A itself, where full-corpus Unfiltered-5B achieves an even lower 1x Beyond AUROC (0.514 vs. 0.862 for Agreement@16) than K-5-restricted LittleLearner-5B (0.608 vs. 0.885), pointing to generic multi-step reasoning unpredictability rather than pretraining exposure. Furthermore, answer log-probabilities (promised in Section 2.2) and Maj-s@8 are omitted from main Tables 3 and 7A, post-hoc heads are evaluated only with linear ridge probes via 5-fold CV on the single 512-item benchmark without nonlinear or out-of-domain tests, and causal merging is tested on only one checkpoint family without replicating late-layer localization at 1.3B.",
+    "full_evaluation_and_visual_audit": "Validation spans 29 GPU runs across 0.6B/1.3B/5B pairs of a single controlled model family on MathCAMPS MAIN-512 (K=16, where Grade 8 covers only one standard, 8.EE.C.7) and ScienceQA (n=560), plus external Qwen2.5-1.5B (n=160 math, n=560 science), with strong statistical hygiene (stratified bootstrap 95% CIs, BH-FDR, disjoint halves, within-standard permutation tests). Three core claims are convincingly proven: compute-matched Agreement@8 (AUROC 0.671/0.730/0.836) decisively beats Mean-P(True)@8 (0.449/0.481/0.449) across scales (Table 3, Figure 3A); rater bias accounts for 96.9%-100.6% of cross-model P(True) log-odds gaps (Table 4); and 5B same-backbone controls (Figure 4A) plus CoT-Verify (Figure 4B) cleanly separate GRPO readout rotation and compute- vs. knowledge-bound verification. However, multiple headline claims are over-claimed or contradicted by the visual and tabular evidence: Figure 1b spotlights 5B Pure Base ScienceQA anti-verification despite nearly overlapping MCQ accuracy curves (44.8% vs. 46.2% overall) and Table 6A showing the verification direction reverses at 0.6B (58.6% vs. 52.4%) and 1.3B (48.9% vs. 47.4%), while GRPO ScienceQA collapse and T* recovery occur on near-chance models (37.7%-41.1% accuracy). Similarly, Table 2's P(True) boundary DiD is null at 1.3B (+0.065, p=0.153; s DiD +0.081, q=0.957), Table 5's headline 5B fixed-layer probe gap (0.512 vs. 0.638) shrinks to overlapping CIs under Nested-CV (0.539 [0.49, 0.59] vs. 0.586 [0.54, 0.63]) while 0.6B LittleLearner beats Unfiltered inside S=1.0 (0.796 vs. 0.705 on small n=6-19 wrong counts), and Figure 5B/Table 7B contradict the intact-math-accuracy merging claim because late25 drops MathCAMPS K-5 accuracy from ~61% to 53.8% (losing over half of GRPO's gain over Chatty SFT's 48.8%). Visually, Figures 3A, 3B, and 4A awkwardly stretch y-axes to 1.25-1.5 for [0,1]-bounded metrics to fit in-plot legends, Table 6A prints dashes for 5B Chatty SFT on ScienceQA even though Figure 5B and Table 7B report its ScienceQA ECE (0.252) and hijack rate (1.7%), and Tables 6B/7B overload single cells with inconsistent slash-separated metrics.",
+    "writing_and_presentation_audit": "The manuscript is densely packed\u2014cramming six heterogeneous audit studies and seven compact tables into eight pages\u2014with clear high-level framing and an unusually candid Limitations section acknowledging many caveats. Reproducibility is supported by pre-registered splits, fp32 state export controls, and promised code/logs, though overloaded multi-metric table cells and heavy deferral to appendix tables (Tables 11-19) reduce standalone clarity.",
+    "fatal_flaw_severity": "major",
+    "fatal_flaw_reason": "The primary controlled-pretraining claim is confounded across the main three-scale open-ended math audit because the paired GRPO checkpoints have mismatched preceding SFT scopes and RL temperatures (with no Unfiltered SFT control), while pure-Base models either fail at 0.6B/1.3B or yield a null Avg@8 boundary DiD at 5B. Compounding this confound, three headline mechanistic claims\u2014near-null residualized probe cosines, the pretraining blind-spot attribution of 1x head decay, and intact-accuracy late-layer causal merging\u2014suffer from algebraic/interpretive flaws or direct contradictions in Tables 5 and 7 and Figure 5B.",
+    "champion_strength": "weak",
+    "champion_reason": "While a senior PC member will appreciate the statistical rigor and three clean diagnostic findings (compute-matched dispersion, 2x2 rater decomposition, and same-backbone GRPO readout flip), the paper relies on a single post-training-confounded checkpoint suite and offers no compelling methodological breakthrough. Given that DualGate is a negative result, PrefillPct fails externally, and several mechanistic claims overstate or contradict Tables 5-7 and Figures 1b/5b, a PC member is unlikely to actively champion acceptance without major revision and tighter scoping.",
+    "key_strengths": [
+      "Compute-matched disjoint-half evaluation (Table 3, Figure 3A) convincingly proves that behavioral dispersion (Agreement@8 AUROC 0.671-0.836, Neg-Ent@8 0.667-0.840) and Split-Sample IV (beta_IV +0.326 to +0.391) outperform explicit confidence even when P(True) receives identical 8x rollout compute (Mean-P(True)@8 AUROC 0.449-0.481).",
+      "Exact algebraic 2x2 rater decomposition (Equation 3, Table 4) decisively shows that cross-model P(True) log-odds gaps are 96.9%-100.6% checkpoint rater bias on both all and discordant items, while style-matched distractors and CoT-Verify (Figure 4B) cleanly expose format shortcuts and compute- vs. knowledge-bound verification.",
+      "Three-way same-backbone controls on 5B LittleLearner (Base, Chatty SFT, GRPO in Figure 4A) convincingly isolate GRPO readout rotation as the driver of downward 5B PrefillPct shifts rather than an emergent pretraining scale transition.",
+      "Strong statistical discipline throughout, including a frozen pre-registered MAIN-512 split, standard-stratified bootstrap 95% CIs, uniform BH-FDR control, TF/FT order swaps, ScienceQA option-rotation controls (rot1), and an unusually transparent Limitations section."
+    ],
+    "key_weaknesses_and_gaps": [
+      "Confounded primary controlled pairs: the main three-scale math checkpoints (GRPO-Math-Expert) differ across families in preceding SFT chat scope and RL temperature with no Unfiltered SFT control, while pure-Base models sit at the chance floor at 0.6B/1.3B and yield a null Avg@8 boundary DiD (+0.003, p=0.909) at 5B (Table 2), undermining the core controlled-exposure isolation.",
+      "Contradicted blind-spot attribution and algebraic probe-cosine artifact: Table 7A shows pretrained Unfiltered-5B suffers an even worse 1x Beyond AUROC (0.514) than K-5-restricted LittleLearner-5B (0.608), refuting the claim that 1x head decay uniquely reflects unlearned pretraining blind spots; meanwhile, grade-residualizing H_l in d >> n mechanically suppresses |cos(w_resid_corr, w_bound)| toward zero (Table 5), and Nested-CV reduces the claimed 5B probe separation to overlapping CIs (0.539 vs. 0.586).",
+      "Overclaimed causal merging and cherry-picked Figure 1b ScienceQA result: late25 merging cuts MathCAMPS K-5 accuracy from ~61% to 53.8% (losing over half of GRPO's gain over Chatty SFT's 48.8%) while only reducing ECE on chance-level (37.3%) ScienceQA predictions and failing to localize ECE at 1.3B (Table 7B, Figure 5B); Figure 1b highlights 5B ScienceQA anti-verification despite virtually no MCQ competence gap (44.8% vs. 46.2%) and an opposite direction at 0.6B and 1.3B (Table 6A).",
+      "Missing baselines, underwhelming named methods, and narrow scope: answer sequence log-probabilities (Section 2.2) and Maj-s@8 are missing from main Tables 3 and 7A, PrefillPct fails on external Qwen2.5-1.5B-Instruct (0.400 vs. 0.748 verbal, Table 6B), DualGate fails to beat plain ridge distillation on LittleLearner-5B, and controlled pairs come from a single model family tested on a single Grade 8 math standard (8.EE.C.7).",
+      "Reporting and visual blemishes: Table 6A lists dashes for 5B Chatty SFT on ScienceQA despite Figure 5B and Table 7B reporting its ScienceQA ECE (0.252) and hijack rate (1.7%), Table 7B's Math K-5/All column mixes two K-5 numbers for uniform merging, and Figures 3A, 3B, and 4A stretch y-axes to 1.25-1.5 for [0,1]-bounded metrics to fit oversized legends."
+    ]
+  },
+  "oral_comparison": {
+    "status": "unavailable",
+    "n_valid": 0,
+    "required_k": 10,
+    "issues": [
+      "Only 0/10 unique valid prior-year accepted peers available (Standard Protocol requires at least 10)"
+    ]
+  },
+  "pairwise": {
+    "candidate_key": "CAND_main",
+    "model": "host-subagent:subagent",
+    "n_anchors": 3,
+    "pw_win_rate": 1.0,
+    "pw_margin_mean": 2.0,
+    "anchor_keys": [
+      "ACL2025_2025_acl-long_802_e68d63f8cd82",
+      "ACL2025_2025_acl-long_361_b0ab13bd0b95",
+      "ACL2025_2025_acl-long_390_b955dbd5169e"
+    ],
+    "anchor_details": [
+      {
+        "ref_key": "ACL2025_2025_acl-long_802_e68d63f8cd82",
+        "bidirectional": true,
+        "cand_won": true,
+        "outcome": "WIN",
+        "position_consistent": true,
+        "cand_margin": 2.0,
+        "margin_cand_first": 2.0,
+        "margin_ref_first": 2.0,
+        "advocate_cand": "Paper_A introduces BOUNDARYAUDIT, a methodologically rigorous pretraining audit and mechanistic intervention suite that cleanly decouples generation, zero-CoT prospective confidence, compute-matched behavioral dispersion via Split-Sample IV, style-matched anonymous verification with an exact 2x2 candidate-versus-rater decomposition, fold-safe residualized mid-layer probes, and causal depth-graded weight merging. Across multi-scale controlled LITTLELEARNER/UNFILTERED pairs, same-backbone Base/SFT/GRPO controls, ScienceQA, and an external Qwen2.5-1.5B family, it establishes multiple surprising, statistically disciplined findings\u2014including ~97-100% rater-bias dominance in P(True), GRPO readout rotation versus scale emergence, causal depth separation of late-layer logit sharpening from distributed early-to-mid verbal hijacking, and a quantified linear readout blind-spot ceiling.",
+        "skeptic_cand": "Because small pure-Base checkpoints sit at the chance floor on multi-step math, the primary multi-scale controlled-pretraining audits rely on GRPO pairs whose preceding SFT chat scopes and RL temperatures differed across families, while zero-GRPO 5B pure-Base exhibits a null Avg@8 boundary DiD (+0.003, p=0.909) and pure-Base ScienceQA anti-verification holds only at 5B while reversing at 0.6B and 1.3B. Additionally, controlled pretraining evidence comes from a single model family where Grade 8 covers just one linear-equation standard with small matched verification counts (n=3-15), and the intervention component stops at diagnostic white-box probes and weight interpolation rather than a general training fix for the blind-spot ceiling.",
+        "verdict_reason": "Paper_A is clearly stronger because its first-principles experimental controls, verified algebraic decompositions, permutation-tested residualized probes, and causal layer-wise merging produce genuinely consequential scientific insights while candidly bounding confounds with same-backbone and pure-Base controls. By contrast, Paper_B is an incremental step-level extension of SaySelf weakened by a fundamental sign contradiction in its multimodal uncertainty aggregation, unisolated GPT-4o reasoning-chain distillation driving its task gains, and poor residual calibration error."
+      },
+      {
+        "ref_key": "ACL2025_2025_acl-long_361_b0ab13bd0b95",
+        "bidirectional": true,
+        "cand_won": true,
+        "outcome": "WIN",
+        "position_consistent": true,
+        "cand_margin": 2.0,
+        "margin_cand_first": 2.0,
+        "margin_ref_first": 2.0,
+        "advocate_cand": "Paper_A introduces a remarkably disciplined pretraining-exposure audit framework (BOUNDARYAUDIT) across matched model pairs, scales, and post-training stages, combining pre-registered evaluation, compute-matched disjoint split-sample IV, exact algebraic 2x2 rater-versus-candidate decomposition, fold-safe residualized mid-layer probes, and uniform FDR control. Beyond rigorous diagnostics, it delivers genuine mechanistic and causal insights\u2014showing that P(True) inverse boundary calibration is ~97-100% checkpoint rater bias, that 5B PrefillPct alignment reflects GRPO readout rotation rather than scale emergence, that depth-graded weight merging causally separates late-layer logit sharpening from distributed early/mid-layer verbal hijacking, and that backbone-frozen linear heads hit an irreducible blind-spot ceiling.",
+        "skeptic_cand": "Because small pure-Base models sit at the chance floor on multi-step math, Paper_A's primary multi-scale audit relies on GRPO pairs whose preceding SFT recipes and RL temperatures differ across LITTLELEARNER and UNFILTERED (with Chatty SFT available only for LITTLELEARNER), while the zero-GRPO 5B pure-Base control shows a null pooled Avg@8 boundary chasm (Delta-Delta p = +.003, p = .909) and only a 1.4-point ScienceQA MCQ accuracy gap. Moreover, all controlled-exposure evidence comes from a single model family whose Grade 8 math boundary covers just one standard (8.EE.C.7, with tiny style-matched sample sizes n = 3-15) and whose external Qwen2.5-1.5B lacks a controlled pair, while the proposed boundary-gated DUALGATE head yields a negative result that fails to beat standard 5-fold CV ridge distillation requiring hidden-state access.",
+        "verdict_reason": "Paper_A is clearly stronger because it contributes novel, high-precision statistical and causal mechanistic tools that yield well-controlled scientific findings while transparently scoping its SFT-mismatch and single-family caveats. Although Paper_B contributes a useful legal corpus, its methodological novelty is incremental and its headline empirical claims are severely compromised by train-set leakage in verifier validation, hindsight GPT-4 fact augmentation, arithmetic reporting errors, and heavily lopsided supervision, retrieval, tool, and compute budgets relative to baselines."
+      },
+      {
+        "ref_key": "ACL2025_2025_acl-long_390_b955dbd5169e",
+        "bidirectional": true,
+        "cand_won": true,
+        "outcome": "WIN",
+        "position_consistent": true,
+        "cand_margin": 2.0,
+        "margin_cand_first": 2.0,
+        "margin_ref_first": 2.0,
+        "advocate_cand": "Paper_A introduces BOUNDARYAUDIT, a pre-registered controlled pretraining audit and mechanistic intervention framework that cleanly decouples pretraining exposure from shared item difficulty, compute, format cues, and post-training shifts across matched LittleLearner/Unfiltered model pairs and three post-training stages. Its methodological rigor is exceptional\u2014combining exact 2x2 rater-versus-candidate decompositions (showing ~99\u2013100% rater-bias dominance in P(True)), split-sample IV and compute-matched individuation, fold-safe residualized mid-layer probes with OOF transfer, and causal depth-graded weight merging that separates late-layer logit sharpening from distributed early-to-mid verbal hijacking while bounding the linear-readout blind-spot ceiling.",
+        "skeptic_cand": "The controlled-exposure findings rest on a single synthetic K\u20135 model family where multi-scale open-ended math comparisons rely on GRPO pairs with mismatched preceding SFT recipes (official CHATTY SFT exists only for LittleLearner), while small pure-Base checkpoints sit at the chance floor and 5B pure-Base shows a near-zero Avg@8 boundary chasm (\u0394\u0394p = +0.003, p = 0.909) alongside a tiny ScienceQA MCQ gap whose anti-verification reverses at 0.6B/1.3B. Furthermore, Grade 8 covers only a single linear-equations standard, the external Qwen2.5-1.5B validation lacks a controlled pretraining counterpart and exposes PREFILLPCT prompt sensitivity, and the backbone-frozen linear heads are fit in-distribution via 5-fold CV on MAIN-512 with DUALGATE failing to beat plain distillation on LittleLearner-5B.",
+        "verdict_reason": "Paper_A is clearly stronger because it delivers genuine scientific and mechanistic discoveries backed by pre-registered multi-angle controls, algebraic decompositions, permutation-tested residualized probes, and causal weight-merging dissections, while transparently scoping its single-family and SFT-mismatch limitations. In contrast, Paper_B offers only an incremental weighted-voting heuristic undermined by unnormalized token-length bias, missing significance testing, careless factual and arithmetic errors, and self-contradictory ablation claims."
+      }
+    ],
+    "bidirectional": true,
+    "swap_consistency_rate": 1.0,
+    "total_latency_s": 0.0
+  }
+}

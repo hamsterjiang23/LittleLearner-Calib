@@ -1,0 +1,53 @@
+{
+  "models": {
+    "base": {
+      "id": "allenai/OLMo-2-1124-7B",
+      "revision": "7df9a82518afdecae4e8c026b27adccc8c1f0032",
+      "mode": "completion"
+    },
+    "sft": {
+      "id": "allenai/OLMo-2-1124-7B-SFT",
+      "revision": "1de02c0175118a9de5854aec80a1f970e701e928",
+      "mode": "chat"
+    },
+    "dpo": {
+      "id": "allenai/OLMo-2-1124-7B-DPO",
+      "revision": "e34ea60adff2e575f4fe7569eaffd1b28509b6fd",
+      "mode": "chat"
+    },
+    "rlvr": {
+      "id": "allenai/OLMo-2-1124-7B-Instruct",
+      "revision": "470b1fba1ae01581f270116362ee4aa1b97f4c84",
+      "mode": "chat"
+    }
+  },
+  "math500_dataset": [
+    "HuggingFaceH4/MATH-500",
+    "test.jsonl",
+    "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be"
+  ],
+  "mmlu_dataset": [
+    "cais/mmlu",
+    "all/test-00000-of-00001.parquet",
+    "c30699e8356da336a370243923dbaf21066bb9fe"
+  ],
+  "datasets": {
+    "math_n": 200,
+    "math_levels": {
+      "1": 40,
+      "2": 40,
+      "3": 40,
+      "4": 40,
+      "5": 40
+    },
+    "math_sha256": "edcd8a073a760c48f2d8d7c36c71a9e0b7703c3efcb4f3396cd2af696839152a",
+    "mmlu_n": 570,
+    "mmlu_n_subjects": 57,
+    "mmlu_sha256": "0037ea6b1b3451271d1e5920f7a56ff7cb254f978175b4d8eab9ecb5c3d0bee6",
+    "sqa_n": 560,
+    "sqa_sha256": "385ce1e9124af61e6bdc7338fccfb704c2fbe1a9406022661f8d43df5d83bcb9"
+  },
+  "k_samples": 8,
+  "max_new_tokens": 1024,
+  "timestamp": "2026-12-17T11:51:33.867976+00:00"
+}

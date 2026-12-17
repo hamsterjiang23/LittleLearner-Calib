@@ -1,0 +1,16 @@
+{
+  "math_n": 200,
+  "math_levels": {
+    "1": 40,
+    "2": 40,
+    "3": 40,
+    "4": 40,
+    "5": 40
+  },
+  "math_sha256": "edcd8a073a760c48f2d8d7c36c71a9e0b7703c3efcb4f3396cd2af696839152a",
+  "mmlu_n": 570,
+  "mmlu_n_subjects": 57,
+  "mmlu_sha256": "0037ea6b1b3451271d1e5920f7a56ff7cb254f978175b4d8eab9ecb5c3d0bee6",
+  "sqa_n": 560,
+  "sqa_sha256": "385ce1e9124af61e6bdc7338fccfb704c2fbe1a9406022661f8d43df5d83bcb9"
+}

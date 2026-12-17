@@ -1,24 +1,20 @@
 \begin{table}[t]
 \centering
-\caption{\textbf{Positioning against closest calibration, metacognition, and probing studies.} \textbf{CPE}: controlled pretraining exposure pairs. \textbf{IM}: zero-CoT individuated metacognition with compute-matched controls. \textbf{AV}: style-matched anonymous verification and rater decomposition. \textbf{XD-RL}: cross-domain RLVR vs.\ SFT audit. \textbf{CRP}: fold-safe residualized probes and causal depth dissection.}
+\caption{\textbf{Positioning against closest calibration and probing studies.} \textbf{CPE}: controlled pretraining pairs. \textbf{IM}: compute-matched individuation. \textbf{AV}: anonymous style-matched verification. \textbf{XD}: cross-domain RLVR audit. \textbf{CD}: causal depth dissection.}
 \label{tab:intro-comparison}
 \footnotesize
-\setlength{\tabcolsep}{3.0pt}
-\renewcommand{\arraystretch}{1.02}
-\resizebox{\columnwidth}{!}{%
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{1.05}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
-Study & CPE & IM & AV & XD-RL & CRP \\
+Study & CPE & IM & AV & XD & CD \\
 \midrule
 \citet{kadavath2022know} & \xmark & \xmark & \xmark & \xmark & \xmark \\
 \citet{sanzguerrero2026own} & \xmark & \xmark & \cmark & \xmark & \xmark \\
 \citet{moran2026individuated} & \xmark & \cmark & \xmark & \xmark & \xmark \\
 \citet{bereket2025grpo} & \xmark & \xmark & \xmark & \xmark & \xmark \\
-\citet{wang2026capo} & \xmark & \xmark & \xmark & \xmark & \xmark \\
-\citet{moreno2025noanswer} & \xmark & \xmark & \xmark & \xmark & \xmark \\
 \citet{sahoo2026format} & \xmark & \xmark & \xmark & \xmark & \cmark \\
 \framework{} (Ours) & \cmark & \cmark & \cmark & \cmark & \cmark \\
 \bottomrule
-\end{tabular}%
-}
+\end{tabular}
 \end{table}

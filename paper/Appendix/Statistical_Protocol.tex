@@ -1,13 +1,13 @@
 \section{Statistical Protocol and Derivations}
 \label{app:stats}
 
-All inferential statistics in \framework{} are implemented deterministically with fixed random seeds and audited by automated unit tests (\texttt{tests/test\_audit.py}, \texttt{tests/test\_probes.py}, \texttt{tests/test\_science\_qa.py}).
+All inferential statistics in \framework{} use deterministic fixed random seeds and reproducible paired estimators verified across all synthetic and empirical checks.
 
 \subsection{Standard-Stratified Bootstrap and Multiple Testing}
 Because \MathC{} items are clustered within $35$ curriculum standards $k(x)$, naive item-level resampling ignores topic-level correlation.
 For every paired difference ($\dpq$, $\dcq$), cross-boundary DiD ($\ddp$, $\ddg$), discordant AUROC, verification win rate, and Split-IV slope, we draw $B = 1{,}000$ bootstrap replicates by resampling items with replacement independently within each topic standard $k(x)$ while preserving stratum sample sizes.
 Two-sided $p$-values are computed from the centered bootstrap distribution (or sign-flip/permutation distribution where specified), with floor $1/(B+1) \approx 0.001$.
-Within each hypothesis family (e.g., all confidence signals in Exp~1, or all verification contrasts per scale in Exp~3), we control the false discovery rate via Benjamini--Hochberg adjusted $q$-values \citep{benjamini1995controlling}.
+Within each hypothesis family (e.g., all confidence signals in RQ1, or all verification contrasts per scale in RQ2), we control the false discovery rate via Benjamini--Hochberg adjusted $q$-values \citep{benjamini1995controlling}.
 
 \subsection{Split-Sample Instrumental Variables Derivation}
 Let $\hat{p}_{m,A}(x)$ and $\hat{p}_{m,B}(x)$ denote empirical success rates of model $m \in \{L, U\}$ computed on two disjoint halves of its $K$ i.i.d.\ stochastic rollouts ($K/2$ draws each), so that $\hat{p}_{m,A}(x) = p_m^\star(x) + \varepsilon_{m,A}(x)$ and $\hat{p}_{m,B}(x) = p_m^\star(x) + \varepsilon_{m,B}(x)$ with zero-mean, mutually independent finite-sample noise ($\varepsilon_{m,A} \perp \varepsilon_{m,B}$ conditional on $x$).
@@ -28,10 +28,10 @@ Our within-standard permutation null holds topic difficulty fixed by randomly pe
 \subsection{Exact \texorpdfstring{$2 \times 2$}{2x2} Rater-Bias Identity}
 For any question $x$ with anonymous cross-verification matrix $C_{rm}(x) = \logodds_r(x, a_m(x))$ for $r, m \in \{L, U\}$, expanding \cref{eq:decomp} directly confirms an exact algebraic identity holding item-by-item and in expectation:
 \begin{align}
-\Delta_{\mathrm{cand}}(x) + \Delta_{\mathrm{rater}}(x)
-&= \tfrac{1}{2}\big(C_{UU} - C_{UL} + C_{LU} - C_{LL}\big)
- + \tfrac{1}{2}\big(C_{UU} - C_{LU} + C_{UL} - C_{LL}\big) \nonumber\\
-&= C_{UU}(x) - C_{LL}(x) = D(x).
+&\Delta_{\mathrm{cand}}(x) + \Delta_{\mathrm{rater}}(x) \nonumber\\
+&\quad = \tfrac{1}{2}\big(C_{UU} - C_{UL} + C_{LU} - C_{LL}\big) \nonumber\\
+&\quad\quad + \tfrac{1}{2}\big(C_{UU} - C_{LU} + C_{UL} - C_{LL}\big) \nonumber\\
+&\quad = C_{UU}(x) - C_{LL}(x) = D(x).
 \end{align}
 Here $\Delta_{\mathrm{cand}}(x)$ averages the preference for $a_U$ over $a_L$ across both raters (holding rater fixed), while $\Delta_{\mathrm{rater}}(x)$ averages the harshness difference between rater $U$ and rater $L$ across both candidates (holding candidate fixed).
 Consequently, the ratio $\E[\Delta_{\mathrm{rater}}]/\E[D]$ quantifies the exact share of the observed cross-model $\PTrue$ gap attributable to checkpoint threshold shifts; values slightly exceeding $100\%$ occur whenever $\E[\Delta_{\mathrm{cand}}]$ and $\E[\Delta_{\mathrm{rater}}]$ have opposite signs.
@@ -43,8 +43,10 @@ When evaluating inside the strictly consistent $S=1.0$ stratum or zero-shot acro
 Crucially, the curriculum-scope direction $\wbound$ is always fit on raw frozen states $H_\ell$ (since grade is the target variable), whereas correctness is fit on both raw states ($\wcorr^{\mathrm{raw}}$) and residualized states ($\wcorr^{\mathrm{resid}}$).
 To avoid high-dimensional $1/\sqrt{d}$ heuristics on correlated representations, we construct an empirical finite-sample permutation null by randomly permuting binary correctness labels $80$ times, refitting both raw and residualized probes on identical hidden states, and comparing observed $|\cos(\wcorr^{\mathrm{raw}}, \wbound)|$ and $|\cos(\wcorr^{\mathrm{resid}}, \wbound)|$ against the $95$th percentile of the empirical null distribution.
 To eliminate layer-selection optimism completely, primary probe tables fix the canonical $50\%$ mid-layer (\texttt{L10}/\texttt{L13}/\texttt{L22}) a priori and verify stability via nested $4$-fold inner-CV layer selection inside each outer topic-grouped fold.
+To rule out a purely linear readout bottleneck inside the blind spot, we additionally train a fold-safe two-layer nonlinear probe (\texttt{Linear}$(d,H)$ $\to$ \texttt{LayerNorm} $\to$ \texttt{GELU} $\to$ \texttt{Dropout}$(0.25)$ $\to$ \texttt{Linear}$(H,1)$, balanced binary cross-entropy, cosine-decayed AdamW, averaged across three seeds) on the exact same $5$-fold topic-grouped OLS-residualized splits, verifying both fixed capacity ($H{=}128$, weight decay $0.05$) and inner $4$-fold CV tuning over $(H, \text{wd}) \in \{(64, 0.1), (128, 0.05), (256, 0.01)\}$ and all four exported depths.
+Because linear OLS projection zeroes only linear correlations with grade and length, we audit nonlinear confound leakage directly by measuring within-grade mean AUROC, out-of-scope $\Beyond$ AUROC, and how accurately a two-layer MLP reconstructs the binary $\Beyond$ boundary from OLS-residualized states (\cref{tab:app-mlp-probes}).
 
-\subsection{Training-Free Remedies, Selective Risk AURC, and Depth-Graded Merging}
-All zero-weight-edit remedies (\DualGate{}, single-forward consistency distillation, $1$-scalar temperature scaling $T^\star$, and rater-centered Platt scaling) are evaluated strictly out-of-fold under $5$-fold standard-grouped CV with $1{,}000$ stratified bootstrap resamples.
+\subsection{Backbone-Frozen Post-Hoc Calibration, Selective Risk AURC, and Depth-Graded Merging}
+All backbone-frozen post-hoc heads (single-head consistency distillation and the \DualGate{} boundary-gating stress test) alongside $1$-scalar temperature scaling ($T^\star$) and rater-centered Platt scaling are evaluated strictly out-of-fold under $5$-fold standard-grouped CV with $1{,}000$ stratified bootstrap resamples.
 For selective prediction, we compute the Area Under the Risk-Coverage curve ($\mathrm{AURC} = \frac{1}{n}\sum_{k=1}^{n}\frac{1}{k}\sum_{j=1}^{k}\Ind{y_{\pi(j)}=0}$, where $\pi$ sorts items by descending confidence) \citep{geifman2017selective} alongside accuracy at $50\%$ coverage ($\mathrm{Acc@50\%}$).
-For causal layer-wise merging between same-backbone \LL{} \textsc{GRPO} ($\theta_{\mathrm{RL}}$) and \textsc{Chatty} SFT ($\theta_{\mathrm{SFT}}$), we interpolate parameter tensors at transformer layer $\ell \in \{0,\dots,L-1\}$ using weight $\alpha_\ell$: \texttt{late25} sets $\alpha_\ell = \lambda$ for $\ell \ge 0.75L$ and the final norm/\texttt{lm\_head} (zero below); \texttt{gradual} ramps linearly $\alpha_\ell = \lambda \cdot (\ell + 1)/L$ (and $\lambda$ on \texttt{lm\_head}); and \texttt{uniform} applies $\alpha_\ell = \lambda$ across all parameters.
+For causal layer-wise merging between same-backbone RLVR ($\theta_{\mathrm{RL}}$) and an earlier reference anchor ($\theta_{\mathrm{ref}}$, i.e., \LL{} \textsc{Chatty} SFT or \textsc{OLMo-2-7B} Base/SFT/DPO), we interpolate parameter tensors at transformer layer $\ell \in \{0,\dots,L-1\}$ using weight $\alpha_\ell$: \texttt{late25} sets $\alpha_\ell = \lambda$ for $\ell \ge 0.75L$ and the final norm/\texttt{lm\_head} (zero below); \texttt{gradual} ramps linearly $\alpha_\ell = \lambda \cdot (\ell + 1)/L$ (and $\lambda$ on \texttt{lm\_head}); and \texttt{uniform} applies $\alpha_\ell = \lambda$ across all parameters.

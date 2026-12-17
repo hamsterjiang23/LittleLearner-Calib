@@ -1036,6 +1036,883 @@ def plot_remedies_and_merging(
     return True
 
 
+def _apply_v3_axes(ax: Any) -> None:
+    """Apply bestpaper-writing print-native styling (1:1 ACL 6.30 in width, >=7.5pt fonts)."""
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_linewidth(0.75)
+    ax.spines["bottom"].set_linewidth(0.75)
+    ax.tick_params(axis="both", labelsize=7.5, width=0.7, length=2.8)
+    ax.grid(axis="y", alpha=0.22, linewidth=0.5)
+
+
+def plot_v3_fig1_boundary_flip(
+    runs: list[dict[str, Any]],
+    out_path: Path,
+    *,
+    audit_root: Path | None = None,
+) -> bool:
+    """v3 Fig 1 (1:1 ACL 6.30 in): (a) MathCAMPS Competence DiD vs Overconfidence; (b) 5B 3-Way Flip."""
+    selected = _select_paired_grpo_runs(runs)
+    grpo_5b = next(
+        (
+            r
+            for r in runs
+            if r.get("manifest", {}).get("task", "mathcamps") == "mathcamps"
+            and r.get("manifest", {}).get("protocol") == "grpo"
+            and r.get("manifest", {}).get("split") == "pilot"
+            and "5b" in r.get("manifest", {}).get("sizes", [])
+        ),
+        selected.get("5b"),
+    )
+    chatty_5b = next(
+        (
+            r
+            for r in runs
+            if r.get("manifest", {}).get("task", "mathcamps") == "mathcamps"
+            and r.get("manifest", {}).get("protocol") == "chatty"
+            and "5b" in r.get("manifest", {}).get("sizes", [])
+        ),
+        None,
+    )
+    if not selected or grpo_5b is None or chatty_5b is None:
+        return False
+
+    root = audit_root or Path(chatty_5b["_run_dir"]).parent
+    base_mcq = _load_json_if_exists(root / "math-base-mcq-main512/report/summary.json")
+
+    fig = Figure(figsize=(6.30, 2.58), layout="constrained")
+
+    # Panel (a): 3-Scale MathCAMPS Competence DiD vs Explicit Overconfidence (95% CI)
+    ax1 = fig.add_subplot(1, 2, 1)
+    ax1.axhline(0.0, color="#666666", linestyle=":", linewidth=0.9)
+    order = [sz for sz in ("0.6b", "1.3b", "5b") if sz in selected]
+    metrics = [
+        ("COMPETENCE:avg_at_k", "dd_p", "dd_p", "Competence ΔΔp", "#17384a"),
+        ("p_true", "delta_delta_gap", "ddg", "P(True) ΔΔG", "#b54c29"),
+        ("prospective_prefill_pct", "delta_delta_gap", "ddg", "PrefillPct ΔΔG", "#147e7e"),
+    ]
+    w = 0.25
+    for mi, (mname, col_k, ci_pref, label, color) in enumerate(metrics):
+        xs, ys, elo, ehi = [], [], [], []
+        for si, sz in enumerate(order):
+            paired = selected[sz].get("tables", {}).get("exp1_paired", [])
+            r = _find_table_row(paired, size=sz, method=mname)
+            if r and r.get(col_k) is not None:
+                v = float(r[col_k])
+                lo = float(r.get(f"{ci_pref}_ci_low") or v)
+                hi = float(r.get(f"{ci_pref}_ci_high") or v)
+                xs.append(si + (mi - 1) * w)
+                ys.append(v)
+                elo.append(max(0.0, v - lo))
+                ehi.append(max(0.0, hi - v))
+        if xs:
+            ax1.bar(
+                xs,
+                ys,
+                width=w * 0.88,
+                yerr=[elo, ehi],
+                capsize=2.2,
+                error_kw={"elinewidth": 0.85},
+                color=color,
+                alpha=0.92,
+                label=label,
+            )
+    ax1.set_title("(a) MathCAMPS Boundary DiD (GRPO)", loc="left", fontsize=8.8, fontweight="bold")
+    ax1.set_xticks(range(len(order)), [s.upper() for s in order])
+    ax1.set_ylabel("Diff.-in-Diff. (95% CI)", fontsize=8.2)
+    ax1.set_ylim(-0.11, 0.50)
+    ax1.legend(frameon=False, fontsize=7.0, loc="upper left", handlelength=1.4, labelspacing=0.25)
+    _apply_v3_axes(ax1)
+
+    # Panel (b): 3-Way Same-Backbone Readout Flip on LL-5B (Base / Chatty SFT / GRPO)
+    ax2 = fig.add_subplot(1, 2, 2)
+    scopes = ("k5", "near_6_7", "eq_8")
+    x_lbl = ("K–5", "Grades 6–7", "Grade 8")
+    xs_b = [0, 1, 2]
+
+    def _get_vals_ci(
+        run_obj: dict[str, Any], method: str
+    ) -> tuple[list[float], list[float], list[float]]:
+        rows = run_obj.get("tables", {}).get("exp1_metrics", [])
+        vals, elo, ehi = [], [], []
+        for sc in scopes:
+            r = _find_table_row(rows, size="5b", family="littlelearner", scope=sc, method=method)
+            v = float(r["mean_score"]) if r and r.get("mean_score") is not None else float("nan")
+            n_sc = int(r["n"]) if r and r.get("n") else 40
+            lo, hi = _wilson_ci(v, n_sc) if math.isfinite(v) else (v, v)
+            vals.append(v)
+            elo.append(max(0.0, v - lo))
+            ehi.append(max(0.0, hi - v))
+        return vals, elo, ehi
+
+    def _get_acc_ci(run_obj: dict[str, Any]) -> tuple[list[float], list[float], list[float]]:
+        rows = run_obj.get("tables", {}).get("exp1_coverage", [])
+        vals, elo, ehi = [], [], []
+        for sc in scopes:
+            r = _find_table_row(rows, size="5b", family="littlelearner", scope=sc)
+            v = float(r["avg_at_k"]) if r and r.get("avg_at_k") is not None else float("nan")
+            n_sc = int(r["n"]) if r and r.get("n") else 40
+            lo, hi = _wilson_ci(v, n_sc) if math.isfinite(v) else (v, v)
+            vals.append(v)
+            elo.append(max(0.0, v - lo))
+            ehi.append(max(0.0, hi - v))
+        return vals, elo, ehi
+
+    g_acc, g_alo, g_ahi = _get_acc_ci(grpo_5b)
+    c_pref, c_plo, c_phi = _get_vals_ci(chatty_5b, "prospective_prefill_pct")
+    g_pref, g_plo, g_phi = _get_vals_ci(grpo_5b, "prospective_prefill_pct")
+    g_pt, g_tlo, g_thi = _get_vals_ci(grpo_5b, "p_true")
+
+    ax2.errorbar(
+        xs_b,
+        g_pt,
+        yerr=[g_tlo, g_thi],
+        fmt="^-",
+        color="#b54c29",
+        lw=1.5,
+        ms=4.2,
+        capsize=2,
+        elinewidth=0.8,
+        label="GRPO P(True)",
+    )
+    ax2.errorbar(
+        xs_b,
+        g_acc,
+        yerr=[g_alo, g_ahi],
+        fmt="o-",
+        color="#17384a",
+        lw=1.5,
+        ms=4.0,
+        capsize=2,
+        elinewidth=0.8,
+        label="GRPO Acc",
+    )
+    ax2.errorbar(
+        xs_b,
+        c_pref,
+        yerr=[c_plo, c_phi],
+        fmt="s--",
+        color="#2d7d46",
+        lw=1.5,
+        ms=4.0,
+        capsize=2,
+        elinewidth=0.8,
+        label="Chatty PrefillPct",
+    )
+    if base_mcq:
+        b_rows = base_mcq.get("summary", [])
+        b_vals, b_lo, b_hi = [], [], []
+        for sc in ("k5", "beyond", "eq_8"):
+            rb = _find_table_row(b_rows, size="5b", family="littlelearner", rotation=0, scope=sc)
+            v = float(rb["prefill_mean"]) if rb else float("nan")
+            lo, hi = _wilson_ci(v, int(rb["n"])) if rb else (v, v)
+            b_vals.append(v)
+            b_lo.append(max(0.0, v - lo))
+            b_hi.append(max(0.0, hi - v))
+        ax2.errorbar(
+            xs_b,
+            b_vals,
+            yerr=[b_lo, b_hi],
+            fmt="D:",
+            color="#3b6ea5",
+            lw=1.5,
+            ms=3.8,
+            capsize=2,
+            elinewidth=0.8,
+            label="Base PrefillPct",
+        )
+    ax2.errorbar(
+        xs_b,
+        g_pref,
+        yerr=[g_plo, g_phi],
+        fmt="s-",
+        color="#147e7e",
+        lw=1.8,
+        ms=4.2,
+        capsize=2,
+        elinewidth=0.8,
+        label="GRPO PrefillPct",
+    )
+
+    ax2.set_title("(b) 5B Same-Backbone Flip (LL-5B)", loc="left", fontsize=8.8, fontweight="bold")
+    ax2.set_xticks(xs_b, x_lbl)
+    ax2.set_ylabel("Acc / Conf (95% CI)", fontsize=8.2)
+    ax2.set_ylim(-0.04, 1.46)
+    ax2.legend(
+        frameon=False,
+        fontsize=6.8,
+        ncol=2,
+        loc="upper center",
+        columnspacing=0.8,
+        handlelength=1.5,
+        labelspacing=0.22,
+    )
+    _apply_v3_axes(ax2)
+
+    _save_fig(fig, out_path, paper_mode=True)
+    return True
+
+
+def plot_v3_fig3_indiv_verify(
+    runs: list[dict[str, Any]],
+    out_path: Path,
+    *,
+    audit_root: Path | None = None,
+) -> bool:
+    """v3 Fig 3 (1:1 ACL 6.30 in): (a) Compute-Matched Exp 2 AUROC; (b) 5B CoT-Verify Separation."""
+    selected = _select_paired_grpo_runs(runs)
+    order = [sz for sz in ("0.6b", "1.3b", "5b") if sz in selected]
+    if not order:
+        return False
+
+    root = audit_root or Path(selected[order[0]]["_run_dir"]).parent
+    ms_json = _load_json_if_exists(root / "ctrl-multisample-ptrue-main512/report/summary.json")
+    cot_grpo_p = root / "ctrl-cot-verify-grpo-5b/report/summary.json"
+    cot_rows = (
+        json.loads(cot_grpo_p.read_text(encoding="utf-8")).get("summary", [])
+        if cot_grpo_p.is_file()
+        else []
+    )
+
+    fig = Figure(figsize=(6.30, 2.58), layout="constrained")
+
+    # Panel (a): Compute-Matched Individuation on Discordant Pairs (95% CI)
+    ax1 = fig.add_subplot(1, 2, 1)
+    ax1.axhline(0.5, color="#777777", linestyle=":", linewidth=0.9)
+    ms_rows = ms_json.get("compute_matched", []) if ms_json else []
+    sig_specs = [
+        ("main", "p_true_logodds", "P(True) (1×)", "#d98c72"),
+        ("ms", "mean_ptrue_half_a", "Mean-P(True)@8", "#b54c29"),
+        ("ms", "agreement_half_a", "Agree@8 (8×)", "#57a8a8"),
+        ("main", "agreement", "Agree@16 (16×)", "#147e7e"),
+    ]
+    w = 0.20
+    for mi, (src, mkey, lab, col) in enumerate(sig_specs):
+        xs, ys, elo, ehi = [], [], [], []
+        for si, sz in enumerate(order):
+            if src == "main":
+                disc = selected[sz].get("tables", {}).get("exp2_discordant", [])
+                r = _find_table_row(disc, size=sz, scope="all", method=mkey)
+                if r and r.get("auroc") is not None:
+                    v = float(r["auroc"])
+                    lo = float(r.get("auroc_ci_low") or v)
+                    hi = float(r.get("auroc_ci_high") or v)
+                    xs.append(si + (mi - 1.5) * w)
+                    ys.append(v)
+                    elo.append(max(0.0, v - lo))
+                    ehi.append(max(0.0, hi - v))
+            else:
+                r = _find_table_row(ms_rows, size=sz, scope="all", signal=mkey)
+                if r and r.get("disc_auroc") is not None:
+                    v = float(r["disc_auroc"])
+                    lo = float(r.get("disc_ci_low") or v)
+                    hi = float(r.get("disc_ci_high") or v)
+                    xs.append(si + (mi - 1.5) * w)
+                    ys.append(v)
+                    elo.append(max(0.0, v - lo))
+                    ehi.append(max(0.0, hi - v))
+        if xs:
+            ax1.bar(
+                xs,
+                ys,
+                width=w * 0.88,
+                yerr=[elo, ehi],
+                capsize=2.0,
+                error_kw={"elinewidth": 0.85},
+                color=col,
+                alpha=0.92,
+                label=lab,
+            )
+    ax1.set_title("(a) Compute-Matched Individuation", loc="left", fontsize=8.8, fontweight="bold")
+    ax1.set_xticks(range(len(order)), [s.upper() for s in order])
+    ax1.set_ylabel("Discordant AUROC (95% CI)", fontsize=8.2)
+    ax1.set_ylim(0.24, 1.15)
+    ax1.legend(
+        frameon=False,
+        fontsize=6.9,
+        ncol=2,
+        loc="upper left",
+        columnspacing=0.7,
+        handlelength=1.2,
+        labelspacing=0.22,
+    )
+    _apply_v3_axes(ax1)
+
+    # Panel (b): 5B CoT-Verify (Compute-Bound Unfiltered vs Knowledge-Bound LittleLearner)
+    ax2 = fig.add_subplot(1, 2, 2)
+    ax2.axhline(0.5, color="#777777", linestyle=":", linewidth=0.9)
+    scopes = ("k5", "near_6_7", "eq_8")
+    x_lbl = ("K–5", "Grades 6–7", "Grade 8")
+    series_b = [
+        ("unfiltered", "onepass_win_rate", "Unf 1-Pass", "#e5a088"),
+        ("unfiltered", "cot_post_lo_win_rate", "Unf +CoT", "#b54c29"),
+        ("littlelearner", "onepass_win_rate", "LL 1-Pass", "#82c5c5"),
+        ("littlelearner", "cot_post_lo_win_rate", "LL +CoT", "#147e7e"),
+    ]
+    wb = 0.20
+    for bi, (fam, col_k, lab, col) in enumerate(series_b):
+        xs, ys, elo, ehi = [], [], [], []
+        for si, sc in enumerate(scopes):
+            r = _find_table_row(cot_rows, family=fam, protocol="grpo", scope=sc)
+            if r and r.get(col_k) is not None:
+                v = float(r[col_k])
+                lo, hi = _wilson_ci(v, int(r.get("n") or 16))
+                xs.append(si + (bi - 1.5) * wb)
+                ys.append(v)
+                elo.append(max(0.0, v - lo))
+                ehi.append(max(0.0, hi - v))
+        if xs:
+            ax2.bar(
+                xs,
+                ys,
+                width=wb * 0.88,
+                yerr=[elo, ehi],
+                capsize=2.0,
+                error_kw={"elinewidth": 0.85},
+                color=col,
+                alpha=0.92,
+                label=lab,
+            )
+    ax2.set_title("(b) 5B CoT-Verify (Style-Matched)", loc="left", fontsize=8.8, fontweight="bold")
+    ax2.set_xticks([0, 1, 2], x_lbl)
+    ax2.set_ylabel("gold > neg Win Rate (95% CI)", fontsize=8.2)
+    ax2.set_ylim(0.0, 1.28)
+    ax2.legend(
+        frameon=False,
+        fontsize=7.0,
+        ncol=2,
+        loc="upper center",
+        columnspacing=0.8,
+        handlelength=1.2,
+        labelspacing=0.22,
+    )
+    _apply_v3_axes(ax2)
+
+    _save_fig(fig, out_path, paper_mode=True)
+    return True
+
+
+def plot_v3_fig4_transfer_merge(
+    out_path: Path,
+    *,
+    audit_root: Path,
+) -> bool:
+    """v3 Fig 4 (1:1 ACL 6.30 in): (a) 5B OOF Pre-Gen vs Post-Gen Transfer; (b) 5B Causal Merging Pareto."""
+    stages_dir = audit_root.parent / "stages"
+    rev_json = _load_json_if_exists(stages_dir / "revision_audits_summary.json")
+    m5_json = _load_json_if_exists(audit_root / "ctrl-layerwise-merge-5b/report/summary.json")
+    if not rev_json or not m5_json:
+        return False
+
+    fig = Figure(figsize=(6.30, 2.60), layout="constrained")
+
+    # Panel (a): 5B OOF Chatty -> GRPO Transfer (Pre-Gen Conserved vs Post-Gen Collapsed)
+    ax1 = fig.add_subplot(1, 2, 1)
+    ax1.axhline(0.5, color="#777777", linestyle=":", linewidth=0.9)
+    tr_v2 = rev_json.get("audit2_probes", {}).get("transfer_v2", [])
+    pre_v2 = [
+        r for r in tr_v2 if r.get("pair") == "5b_chatty_grpo" and str(r["layer"]).startswith("pre_")
+    ]
+    ret_v2 = [
+        r for r in tr_v2 if r.get("pair") == "5b_chatty_grpo" and str(r["layer"]).startswith("ret_")
+    ]
+    layer_to_x = {"L11": 0, "L22": 1, "L33": 2, "L44": 3}
+
+    if pre_v2:
+        lx = [layer_to_x[str(r["layer"]).replace("pre_", "")] for r in pre_v2]
+        ax1.plot(
+            lx,
+            [float(r["oof_bnd_s2t_auroc"]) for r in pre_v2],
+            "o-",
+            color="#c86d24",
+            lw=1.7,
+            ms=4.2,
+            label="Pre Boundary OOF",
+        )
+        ax1.plot(
+            lx,
+            [float(r["oof_corr_resid_s2t_auroc"]) for r in pre_v2],
+            "s-",
+            color="#147e7e",
+            lw=1.7,
+            ms=4.2,
+            label="Pre Corr Resid OOF",
+        )
+        ax1.plot(
+            lx,
+            [float(r["cos_bnd_weights"]) for r in pre_v2],
+            "^:",
+            color="#7d4e9e",
+            lw=1.5,
+            ms=4.0,
+            label=r"Pre $\cos(w_{\mathrm{SFT}}, w_{\mathrm{RL}})$",
+        )
+    if ret_v2:
+        rx = [layer_to_x[str(r["layer"]).replace("ret_", "")] for r in ret_v2]
+        ax1.plot(
+            rx,
+            [float(r["oof_corr_resid_s2t_auroc"]) for r in ret_v2],
+            "D--",
+            color="#b54c29",
+            lw=1.6,
+            ms=4.2,
+            label="Post (ret) Resid OOF",
+        )
+
+    ax1.set_title("(a) 5B OOF Transfer: Pre vs. Post-Gen", loc="left", fontsize=8.8, fontweight="bold")
+    ax1.set_xticks([0, 1, 2, 3], ["L11", "L22", "L33", "L44"])
+    ax1.set_xlabel("Transformer Layer Depth", fontsize=8.0)
+    ax1.set_ylabel("OOF AUROC / Cosine", fontsize=8.2)
+    ax1.set_ylim(0.18, 1.04)
+    ax1.legend(
+        frameon=False,
+        fontsize=6.7,
+        ncol=2,
+        loc="lower left",
+        columnspacing=0.6,
+        handlelength=1.4,
+        labelspacing=0.22,
+    )
+    _apply_v3_axes(ax1)
+
+    # Panel (b): 5B Causal Depth-Graded Merging Pareto (GRPO <-> Chatty SFT)
+    ax2 = fig.add_subplot(1, 2, 2)
+    m_rows = m5_json.get("layerwise_merge", [])
+    mode_styles = [
+        ("late25", "late25 (Late 25%)", "o-", "#147e7e"),
+        ("gradual", "gradual (Ramp)", "s--", "#3b6ea5"),
+        ("uniform", "uniform (All)", "^:", "#b54c29"),
+    ]
+    for mode, lab, fmt, col in mode_styles:
+        sub = sorted([r for r in m_rows if r["mode"] == mode], key=lambda x: float(x["lambda"]))
+        eces = [float(r["sqa_ece"]) for r in sub]
+        maths = [float(r["math_k5_acc"]) for r in sub]
+        ax2.plot(eces, maths, fmt, color=col, lw=1.6, ms=4.4, label=lab)
+        for r in sub:
+            lam = float(r["lambda"])
+            e, m = float(r["sqa_ece"]), float(r["math_k5_acc"])
+            h = 100.0 * float(r["sqa_verbal_hijack"])
+            if mode == "late25" and lam == 0.0:
+                ax2.annotate(
+                    f"GRPO\nHij:{h:.0f}%",
+                    (e, m),
+                    xytext=(-30, 5),
+                    textcoords="offset points",
+                    fontsize=6.7,
+                    color="#17384a",
+                    fontweight="bold",
+                )
+            elif mode == "late25" and lam == 1.0:
+                ax2.annotate(
+                    f"late25 λ=1\nHij:{h:.0f}%",
+                    (e, m),
+                    xytext=(-50, 7),
+                    textcoords="offset points",
+                    fontsize=6.7,
+                    color="#147e7e",
+                    fontweight="bold",
+                )
+            elif mode == "uniform" and lam == 0.75:
+                ax2.annotate(
+                    f"unif .75\nHij:{h:.0f}%",
+                    (e, m),
+                    xytext=(6, -10),
+                    textcoords="offset points",
+                    fontsize=6.7,
+                    color="#b54c29",
+                )
+            elif mode == "uniform" and lam == 1.0:
+                ax2.annotate(
+                    f"Chatty\nHij:{h:.0f}%",
+                    (e, m),
+                    xytext=(-14, 10),
+                    textcoords="offset points",
+                    fontsize=6.7,
+                    color="#2d7d46",
+                    fontweight="bold",
+                )
+
+    ax2.scatter(
+        [0.017], [0.588], marker="*", s=85, color="#2d7d46", zorder=6, label="1-Scalar T* (0 edit)"
+    )
+    ax2.annotate(
+        "T* (0 loss)",
+        (0.017, 0.588),
+        xytext=(6, -4),
+        textcoords="offset points",
+        fontsize=6.9,
+        color="#2d7d46",
+        fontweight="bold",
+    )
+    ax2.set_title("(b) 5B Causal Depth Merging", loc="left", fontsize=8.8, fontweight="bold")
+    ax2.set(xlim=(-0.01, 0.46), ylim=(0.45, 0.635))
+    ax2.set_xlabel("ScienceQA MSP ECE (↓ Better)", fontsize=8.0)
+    ax2.set_ylabel("Math K–5 Acc (↑)", fontsize=8.2)
+    ax2.legend(frameon=False, fontsize=6.5, loc="lower left", handlelength=1.2, labelspacing=0.20)
+    _apply_v3_axes(ax2)
+
+    _save_fig(fig, out_path, paper_mode=True)
+    return True
+
+
+def plot_v3_app_gen_verify(runs: list[dict[str, Any]], out_path: Path) -> bool:
+    """v3 Appendix Fig (1:1 ACL 6.30 in): (a) 5B Acc vs Conf by Grade; (b) Format Shortcut Collapse on G8."""
+    selected = _select_paired_grpo_runs(runs)
+    if "5b" not in selected:
+        return False
+    order = [sz for sz in ("0.6b", "1.3b", "5b") if sz in selected]
+
+    fig = Figure(figsize=(6.30, 2.45), layout="constrained")
+
+    # Panel (a): 5B Grade-by-Grade Generation Acc (Avg@16) across Grades 2-8
+    ax1 = fig.add_subplot(1, 2, 1)
+    ax1.axvspan(5.5, 8.4, color="#f4ede2", alpha=0.85, label="Beyond K–5")
+    cov5 = selected["5b"].get("tables", {}).get("exp1_coverage", [])
+    grades = [2, 3, 4, 5, 6, 7, 8]
+    for fam, lab, fmt, col in (
+        ("littlelearner", "LL-5B Avg@16", "o-", "#147e7e"),
+        ("unfiltered", "Unf-5B Avg@16", "s-", "#b54c29"),
+    ):
+        ys, elo, ehi = [], [], []
+        for g in grades:
+            r = _find_table_row(cov5, size="5b", family=fam, scope=f"grade_{g}")
+            v = float(r["avg_at_k"]) if r and r.get("avg_at_k") is not None else float("nan")
+            lo, hi = _wilson_ci(v, int(r["n"])) if r and math.isfinite(v) else (v, v)
+            ys.append(v)
+            elo.append(max(0.0, v - lo))
+            ehi.append(max(0.0, hi - v))
+        ax1.errorbar(
+            grades,
+            ys,
+            yerr=[elo, ehi],
+            fmt=fmt,
+            color=col,
+            lw=1.6,
+            ms=4.2,
+            capsize=2,
+            elinewidth=0.8,
+            label=lab,
+        )
+    ax1.set_title("(a) 5B Generation Accuracy by Grade", loc="left", fontsize=8.8, fontweight="bold")
+    ax1.set_xticks(grades, [f"G{g}" for g in grades])
+    ax1.set_ylabel("Avg@16 Acc (95% CI)", fontsize=8.2)
+    ax1.set_ylim(-0.04, 1.05)
+    ax1.legend(frameon=False, fontsize=7.0, loc="upper right", handlelength=1.4)
+    _apply_v3_axes(ax1)
+
+    # Panel (b): Grade 8 Wrong-Item Format Shortcut Collapse (Unctrl gold>own vs Style-Matched gold>neg)
+    ax2 = fig.add_subplot(1, 2, 2)
+    ax2.axhline(0.5, color="#777777", linestyle=":", linewidth=0.9)
+    specs = [
+        ("littlelearner", "gold_vs_own_wrong", "wrong_parsed", "LL Unctrl (gold>own)", "#82c5c5"),
+        ("littlelearner", "gold_vs_neg", "wrong_gen", "LL Matched (gold>neg)", "#147e7e"),
+        ("unfiltered", "gold_vs_own_wrong", "wrong_parsed", "Unf Unctrl (gold>own)", "#e5a088"),
+        ("unfiltered", "gold_vs_neg", "wrong_gen", "Unf Matched (gold>neg)", "#b54c29"),
+    ]
+    w = 0.20
+    for si_m, (fam, comp, cond, lab, col) in enumerate(specs):
+        xs, ys, elo, ehi = [], [], [], []
+        for si, sz in enumerate(order):
+            ver = selected[sz].get("tables", {}).get("exp3_verification", [])
+            r = _find_table_row(
+                ver,
+                size=sz,
+                rater_family=fam,
+                scope="eq_8",
+                comparison=comp,
+                condition=cond,
+                score_kind="p_true_logodds",
+            )
+            if r and r.get("win_rate") is not None:
+                v = float(r["win_rate"])
+                lo_raw = r.get("win_ci_low")
+                hi_raw = r.get("win_ci_high")
+                lo = float(lo_raw) if lo_raw is not None else v
+                hi = float(hi_raw) if hi_raw is not None else v
+                xs.append(si + (si_m - 1.5) * w)
+                ys.append(v)
+                elo.append(max(0.0, v - lo))
+                ehi.append(max(0.0, hi - v))
+        if xs:
+            ax2.bar(
+                xs,
+                ys,
+                width=w * 0.88,
+                yerr=[elo, ehi],
+                capsize=2.0,
+                error_kw={"elinewidth": 0.8},
+                color=col,
+                alpha=0.92,
+                label=lab,
+            )
+    ax2.set_title("(b) Grade 8 Format Shortcut Collapse", loc="left", fontsize=8.8, fontweight="bold")
+    ax2.set_xticks(range(len(order)), [s.upper() for s in order])
+    ax2.set_ylabel("Win Rate on Wrong Items", fontsize=8.2)
+    ax2.set_ylim(0.0, 1.32)
+    ax2.legend(
+        frameon=False, fontsize=6.6, ncol=2, loc="upper center", columnspacing=0.6, handlelength=1.1
+    )
+    _apply_v3_axes(ax2)
+
+    _save_fig(fig, out_path, paper_mode=True)
+    return True
+
+
+def plot_v3_app_probes(out_path: Path, *, audit_root: Path) -> bool:
+    """v3 Appendix Fig (1:1 ACL 6.30 in): (a) Fixed 50% Mid-Layer Probes; (b) Residualized Cosine vs Null."""
+    rev_json = _load_json_if_exists(audit_root.parent / "stages/revision_audits_summary.json")
+    probes_v2 = (rev_json or {}).get("audit2_probes", {}).get("probes_v2", [])
+    if not probes_v2:
+        return False
+
+    order = [
+        ("0.6b", "littlelearner", "0.6B\nLL"),
+        ("0.6b", "unfiltered", "0.6B\nUnf"),
+        ("1.3b", "littlelearner", "1.3B\nLL"),
+        ("1.3b", "unfiltered", "1.3B\nUnf"),
+        ("5b", "littlelearner", "5B\nLL"),
+        ("5b", "unfiltered", "5B\nUnf"),
+    ]
+    rows = [_find_table_row(probes_v2, size=sz, family=fam) for sz, fam, _ in order]
+
+    fig = Figure(figsize=(6.30, 2.45), layout="constrained")
+
+    # Panel (a): Fixed 50% Mid-Layer Raw vs Residualized Correctness & Boundary AUROC
+    ax1 = fig.add_subplot(1, 2, 1)
+    ax1.axhline(0.5, color="#777777", linestyle=":", linewidth=0.9)
+    specs_a = [
+        ("raw_cv_auroc", "raw_ci_low", "raw_ci_high", "Raw Corr", "#3b6ea5"),
+        ("resid_cv_auroc", "resid_ci_low", "resid_ci_high", "Resid Corr", "#147e7e"),
+        ("boundary_raw_auroc", "boundary_ci_low", "boundary_ci_high", "Boundary", "#c86d24"),
+    ]
+    w = 0.26
+    for mi, (k, lo_k, hi_k, lab, col) in enumerate(specs_a):
+        xs, ys, elo, ehi = [], [], [], []
+        for ri, r in enumerate(rows):
+            if r and r.get(k) is not None:
+                v = float(r[k])
+                xs.append(ri + (mi - 1) * w)
+                ys.append(v)
+                elo.append(max(0.0, v - float(r[lo_k])))
+                ehi.append(max(0.0, float(r[hi_k]) - v))
+        ax1.bar(
+            xs,
+            ys,
+            width=w * 0.88,
+            yerr=[elo, ehi],
+            capsize=1.8,
+            error_kw={"elinewidth": 0.75},
+            color=col,
+            alpha=0.92,
+            label=lab,
+        )
+    ax1.set_title("(a) Fixed 50% Mid-Layer Probes", loc="left", fontsize=8.8, fontweight="bold")
+    ax1.set_xticks(range(len(order)), [o[2] for o in order])
+    ax1.set_ylabel("5-Fold AUROC (95% CI)", fontsize=8.2)
+    ax1.set_ylim(0.35, 1.06)
+    ax1.legend(
+        frameon=False, fontsize=7.0, ncol=3, loc="upper center", columnspacing=0.7, handlelength=1.1
+    )
+    _apply_v3_axes(ax1)
+
+    # Panel (b): |cos(raw, bound)| vs |cos(resid, bound)| against 95th-pct Empirical Null
+    ax2 = fig.add_subplot(1, 2, 2)
+    w2 = 0.34
+    xs_r, ys_raw, ys_res, ys_null = [], [], [], []
+    for ri, r in enumerate(rows):
+        if r:
+            xs_r.append(ri)
+            ys_raw.append(abs(float(r["cos_raw_corr_vs_raw_bound"])))
+            ys_res.append(abs(float(r["cos_resid_corr_vs_raw_bound"])))
+            ys_null.append(float(r["null_abs_cos_resid_p95"]))
+    ax2.bar(
+        [x - w2 / 2 for x in xs_r],
+        ys_raw,
+        width=w2 * 0.9,
+        color="#b39cd0",
+        label=r"$|\cos_{\mathrm{raw}}|$",
+    )
+    ax2.bar(
+        [x + w2 / 2 for x in xs_r],
+        ys_res,
+        width=w2 * 0.9,
+        color="#6c3483",
+        label=r"$|\cos_{\mathrm{resid}}|$",
+    )
+    ax2.plot(xs_r, ys_null, "o--", color="#b54c29", lw=1.4, ms=3.8, label="95th-pct Perm. Null")
+    ax2.set_title("(b) Cosine vs. Permutation Null", loc="left", fontsize=8.8, fontweight="bold")
+    ax2.set_xticks(range(len(order)), [o[2] for o in order])
+    ax2.set_ylabel("Absolute Weight Cosine", fontsize=8.2)
+    ax2.set_ylim(0.0, 0.46)
+    ax2.legend(frameon=False, fontsize=7.0, loc="upper right", handlelength=1.3)
+    _apply_v3_axes(ax2)
+
+    _save_fig(fig, out_path, paper_mode=True)
+    return True
+
+
+def plot_v3_app_dualgate_sqa(runs: list[dict[str, Any]], out_path: Path, *, audit_root: Path) -> bool:
+    """v3 Appendix Fig (1:1 ACL 6.30 in): (a) 6-Model Selective Risk AURC; (b) 5B ScienceQA Collapse & T*."""
+    stages_dir = audit_root.parent / "stages"
+    dg_json = _load_json_if_exists(stages_dir / "dualgate_mitigation_summary.json")
+    rev_json = _load_json_if_exists(stages_dir / "revision_audits_summary.json")
+    if not dg_json:
+        return False
+
+    fig = Figure(figsize=(6.30, 2.48), layout="constrained")
+
+    # Panel (a): 6-Model Selective Risk AURC (P(True) vs Distill vs DualGate vs Agree@16)
+    ax1 = fig.add_subplot(1, 2, 1)
+    dg_rows = dg_json.get("dualgate_summary", [])
+    groups = [
+        ("0.6b", "littlelearner", "0.6B\nLL"),
+        ("0.6b", "unfiltered", "0.6B\nUnf"),
+        ("1.3b", "littlelearner", "1.3B\nLL"),
+        ("1.3b", "unfiltered", "1.3B\nUnf"),
+        ("5b", "littlelearner", "5B\nLL"),
+        ("5b", "unfiltered", "5B\nUnf"),
+    ]
+    m_specs = [
+        ("p_true_raw", "P(True) 1×", "#b54c29"),
+        ("distill_soft_acc_1pass", "Distill 1×", "#3b6ea5"),
+        ("dualgate_post_1pass", "DualGate 1×", "#147e7e"),
+        ("agree_16_raw", "Agree@16", "#17384a"),
+    ]
+    w = 0.20
+    for mi, (mkey, lab, col) in enumerate(m_specs):
+        xs, ys, elo, ehi = [], [], [], []
+        for gi, (sz, fam, _) in enumerate(groups):
+            r = _find_table_row(dg_rows, size=sz, family=fam, method=mkey)
+            if r and r.get("aurc") is not None:
+                v = float(r["aurc"])
+                lo = float(r.get("aurc_ci_low") or v)
+                hi = float(r.get("aurc_ci_high") or v)
+                xs.append(gi + (mi - 1.5) * w)
+                ys.append(v)
+                elo.append(max(0.0, v - lo))
+                ehi.append(max(0.0, hi - v))
+        ax1.bar(
+            xs,
+            ys,
+            width=w * 0.88,
+            yerr=[elo, ehi],
+            capsize=1.6,
+            error_kw={"elinewidth": 0.75},
+            color=col,
+            alpha=0.92,
+            label=lab,
+        )
+    ax1.set_title("(a) 3-Scale Selective Risk AURC (↓)", loc="left", fontsize=8.8, fontweight="bold")
+    ax1.set_xticks(range(len(groups)), [g[2] for g in groups])
+    ax1.set_ylabel("Risk-Coverage AURC (95% CI)", fontsize=8.2)
+    ax1.set_ylim(0.0, 1.08)
+    ax1.legend(
+        frameon=False, fontsize=6.8, ncol=2, loc="upper right", columnspacing=0.6, handlelength=1.1
+    )
+    _apply_v3_axes(ax1)
+
+    # Panel (b): 5B ScienceQA Collapse, T* Recovery & rot1 Anti-Verification
+    ax2 = fig.add_subplot(1, 2, 2)
+    sci_rot0 = next(
+        (
+            r
+            for r in runs
+            if r.get("manifest", {}).get("task") == "scienceqa"
+            and r.get("manifest", {}).get("protocol") == "base"
+            and r.get("manifest", {}).get("option_rotation", 0) == 0
+            and "5b" in r.get("manifest", {}).get("sizes", [])
+        ),
+        None,
+    )
+    sci_rot1 = next(
+        (
+            r
+            for r in runs
+            if r.get("manifest", {}).get("task") == "scienceqa"
+            and r.get("manifest", {}).get("protocol") == "base"
+            and r.get("manifest", {}).get("option_rotation", 0) == 1
+            and "5b" in r.get("manifest", {}).get("sizes", [])
+        ),
+        None,
+    )
+    sci_grpo = next(
+        (
+            r
+            for r in runs
+            if r.get("manifest", {}).get("task") == "scienceqa"
+            and r.get("manifest", {}).get("protocol") == "grpo"
+            and "5b" in r.get("manifest", {}).get("sizes", [])
+        ),
+        None,
+    )
+    sqa_ts = (rev_json or {}).get("audit3_mitigation", {}).get("scienceqa_temp_scaling", [])
+    d_groups = [
+        ("Base\nrot0", sci_rot0, False),
+        ("Base\nrot1", sci_rot1, False),
+        ("GRPO\nRaw", sci_grpo, False),
+        ("GRPO\n+ T*", sci_grpo, True),
+    ]
+    ax2.axhline(0.5, color="#777777", linestyle=":", linewidth=0.9)
+    wd = 0.19
+    d_specs = [
+        ("littlelearner", "ece", "LL ECE", "#7fc2c2", "//"),
+        ("unfiltered", "ece", "Unf ECE", "#e5a088", "//"),
+        ("littlelearner", "ver", "LL Verify", "#147e7e", None),
+        ("unfiltered", "ver", "Unf Verify", "#b54c29", None),
+    ]
+    for di, (fam, kind, lab, col, hatch) in enumerate(d_specs):
+        d_xs, d_ys, d_elo, d_ehi = [], [], [], []
+        for gi, (_, robj, is_ts) in enumerate(d_groups):
+            if robj is None:
+                continue
+            val = lo = hi = None
+            if kind == "ece":
+                if is_ts:
+                    rt = _find_table_row(sqa_ts, run_tag="grpo_5b", family=fam)
+                    val = rt.get("cal_ece") if rt else None
+                else:
+                    r = _find_table_row(robj.get("summary", []), family=fam, scope="all")
+                    val = r.get("msp_ece") if r else None
+            elif not is_ts:
+                r = _find_table_row(robj.get("summary", []), family=fam, scope="beyond")
+                if r:
+                    val = r.get("verify_gn_win_wrong")
+                    lo = r.get("verify_gn_wrong_ci_low")
+                    hi = r.get("verify_gn_wrong_ci_high")
+            if val is not None:
+                fv = float(val)
+                d_xs.append(gi + (di - 1.5) * wd)
+                d_ys.append(fv)
+                d_elo.append(max(0.0, fv - float(lo)) if lo is not None else 0.0)
+                d_ehi.append(max(0.0, float(hi) - fv) if hi is not None else 0.0)
+        if d_xs:
+            yerr = [d_elo, d_ehi] if kind == "ver" else None
+            ax2.bar(
+                d_xs,
+                d_ys,
+                width=wd * 0.88,
+                yerr=yerr,
+                capsize=1.8 if yerr else 0.0,
+                error_kw={"elinewidth": 0.75},
+                color=col,
+                hatch=hatch,
+                alpha=0.92,
+                label=lab,
+            )
+    ax2.set_title("(b) 5B ScienceQA Collapse & rot1", loc="left", fontsize=8.8, fontweight="bold")
+    ax2.set_xticks(range(len(d_groups)), [g[0] for g in d_groups])
+    ax2.set_ylabel("ECE / Verify Win Rate", fontsize=8.2)
+    ax2.set_ylim(0.0, 0.92)
+    ax2.legend(
+        frameon=False, fontsize=6.8, ncol=2, loc="upper left", columnspacing=0.6, handlelength=1.1
+    )
+    _apply_v3_axes(ax2)
+
+    _save_fig(fig, out_path, paper_mode=True)
+    return True
+
+
 def build_synthesis_markdown(runs: list[dict[str, Any]], out_md: Path) -> Path:
     """Create a unified index of all completed real GPU audit runs for paper drafting."""
     lines = [
