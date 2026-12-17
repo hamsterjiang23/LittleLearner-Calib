@@ -1,0 +1,33 @@
+\begin{table*}[t]
+\centering
+\caption{\textbf{Backbone-frozen post-hoc heads and causal depth-graded merging dissect readout failure and its blind-spot ceiling.} Panel~A: 5-fold CV heads on 5B \textsc{Main-512} ($95\%$ CIs; \cref{tab:app-dualgate}). Panel~B: \SciQA{} $T^\star$ and 5B \textsc{GRPO}$\leftrightarrow$\textsc{Chatty} merging (\cref{tab:app-merge}).}
+\label{tab:exp6}
+\footnotesize
+\renewcommand{\arraystretch}{0.83}
+\setlength{\tabcolsep}{3.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+\multicolumn{8}{l}{\textbf{Panel A: Backbone-Frozen 1-Pass Post-Hoc Heads (Distill vs.\ \DualGate{}) on 5B \textsc{Main-512} (5-Fold CV)}} \\
+\midrule
+Model & Method (Cost) & ECE $\downarrow$ & AUROC [95\% CI] $\uparrow$ & AURC [95\% CI] $\downarrow$ & Acc@50\% $\uparrow$ & \multicolumn{2}{c}{Blind-Spot Ceiling (\DualGate{} 1$\times$ vs.\ \Agree{}@16)} \\
+\midrule
+\multirow{3}{*}{\LL{}-5B} & $\PTrue$ Raw / \Prefill{} ($1\times$) & .591 / .274 & .472 / .641 [.59,.69] & .615 / .520 [.47,.57] & 37.5 / 46.9\% & \multirow{3}{*}{\makecell{Gate-1 (67\% cov): \\ \textbf{50.3\%} vs.\ 13.5\%}} & \multirow{3}{*}{\makecell{$\Kfive$ 1$\times$: \textbf{.702} \\ $\Beyond$: .608 vs.\ \textbf{.885}}} \\
+ & Distill / \textbf{\DualGate{}} ($1\times$) & .060 / \textbf{.056} & \textbf{.795} / .780 [.74,.82] & \textbf{.406} / .409 [.37,.46] & \textbf{59.8} / 59.4\% & & \\
+ & \Agree{}@16 / +\DualGate{} & .195 / \textbf{.052} & .915 / .913 [.89,.94] & .296 / .326 [.29,.37] & 71.1 / \textbf{71.5\%} & & \\
+\midrule
+\multirow{3}{*}{\Unf{}-5B} & $\PTrue$ Raw / \Prefill{} ($1\times$) & .321 / .294 & .609 / .493 [.45,.54] & .406 / .500 [.44,.56] & 58.6 / 51.6\% & \multirow{3}{*}{\makecell{Gate-1 (66\% cov): \\ \textbf{57.4\%} vs.\ 35.5\%}} & \multirow{3}{*}{\makecell{$\Kfive$ 1$\times$: \textbf{.819} \\ $\Beyond$: .514 vs.\ \textbf{.862}}} \\
+ & Distill / \textbf{\DualGate{}} ($1\times$) & .119 / \textbf{.100} & .690 / \textbf{.726} [.69,.77] & .329 / \textbf{.294} [.26,.33] & 64.8 / \textbf{65.2\%} & & \\
+ & \Agree{}@16 / +\DualGate{} & .139 / \textbf{.038} & .879 / .878 [.85,.90] & .218 / .242 [.21,.28] & 79.7 / \textbf{80.9\%} & & \\
+\midrule
+\multicolumn{8}{l}{\textbf{Panel B: Cross-Domain \SciQA{} 1-Scalar $T^\star$ Recovery (Zero Accuracy Loss) \& 5B Causal Weight Merging (\textsc{GRPO}$\leftrightarrow$\textsc{Chatty})}} \\
+\midrule
+Intervention & Target Checkpoint & \makecell{Math $\Kfive$/All} & \makecell{\SciQA{} Acc} & \makecell{\SciQA{} ECE} & \makecell{\SciQA{} Brier} & Hijack $\downarrow$ & Causal Takeaway \\
+\midrule
+1-Scalar $T^\star$ & Qwen2.5-Inst / 6 GRPO & Unchanged & 79.5 / 38--41 & .140$\to$\textbf{.036} / .38--.62$\to$.02--.05 & .164$\to$\textbf{.134} / $\to$.22 & Unchanged & Non-trivial $T^\star{=}2.48$ vs.\ chance flattening \\
+\texttt{late25}/\texttt{gradual} ($\lambda{=}1$) & \LL{}-5B Late Layers & 53.8/35.0 & 37.3--37.9 & .418 $\to$ \textbf{.296 / .289} & .442 $\to$ .336 & 99.2\% & Recovers 73--78\% ECE gap; hijack intact \\
+\texttt{uniform} ($\lambda{=}.75$ / $1$) & \LL{}-5B All Layers & 47.5 / 48.8 & 37.1--37.9 & .418 $\to$ .283 / .252 & .442 $\to$ .314 / .301 & \textbf{11.7 / 1.7\%} & Hijack lives in early/mid policy layers \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

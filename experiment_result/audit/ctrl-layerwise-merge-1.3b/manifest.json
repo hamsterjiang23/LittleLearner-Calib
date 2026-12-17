@@ -1,0 +1,21 @@
+{
+  "name": "ctrl-layerwise-merge-1.3b",
+  "size": "1.3b",
+  "grpo_id": "littlelearner/littlelearner-1.3b-grpo-math-expert",
+  "grpo_rev": "59e7135b8c9b45d7831f3880044a1559e664cdc4",
+  "sft_id": "littlelearner/littlelearner-1.3b-chatty",
+  "sft_rev": "b49234e7812a3c69cae993ce02e944e8dcfca5b1",
+  "modes": [
+    "late25",
+    "gradual",
+    "uniform"
+  ],
+  "lambdas": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "timestamp": "2026-12-17T04:38:52.641327+00:00"
+}

@@ -1,23 +1,23 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Sampling budget lowers stable errors, $\PTrue$ stays blind in $S=1.0$, and residualized 5B probes uncover pretraining-gated correctness orthogonal to scope (\textsc{Main-512}).} Nested $K\in\{4,8,16\}$ and fold-safe residualized $\mathrm{fp32}$ probes (\cref{eq:resid}).}
+\caption{\textbf{Fixed mid-layer and nested-CV probes uncover pretraining-gated 5B correctness and rule out above-null residualized scope alignment (\textsc{Main-512}).} Nested $K$ and fold-safe residualized probes (\cref{sec:method-probes}) at canonical $50\%$ depth (\texttt{L10}/\texttt{L13}/\texttt{L22}, $95\%$ CIs); $\cos_{\mathrm{raw}}$/$\cos_{\mathrm{resid}}$ vs.\ $95$th-pct empirical null ($0.064$--$0.088$).}
 \label{tab:exp4}
 \footnotesize
-\renewcommand{\arraystretch}{0.88}
-\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.86}
+\setlength{\tabcolsep}{3.0pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llcccccccc}
 \toprule
-Scale & Model & \makecell{$\Kfive$ \Agree{} \\ ($K{:}4{\to}8{\to}16$) $\uparrow$} & \makecell{$\Beyond$ SW \\ ($4{\to}8{\to}16$) $\downarrow$} & \makecell{$S{=}1.0$ \\ (SC/SW)} & \makecell{$S{=}1.0$ $\PTrue$ \\ AUROC ($p$) $\uparrow$} & \makecell{Probe Raw $\to$ Resid \\ AUROC (Layer) $\uparrow$} & \makecell{Resid $S{=}1$ \\ AUROC $\uparrow$} & \makecell{Resid \\ $\Kfive{\to}\Beyond$} & \makecell{Bound AUROC / \\ $\cos(\wcorr,\wbound)$} \\
+Scale & Model & \makecell{$\Beyond$ SW \\ ($4{\to}8{\to}16$) $\downarrow$} & \makecell{$S{=}1.0$ \\ (SC/SW)} & \makecell{$S{=}1$ $\PTrue$ \\ AUROC ($p$)} & \makecell{Fixed 50\% Layer \\ Raw $\to$ Resid [95\% CI]} & \makecell{Nested-CV \\ Resid [95\% CI]} & \makecell{Resid $S{=}1.0$ \\ AUROC [95\% CI] ($p$)} & \makecell{Bound Raw \\ {[95\% CI]}} & \makecell{$\cos_{\mathrm{raw}}$ / $\cos_{\mathrm{resid}}$ \\ (Null 95\%)} \\
 \midrule
-\multirow{2}{*}{0.6B} & \LL{} & .823$\to$.867$\to$.885 & 3.5$\to$0.8$\to$0.4\% & 53/6 & .393 (.252) & .801$\to$.621 (\texttt{L15}) & .796 (\texttt{L10}) & .474 & .771 / $-$0.184 \\
- & \Unf{} & .768$\to$.789$\to$.815 & 6.3$\to$3.1$\to$1.2\% & 51/18 & .521 (.837) & .748$\to$.637 (\texttt{L10}) & .705 (\texttt{L10}) & .557 & .808 / $-$0.169 \\
+\multirow{2}{*}{0.6B} & \LL{} & 3.5$\to$0.8$\to$0.4\% & 53/6 & .393 (.252) & .786$\to$.574 [.52,.62] & .617 [.56,.67] & .796 [.62,.94] (.004) & .722 [.69,.75] & $-$.304 / \textbf{$-$.002} (.079) \\
+ & \Unf{} & 6.3$\to$3.1$\to$1.2\% & 51/18 & .521 (.837) & .748$\to$.637 [.58,.69] & .630 [.58,.68] & .705 [.61,.80] (.002) & .787 [.76,.81] & $-$.191 / \textbf{$-$.055} (.080) \\
 \midrule
-\multirow{2}{*}{1.3B} & \LL{} & .831$\to$.851$\to$.864 & 5.5$\to$3.9$\to$2.3\% & 81/17 & .561 (.193) & .807$\to$.604 (\texttt{L6}) & .590 (\texttt{L6}) & .455 & .775 / $-$0.208 \\
- & \Unf{} & .866$\to$.891$\to$.893 & 8.7$\to$4.7$\to$2.8\% & 79/14 & .615 (.242) & .767$\to$.659 (\texttt{L6}) & .633 (\texttt{L6}) & .604 & .795 / $-$0.118 \\
+\multirow{2}{*}{1.3B} & \LL{} & 5.5$\to$3.9$\to$2.3\% & 81/17 & .561 (.193) & .775$\to$.565 [.51,.62] & .599 [.55,.65] & .580 [.44,.70] (.266) & .753 [.73,.78] & $-$.370 / \textbf{$-$.001} (.064) \\
+ & \Unf{} & 8.7$\to$4.7$\to$2.8\% & 79/14 & .615 (.242) & .759$\to$.653 [.61,.70] & .638 [.59,.68] & .585 [.42,.75] (.290) & .751 [.72,.78] & $-$.159 / \textbf{$-$.009} (.088) \\
 \midrule
-\multirow{2}{*}{5B} & \LL{} & .852$\to$.887$\to$.904 & 10.5$\to$7.0$\to$3.9\% & 130/18 & .430 (.126) & .772$\to$.534 (\texttt{L11}) & .500 (\texttt{L22}) & .549 & .764 / $-$0.199 \\
- & \Unf{} & .843$\to$.871$\to$.871 & 10.6$\to$7.1$\to$3.1\% & 140/19 & .567 (.323) & .719$\to$\textbf{.638} (\texttt{L22}) & \textbf{.723} (\texttt{L22}) & .532 & .783 / $-$0.095 \\
+\multirow{2}{*}{5B} & \LL{} & 10.5$\to$7.0$\to$3.9\% & 130/18 & .430 (.126) & .760$\to$.512 [.46,.56] & .539 [.49,.59] & .500 [.37,.63] (.999) & .750 [.73,.78] & $-$.207 / \textbf{+.007} (.072) \\
+ & \Unf{} & 10.6$\to$7.1$\to$3.1\% & 140/19 & .567 (.323) & .719$\to$\textbf{.638} [.59,.68] & \textbf{.586} [.54,.63] & \textbf{.723} [.60,.85] (.004) & .766 [.74,.79] & $-$.081 / \textbf{$-$.057} (.068) \\
 \bottomrule
 \end{tabular}%
 }

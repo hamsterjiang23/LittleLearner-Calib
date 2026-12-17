@@ -1,6 +1,6 @@
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig/fig2_individuated_probes.pdf}
-\caption{\textbf{Behavioral rollout consistency drives individuated metacognition, while internal boundaries stay orthogonal to correctness.} (a)~Discordant-pair AUROC on \textsc{Main-512} ($K=16$): single-pass explicit scores hover near chance, whereas disjoint agreement (teal) succeeds at every scale. (b)~Boundary probes (orange) stay nearly orthogonal to correctness (purple $|\cos(\wcorr,\wbound)|$); fold-safe residualization (teal) preserves stronger correctness in \Unf{} than \LL{}.}
+\caption{\textbf{Behavioral dispersion drives individuated metacognition at matched compute, while residualized correctness shows no above-null scope alignment.} (a)~Discordant-pair AUROC (\textsc{Main-512}, $95\%$ CIs): Mean-$\PTrue$@8 stays at chance while \Agree{}@8/@16 succeed at every scale. (b)~Fixed $50\%$ mid-layer probes (\texttt{L10}/\texttt{L13}/\texttt{L22}, $95\%$ CIs): once grade is residualized, $|\cos(\wcorr^{\mathrm{resid}},\wbound)|$ lies inside the empirical $95$th-pct permutation null (dashed) across all six models.}
 \label{fig:individuated-probes}
 \end{figure*}

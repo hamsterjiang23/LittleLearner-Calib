@@ -1,26 +1,26 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Single-pass explicit scores fail item-level individuated metacognition, whereas disjoint agreement succeeds everywhere (\textsc{Main-512}, $K=16$).} Discordant ($U/L$) AUROC with within-standard permutation $p$, $\baZero$, and Split-IV $\biv$ [95\% CI].}
+\caption{\textbf{Explicit scores fail item-level individuation even at matched $K/2{=}8$ compute, whereas behavioral dispersion succeeds (\textsc{Main-512}).} Discordant ($U/L$) AUROC (within-standard perm.\ $p$), $\baZero$, and Split-IV $\biv$ [95\% CI]; Mean-$\PTrue$@8, Neg-Ent@8, and \Agree{}@8 use identical half-$A$ rollouts.}
 \label{tab:exp2}
 \footnotesize
-\renewcommand{\arraystretch}{0.88}
-\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{0.86}
+\setlength{\tabcolsep}{3.2pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{llccccccc}
+\begin{tabular}{llcccccccc}
 \toprule
-Scale & Scope & \makecell{Disc. \\ ($U/L$)} & \makecell{\Prefill{} \\ AUROC ($p$) $\uparrow$} & \makecell{$\logodds$ \\ AUROC ($p$) $\uparrow$} & \makecell{Ans Log-Prob \\ AUROC ($p$) $\uparrow$} & \makecell{Disjoint \Agree{} \\ AUROC [95\% CI] $\uparrow$} & \makecell{$\baZero$ \\ ($p$) $\uparrow$} & \makecell{Split-IV $\biv$ \\ {[95\% CI]} $\uparrow$} \\
+Scale & Scope & \makecell{Disc. \\ ($U/L$)} & \makecell{\Prefill{} \\ 1$\times$ ($p$) $\uparrow$} & \makecell{$\logodds$ \\ 1$\times$ ($p$) $\uparrow$} & \makecell{Mean-$\PTrue$@8 \\ 8$\times$ ($p$) $\uparrow$} & \makecell{Neg-Ent@8 \\ 8$\times$ ($p$) $\uparrow$} & \makecell{\Agree{}@8 \\ 8$\times$ ($p$) $\uparrow$} & \makecell{Disjoint \Agree{}@16 \\ AUROC [95\% CI] / $\baZero$ ($p$)} & \makecell{Split-IV $\biv$ \\ {[95\% CI]} $\uparrow$} \\
 \midrule
-\multirow{3}{*}{0.6B} & All & 48 / 46 & .372 (.580) & .483 (.996) & .442 (.423) & \textbf{.763} [.68, .84] & .695 (\textbf{.001}) & \textbf{+.385} [+.29, +.48] \\
- & $\Kfive$ & 23 / 33 & .343 (.302) & .545 (.737) & .451 (.525) & \textbf{.759} [.65, .85] & .694 (\textbf{.001}) & \textbf{+.407} [+.29, +.53] \\
- & $\Beyond$ & 25 / 13 & .431 (.746) & .572 (.464) & .418 (.437) & \textbf{.754} [.62, .88] & .679 (\textbf{.021}) & \textbf{+.348} [+.18, +.53] \\
+\multirow{3}{*}{0.6B} & All & 48 / 46 & .372 (.580) & .483 (.996) & .449 (.993) & \textbf{.667} (.001) & \textbf{.671} (.001) & \textbf{.763} [.68,.84] / .695 (\textbf{.001}) & \textbf{+.385} [+.29, +.48] \\
+ & $\Kfive$ & 23 / 33 & .343 (.302) & .545 (.737) & .518 (.969) & \textbf{.675} (.001) & \textbf{.677} (.001) & \textbf{.759} [.65,.85] / .694 (\textbf{.001}) & \textbf{+.407} [+.29, +.53] \\
+ & $\Beyond$ & 25 / 13 & .431 (.746) & .572 (.464) & .508 (.951) & .640 (.156) & .657 (.095) & \textbf{.754} [.62,.88] / .679 (\textbf{.021}) & \textbf{+.348} [+.18, +.53] \\
 \midrule
-\multirow{3}{*}{1.3B} & All & 87 / 30 & .523 (.644) & .575 (.295) & .448 (.893) & \textbf{.754} [.67, .84] & .688 (\textbf{.008}) & \textbf{+.326} [+.24, +.41] \\
- & $\Kfive$ & 37 / 25 & .638 (.110) & .508 (.846) & .570 (.328) & \textbf{.744} [.64, .84] & .695 (\textbf{.006}) & \textbf{+.274} [+.18, +.38] \\
- & $\Beyond$ & 50 / 5 & .488 (.924) & .596 (.224) & .608 (.455) & .644 [.40, .86] & .555 (.347) & \textbf{+.342} [+.20, +.48] \\
+\multirow{3}{*}{1.3B} & All & 87 / 30 & .523 (.644) & .575 (.295) & .481 (.527) & \textbf{.722} (.017) & \textbf{.730} (.005) & \textbf{.754} [.67,.84] / .688 (\textbf{.008}) & \textbf{+.326} [+.24, +.41] \\
+ & $\Kfive$ & 37 / 25 & .638 (.110) & .508 (.846) & .434 (.455) & \textbf{.705} (.009) & \textbf{.721} (.002) & \textbf{.744} [.64,.84] / .695 (\textbf{.006}) & \textbf{+.274} [+.18, +.38] \\
+ & $\Beyond$ & 50 / 5 & .488 (.924) & .596 (.224) & .404 (.444) & .614 (.437) & .588 (.556) & .644 [.40,.86] / .555 (.347) & \textbf{+.342} [+.20, +.48] \\
 \midrule
-\multirow{3}{*}{5B} & All & 98 / 37 & .542 (.515) & .388 (.748) & .459 (.356) & \textbf{.869} [.81, .92] & .768 (\textbf{.001}) & \textbf{+.391} [+.31, +.47] \\
- & $\Kfive$ & 32 / 26 & .364 (.970) & .533 (.662) & .596 (.283) & \textbf{.860} [.77, .94] & .789 (\textbf{.001}) & \textbf{+.427} [+.30, +.56] \\
- & $\Beyond$ & 66 / 11 & \textbf{.672} (.045) & .439 (.520) & .364 (.126) & \textbf{.850} [.74, .93] & .701 (\textbf{.003}) & \textbf{+.321} [+.21, +.42] \\
+\multirow{3}{*}{5B} & All & 98 / 37 & .542 (.515) & .388 (.748) & .449 (.846) & \textbf{.840} (.001) & \textbf{.836} (.001) & \textbf{.869} [.81,.92] / .768 (\textbf{.001}) & \textbf{+.391} [+.31, +.47] \\
+ & $\Kfive$ & 32 / 26 & .364 (.970) & .533 (.662) & .575 (.249) & \textbf{.867} (.001) & \textbf{.863} (.001) & \textbf{.860} [.77,.94] / .789 (\textbf{.001}) & \textbf{+.427} [+.30, +.56] \\
+ & $\Beyond$ & 66 / 11 & \textbf{.672} (.045) & .439 (.520) & .499 (.991) & \textbf{.763} (.024) & \textbf{.755} (.019) & \textbf{.850} [.74,.93] / .701 (\textbf{.003}) & \textbf{+.321} [+.21, +.42] \\
 \bottomrule
 \end{tabular}%
 }

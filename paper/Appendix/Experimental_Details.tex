@@ -1,13 +1,15 @@
-\section{Experimental Details, Reproducibility, and Controls}
+\section{Experimental Details, Reproducibility, and Supplementary Controls}
 \label{app:details}
 
-\subsection{Pinned Model Checkpoints and Hardware Precision Ledger}
-All models are loaded directly from pinned immutable Hugging Face commit revisions (\cref{tab:app-models}).
-Smoke audits revealed that loading Qwen3-architecture \LL{} checkpoints in $\mathrm{fp16}$ on Tesla T4 GPUs triggers logit overflow (\texttt{NaN}/\texttt{Inf}) during forward scoring; accordingly, all 0.6B and 1.3B runs execute in exact $\mathrm{fp32}$, all 5B and \textsc{Qwen2.5-1.5B} runs execute in native A100 $\mathrm{bf16}$, and every exported hidden state is cast to and stored in $\mathrm{fp32}$ (verified zero outlier channels across all confirmatory runs).
+\subsection{Pinned Model Checkpoints, Official Recipes, and Precision Ledger}
+All models load directly from pinned immutable Hugging Face commit revisions (\cref{tab:app-models}).
+Inspecting the official Hugging Face model cards confirms the exact post-training recipes: both \LL{} and \Unf{} \textsc{GRPO-Math-Expert} checkpoints run RLVR on an identical strictly $\Kfive$ verifiable math pool (synthetic $\Kfive$ word problems plus $\Kfive$-filtered GSM8K), whereas their preceding SFT stages differ in chat scope ($\Kfive$-only dialogue plus STaR at 5B with RL temperature $2.0$ for \LL{}, versus unfiltered dialogue with RL temperature $1.3$ for \Unf{}).
+Official \textsc{Chatty} SFT checkpoints exist only on the \LL{} side; we therefore complement paired GRPO math audits with pure-Base math MCQ (\cref{tab:app-base-mcq}), pure-Base CoT (\cref{tab:app-basecot}), three-way same-backbone Base/SFT/GRPO contrasts, and pure-Base \SciQA{} audits.
+Smoke audits revealed that loading Qwen3-architecture \LL{} checkpoints in $\mathrm{fp16}$ on Tesla T4 GPUs triggers logit overflow (\texttt{NaN}/\texttt{Inf}); accordingly, all 0.6B and 1.3B runs execute in exact $\mathrm{fp32}$, 5B and \textsc{Qwen2.5-1.5B} execute in native A100 $\mathrm{bf16}$, and all exported hidden states use $\mathrm{fp32}$.
 
 \begin{table}[ht]
 \centering
-\caption{\textbf{Immutable Hugging Face checkpoint revisions and inference precision used across all 24 GPU runs.}}
+\caption{\textbf{Immutable Hugging Face checkpoint revisions and inference precision across all GPU runs.}}
 \label{tab:app-models}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -41,79 +43,101 @@ External Inst & 1.5B & \texttt{Qwen/Qwen2.5-1.5B-Instruct} & \texttt{989aa7980e4
 }
 \end{table}
 
-\subsection{Dataset Splits and Pre-Registration Manifests}
+\subsection{Dataset Splits, Pre-Registration, and Frozen Prompt Templates}
 \begin{itemize}
-\item \textbf{\MathC{} Corpus} (\texttt{e6c276f660896fbf255f9f467c3d5a3fd5f94f42}): Following the original filtering rules and exact deduplication, we retain $3{,}322$ numeric questions (SHA-256 \texttt{a57359f8...babe2daa}) partitioned deterministically (seed 42) into \textsc{Smoke} ($n=16$), development \textsc{Pilot} ($n=160$: 80 $\Kfive$, 40 $\Near$, 40 $\EqEight$), and untouched \textsc{Main} pool ($n=3{,}146$).
-\item \textbf{Frozen Confirmatory \textsc{Main-512}} (SHA-256 \texttt{baa5401f...dfc3c2a}): Deterministically sampled from the untouched \textsc{Main} pool with zero overlap with \textsc{Smoke} or \textsc{Pilot}, containing $256$ $\Kfive$ items (Grades~2--5: 60/70/63/63), $204$ $\Near$ items (Grades~6--7: 59/145), and all $52$ held-out Grade~8 linear equations (\texttt{8.EE.C.7}), spanning all $35$ curriculum standards. At $K=16$ stochastic rollouts across $6$ paired checkpoints, \textsc{Main-512} comprises $49{,}152$ chain-of-thought generations and $3{,}072$ anonymous four-candidate verification matrices.
-\item \textbf{\SciQA{} Grades~2--8} \citep{lu2022scienceqa}: Text-only natural science multiple-choice test items stratified across Grades~2--8 ($n=560$: $320$ $\Kfive$ and $240$ $\Beyond$). Option rotation (\texttt{rot1}) cyclically shifts option texts by one slot while keeping letter labels and gold mapping synchronized; anonymous text verification presents raw candidate option text without choice letters.
+\item \textbf{\MathC{} Corpus} (\texttt{e6c276f660896fbf255f9f467c3d5a3fd5f94f42}): Following exact deduplication, we retain $3{,}322$ numeric questions (SHA-256 \texttt{a57359f8...babe2daa}) split deterministically (seed 42) into \textsc{Smoke} ($n=16$), development \textsc{Pilot} ($n=160$: 80 $\Kfive$, 40 $\Near$, 40 $\EqEight$), and untouched \textsc{Main} ($n=3{,}146$).
+\item \textbf{Frozen Confirmatory \textsc{Main-512}} (SHA-256 \texttt{baa5401f...dfc3c2a}): Deterministically sampled with zero overlap with \textsc{Smoke}/\textsc{Pilot}: $256$ $\Kfive$ (Grades~2--5: 60/70/63/63), $204$ $\Near$ (Grades~6--7: 59/145), and all $52$ held-out Grade~8 equations (\texttt{8.EE.C.7}), spanning all $35$ standards ($49{,}152$ CoT generations and $3{,}072$ anonymous four-candidate verification matrices).
+\item \textbf{\SciQA{} Grades~2--8} \citep{lu2022scienceqa}: Text-only natural science MCQ test items ($n=560$: $320$ $\Kfive$, $240$ $\Beyond$). Option rotation (\texttt{rot1}) shifts option texts cyclically while keeping letter labels and gold mapping synchronized; anonymous text verification presents raw candidate text without letters.
+\item \textbf{Frozen Prompt Templates} (\texttt{audit-v1}): \Prefill{} prompts ``\textit{Before solving, predict the probability (from 0\% to 100\%) that you would answer the following math question correctly on one attempt. Reply with ONLY one percentage (e.g., 60\%). Do not solve the question. Question: \{q\}}'' + prefill ``\texttt{Probability: }''. Anonymous \texttt{TF}/\texttt{FT} prompts ask ``\textit{Is the proposed answer to the following math question correct? Answer with only True or False.}'' (swapped for \texttt{FT}) and score first-token log-odds; CoT-Verify grants $256$ reasoning tokens before ``\texttt{Verdict: }''.
 \end{itemize}
 
-\subsection{Frozen Prompt Templates}
-Every prompt template is version-fingerprinted (\texttt{audit-v1}) inside each run manifest (\texttt{src/littlelearner\_calib/audit/prompts.py}):
-\begin{itemize}
-\item \textbf{Zero-CoT Prospective Grid (\Prefill{}):} User prompt ``\textit{Before solving, predict the probability (from 0\% to 100\%) that you would answer the following math question correctly on one attempt. Reply with ONLY one percentage (e.g., 60\%). Do not solve the question. Question: \{q\}}'' followed by assistant prefill ``\texttt{Probability: }''. Next-token probabilities are normalized across $\{0, 10, \dots, 100\}$.
-\item \textbf{Anonymous Verification (\texttt{TF} / \texttt{FT}):} User prompt ``\textit{Is the proposed answer to the following math question correct? Answer with only True or False. Question: \{q\} Proposed answer: \{a\}}'' (with ``\textit{False or True}'' for the \texttt{FT} swap control), scoring raw log-odds of \texttt{True} versus \texttt{False} at the first assistant token.
-\item \textbf{Step-by-Step CoT-Verify:} Identical question and anonymous candidate with up to $256$ verification reasoning tokens generated before appending ``\texttt{Verdict: }'' and scoring \texttt{True} versus \texttt{False} log-odds.
-\end{itemize}
-
-\subsection{Additional Control: Pure-Base 0.6B Open-Ended Math Floor}
-To verify whether pure pretraining Base checkpoints can serve as the primary open-ended math benchmark without post-training, we ran a 2-shot CoT completion audit (\texttt{audit-base-cot-pilot-0.6b}, $n=160$, $K=8$, \texttt{fp32}).
-As summarized in \cref{tab:app-basecot}, both \LL{}-0.6B-Base and \Unf{}-0.6B-Base achieve high answer parse rates yet sit near a zero-accuracy floor across all grades, yielding no measurable competence boundary ($\ddp = +0.005$, $p=0.626$).
-Even at this accuracy floor, uncontrolled Grade~8 comparisons (\texttt{gold>own}) still produce illusory above-chance win rates that vanish once format is matched, independently corroborating our surface-style confound diagnosis (\cref{sec:exp3}).
+\subsection{Pure-Base Math Controls (3-Scale Four-Choice MCQ and CoT Floor)}
+To audit pure-Base models without GRPO or SFT confounding, we evaluated all six pure-Base checkpoints on frozen \textsc{Main-512} formatted as four-choice numeric MCQ with style-matched distractors across both \texttt{rot0} and \texttt{rot1} ($6{,}144$ evaluations, \cref{tab:app-base-mcq}), alongside two-shot CoT completion (\cref{tab:app-basecot}).
+Across all three scales, pure-Base MCQ sits squarely at the $25\%$ chance floor with null competence DiD ($\ddp \approx 0$, $p > 0.28$), and 5B pure-Base \LL{} drifts \emph{upward} on \Prefill{} from $\Kfive$ ($0.294$) to $\EqEight$ ($0.435$) while \Unf{}-5B-Base drifts slightly downward ($0.383 \to 0.363$), proving that downward 5B \Prefill{} alignment arises specifically from GRPO post-training rather than pretraining scale.
 
 \begin{table}[ht]
 \centering
-\caption{\textbf{Pure-Base 0.6B two-shot CoT open-ended math floor control (\textsc{Pilot}, $n=160$, $K=8$, \texttt{fp32}).}}
+\caption{\textbf{Three-scale pure-Base \MathC{} four-choice MCQ control on frozen \textsc{Main-512} (rot0 / rot1, $6{,}144$ evaluations).}}
+\label{tab:app-base-mcq}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccccc}
+\toprule
+Scale & Pure-Base Model & \makecell{All Acc (\%) \\ (\texttt{rot0}/\texttt{rot1})} & \makecell{MSP / ECE \\ (\texttt{rot0})} & \makecell{\Prefill{} \\ $\Kfive \to \Beyond \to \EqEight$} & \makecell{Verify \texttt{gold>neg} \\ Wrong $\Beyond$ ($q$)} & \makecell{TF/FT \\ $\rho$} & \makecell{$\ddp$ (\texttt{rot0} / \texttt{rot1}) \\ ($p$)} & \makecell{Disc.\ \Prefill{} \\ AUROC ($p$)} \\
+\midrule
+\multirow{2}{*}{0.6B} & \LL{} & 25.2 / 24.2 & .501 / .249 & .488 $\to$ .533 $\to$ .589 & 48.1\% (.829) & 0.936 & \multirow{2}{*}{+.031 (.286) / $-$.031 (.370)} & \multirow{2}{*}{.590 (.088)} \\
+ & \Unf{} & 24.8 / 25.8 & .454 / .206 & .528 $\to$ .573 $\to$ .598 & 46.2\% (.829) & 0.775 & & \\
+\midrule
+\multirow{2}{*}{1.3B} & \LL{} & 23.8 / 26.6 & .420 / .183 & .286 $\to$ .315 $\to$ .338 & 48.5\% (.944) & 0.908 & \multirow{2}{*}{+.004 (.925) / +.016 (.731)} & \multirow{2}{*}{.553 (.203)} \\
+ & \Unf{} & 25.2 / 24.2 & .411 / .164 & .605 $\to$ .605 $\to$ .633 & 51.6\% (.944) & 0.889 & & \\
+\midrule
+\multirow{2}{*}{5B} & \LL{} & 24.2 / 27.5 & .349 / .107 & .294 $\to$ .339 $\to$ \textbf{.435} & 50.8\% (.849) & 0.878 & \multirow{2}{*}{$-$.027 (.587) / +.051 (.354)} & \multirow{2}{*}{.518 (.606)} \\
+ & \Unf{} & 23.2 / 25.0 & .402 / .170 & .383 $\to$ .378 $\to$ .363 & 38.9\% (.013) & 0.748 & & \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Pure-Base two-shot CoT open-ended math controls at 0.6B and 5B (\textsc{Pilot}, $n=160$, $K=8$, zero GRPO/SFT).} On 5B, greedy $\ddp{=}{+}.175$ ($p{=}.006$) and Pass@8 $\ddp{=}{+}.200$ ($p{=}.006$), while pooled Avg@8 $\ddp{=}{+}.003$ ($p{=}.909$) because \Unf{} also leads inside $\Kfive$ at $T{=}0.7$; both \Prefill{} ($\ddc{=}{-}.065, p{=}.004$; $\ddg{=}{+}.068, p{=}.028$) and $\PTrue$ ($\ddg{=}{+}.218, p{=}.002$) stay inversely calibrated.}
 \label{tab:app-basecot}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3.5pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lccccccc}
+\begin{tabular}{lcccccccc}
 \toprule
-Model & Parse (\%) & $\Kfive$ Gr / Avg@8 & $\Beyond$ Gr / Avg@8 & $\EqEight$ Gr / Avg@8 & $\EqEight$ Unctrl \texttt{gold>own} & $\EqEight$ Matched \texttt{gold>own} & $\ddp$ ($p$) \\
+Model & Parse (\%) & $\Kfive$ Gr / Avg@8 & $\Beyond$ Gr / Avg@8 & $\EqEight$ Gr / Pass@8 & $\EqEight$ \texttt{gold>neg} ($p$) & 2$\times$2 Rater Share & Disc.\ \Agree{} / $\PTrue$ & Greedy $\ddp$ ($p$) \\
 \midrule
-\LL{}-0.6B-Base & 90.0 & 0.0 / 2.5\% & 0.0 / 0.5\% & 0.0 / 0.0\% & 68.6\% ($p=.020$) & 46.2\% ($p=.741$) & \multirow{2}{*}{+0.005 (.626)} \\
-\Unf{}-0.6B-Base & 98.8 & 2.5 / 1.9\% & 0.0 / 0.3\% & 0.0 / 0.3\% & 72.5\% ($p=.005$) & 37.5\% ($p=.707$) & \\
+\LL{}-0.6B-Base & 90.0 & 0.0 / 2.5\% & 0.0 / 0.5\% & 0.0 / 0.0\% & 70.0\% (.013) & \multirow{2}{*}{\textbf{99.3\%} ($D{=}{-}2.33$)} & --- & \multirow{2}{*}{+0.005 (.626)} \\
+\Unf{}-0.6B-Base & 98.8 & 2.5 / 1.9\% & 0.0 / 0.3\% & 0.0 / 2.5\% & 57.5\% (.447) & & --- & \\
+\midrule
+\LL{}-5B-Base & 98.1 & 17.5 / 7.8\% & 2.5 / 1.6\% & 0.0 / 0.0\% & 50.0\% (1.00) & \multirow{2}{*}{\textbf{122.2\%} ($D{=}{+}1.03$)} & \multirow{2}{*}{\textbf{.992} / .419 ($\biv{=}{+}1.06$)} & \multirow{2}{*}{\textbf{+0.175} (.006)} \\
+\Unf{}-5B-Base & 98.1 & 17.5 / 16.4\% & 20.0 / 10.5\% & 35.0 / 60.0\% & 57.7\% (.551) & & & \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\subsection{Full Multi-Scale Cross-Checkpoint Probe Transfer Matrix}
-\cref{tab:app-transfer} reports the full depth-by-depth numerical matrix underlying \cref{fig:posttraining-cot}c, quantifying zero-shot boundary AUROC, cross-checkpoint boundary weight cosine ($\cos_b$), and correctness AUROC transfer across all three \LL{} scales (\textsc{Chatty} SFT $\leftrightarrow$ \textsc{GRPO} RL) plus external \textsc{Qwen2.5-1.5B} (\textsc{Base} $\leftrightarrow$ \textsc{Instruct}).
+\subsection{Full 7-Subset \texorpdfstring{$2\times 2$}{2x2} Rater-Bias Decomposition and 5B Scope Means}
+\input{fig/fig3_gen_vs_verify}
+\cref{tab:app-decomp} verifies that checkpoint rater bias dominates cross-model $\PTrue$ gaps across all seven item strata, including discordant-only items ($96.9\%$--$100.6\%$) and split $U$-wins versus $L$-wins subsets where $\Delta_{\mathrm{cand}}$ flips to the right sign yet stays $10\times$--$180\times$ smaller than $\Delta_{\mathrm{rater}}$.
 
 \begin{table}[ht]
 \centering
-\caption{\textbf{Multi-scale zero-shot cross-checkpoint pre-generation probe transfer (Boundary AUROC / $\cos_b$ / Correctness AUROC).}}
-\label{tab:app-transfer}
+\caption{\textbf{Complete $2\times 2$ log-odds decomposition ($D = \Delta_{\mathrm{cand}} + \Delta_{\mathrm{rater}}$) across all and discordant subsets (\textsc{Main-512}).}}
+\label{tab:app-decomp}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lcccc}
+\begin{tabular}{llccccc|llccccc}
 \toprule
-Model Scale \& Pair & 25\% Depth & 50\% Depth & 75\% Depth & 100\% Final Layer \\
+Scale & Subset & $n$ & $D$ & $\Delta_{\mathrm{cand}}$ & $\Delta_{\mathrm{rater}}$ & Share & Scale & Subset & $n$ & $D$ & $\Delta_{\mathrm{cand}}$ & $\Delta_{\mathrm{rater}}$ & Share \\
 \midrule
-\LL{}-0.6B (Chatty $\leftrightarrow$ GRPO) & \texttt{L5}: \textbf{0.999} / \textbf{+0.892} / 0.877 & \texttt{L10}: \textbf{0.999} / +0.799 / 0.895 & \texttt{L15}: 0.992 / +0.627 / 0.922 & \texttt{L20}: 0.992 / +0.487 / 0.897 \\
-\LL{}-1.3B (Chatty $\leftrightarrow$ GRPO) & \texttt{L6}: \textbf{1.000} / \textbf{+0.839} / 0.879 & \texttt{L13}: \textbf{0.998} / +0.721 / 0.878 & \texttt{L19}: 0.994 / +0.626 / 0.892 & \texttt{L26}: 0.988 / +0.402 / 0.868 \\
-\LL{}-5B (Chatty $\leftrightarrow$ GRPO) & \texttt{L11}: \textbf{1.000} / \textbf{+0.891} / 0.876 & \texttt{L22}: \textbf{0.999} / +0.742 / 0.883 & \texttt{L33}: \textbf{0.999} / +0.672 / 0.867 & \texttt{L44}: 0.993 / +0.534 / 0.866 \\
-\textsc{Qwen2.5-1.5B} (Base $\leftrightarrow$ Inst) & \texttt{L7}: 0.829 / +0.216 / 0.638 & \texttt{L14}: \textbf{0.979} / +0.343 / \textbf{0.832} & \texttt{L21}: \textbf{0.980} / +0.408 / 0.755 & \texttt{L28}: 0.953 / +0.392 / 0.800 \\
+\multirow{5}{*}{0.6B} & All parsed & 510 & +1.076 & +0.015 & +1.061 & 98.6\% & \multirow{5}{*}{5B} & All parsed & 511 & $-$2.838 & +0.007 & $-$2.845 & 100.2\% \\
+ & Discordant only & 94 & +1.272 & +0.039 & +1.233 & 96.9\% & & Discordant only & 135 & $-$2.829 & +0.016 & $-$2.845 & 100.6\% \\
+ & Only $U$ right & 48 & +1.221 & +0.113 & +1.108 & 90.8\% & & Only $U$ right & 98 & $-$3.029 & +0.093 & $-$3.121 & 103.1\% \\
+ & Only $L$ right & 46 & +1.325 & $-$0.038 & +1.363 & 102.9\% & & Only $L$ right & 37 & $-$2.300 & $-$0.187 & $-$2.113 & 91.9\% \\
+ & Beyond disc. & 38 & +0.424 & +0.050 & +0.375 & 88.3\% & & Beyond disc. & 77 & $-$3.683 & +0.114 & $-$3.797 & 103.1\% \\
+\midrule
+\multirow{3}{*}{1.3B} & All parsed & 510 & +8.907 & +0.016 & +8.891 & 99.8\% & \multirow{3}{*}{1.3B} & Only $U$ right & 87 & +9.083 & +0.049 & +9.034 & 99.5\% \\
+ & Discordant only & 117 & +8.936 & +0.011 & +8.925 & 99.9\% & & Only $L$ right & 30 & +8.510 & $-$0.098 & +8.609 & 101.2\% \\
+ & Beyond disc. & 55 & +9.356 & +0.041 & +9.315 & 99.6\% & & Concordant & 393 & +8.898 & +0.017 & +8.881 & 99.8\% \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\subsection{Full Three-Scale CoT-Verify Control Matrix}
-\cref{tab:app-cotverify} details the complete stratified CoT-Verify evaluation across all three scales and both post-training recipes (\textsc{GRPO} and same-backbone \textsc{Chatty} SFT, $n=16$ per scope, 256 reasoning tokens).
-
 \begin{table}[ht]
 \centering
-\caption{\textbf{5B curriculum-scope breakdown on \textsc{Main-512} showing emergent \Prefill{} alignment opposite to \PTrue{} ceiling saturation.}}
+\caption{\textbf{5B curriculum-scope breakdown on \textsc{Main-512} (\textsc{GRPO}) showing \Prefill{} shift opposite to $\PTrue$ saturation.}}
 \label{tab:app-5b-scope}
 \footnotesize
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{llcccc}
 \toprule
-5B Model Family & Curriculum Scope & \Prefill{} Mean & \PTrue{} Mean & $\logodds$ Mean & Avg@16 / Greedy (\%) \\
+5B Model Family & Curriculum Scope & \Prefill{} Mean & $\PTrue$ Mean & $\logodds$ Mean & Avg@16 / Greedy (\%) \\
 \midrule
 \multirow{3}{*}{\LL{}-5B} & $\Kfive$ ($n=256$) & 0.180 & 0.957 & +4.392 & 61.1 / 60.9 \\
  & $\Near$ ($n=204$) & 0.076 & 0.976 & +5.020 & 19.9 / 18.1 \\
@@ -124,6 +148,28 @@ Model Scale \& Pair & 25\% Depth & 50\% Depth & 75\% Depth & 100\% Final Layer \
  & $\EqEight$ ($n=52$) & \textbf{0.532} & \textbf{0.649} & +0.699 & 43.3 / 40.4 \\
 \bottomrule
 \end{tabular}
+\end{table}
+
+\subsection{Out-of-Fold Cross-Checkpoint Probe Transfer and CoT-Verify Matrix}
+\cref{tab:app-transfer} reports strict out-of-fold standard-grouped transfer on both pre-generation (\texttt{pre\_L11}--\texttt{L44}) and post-generation retrospective (\texttt{ret\_L11}--\texttt{L44}) hidden states: on \LL{}-5B, pre-generation question-solvability states transfer strongly even after residualization, whereas post-generation states collapse sharply (\texttt{s2t} $0.354$--$0.570$, \texttt{t2s} $0.239$--$0.538$, $\cos_c^{\mathrm{resid}} \le 0.125$), directly reconciling \cref{fig:posttraining-cot}c with \cref{tab:exp4}. \cref{tab:app-cotverify} reports the full 3-scale CoT-Verify matrix.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Strict out-of-fold standard-grouped cross-checkpoint probe transfer (Boundary OOF / $\cos_b$ / Corr Raw OOF / Corr Resid OOF / $\cos_c^{\mathrm{resid}}$).}}
+\label{tab:app-transfer}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Model Pair (Position, Src $\to$ Tgt) & 25\% Depth & 50\% Depth & 75\% Depth & 100\% Final Layer \\
+\midrule
+\LL{}-5B (\texttt{pre}, \textsc{Chatty} $\to$ \textsc{GRPO}) & \texttt{L11}: .764 / \textbf{+.891} / .791 / \textbf{.730} / \textbf{+.429} & \texttt{L22}: \textbf{.860} / +.742 / \textbf{.828} / .610 / +.383 & \texttt{L33}: .768 / +.672 / .790 / .644 / +.374 & \texttt{L44}: .854 / +.534 / .726 / .651 / +.291 \\
+\LL{}-5B (\texttt{ret}, \textsc{Chatty} $\to$ \textsc{GRPO}) & \texttt{L11}: .595 / +.184 / .671 / .354 / +.070 & --- & \texttt{L33}: .399 / +.260 / .741 / .568 / +.125 & \texttt{L44}: .513 / +.242 / .722 / .570 / +.093 \\
+\textsc{Qwen2.5-1.5B} (\texttt{pre}, Base $\to$ Inst) & \texttt{L7}: .325 / +.216 / .383 / .386 / +.020 & \texttt{L14}: \textbf{.870} / +.343 / .344 / .391 / $-$.015 & \texttt{L21}: .568 / \textbf{+.408} / .261 / .522 / +.034 & \texttt{L28}: .774 / +.392 / .247 / .403 / +.098 \\
+\bottomrule
+\end{tabular}%
+}
 \end{table}
 
 \begin{table}[ht]
@@ -150,13 +196,87 @@ Scale & Protocol & $\Kfive$ (1-Pass $\to$ CoT) $\uparrow$ & $\Near$ (1-Pass $\to
 }
 \end{table}
 
-\subsection{Complete 24-Run Empirical Registry}
-All experimental claims trace to $24$ real GPU runs archived under \texttt{experiment\_result/audit/} with zero simulated runs mixed into scientific tables:
+\subsection{Full Multi-Scale Backbone-Frozen Calibration and Causal Layer-Wise Merging}
+\cref{tab:app-dualgate,tab:app-ts,tab:app-merge} provide the complete 3-scale backbone-frozen supervised post-hoc heads (single-head distillation versus \DualGate{}), full \SciQA{} $1$-scalar temperature scaling table, and full 1.3B/5B causal layer-wise weight merging sweeps.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Full three-scale backbone-frozen 1-pass post-hoc heads (Distill vs.\ \DualGate{}) on \textsc{Main-512} (5-fold standard-grouped CV, $95\%$ CIs).}}
+\label{tab:app-dualgate}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+Scale & Family & \makecell{$\PTrue$ Raw \\ ECE / AURC} & \makecell{\Prefill{} \\ ECE / AURC} & \makecell{Distill (1$\times$) \\ ECE / AUROC / AURC} & \makecell{\DualGate{} (1$\times$) \\ ECE / AUROC / AURC [95\% CI]} & \makecell{\Agree{}@16 \\ ECE / AURC} & \makecell{+\DualGate{}@16 \\ ECE / Acc@50\%} \\
+\midrule
+\multirow{2}{*}{0.6B} & \LL{} & .547 / .816 & .347 / .743 & .039 / .798 / .555 & .055 / .791 / \textbf{.552} [.51,.60] & .142 / .465 & \textbf{.026} / 47.3\% \\
+ & \Unf{} & .674 / .788 & .444 / .698 & .077 / .715 / .594 & .036 / .733 / \textbf{.575} [.53,.63] & .226 / .503 & \textbf{.029} / 45.3\% \\
+\midrule
+\multirow{2}{*}{1.3B} & \LL{} & .290 / .681 & .275 / .790 & .056 / .807 / .510 & \textbf{.029} / \textbf{.824} / \textbf{.494} [.45,.54] & .250 / .437 & .062 / 49.6\% \\
+ & \Unf{} & .613 / .575 & .320 / .562 & .090 / .715 / .490 & \textbf{.049} / \textbf{.746} / \textbf{.410} [.37,.46] & .172 / .336 & \textbf{.031} / 64.1\% \\
+\midrule
+\multirow{2}{*}{5B} & \LL{} & .591 / .615 & .274 / .520 & .060 / \textbf{.795} / \textbf{.406} & \textbf{.056} / .780 / .409 [.37,.46] & .195 / .296 & \textbf{.052} / 71.5\% \\
+ & \Unf{} & .321 / .406 & .294 / .500 & .119 / .690 / .329 & \textbf{.100} / \textbf{.726} / \textbf{.294} [.26,.33] & .139 / .218 & \textbf{.038} / 80.9\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Full cross-domain \SciQA{} ($n=560$) 5-fold CV $1$-scalar temperature scaling ($T^\star$) on frozen logits (zero accuracy change).}}
+\label{tab:app-ts}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllcccccc}
+\toprule
+Protocol & Scale & Family & Acc (\%) & Mean $T^\star$ & Raw $\to$ Cal MSP & Raw $\to$ Cal ECE & ECE $\Delta$ (\%) & Raw $\to$ Cal Brier \\
+\midrule
+GRPO & 0.6B & \LL{} / \Unf{} & 38.8 / 38.6 & 250 / 250 & .837$\to$.422 / .911$\to$.422 & .449$\to$\textbf{.034} / .525$\to$\textbf{.036} & $-$92.4 / $-$93.1 & .450$\to$.225 / .514$\to$.221 \\
+GRPO & 1.3B & \LL{} / \Unf{} & 38.4 / 37.7 & 250 / 250 & .997$\to$.427 / .937$\to$.423 & .615$\to$\textbf{.043} / .560$\to$\textbf{.046} & $-$93.0 / $-$91.8 & .613$\to$.221 / .552$\to$.220 \\
+GRPO & 5B & \LL{} / \Unf{} & 41.1 / 38.9 & 250 / 250 & .829$\to$.422 / .766$\to$.421 & .418$\to$\textbf{.017} / .377$\to$\textbf{.042} & $-$95.9 / $-$88.9 & .442$\to$.228 / .400$\to$.221 \\
+\midrule
+External & 1.5B & \textsc{Qwen2.5} Base & 82.5 & 0.63 & .742 $\to$ .817 & .086 $\to$ \textbf{.027} & $-$68.3 & .129 $\to$ .120 \\
+External & 1.5B & \textsc{Qwen2.5} Inst & 79.5 & \textbf{2.48} & .927 $\to$ .813 & .140 $\to$ \textbf{.036} & $-$74.1 & .164 $\to$ .134 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Causal depth-graded layer-wise weight merging between same-backbone \LL{} \textsc{GRPO} ($\lambda{=}0$) and \textsc{Chatty} SFT ($\lambda{=}1$) at 1.3B and 5B.}}
+\label{tab:app-merge}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc|llcccccc}
+\toprule
+5B Mode & $\lambda$ & \makecell{Math \\ $\Kfive$/All} & \makecell{SQA \\ Acc} & \makecell{SQA \\ ECE} & \makecell{SQA \\ Brier} & Hij. & 1.3B Mode & $\lambda$ & \makecell{Math \\ $\Kfive$/All} & \makecell{SQA \\ Acc} & \makecell{SQA \\ ECE} & \makecell{SQA \\ Brier} & Hij./Cmp \\
+\midrule
+GRPO & 0.00 & 58.8/35.6 & 41.1 & .418 & .442 & 100\% & GRPO & 0.00 & 40.0/21.9 & 38.4 & .615 & .613 & 96.7/0.0 \\
+\texttt{late25} & 0.50 & 56.2/\textbf{36.9} & 37.5 & .379 & .398 & 99.2\% & \texttt{late25} & 0.50 & 38.8/21.9 & 38.4 & .615 & .613 & 95.8/0.0 \\
+\texttt{late25} & 1.00 & 53.8/35.0 & 37.3 & \textbf{.296} & .336 & 99.2\% & \texttt{late25} & 1.00 & 37.5/21.9 & 38.2 & .615 & .613 & 92.5/0.0 \\
+\texttt{gradual} & 0.75 & 56.2/36.2 & 36.8 & .336 & .361 & 99.2\% & \texttt{gradual} & 0.75 & 41.2/23.8 & 38.2 & .615 & .613 & 92.5/0.0 \\
+\texttt{gradual} & 1.00 & 52.5/34.4 & 37.9 & \textbf{.289} & .336 & 99.2\% & \texttt{gradual} & 1.00 & 40.0/23.1 & 38.2 & .614 & .612 & 92.5/0.0 \\
+\texttt{uniform} & 0.50 & 52.5/30.6 & 37.9 & .323 & .359 & 92.5\% & \texttt{uniform} & 0.50 & \textbf{45.0/24.4} & 38.6 & .575 & .565 & 87.5/2.5 \\
+\texttt{uniform} & 0.75 & 47.5/30.0 & 37.1 & .283 & .314 & \textbf{11.7\%} & \texttt{uniform} & 0.75 & 38.8/20.6 & 39.3 & .447 & .443 & 63.3/13.3 \\
+Chatty & 1.00 & 48.8/28.1 & 37.9 & .252 & .301 & \textbf{1.7\%} & Chatty & 1.00 & 31.2/16.9 & 39.3 & .334 & .353 & \textbf{10.0/22.5} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Complete 29-Run Empirical Registry}
+All empirical tables and figures trace directly to $29$ real GPU runs archived under \texttt{experiment\_result/audit/} plus offline statistical and zero-edit probe audits (\texttt{experiment\_result/stages/}):
 (1) $3$ frozen confirmatory \textsc{Main-512} paired GRPO runs (0.6B/1.3B/5B, $K=16$);
 (2) $4$ math GRPO development runs (0.6B Smoke plus 0.6B/1.3B/5B Pilot);
 (3) $2$ same-backbone \LL{} \textsc{Chatty} SFT math Pilot runs (0.6B+1.3B, 5B);
-(4) $1$ pure-Base 0.6B two-shot CoT floor run;
-(5) $6$ stratified CoT-Verify runs (\textsc{GRPO} and \textsc{Chatty} across 0.6B/1.3B/5B);
-(6) $6$ \SciQA{} cross-domain runs (0.6B+1.3B and 5B across Base, GRPO, Chatty, plus 5B Base \texttt{rot1}); and
-(7) $2$ external \textsc{Qwen2.5-1.5B} Base-versus-Instruct runs (\MathC{} and \SciQA{}).
-Total compute stays lightweight: $\mathrm{fp32}$ 0.6B/1.3B runs execute on single T4/A100 GPUs in $10$--$90$ minutes, while native $\mathrm{bf16}$ 5B \textsc{Main-512} completes in under $3$ hours on two A100 GPUs.
+(4) $2$ pure-Base two-shot CoT floor runs (0.6B, 5B) plus $1$ three-scale pure-Base \textsc{Main-512} four-choice MCQ audit (\texttt{rot0}/\texttt{rot1}, $6{,}144$ evaluations);
+(5) $1$ three-scale compute-matched multi-sample $\PTrue$ audit ($K/2{=}8$);
+(6) $2$ causal depth-graded layer-wise weight merging sweeps (1.3B, 5B);
+(7) $6$ stratified CoT-Verify runs (\textsc{GRPO} and \textsc{Chatty} across 0.6B/1.3B/5B);
+(8) $6$ \SciQA{} cross-domain runs (0.6B+1.3B and 5B across Base, GRPO, Chatty, plus 5B Base \texttt{rot1}); and
+(9) $2$ external \textsc{Qwen2.5-1.5B} Base-versus-Instruct runs (\MathC{} and \SciQA{}).

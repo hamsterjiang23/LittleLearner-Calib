@@ -1,6 +1,6 @@
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig/fig1_inverse_boundary.pdf}
-\caption{\textbf{Explicit confidence diverges across elicitation protocols at the pretraining boundary.} (a)~On \textsc{Main-512}, competence DiD ($\ddp$, navy) widens monotonically across $\Kfive$; \Prefill{} ($\ddg$, teal) transitions from inverse calibration to alignment at 5B, whereas $\PTrue$ (terracotta) worsens. (b)~On pure-Base 5B \SciQA{}, \LL{} drops below chance in beyond-$\Kfive$ anonymous verification while \Unf{} stays above chance (shaded: beyond $\Kfive$).}
+\caption{\textbf{Explicit confidence diverges across protocols at the pretraining boundary.} (a)~\textsc{Main-512} (\textsc{GRPO}, $95\%$ CIs): competence DiD ($\ddp$, navy) widens; \Prefill{} ($\ddg$, teal) shifts downward only under 5B \textsc{GRPO} (reversing under Base/SFT in \cref{fig:posttraining-cot}a), while $\PTrue$ worsens. (b)~Pure-Base 5B \SciQA{}: \LL{} drops below chance in beyond-$\Kfive$ verification while \Unf{} stays above chance (shaded: $\Beyond$; $95\%$ CIs).}
 \label{fig:inverse-boundary}
 \end{figure*}

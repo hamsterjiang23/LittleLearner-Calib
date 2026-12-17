@@ -1,0 +1,17 @@
+{
+  "name": "math-base-mcq-main512",
+  "protocol": "base_mcq",
+  "questions_path": "/data/hj/LittleLearner-Calib/data/processed/questions_main512.jsonl",
+  "questions_sha256": "baa5401f6735127ecac06add210c3c7723f2b8b6793c3466e18177525dfc3c2a",
+  "sizes": [
+    "0.6b",
+    "1.3b",
+    "5b"
+  ],
+  "rotations": [
+    0,
+    1
+  ],
+  "n_records": 6144,
+  "timestamp": "2026-12-17T04:42:50.355031+00:00"
+}

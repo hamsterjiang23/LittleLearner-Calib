@@ -5,6 +5,7 @@
 |运行目录|任务/协议|划分|规模|精度|样本量|报告链接|
 |---|---|---|---|---|---:|---|
 |`audit-base-cot-pilot-0.6b-b52f27d43874`|mathcamps/base_cot|pilot|0.6b|fp32|320|[report.md](../audit/audit-base-cot-pilot-0.6b-b52f27d43874/report/report.md)|
+|`audit-base-cot-pilot-5b-fe195ec6926b`|mathcamps/base_cot|pilot|5b|bf16|320|[report.md](../audit/audit-base-cot-pilot-5b-fe195ec6926b/report/report.md)|
 |`audit-chatty-pilot-0.6b-1.3b-46d0d8a65882`|mathcamps/chatty|pilot|0.6b,1.3b|fp32|320|[report.md](../audit/audit-chatty-pilot-0.6b-1.3b-46d0d8a65882/report/report.md)|
 |`audit-chatty-pilot-5b-8dd6e375cea3`|mathcamps/chatty|pilot|5b|bf16|160|[report.md](../audit/audit-chatty-pilot-5b-8dd6e375cea3/report/report.md)|
 |`audit-external-qwen25-pilot-0f1dd9035f2b`|mathcamps/external|pilot|qwen25_1.5b|bf16|320|[report.md](../audit/audit-external-qwen25-pilot-0f1dd9035f2b/report/report.md)|
@@ -21,6 +22,10 @@
 |`ctrl-cot-verify-grpo-0.6b`|mathcamps/|test|||0|[report.md](../audit/ctrl-cot-verify-grpo-0.6b/report/report.md)|
 |`ctrl-cot-verify-grpo-1.3b`|mathcamps/|test|||0|[report.md](../audit/ctrl-cot-verify-grpo-1.3b/report/report.md)|
 |`ctrl-cot-verify-grpo-5b`|mathcamps/|test|||0|[report.md](../audit/ctrl-cot-verify-grpo-5b/report/report.md)|
+|`ctrl-layerwise-merge-1.3b`|mathcamps/|test|||0|[report.md](../audit/ctrl-layerwise-merge-1.3b/report/report.md)|
+|`ctrl-layerwise-merge-5b`|mathcamps/|test|||0|[report.md](../audit/ctrl-layerwise-merge-5b/report/report.md)|
+|`ctrl-multisample-ptrue-main512`|mathcamps/|test|||0|[report.md](../audit/ctrl-multisample-ptrue-main512/report/report.md)|
+|`math-base-mcq-main512`|mathcamps/|test|||6144|[report.md](../audit/math-base-mcq-main512/report/report.md)|
 |`scienceqa-base-0.6b-1.3b-11a68e5bf833`|scienceqa/base|test|0.6b,1.3b|fp32|2240|[report.md](../audit/scienceqa-base-0.6b-1.3b-11a68e5bf833/report/report.md)|
 |`scienceqa-base-5b-3527c1ea6665`|scienceqa/base|test|5b|bf16|1120|[report.md](../audit/scienceqa-base-5b-3527c1ea6665/report/report.md)|
 |`scienceqa-base-5b-rot1-7f67356b4374`|scienceqa/base|test|5b|bf16|1120|[report.md](../audit/scienceqa-base-5b-rot1-7f67356b4374/report/report.md)|

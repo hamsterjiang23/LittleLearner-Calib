@@ -5,7 +5,7 @@
 
 {\small
 \setlength{\tabcolsep}{4pt}
-\begin{longtable}{p{2.8cm}p{8.0cm}p{3.9cm}}
+\begin{longtable}{p{2.7cm}p{6.9cm}p{5.0cm}}
 \caption{\textbf{Mathematical symbols, definitions, and code correspondence in \framework{}.}}
 \label{tab:app-notation}\\
 \toprule
@@ -43,5 +43,9 @@ $S = 1.0$ & Strictly consistent stratum where all $K$ stochastic rollouts match 
 $H_\ell, \tilde{H}_\ell$ & Frozen $\mathrm{fp32}$ hidden states at depth $\ell$ and fold-safe confound-residualized hidden states & \texttt{probes.py} \\
 $\wcorr, \wbound$ & $L_2$-regularized logistic probe weight vectors for correctness and curriculum scope ($\Ind{g(x)\ge 6}$) & \texttt{probes.py} \\
 $\cos_b$ & Cosine similarity between boundary probe vectors trained independently on two same-backbone checkpoints & \texttt{probes.py} \\
+$\cos_{\mathrm{raw}}, \cos_{\mathrm{resid}}$ & Cosine similarity between raw or confound-residualized $\wcorr$ and raw $\wbound$ vs.\ empirical permutation null & \texttt{run\_revision\_audits.py} \\
+$c_{\mathrm{DG}}(x)$ & Zero-weight-edit orthogonal \DualGate{} estimator $q_{\mathrm{in}}\hat{p}_{\mathrm{in}} + (1 - q_{\mathrm{in}})\hat{p}_{\mathrm{out}}$ & \texttt{run\_dualgate\_mitigation.py} \\
+$T^\star$ & Fold-safe $1$-scalar temperature scaling parameter minimizing frozen-logit NLL on \SciQA{} & \texttt{run\_revision\_audits.py} \\
+$\theta^{(\ell)}, \alpha_\ell$ & Layer-wise interpolated weights $(1-\alpha_\ell)\theta_{\mathrm{RL}}^{(\ell)} + \alpha_\ell\theta_{\mathrm{SFT}}^{(\ell)}$ across depth & \texttt{run\_layerwise\_merge.py} \\
 \end{longtable}
 }

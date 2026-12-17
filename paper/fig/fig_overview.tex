@@ -1,11 +1,11 @@
 \begin{figure*}[t]
 \centering
-\resizebox{0.96\textwidth}{!}{%
+\resizebox{0.85\textwidth}{!}{%
 \begin{tikzpicture}[
     font=\sffamily\footnotesize,
     >=Stealth,
-    node distance=3.5mm and 6mm,
-    box/.style={draw=ACLNavy!70, rounded corners=3pt, thick, align=center, inner sep=3.5pt, minimum height=7.5mm},
+    node distance=2.5mm and 5.5mm,
+    box/.style={draw=ACLNavy!70, rounded corners=3pt, thick, align=center, inner sep=3pt, minimum height=6.8mm},
     frozen/.style={box, fill=gray!12, draw=gray!65},
     tealbox/.style={box, fill=ACLTeal!12, draw=ACLTeal!85},
     terrabox/.style={box, fill=ACLTerracotta!12, draw=ACLTerracotta!85},
@@ -25,8 +25,9 @@
 \node[box, fill=orange!10, draw=orange!75!black, right=8mm of gen, text width=3.6cm] (ver) {\textbf{3. Anonymous Verification}\\ Pool $\{a_L, a_U, a^\star, a_{\mathrm{neg}}\}$, log-odds $s$\\ TF/FT swap, $2{\times}2$ decomp., CoT-Verify};
 \node[purplebox, below=3mm of ver, text width=3.6cm] (probe) {\textbf{4. Residualized Probes}\\ Frozen $\mathrm{fp32}$ states $H_\ell$, fold-safe $\tilde{H}_\ell$\\ $\cos(\wcorr,\wbound)$, cross-ckpt transfer};
 
-% Column 4: Confirmatory Diagnostics
-\node[box, fill=ACLNavy!8, draw=ACLNavy, right=8mm of ver, yshift=-6.5mm, text width=3.1cm] (diag) {\textbf{Confirmatory Audits}\\ $\ddg$ boundary DiD (Exp 1)\\ Split-IV $\biv$, perm.\ $p$ (Exp 2)\\ Style-matched win (Exp 3)\\ $S{=}1$, $K$-sweep (Exp 4--6)};
+% Column 4: Confirmatory Diagnostics & Mechanistic Remedies
+\node[box, fill=ACLNavy!8, draw=ACLNavy, right=7.5mm of ver, text width=3.2cm] (diag) {\textbf{Confirmatory Audits}\\ $\ddg$ boundary DiD (Exp 1)\\ Split-IV \& $K/2$ ctrl (Exp 2)\\ Style-matched win (Exp 3)};
+\node[box, fill=ACLTeal!15, draw=ACLTeal!90, below=3mm of diag, text width=3.2cm] (remedy) {\textbf{Mechanistic Tests}\\ 1-scalar $T^\star$ logit recal.\\ Frozen $1\times$ Distill / \DualGate{}\\ Layer-wise merge (Exp 6)};
 
 % Arrows
 \draw[arrow] (data.east) -- ++(3mm,0) |- (gen.west);
@@ -36,10 +37,11 @@
 \draw[arrow] (gen.east) -- (ver.west);
 \draw[arrow] (meta.east) -- (probe.west);
 \draw[arrow] (gen.east) -- ++(3.5mm,0) |- (probe.west);
-\draw[arrow] (ver.east) -- ++(3.5mm,0) |- (diag.west);
+\draw[arrow] (ver.east) -- (diag.west);
 \draw[arrow] (probe.east) -- ++(3.5mm,0) |- (diag.west);
+\draw[arrow] (probe.east) -- (remedy.west);
 \end{tikzpicture}%
 }
-\caption{\textbf{Overview of \framework{}.} Frozen \LL{} (teal, $\Kfive$-only) and \Unf{} (terracotta, full corpus) pairs are audited across four decoupled constructs: (1)~disjoint rollouts, (2)~zero-CoT grids and verbalization, (3)~anonymous four-candidate verification with swap/CoT controls, and (4)~fold-safe residualized probes.}
+\caption{\textbf{Overview of \framework{} and mechanistic interventions.} Frozen \LL{} ($\Kfive$-only) and \Unf{} pairs are audited across (1)~rollouts, (2)~zero-CoT grids, (3)~anonymous verification, and (4)~residualized probes, followed by post-hoc heads, $T^\star$, and causal merging.}
 \label{fig:overview}
 \end{figure*}

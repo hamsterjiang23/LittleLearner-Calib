@@ -1,0 +1,10 @@
+{
+  "name": "ctrl-multisample-ptrue-main512",
+  "sizes": [
+    "0.6b",
+    "1.3b",
+    "5b"
+  ],
+  "n_scored_candidates": 11492,
+  "timestamp": "2026-12-17T04:19:40.537786+00:00"
+}

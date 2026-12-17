@@ -1,10 +1,10 @@
 \begin{abstract}
 Reliable language model deployment requires confidence estimates that track what an individual model actually knows.
-Prior evaluations compare heterogeneous models with unknown training corpora and mixed post-training recipes, which confounds self-knowledge with shared item difficulty and arbitrary readout bias.
-We present \framework{}, the first controlled pretraining audit that decouples generation, anonymous verification, zero-CoT metacognition, and verbalization across frozen, architecture-matched \LL{} and \Unf{} pairs in math and science alongside an external open-source family.
-Explicit confidence fails to track knowledge boundaries uniformly.
-Single-pass $\PTrue$ exhibits inverse boundary calibration driven almost entirely by checkpoint rater bias, and a prefill prospective grid undergoes a scale transition that detects coarse curriculum shifts yet falls to chance on within-scope individuated comparisons.
-Disjoint multi-sample agreement outperforms all explicit signals on item-level competence differences across every tested scale and passes strict within-standard permutation tests.
-Style-matched verification and step-by-step CoT controls show that beyond-boundary verification stays bounded by pretraining exposure.
-Confound-residualized probes on frozen hidden states locate the mechanism: models encode curriculum boundaries along a subspace nearly orthogonal to correctness, and post-training shifts late-layer readouts while preserving internal subspaces across checkpoints.
+Prior evaluations compare heterogeneous models with unknown training corpora and mixed post-training recipes, confounding self-knowledge with shared item difficulty and arbitrary readout bias.
+We present \framework{}, a controlled pretraining audit and mechanistic intervention framework decoupling generation, anonymous verification, zero-CoT metacognition, and verbalization across frozen, architecture-matched \LL{} and \Unf{} pairs in math and science alongside an external open-source family.
+Explicit confidence fails to track knowledge boundaries uniformly: single-pass $\PTrue$ exhibits inverse boundary calibration driven almost entirely by checkpoint rater bias on both all and discordant items (replicated on zero-GRPO 5B pure Base), while three-way same-backbone controls (Base, SFT, GRPO) show that 5B \Prefill{} alignment reflects GRPO readout rotation rather than an emergent pretraining transition.
+Behavioral dispersion outperforms explicit scores even at matched rollout compute across every scale and passes strict within-standard permutation tests.
+Style-matched and CoT-Verify controls confirm that verification stays bounded by pretraining exposure.
+Fixed mid-layer residualized probes show that correctness retains no above-null linear alignment with curriculum scope once grade is controlled, while pre-generation solvability subspaces remain conserved across post-training even as post-generation states collapse on restricted models.
+Finally, causal depth-graded weight merging separates late-layer logit sharpening from distributed early-to-mid verbal hijacking, while backbone-frozen post-hoc distillation cuts single-pass selective risk sharply yet confirms via an explicit boundary-gating stress test (\DualGate{}) that linear readout heads cannot overcome unlearned beyond-boundary blind spots.
 \end{abstract}
