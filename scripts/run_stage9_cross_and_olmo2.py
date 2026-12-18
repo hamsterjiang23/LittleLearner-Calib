@@ -204,7 +204,9 @@ def run_olmo2_fq_and_steering(
     out_dir: Path,
 ) -> dict[str, Any]:
     """Cross-family non-Qwen 7B OLMo-2 Follow-Up Vacillation (Xie et al., ACL 2024) on MATH-200."""
-    from scripts.run_olmo2_external import extract_math_answer, math_answers_equal
+    from importlib import import_module
+
+    from scripts.run_olmo2_external import MATH500_DATASET, extract_math_answer, math_answers_equal
 
     olmo_root = ROOT / "experiment_result" / "audit" / "external-olmo2-7b"
     gen_file = olmo_root / (
@@ -213,7 +215,32 @@ def run_olmo2_fq_and_steering(
     if not gen_file.is_file():
         raise FileNotFoundError(f"Missing OLMo-2 MATH-200 baseline file: {gen_file}")
 
+    hf_hub = import_module("huggingface_hub")
+    m_repo, m_file, m_rev = MATH500_DATASET
+    m_path = Path(
+        hf_hub.hf_hub_download(
+            m_repo,
+            m_file,
+            repo_type="dataset",
+            revision=m_rev,
+            local_files_only=local_files_only,
+        )
+    )
+    prob_map: dict[str, str] = {}
+    for idx, mr in enumerate(_load_jsonl(m_path)):
+        qid_m = str(mr.get("unique_id", f"math500-{idx}"))
+        prob_map[qid_m] = str(mr.get("problem", ""))
+
     rows = _load_jsonl(gen_file)
+    for r in rows:
+        qid_r = str(r.get("question_id", r.get("unique_id", "")))
+        if "problem" not in r:
+            r["problem"] = prob_map.get(qid_r, "")
+        if "gold" not in r:
+            r["gold"] = str(r.get("gold_answer", ""))
+        if "greedy_pred" not in r:
+            r["greedy_pred"] = str(r.get("greedy_answer", ""))
+
     model, tok, torch, n_layers = _load_model_and_tokenizer(
         model_key, device=device, local_files_only=local_files_only
     )

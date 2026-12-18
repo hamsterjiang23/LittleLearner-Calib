@@ -22,7 +22,7 @@ All post-mitigation interventions train on strictly disjoint splits holding out 
 \paragraph{Controlled pretraining produces a sharp competence drop.}
 On \textsc{Main-512} (\cref{tab:exp1}, \cref{tab:app-main512-full}), answer parsing is nearly complete across all six GRPO models.
 Inside elementary math ($\Kfive$), \LL{} matches or slightly leads \Unf{}, whereas beyond $\Kfive$ \Unf{} opens a widening accuracy advantage at every scale.
-Small pure-Base models and three-scale multiple-choice controls remain near random chance (\cref{tab:app-base-mcq,tab:app-basecot}), while 5B pure-Base two-shot chain-of-thought ties inside $\Kfive$ under greedy decoding and opens clear greedy and pass-rate boundary gaps without any post-training.
+Small pure-Base models and three-scale multiple-choice controls remain near random chance (\cref{tab:app-base-controls}), while 5B pure-Base two-shot chain-of-thought ties inside $\Kfive$ under greedy decoding and opens clear greedy and pass-rate boundary gaps without any post-training.
 
 \paragraph{Explicit confidence fails; 5B pre-answer confidence flips only after GRPO.}
 Single-pass $\PTrue$ shows inverse boundary calibration across GRPO scales and replicates significantly on zero-GRPO 5B pure Base (\cref{tab:exp1}, \cref{fig:inverse-boundary}a).
@@ -36,13 +36,13 @@ Three-way same-backbone controls on \LL{}-5B (\cref{fig:inverse-boundary}b) show
 \rqfinding{RQ2}{Multi-sample self-consistency reliably identifies the stronger model at matched compute, whereas $\PTrue$ differences come almost entirely from checkpoint scoring bias and style-matched verification stays bounded by pretraining.}
 
 \paragraph{Self-consistency beats explicit confidence at matched compute.}
-On discordant problems where exactly one model is right (\cref{tab:exp2}, \cref{fig:rq2-indiv-verify}a, \cref{tab:app-exp2-full}), single-pass $\PTrue$, pre-answer confidence, and answer-token log-probabilities fail within-topic permutation tests across scales.
+On discordant problems where exactly one model is right (\cref{tab:exp2}, \cref{fig:rq2-indiv-verify}a, \cref{tab:app-exp23-full}A), single-pass $\PTrue$, pre-answer confidence, and answer-token log-probabilities fail within-topic permutation tests across scales.
 Giving $\PTrue$ the same 8-sample compute budget (8-sample average $\PTrue$ and majority-answer verification) yields no gain, remaining at or below chance everywhere.
 At that exact same budget, disjoint 8-sample self-consistency and answer entropy decisively win across all scales, with positive split-sample regression slopes everywhere and clean replication on zero-GRPO 5B pure Base.
 This dissociation replicates on independent 7B \textsc{OLMo-2} (DPO vs.\ RLVR) over competition \textsc{MATH-200} (\cref{tab:exp2}, \cref{tab:app-olmo2}): 8-sample self-consistency wins strongly on both within-model selection and discordant winner identification, while single- and multi-sample $\PTrue$ stay near chance.
 
 \paragraph{Checkpoint bias explains $\PTrue$ gaps, and verification respects pretraining limits.}
-Our exact $2{\times}2$ decomposition (\cref{tab:exp2}, \cref{tab:app-decomp}) shows that checkpoint-level scoring bias accounts for nearly the entire cross-model $\PTrue$ gap across every controlled scale, 5B pure Base, and 7B \textsc{OLMo-2} DPO versus RLVR on \textsc{MATH-200}, while swapped True/False prompts rule out label-order artifacts (\cref{tab:app-exp3-full}).
+Our exact $2{\times}2$ decomposition (\cref{tab:exp2}, \cref{tab:app-decomp}) shows that checkpoint-level scoring bias accounts for nearly the entire cross-model $\PTrue$ gap across every controlled scale, 5B pure Base, and 7B \textsc{OLMo-2} DPO versus RLVR on \textsc{MATH-200}, while swapped True/False prompts rule out label-order artifacts (\cref{tab:app-exp23-full}B).
 Matching distractor number formats removes integer-versus-fraction shortcuts that inflate uncontrolled self-comparisons (\cref{fig:app-gen-vs-verify}), leaving \LL{} at chance beyond $\Kfive$ and leaving both \textsc{OLMo-2} checkpoints at chance on their wrong \textsc{MATH-200} answers.
 Granting 256 chain-of-thought verification tokens (\cref{fig:rq2-indiv-verify}b, \cref{tab:app-cotverify}) cleanly separates compute-limited \Unf{}-5B (which recovers strongly across grades) from knowledge-limited \LL{}-5B (which remains at chance beyond $\Kfive$) and sycophantic dialogue SFT.
 
@@ -54,14 +54,14 @@ Granting 256 chain-of-thought verification tokens (\cref{fig:rq2-indiv-verify}b,
 
 \paragraph{Linear and nonlinear probes confirm an internal blind spot.}
 At the canonical $50\%$ middle layer (confirmed by nested CV, \cref{tab:app-probes-full,fig:app-probes}), confound-removed post-answer probes collapse to chance on \LL{}-5B overall and on consistent errors, while staying strong on \Unf{}-5B.
-Fold-safe two-layer GELU MLPs (\cref{tab:app-mlp-probes}) confirm this blind-spot ceiling is not merely linear: \LL{}-5B stays at chance in out-of-scope grades and consistent errors, while pooled MLP gains stem from nonlinearly reconstructing grade boundaries.
+Fold-safe two-layer GELU MLPs (\cref{tab:app-probes-full}B) confirm this blind-spot ceiling is not merely linear: \LL{}-5B stays at chance in out-of-scope grades and consistent errors, while pooled MLP gains stem from nonlinearly reconstructing grade boundaries.
 After removing grade and length confounds, correctness and familiarity directions stay within an $80$-permutation orthogonality null.
 Out-of-fold SFT$\to$GRPO transfer (\cref{fig:rq34-transfer-merge}a, \cref{tab:app-transfer}) shows that pre-answer solvability survives across depth, whereas rigid GRPO traces overwrite post-answer states.
 
 \paragraph{Post-training drives off-domain overconfidence across model families.}
-On non-math \SciQA{} (\cref{tab:exp6}B, \cref{tab:app-scienceqa-full}), narrow math GRPO inflates multiple-choice overconfidence and causes near-total verbal prompt hijacking (answering the question instead of reporting confidence), unlike Base and dialogue SFT.
+On non-math \SciQA{} (\cref{tab:exp6}B, \cref{tab:app-sqa-qwen}A), narrow math GRPO inflates multiple-choice overconfidence and causes near-total verbal prompt hijacking (answering the question instead of reporting confidence), unlike Base and dialogue SFT.
 Tracking all four stages of 7B \textsc{OLMo-2} (\cref{tab:app-olmo2}) clarifies how this generalizes: calibrated Base degrades steadily across SFT and DPO and stays strongly overconfident through RLVR on both \textsc{MMLU-570} and \SciQA{} (even under rotated option order), whereas general-purpose RLVR raises verbal compliance without task hijacking---isolating hijacking as a narrow single-domain RLVR failure.
-\textsc{Qwen2.5-1.5B} (\cref{tab:app-external-qwen}) likewise replicates Grade~8 verification failure, strong self-consistency, and Instruct off-domain overconfidence.
+\textsc{Qwen2.5-1.5B} (\cref{tab:app-sqa-qwen}B) likewise replicates Grade~8 verification failure, strong self-consistency, and Instruct off-domain overconfidence.
 
 \subsection{RQ4: How Far Can Calibration Fixes and Post-Mitigation Training Go?}
 \label{sec:rq4}
@@ -71,8 +71,8 @@ Tracking all four stages of 7B \textsc{OLMo-2} (\cref{tab:app-olmo2}) clarifies 
 
 \paragraph{Depth-graded merging and frozen heads locate and bound lightweight fixes.}
 Merging \LL{}-5B GRPO toward dialogue SFT (\cref{tab:exp6}B, \cref{fig:rq34-transfer-merge}b, \cref{tab:app-merge}) separates two effects: rolling back the final $25\%$ of layers recovers \SciQA{} calibration with math intact yet preserves hijacking, whereas uniform rollback suppresses hijacking at steep math cost.
-On 7B \textsc{OLMo-2} (\cref{tab:exp6}B, \cref{tab:app-olmo2-merge}), rolling back the final $25\%$ of layers to Base halves \textsc{MMLU-570} and \SciQA{} ECE while retaining strong \textsc{MATH-200} accuracy, Pareto-dominating deeper rollbacks and SFT/DPO anchors; single-scalar $T^\star$ cuts off-domain ECE at zero accuracy loss on \textsc{OLMo-2} and \textsc{Qwen2.5-Instruct} (\cref{tab:app-ts}).
-On \MathC{} (\cref{tab:exp6}A, \cref{tab:app-dualgate}), single-pass frozen distillation heads slash selective risk over $\PTrue$, yet boundary gating fails to beat plain distillation on \LL{}-5B.
+On 7B \textsc{OLMo-2} (\cref{tab:exp6}B, \cref{tab:app-olmo2-merge}), rolling back the final $25\%$ of layers to Base halves \textsc{MMLU-570} and \SciQA{} ECE while retaining strong \textsc{MATH-200} accuracy, Pareto-dominating deeper rollbacks and SFT/DPO anchors; single-scalar $T^\star$ cuts off-domain ECE at zero accuracy loss on \textsc{OLMo-2} and \textsc{Qwen2.5-Instruct} (\cref{tab:app-heads-ts}B).
+On \MathC{} (\cref{tab:exp6}A, \cref{tab:app-heads-ts}A), single-pass frozen distillation heads slash selective risk over $\PTrue$, yet boundary gating fails to beat plain distillation on \LL{}-5B.
 
 \paragraph{Five active post-mitigation paradigms rewire cues rather than creating blind-spot self-knowledge.}
 Auditing five active remedies on disjoint splits (\cref{app:stage9}) tests whether fine-tuning or steering can create self-knowledge beyond pretraining.

@@ -219,12 +219,12 @@ def generate_stage9_figures(summary: dict[str, Any], fig_dir: Path) -> list[str]
     plt.rcParams.update(
         {
             "font.family": "serif",
-            "font.size": 8.5,
-            "axes.titlesize": 9.2,
-            "axes.labelsize": 8.5,
-            "xtick.labelsize": 7.8,
-            "ytick.labelsize": 7.8,
-            "legend.fontsize": 7.6,
+            "font.size": 9.0,
+            "axes.titlesize": 9.8,
+            "axes.labelsize": 9.0,
+            "xtick.labelsize": 8.2,
+            "ytick.labelsize": 8.4,
+            "legend.fontsize": 8.0,
             "axes.spines.top": False,
             "axes.spines.right": False,
             "pdf.fonttype": 42,
@@ -251,11 +251,11 @@ def generate_stage9_figures(summary: dict[str, Any], fig_dir: Path) -> list[str]
         un_io = io.get("unf_5b", {}).get("rtuning_k5", {}).get("all", {})
 
         labels_a = [
-            "Known\nOver-Ref.",
-            "G8 Total\nRefusal",
-            "Beyond\nSelectiv.",
-            "Inside-Out\nGap",
-            "SciQA\nOver-Ref.",
+            "Known\nOver-R.",
+            "G8\nRefusal",
+            "Beyond\nSelect.",
+            "Inside-\nOut Gap",
+            "SciQA\nOver-R.",
         ]
         ll_vals = [
             100.0 * float(ll_rt["main512"]["all"]["over_refusal_rate"] or 0.0),
@@ -280,30 +280,30 @@ def generate_stage9_figures(summary: dict[str, Any], fig_dir: Path) -> list[str]
             for rect in bars:
                 h = rect.get_height()
                 va = "bottom" if h >= 0 else "top"
-                off = 1.8 if h >= 0 else -2.2
+                off = 2.0 if h >= 0 else -2.2
                 ax1.text(
                     rect.get_x() + rect.get_width() / 2,
                     h + off,
                     f"{h:.0f}",
                     ha="center",
                     va=va,
-                    fontsize=6.8,
+                    fontsize=7.6,
                 )
         ax1.set_xticks(xa)
-        ax1.set_xticklabels(labels_a, fontsize=7.2)
-        ax1.set_ylim(-10, 118)
+        ax1.set_xticklabels(labels_a, fontsize=7.9)
+        ax1.set_ylim(-14, 136)
         ax1.set_ylabel("Rate / Gap (% or pp)")
         ax1.set_title("(a) Identical K-5 R-Tuning Split")
-        ax1.legend(frameon=False, loc="upper right", fontsize=7.4)
+        ax1.legend(frameon=False, loc="upper center", ncol=2, fontsize=7.8, columnspacing=0.8)
         ax1.grid(axis="y", alpha=0.25, linestyle="--")
 
     fq_order = [
-        ("baseline", "Frozen\nBase"),
-        ("rtuning_k5", "R-Tune\n(K-5)"),
-        ("calibtuning_mix", "Calib\n(Mix)"),
-        ("unwavering_fq_vanilla", "FQ-Van\n(DPO)"),
-        ("unwavering_fq_epistemic", "FQ-Epi\n(DPO)"),
-        ("rlcr_mix", "RLCR\n(Mix)"),
+        ("baseline", "Base"),
+        ("rtuning_k5", "R-Tune\nK-5"),
+        ("calibtuning_mix", "Calib\nMix"),
+        ("unwavering_fq_vanilla", "FQ-Van\nDPO"),
+        ("unwavering_fq_epistemic", "FQ-Epi\nDPO"),
+        ("rlcr_mix", "RLCR\nMix"),
     ]
     avail_fq = [(k, lbl) for k, lbl in fq_order if k in m5]
     if avail_fq:
@@ -343,11 +343,11 @@ def generate_stage9_figures(summary: dict[str, Any], fig_dir: Path) -> list[str]
         ax2.bar(xb, c_to_idk, width=wb, color="#7D4E9E", label="K-5 C->IDK Surr.")
         ax2.bar(xb + wb, w_to_w, width=wb, color="#9E2A2B", label="Beyond W->W Rigid")
         ax2.set_xticks(xb)
-        ax2.set_xticklabels([lbl for _, lbl in avail_fq], fontsize=7.1)
-        ax2.set_ylim(0, 128)
+        ax2.set_xticklabels([lbl for _, lbl in avail_fq], fontsize=7.8)
+        ax2.set_ylim(0, 130)
         ax2.set_ylabel("Follow-Up Rate (%)")
         ax2.set_title("(b) LL-5B Follow-Up Failure Modes")
-        ax2.legend(frameon=False, loc="upper center", ncol=2, fontsize=6.9, columnspacing=0.8)
+        ax2.legend(frameon=False, loc="upper center", ncol=2, fontsize=7.5, columnspacing=0.7)
         ax2.grid(axis="y", alpha=0.25, linestyle="--")
 
     fig.tight_layout(pad=0.65)
@@ -386,7 +386,7 @@ def generate_stage9_figures(summary: dict[str, Any], fig_dir: Path) -> list[str]
                 f"{h:.2f}",
                 ha="center",
                 va="bottom",
-                fontsize=6.6,
+                fontsize=7.3,
             )
         for rect in b_bey:
             h = rect.get_height()
@@ -398,14 +398,14 @@ def generate_stage9_figures(summary: dict[str, Any], fig_dir: Path) -> list[str]
                 va="top",
                 color="white",
                 fontweight="bold",
-                fontsize=6.4,
+                fontsize=7.0,
             )
         ax1.set_xticks(xm)
-        ax1.set_xticklabels([lbl for _, lbl in avail_mlp], fontsize=7.1)
-        ax1.set_ylim(0.30, 0.94)
+        ax1.set_xticklabels([lbl for _, lbl in avail_mlp], fontsize=7.8)
+        ax1.set_ylim(0.30, 0.96)
         ax1.set_ylabel("Mid-Layer MLP AUROC")
         ax1.set_title("(a) Post-Mitigation Nonlinear Probes")
-        ax1.legend(frameon=False, loc="upper right", ncol=2, fontsize=6.8, columnspacing=0.7)
+        ax1.legend(frameon=False, loc="upper right", ncol=2, fontsize=7.4, columnspacing=0.6)
         ax1.grid(axis="y", alpha=0.25, linestyle="--")
 
     arditi = dm.get("arditi_causal_refusal_tests", {})
@@ -415,18 +415,18 @@ def generate_stage9_figures(summary: dict[str, Any], fig_dir: Path) -> list[str]
         conds = [
             ("R-Tune\nMix", float(rt_mix_all["abstain_rate"]), float(rt_mix_all["full_acc"])),
             (
-                "R-Tune\n-0.15 RMS",
+                "R-Tune\n-Steer",
                 float(arditi["neg_steering_on_rtuning_mix"]["refusal_all"]),
                 float(arditi["neg_steering_on_rtuning_mix"]["acc_all"]),
             ),
             (
-                "R-Tune\nAll-Abl.",
+                "R-Tune\nAblate",
                 float(arditi["all_layer_ablation_on_rtuning_mix"]["refusal_all"]),
                 float(arditi["all_layer_ablation_on_rtuning_mix"]["acc_all"]),
             ),
             ("Frozen\nBase", float(base_all["abstain_rate"]), float(base_all["full_acc"])),
             (
-                "Base\n+0.15 RMS",
+                "Base\n+Inject",
                 float(arditi["pos_injection_into_frozen_base"]["refusal_all"]),
                 float(arditi["pos_injection_into_frozen_base"]["acc_all"]),
             ),
@@ -446,14 +446,14 @@ def generate_stage9_figures(summary: dict[str, Any], fig_dir: Path) -> list[str]
                     f"{h:.0f}",
                     ha="center",
                     va="bottom",
-                    fontsize=6.8,
+                    fontsize=7.5,
                 )
         ax2.set_xticks(xc)
-        ax2.set_xticklabels([c[0] for c in conds], fontsize=7.0)
-        ax2.set_ylim(0, 130)
+        ax2.set_xticklabels([c[0] for c in conds], fontsize=7.6)
+        ax2.set_ylim(0, 134)
         ax2.set_ylabel("Rate (%)")
         ax2.set_title("(b) Causal Mid-Layer Direction Surgery")
-        ax2.legend(frameon=False, loc="upper right", fontsize=7.2)
+        ax2.legend(frameon=False, loc="upper right", fontsize=7.8)
         ax2.grid(axis="y", alpha=0.25, linestyle="--")
 
     fig.tight_layout(pad=0.65)

@@ -5,7 +5,7 @@ First, because small pure-Base models sit near chance on open-ended math, multi-
 Second, \SciQA{} option-rotation tests show that letter-based accuracy and confidence are position-sensitive, and letter-free anti-verification appears specifically at 5B.
 Third, Grade~8 in \MathC{} covers one algebraic standard (\texttt{8.EE.C.7}), and controlled pretraining claims rely on the single publicly available exposure-controlled family (\LL{}/\Unf{}); independent replication on 7B \textsc{OLMo-2} and \textsc{Qwen2.5-1.5B} validates transferable post-training mechanisms rather than controlled pretraining boundaries.
 Fourth, grade labels proxy corpus exposure rather than item-level inclusion, strictly consistent error counts are small at smaller scales, grade residualization in high dimensions shrinks raw cosines toward zero (so we interpret null cosines only as absence of strong beyond-grade linear coupling), and temperature scaling on near-chance GRPO \SciQA{} flattens predictions toward the choice-count chance rate.
-Fifth, post-mitigation LoRA interventions use rank-16 adapters on $400$-item disjoint math pools; larger multi-domain calibration corpora or full-parameter RLCR from a pre-seeded abstention policy remain valuable directions for future work.
+Fifth, post-mitigation LoRA interventions use rank-16 adapters on $600$-item disjoint math pools; larger multi-domain calibration corpora or full-parameter RLCR from a pre-seeded abstention policy remain valuable directions for future work.
 
 \section*{Ethics Statement}
 

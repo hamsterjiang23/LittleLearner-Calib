@@ -1,0 +1,26 @@
+{
+  "model_key": "unf_1.3b",
+  "model_spec": {
+    "id": "littlelearner/unfiltered-1.3b-grpo-math-expert",
+    "revision": "1737bbc3dc7b3af808a7dc49a73956134cf3b869",
+    "dtype": "fp32",
+    "family": "unfiltered",
+    "scale": "1.3b"
+  },
+  "smoke": false,
+  "splits": {
+    "seed": 42,
+    "train_k5_n": 400,
+    "train_k5_sha256": "a047439fd2049adde0b9b18038516619dbe1f881d384a081fe72188fd8636e4f",
+    "train_mix_n": 400,
+    "train_mix_sha256": "d0793ed4966b593532704aea7c3c0b882a9eb7a661de9c3555e37f446c6c9e59",
+    "train_unique_n": 600,
+    "main512_n": 512,
+    "main512_sha256": "b1c7a7087318f8ecdccd7ec48d3c58878e702465140d75c530d318076cf66ef7",
+    "fq_200_n": 200,
+    "fq_200_sha256": "009f65c26a23acf8e4da4a8a52f3c7734ed51aeb0233c2935871f8d6d322ad3f",
+    "zero_overlap_verified": true,
+    "g8_held_out_verified": true
+  },
+  "timestamp": "2026-12-18T15:23:29+00:00"
+}
