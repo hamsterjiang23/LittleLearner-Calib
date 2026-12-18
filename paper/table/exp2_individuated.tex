@@ -1,13 +1,13 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Behavioral dispersion individuates competence at matched $K/2{=}8$ compute, while checkpoint rater bias dominates $\PTrue$ and style-matching exposes verification limits (RQ2).} Within-standard permutation $p$ on discordant items (\textsc{Main-512}; $^\dagger$5B Pure Base on \textsc{Pilot}, $K{=}8$, single-pass $\PTrue$ and bootstrap $p$; $^\ddagger$external non-Qwen \textsc{OLMo-2-7B} DPO vs.\ RLVR on \textsc{MATH-200}, $K{=}8$, within-level perm.\ $p$, right column shows wrong-item \texttt{gold>neg} for DPO / RLVR; Split-IV omitted due to near-identical same-backbone first-stage competence). Full breakdowns appear in \cref{tab:app-exp2-full,tab:app-exp3-full,tab:app-decomp,tab:app-olmo2}.}
+\caption{\textbf{Sample consistency individuates competence at matched $K/2{=}8$ compute, while checkpoint rater bias dominates $\PTrue$ and style-matching exposes verification limits (RQ2).} Within-topic permutation $p$ on discordant items (\textsc{Main-512}; $^\dagger$5B Pure Base on \textsc{Pilot}, $K{=}8$, single-pass $\PTrue$ and bootstrap $p$; $^\ddagger$external non-Qwen \textsc{OLMo-2-7B} DPO vs.\ RLVR on \textsc{MATH-200}, $K{=}8$, within-level permutation $p$, right column reports wrong-item gold-over-distractor accuracy for DPO / RLVR; split-half slope omitted due to near-identical first-stage competence). Complete breakdowns appear in \cref{app:details-indiv,app:details-decomp,app:details-olmo2}.}
 \label{tab:exp2}
 \footnotesize
-\setlength{\tabcolsep}{3.8pt}
+\setlength{\tabcolsep}{3.6pt}
 \renewcommand{\arraystretch}{1.08}
 \begin{tabular}{lcccccc}
 \toprule
-Regime & \makecell{Mean-$\PTrue$@8 \\ ($p$)} & \makecell{\Agree{}@8 \\ ($p$)} & \makecell{\Agree{}@16 \\ ($p$)} & \makecell{Split-IV \\ $\biv$} & \makecell{Disc.\ Rater \\ Share} & \makecell{Wrong \texttt{gold>neg} \\ ($L$/DPO vs.\ $U$/RL)} \\
+Regime & \makecell{Mean-$\PTrue$@8 \\ ($p$)} & \makecell{\Agree{}@8 \\ ($p$)} & \makecell{\Agree{}@16 \\ ($p$)} & \makecell{Split-Half \\ Slope $\biv$} & \makecell{Rater-Bias \\ Share} & \makecell{Wrong Gold $>$ Dist. \\ ($L$/DPO vs.\ $U$/RL)} \\
 \midrule
 0.6B \textsc{GRPO} & .449 (.993) & \textbf{.671} (.001) & \textbf{.763} (.001) & \textbf{+.385} & \textbf{96.9\%} & 44.2\% / \textbf{78.7\%} \\
 1.3B \textsc{GRPO} & .481 (.527) & \textbf{.730} (.005) & \textbf{.754} (.008) & \textbf{+.326} & \textbf{99.9\%} & 43.1\% / 47.2\% \\

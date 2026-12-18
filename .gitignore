@@ -33,6 +33,17 @@ dist/
 !/experiment_result/audit/*/report/
 !/experiment_result/audit/*/report/**
 !/experiment_result/audit/external-olmo2-7b/*.json
+!/experiment_result/audit/stage9-mitigations/
+/experiment_result/audit/stage9-mitigations/*
+!/experiment_result/audit/stage9-mitigations/cross_2x2_*.json
+!/experiment_result/audit/stage9-mitigations/deep_mech_*.json
+!/experiment_result/audit/stage9-mitigations/olmo2_external/
+/experiment_result/audit/stage9-mitigations/olmo2_external/*
+!/experiment_result/audit/stage9-mitigations/olmo2_external/*.json
+!/experiment_result/audit/stage9-mitigations/*/
+/experiment_result/audit/stage9-mitigations/*/*
+!/experiment_result/audit/stage9-mitigations/*/manifest.json
+!/experiment_result/audit/stage9-mitigations/*/phase_*_summary.json
 /figures/
 /references/*.pdf
 *.log

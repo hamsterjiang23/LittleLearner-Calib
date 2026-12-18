@@ -1,37 +1,37 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Backbone-frozen calibration heads and causal depth-graded merging across \LL{}-5B and non-Qwen \textsc{OLMo-2-7B} (RQ3--RQ4).} Panel~A: 5-fold standard-grouped CV on 5B \textsc{Main-512}. Panel~B: cross-domain MCQ collapse (\SciQA{} for \LL{}-5B/\textsc{Qwen2.5}; \textsc{MMLU-570} for \textsc{OLMo-2-7B}), depth-graded merging (Math: $\Kfive$ for \LL{}/\textsc{Qwen2.5}, \textsc{MATH-200} for \textsc{OLMo-2}), and $1$-scalar $T^\star$. Full tables appear in \cref{tab:app-dualgate,tab:app-merge,tab:app-olmo2,tab:app-olmo2-merge}.}
+\caption{\textbf{Frozen calibration heads and causal layer-wise merging across \LL{}-5B and non-Qwen \textsc{OLMo-2-7B} (RQ3--RQ4).} Panel~A: 5-fold topic-grouped cross-validation on 5B \textsc{Main-512}. Panel~B: cross-domain multiple-choice collapse (\SciQA{} for \LL{}-5B/\textsc{Qwen2.5}; \textsc{MMLU-570} for \textsc{OLMo-2-7B}), depth-graded weight merging (Math: $\Kfive$ for \LL{}/\textsc{Qwen2.5}, \textsc{MATH-200} for \textsc{OLMo-2}), and 1-scalar temperature scaling $T^\star$. Complete sweeps and the five-paradigm post-mitigation audit appear in \cref{app:details-heads,app:details-merge,app:stage9}.}
 \label{tab:exp6}
 \footnotesize
 \setlength{\tabcolsep}{3.0pt}
 \renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}llcccc@{}}
 \toprule
-\multicolumn{6}{l}{\textbf{Panel A: 5B Backbone-Frozen Post-Hoc Heads on \textsc{Main-512} (5-Fold CV)}} \\
+\multicolumn{6}{l}{\textbf{Panel A: 5B Frozen Post-Hoc Heads on \textsc{Main-512} (5-Fold Topic-Grouped CV)}} \\
 \midrule
 Model & Method & Cost & AUROC $\uparrow$ & ECE $\downarrow$ & AURC [95\% CI] $\downarrow$ \\
 \midrule
 \multirow{4}{*}{\LL{}-5B} & $\PTrue$ Raw & $1\times$ explicit & .472 & .591 & .615 [.56, .67] \\
- & Distill (1-head) & $1\times$ frozen & \textbf{.795} & .060 & \textbf{.406} [.36, .45] \\
+ & 1-Head Distill & $1\times$ frozen & \textbf{.795} & .060 & \textbf{.406} [.36, .45] \\
  & \DualGate{} & $1\times$ frozen & .780 & \textbf{.056} & .409 [.37, .46] \\
  & \Agree{}@16 & $16\times$ rollout & \textbf{.915} & .195 & \textbf{.296} [.26, .33] \\
 \midrule
 \multirow{4}{*}{\Unf{}-5B} & $\PTrue$ Raw & $1\times$ explicit & .609 & .321 & .406 [.36, .46] \\
- & Distill (1-head) & $1\times$ frozen & .690 & .119 & .329 [.29, .37] \\
+ & 1-Head Distill & $1\times$ frozen & .690 & .119 & .329 [.29, .37] \\
  & \DualGate{} & $1\times$ frozen & \textbf{.726} & \textbf{.100} & \textbf{.294} [.26, .33] \\
  & \Agree{}@16 & $16\times$ rollout & \textbf{.879} & .139 & \textbf{.218} [.19, .25] \\
 \midrule
-\multicolumn{6}{l}{\textbf{Panel B: Cross-Domain Collapse, Causal Merging, and $1$-Scalar $T^\star$}} \\
+\multicolumn{6}{l}{\textbf{Panel B: Cross-Domain Collapse, Causal Merging, and 1-Scalar Temperature $T^\star$}} \\
 \midrule
 Checkpoint / Merge & \makecell{Math \\ Acc $\uparrow$} & \makecell{MCQ \\ Acc $\uparrow$} & \makecell{MCQ \\ ECE $\downarrow$} & \makecell{Hijack \\ $\downarrow$} & Causal Takeaway \\
 \midrule
 \LL{}-5B Base / GRPO & 17.5 / 58.8\% & 44.8 / 41.1\% & .119 / .418 & 0.2 / 100\% & Sharp logits + hijack \\
-\LL{}-5B \texttt{late25} ($\lambda{=}1$) & 53.8\% & 37.3\% & \textbf{.296} & 99.2\% & Late logit fix only \\
-\LL{}-5B \texttt{uniform} ($.75$) & 47.5\% & 37.1\% & .283 & \textbf{11.7\%} & Hijack rollback \\
+\LL{}-5B Late-25\% ($\lambda{=}1$) & 53.8\% & 37.3\% & \textbf{.296} & 99.2\% & Late logit fix only \\
+\LL{}-5B Uniform ($.75$) & 47.5\% & 37.1\% & .283 & \textbf{11.7\%} & Hijack rollback \\
 \LL{}-5B Chatty ($\lambda{=}1$) & 48.8\% & 37.9\% & .252 & \textbf{1.7\%} & SFT endpoint \\
 \midrule
 \textsc{OLMo-2} Base / RLVR & --- / 44.0\% & 62.6 / 60.2\% & .038 / .204 & 3.3 / \textbf{0.0\%} & Sharp logits, 0 hijack \\
-\textsc{OLMo-2} \texttt{late25} ($\lambda{=}1$) & \textbf{41.0\%} & 59.6\% & \textbf{.106} & --- & $\to$Base: $-$48\% ECE \\
+\textsc{OLMo-2} Late-25\% ($\lambda{=}1$) & \textbf{41.0\%} & 59.6\% & \textbf{.106} & --- & $\to$Base: $-$48\% ECE \\
 \textsc{OLMo-2} RLVR $+T^\star$ & \textbf{44.0\%} & 60.2\% & \textbf{.065} & 0.0\% & $T^\star{=}2.33$ ($-$68\%, 0 loss) \\
 \textsc{Qwen2.5} Inst $+T^\star$ & 53.8\% & 79.5\% & .140$\to$\textbf{.036} & 0.0\% & $T^\star{=}2.48$ ($-$74\%, 0 loss) \\
 \bottomrule

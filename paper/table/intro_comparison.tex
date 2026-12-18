@@ -1,20 +1,21 @@
 \begin{table}[t]
 \centering
-\caption{\textbf{Positioning against closest calibration and probing studies.} \textbf{CPE}: controlled pretraining pairs. \textbf{IM}: compute-matched individuation. \textbf{AV}: anonymous style-matched verification. \textbf{XD}: cross-domain RLVR audit. \textbf{CD}: causal depth dissection.}
+\caption{\textbf{Comparison with closest calibration, probing, and abstention studies.} Our audit combines controlled pretraining pairs, compute-matched item individuation, style-matched verification, cross-domain post-training audits, and causal depth/mitigation interventions.}
 \label{tab:intro-comparison}
 \footnotesize
-\setlength{\tabcolsep}{3.6pt}
-\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{2.0pt}
+\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
-Study & CPE & IM & AV & XD & CD \\
+Study & Pairs & Indiv. & Verify & \makecell{Off-\\Dom.} & Fix \\
 \midrule
 \citet{kadavath2022know} & \xmark & \xmark & \xmark & \xmark & \xmark \\
 \citet{sanzguerrero2026own} & \xmark & \xmark & \cmark & \xmark & \xmark \\
 \citet{moran2026individuated} & \xmark & \cmark & \xmark & \xmark & \xmark \\
 \citet{bereket2025grpo} & \xmark & \xmark & \xmark & \xmark & \xmark \\
 \citet{sahoo2026format} & \xmark & \xmark & \xmark & \xmark & \cmark \\
-\framework{} (Ours) & \cmark & \cmark & \cmark & \cmark & \cmark \\
+\citet{zhang2024rtuning} & \xmark & \xmark & \xmark & \xmark & \cmark \\
+\textbf{This work} & \cmark & \cmark & \cmark & \cmark & \cmark \\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -1,6 +1,6 @@
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig/fig4_rq34_transfer_merge.pdf}
-\caption{\textbf{Pre-generation solvability survives post-training while post-generation states collapse, and causal merging separates late logit sharpening from distributed hijacking (RQ3--RQ4).} (a)~5B strict out-of-fold \textsc{Chatty}$\to$\textsc{GRPO} transfer: pre-generation probes remain strong across depth even after residualization, whereas post-generation states (\texttt{ret}) collapse. (b)~5B causal layer-wise merging: rolling back late layers (\texttt{late25}/\texttt{gradual}) recovers \SciQA{} ECE with hijacking intact, whereas uniform rollback suppresses hijacking at sharp math cost.}
+\caption{\textbf{Pre-generation solvability survives post-training while post-generation states collapse, and causal merging separates late logit sharpening from distributed hijacking (RQ3--RQ4).} (a)~5B strict out-of-fold \textsc{Chatty}$\to$\textsc{GRPO} transfer: pre-generation probes remain strong across depth even after residualization, whereas post-generation states collapse. (b)~5B causal layer-wise merging: rolling back only the final $25\%$ of layers recovers \SciQA{} ECE with hijacking intact, whereas uniform rollback suppresses hijacking at sharp math cost.}
 \label{fig:rq34-transfer-merge}
 \end{figure*}

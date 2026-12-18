@@ -1,6 +1,7 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Our two-tier audit separates pretraining exposure causality from general post-training readout mechanics.
-Under controlled exposure (Tier~1: frozen \LL{}/\Unf{} pairs, zero-GRPO 5B Base, and same-backbone controls), metacognition does not generalize beyond pretraining: explicit boundary tracking fails, downward 5B \Prefill{} stems from GRPO rotation, style-matched verification stays exposure-bounded even with CoT, and neither linear nor two-layer MLP probes recover out-of-scope correctness.
-Across independent families (Tier~2: non-Qwen 7B \textsc{OLMo-2} on \textsc{MATH-200}, \textsc{MMLU-570}, and \SciQA{}, plus \textsc{Qwen2.5-1.5B}), readout failures replicate cleanly: rater bias dominates $\PTrue$, dispersion beats multi-sample $\PTrue$, post-training drives cross-domain overconfidence recoverable by $T^\star$, and \texttt{late25} merging isolates late-layer sharpening from distributed hijacking.
+By pairing exposure-controlled models with 7B cross-family replication and five active mitigation audits, we separate what pretraining limits from what post-training distorts.
+Under controlled exposure, self-knowledge does not generalize beyond pretraining: explicit confidence fails across boundaries, style-matched verification stays exposure-bounded even with chain-of-thought, and neither linear nor nonlinear probes uncover hidden correctness in unseen domains.
+Across 5B pairs and 7B \textsc{OLMo-2}, readout failures replicate cleanly: checkpoint bias dominates $\PTrue$, self-consistency beats multi-sample $\PTrue$, and off-domain overconfidence is cleanly repaired by temperature scaling or late-layer rollback.
+Crucially, active mitigations---refusal tuning, calibration tuning, follow-up DPO, Brier-reward RL, and steering---create no blind-spot self-knowledge; they rewire familiarity or difficulty cues, so abstention must decouple knowledge and calibration.

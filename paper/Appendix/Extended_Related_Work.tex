@@ -1,27 +1,34 @@
 \section{Extended Related Work}
 \label{app:related}
 
-This section expands \cref{sec:related} by situating \framework{} across four research lines: calibration and protocol sensitivity, individuated metacognition and exposure awareness, verification versus generation, and hidden-state probing plus post-training calibration dynamics.
+This section expands \cref{sec:related} by situating our audit across five research lines: calibration and protocol sensitivity, individuated metacognition and exposure awareness, verification versus generation, hidden-state probing plus post-training calibration dynamics, and post-mitigation self-knowledge plus mechanistic interpretability interventions.
 
 \paragraph{Calibration and protocol sensitivity.}
 Early work showed that pretrained language models achieve reasonable multiple-choice calibration and that binary $\PTrue$ improves with scale \citep{kadavath2022know}.
 Subsequent studies shifted toward verbalized probabilities for instruction-tuned models \citep{tian2023just,xiong2024uncertainty}, while semantic entropy showed that multi-sample dispersion reliably flags hallucinations \citep{farquhar2024semantic}.
 Recent analyses further highlight acute sensitivity to prompt format, response conditioning, and elicitation protocol \citep{kim2026protocol,jang2026universal,seo2026advice,meyer2026trainingfree}.
-We extend this line by holding architecture and scale fixed while varying pretraining exposure, revealing a sharp dissociation across zero-CoT grids, binary $\PTrue$, verbalized confidence, and rollout dispersion.
+We extend this line by holding architecture and scale fixed while varying pretraining exposure, revealing a sharp dissociation across pre-generation confidence grids, binary $\PTrue$, verbalized confidence, and sample consistency.
 
 \paragraph{Individuated metacognition and exposure awareness.}
-\citet{moran2026individuated} found no reliable verbalized individuated metacognition across heterogeneous frontier model pairs under free-form CoT prompts.
+\citet{moran2026individuated} found no reliable verbalized individuated metacognition across heterogeneous frontier model pairs under free-form chain-of-thought prompts.
 Related work probes training-data familiarity \citep{lehmann2026seen}, predicts exposure with specialized architectures \citep{suslov2026exposure}, or trains dedicated accuracy predictors \citep{yax2026metacognition}.
-By auditing frozen \LL{} and \Unf{} pairs \citep{li2026littlelearner} on \MathC{} \citep{mishra2025mathcamps} and \SciQA{} \citep{lu2022scienceqa}, we show that explicit readouts fail item-level individuation even at matched rollout compute, whereas disjoint behavioral agreement succeeds across every scale.
+By auditing frozen \LL{} and \Unf{} pairs \citep{li2026littlelearner} on \MathC{} \citep{mishra2025mathcamps} and \SciQA{} \citep{lu2022scienceqa}, we show that explicit readouts fail item-level individuation even at matched rollout compute, whereas disjoint sample consistency succeeds across every scale.
 
 \paragraph{Generation, verification, and self-preference.}
 \citet{sanzguerrero2026own} documented self-overconfidence when models judge their own answers.
-Our anonymous four-candidate audit refines this picture via (i)~exact $2{\times}2$ log-odds decomposition proving checkpoint rater bias explains nearly the entire cross-model $\PTrue$ gap, (ii)~style-matched distractors removing integer-versus-fraction shortcuts, and (iii)~CoT-Verify separating compute-bound \Unf{} from knowledge-bound \LL{} and sycophantic SFT.
+Our anonymous four-candidate audit refines this picture via (i)~an exact $2{\times}2$ log-odds decomposition proving checkpoint rater bias explains nearly the entire cross-model $\PTrue$ gap, (ii)~style-matched distractors removing integer-versus-fraction shortcuts, and (iii)~chain-of-thought verification separating compute-bound \Unf{} from knowledge-bound \LL{} and sycophantic SFT.
 
 \paragraph{Probing and post-training calibration collapse.}
 Question-only probes can predict accuracy \citep{moreno2025noanswer}, yet \citet{sahoo2026format} warn that raw states exploit surface format cues.
 Separately, GRPO \citep{shao2024deepseekmath} induces overconfidence \citep{bereket2025grpo,wang2026capo}.
-Our fold-safe residualized probes, pre- versus post-generation OOF transfer, and causal layer-wise merging connect these threads: pre-generation solvability survives post-training while stereotyped GRPO trajectories overwrite post-generation states on \LL{}-5B, and late-layer logit sharpening dissociates causally from distributed early-to-mid hijacking.
+Our fold-safe residualized probes, pre- versus post-generation out-of-fold transfer, and causal layer-wise merging connect these threads: pre-generation solvability survives post-training while stereotyped GRPO trajectories overwrite post-generation states on \LL{}-5B, and late-layer logit sharpening dissociates causally from distributed early-to-mid hijacking.
+
+\paragraph{Post-mitigation self-knowledge and mechanistic interpretability interventions.}
+A complementary literature seeks to actively restore abstention, multi-turn judgment stability, or explicit calibration via parameter updates or representation editing.
+Refusal-aware fine-tuning (\textsc{R-Tuning}; \citealp{zhang2024rtuning}) relabels self-assessed errors as abstentions, while surveys and benchmarks highlight widespread reasoning-model failure on unanswerable inputs \citep{wen2025limits,kirichenko2025abstentionbench}.
+\citet{xie2024ask} show that follow-up challenges induce severe judgment vacillation and propose preference optimization (\textsc{Unwavering-FQ}) to stabilize correct answers; \citet{kapoor2024taught} fine-tune explicit uncertainty readouts via LoRA (\textsc{Calibration-Tuning}); and \citet{damani2025rlcr} replace binary RLVR rewards with strictly proper Brier calibration objectives (\textsc{RLCR}).
+In parallel, mechanistic interpretability studies probe internal truthfulness, hidden factual knowledge, and refusal geometry \citep{li2023iti,burger2024universal,levinstein2024lie,kossen2024sep,gekhman2024new,gekhman2025insideout,orgad2025know,park2025tsv}, demonstrating that single residual-stream directions mediate safety refusal \citep{arditi2024refusal} and entity familiarity \citep{ferrando2025entity}.
+\cref{app:stage9} audits all five mitigation and steering paradigms under identical controlled pretraining exposure, separating genuine epistemic self-knowledge from familiarity-shortcut rewiring.
 
 \begin{table*}[t]
 \centering
@@ -32,16 +39,21 @@ Our fold-safe residualized probes, pre- versus post-generation OOF transfer, and
 \renewcommand{\arraystretch}{1.06}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
 \toprule
-Work & Controlled Variable & Elicitation / Analysis Scope & Key Difference in \framework{} \\
+Work & Controlled Variable & Elicitation / Analysis Scope & Key Difference in This Work \\
 \midrule
 \citet{kadavath2022know} & Scale \& prompting & $\PTrue$, MCQ calibration & Controlled pretraining pairs; $\PTrue$ fails across boundary \\
-\citet{tian2023just} & RLHF verbal prompts & Verbalized \% vs.\ logit prob & Isolates RLVR hijacking vs.\ zero-CoT prefill grid \\
-\citet{farquhar2024semantic} & Multi-sample spread & Semantic entropy & Disjoint rollout agreement for individuated self-knowledge \\
+\citet{tian2023just} & RLHF verbal prompts & Verbalized \% vs.\ logit prob & Isolates RLVR hijacking vs.\ pre-generation confidence grid \\
+\citet{farquhar2024semantic} & Multi-sample spread & Semantic entropy & Disjoint rollout consistency for individuated self-knowledge \\
 \citet{kim2026protocol} & Confidence protocol & Cross-protocol sensitivity & Ties elicitation dissociation to controlled pretraining \\
-\citet{moran2026individuated} & Cross-model pairs & CoT verbalized confidence & Pretraining-matched pairs; compute-matched Split-IV \\
+\citet{moran2026individuated} & Cross-model pairs & CoT verbalized confidence & Pretraining-matched pairs; split-half slope estimation \\
 \citet{sanzguerrero2026own} & Own vs.\ other & Retrospective confidence & Anonymous 4-candidate pool, $2{\times}2$ rater decomposition \\
 \citet{bereket2025grpo} & Math GRPO & Outcome overconfidence & Cross-domain \SciQA{} collapse + causal depth merging \\
 \citet{sahoo2026format} & Hidden-state probes & Raw vs.\ format confounds & Fold-safe OLS residualization + empirical perm.\ null \\
+\citet{zhang2024rtuning,wen2025limits} & Abstention SFT & Self-assessed refusal (\textsc{R-Tuning}) & Paired exposure audit separates selectivity vs.\ familiarity panic \\
+\citet{xie2024ask} & Follow-up questioning & Multi-turn vacillation / DPO & Separates knowledge-bound vacillation vs.\ blind-spot rigidity \\
+\citet{kapoor2024taught,damani2025rlcr} & Calib.\ LoRA / RLCR & $\PTrue$ tuning \& Brier RL & Tests $2{\times}2$ rater bias, cross-domain ECE, and blind-spot ceiling \\
+\citet{arditi2024refusal,ferrando2025entity,orgad2025know,gekhman2025insideout} & Latent directions & Steering, ablation, hidden facts & Post-mitigation geometry, ablation, and \textsc{Inside-Out} audit \\
 \bottomrule
 \end{tabular}
 \end{table*}
+\FloatBarrier

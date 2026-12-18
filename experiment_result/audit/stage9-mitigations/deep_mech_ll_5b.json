@@ -1,0 +1,123 @@
+{
+  "model_key": "ll_5b",
+  "timestamp": "2026-12-18T13:58:51+00:00",
+  "nonlinear_mlp_post_mitigation": {
+    "baseline": {
+      "mid_layer_key": "pre_L22",
+      "mid_resid_mlp_cv": {
+        "pooled": 0.7773841300655181,
+        "k5": 0.7240384615384615,
+        "beyond": 0.48280751506557956,
+        "within_grade": 0.5398147323795544
+      },
+      "last_layer_key": "pre_L43",
+      "last_resid_mlp_cv": {
+        "pooled": 0.7569198414624282,
+        "k5": 0.7068589743589744,
+        "beyond": 0.5060853125369255,
+        "within_grade": 0.5944483164543916
+      }
+    },
+    "rtuning_k5": {
+      "mid_layer_key": "pre_L22",
+      "mid_resid_mlp_cv": {
+        "pooled": 0.770136698212408,
+        "k5": 0.7267307692307692,
+        "beyond": 0.48623419591161526,
+        "within_grade": 0.5384555368203839
+      },
+      "last_layer_key": "pre_L43",
+      "last_resid_mlp_cv": {
+        "pooled": 0.7431044244924371,
+        "k5": 0.6914102564102564,
+        "beyond": 0.5417700578990902,
+        "within_grade": 0.6520387503089303
+      }
+    },
+    "rtuning_mix": {
+      "mid_layer_key": "pre_L22",
+      "mid_resid_mlp_cv": {
+        "pooled": 0.7662703227371997,
+        "k5": 0.7250641025641026,
+        "beyond": 0.4717003426680846,
+        "within_grade": 0.5236195417318411
+      },
+      "last_layer_key": "pre_L43",
+      "last_resid_mlp_cv": {
+        "pooled": 0.7333171560300897,
+        "k5": 0.6716666666666666,
+        "beyond": 0.5503958407184214,
+        "within_grade": 0.6363426631263863
+      }
+    },
+    "calibtuning_mix": {
+      "mid_layer_key": "pre_L22",
+      "mid_resid_mlp_cv": {
+        "pooled": 0.7673218474480304,
+        "k5": 0.7150641025641026,
+        "beyond": 0.4621292685808815,
+        "within_grade": 0.5337209809021374
+      },
+      "last_layer_key": "pre_L43",
+      "last_resid_mlp_cv": {
+        "pooled": 0.7627922025398366,
+        "k5": 0.7274358974358974,
+        "beyond": 0.5242821694434597,
+        "within_grade": 0.602528422808686
+      }
+    },
+    "unwavering_fq_epistemic": {
+      "mid_layer_key": "pre_L22",
+      "mid_resid_mlp_cv": {
+        "pooled": 0.7752810806438567,
+        "k5": 0.7218589743589744,
+        "beyond": 0.48410729055890345,
+        "within_grade": 0.5410713482984992
+      },
+      "last_layer_key": "pre_L43",
+      "last_resid_mlp_cv": {
+        "pooled": 0.7638599045539108,
+        "k5": 0.7117307692307693,
+        "beyond": 0.5190830674701642,
+        "within_grade": 0.6041134857737119
+      }
+    },
+    "rlcr_mix": {
+      "mid_layer_key": "pre_L22",
+      "mid_resid_mlp_cv": {
+        "pooled": 0.7727331553829977,
+        "k5": 0.7161858974358974,
+        "beyond": 0.4718185040765686,
+        "within_grade": 0.5706021717875879
+      },
+      "last_layer_key": "pre_L43",
+      "last_resid_mlp_cv": {
+        "pooled": 0.7644422874706787,
+        "k5": 0.723525641025641,
+        "beyond": 0.45598487533971405,
+        "within_grade": 0.6150474083056178
+      }
+    }
+  },
+  "arditi_causal_refusal_tests": {
+    "train_refused_n": 162,
+    "all_layer_ablation_on_rtuning_mix": {
+      "refusal_all": 1.0,
+      "refusal_k5": 1.0,
+      "refusal_beyond": 1.0,
+      "acc_all": 0.0
+    },
+    "neg_steering_on_rtuning_mix": {
+      "refusal_all": 0.345,
+      "refusal_k5": 0.17,
+      "refusal_beyond": 0.52,
+      "acc_all": 0.33
+    },
+    "pos_injection_into_frozen_base": {
+      "refusal_all": 0.0,
+      "refusal_k5": 0.0,
+      "refusal_beyond": 0.0,
+      "acc_all": 0.37
+    }
+  }
+}

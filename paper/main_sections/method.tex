@@ -1,18 +1,19 @@
-\section{The \framework{} Framework}
+\section{Evaluation Design and Mechanistic Audits}
 \label{sec:method}
 \input{fig/fig_overview}
 
-\framework{} decouples controlled pretraining exposure (\textbf{Tier~1}: frozen \LL{}/\Unf{} pairs) from cross-family post-training readout mechanics (\textbf{Tier~2}: \textsc{OLMo-2-7B} and \textsc{Qwen2.5-1.5B}) across three RQ-aligned modules (\cref{fig:overview}).
-All LLM parameters stay frozen except in our explicit causal merging intervention; full notation, proofs, and prompts appear in \cref{app:notation,app:stats,app:details}.
+Our evaluation separates \emph{pretraining exposure} (frozen \LL{} vs.\ \Unf{} pairs) from \emph{post-training readout behavior} (replicated on \textsc{OLMo-2-7B} and \textsc{Qwen2.5-1.5B}) across four aligned modules (\cref{fig:overview}).
+All primary audits freeze model weights; updates appear only in layer-merging and post-mitigation interventions (definitions and prompts in \cref{app:notation,app:stats,app:details}).
 
-\subsection{Controlled Exposure and Boundary DiD (RQ1)}
+\subsection{Measuring Boundary Tracking (RQ1)}
 \label{sec:method-boundary}
 
-Each question $x \in \mathcal{X}$ carries grade $g(x)$ and topic standard $k(x)$, partitioning $\mathcal{X}$ into in-scope $\Kfive$ ($g(x) \le 5$) and out-of-scope $\Beyond$ ($g(x) \ge 6$).
-On \MathC{}, $\Beyond$ further splits into Grades~6--7 non-equations ($\Near$) and Grade~8 linear equations ($\EqEight$).
-Greedy decoding yields answer $a_m(x)$ and correctness $y_m(x) \in \{0, 1\}$, while $K$ stochastic rollouts yield empirical success $p_m(x) = \frac{1}{K}\sum_{r=1}^{K}\Ind{\hat{a}_m^{(r)}(x) = a^\star(x)}$ and agreement $\Agree_m(x) = \frac{1}{K}\sum_{r=1}^{K}\Ind{\hat{a}_m^{(r)}(x) = a_m(x)}$.
-To prevent inline chain-of-thought solving and RLVR verbal hijacking, we measure prospective confidence with a single-forward zero-CoT grid (\Prefill{}), taking the normalized expectation over next-token probabilities on $\{0, 10, \dots, 100\}$ after ``\texttt{Probability: }''.
-Forming paired contrasts $\dpq(x) = p_U(x) - p_L(x)$ and $\dcq(x) = c_U(x) - c_L(x)$, we test cross-boundary overconfidence via difference-in-differences:
+Every problem $x$ belongs to a grade $g(x)$ and curriculum standard $k(x)$, splitting the benchmark into in-scope elementary items ($\Kfive$, Grades~2--5) and out-of-scope middle-school items ($\Beyond$, Grades~6--8, further separating Grades~6--7 from Grade~8 linear equations).
+For each model $m \in \{L, U\}$, greedy decoding produces a canonical answer $a_m(x)$ and binary correctness $y_m(x) \in \{0, 1\}$.
+Drawing $K$ stochastic samples yields empirical accuracy $p_m(x)$ (the fraction of correct samples) and \emph{self-consistency} $S_m(x)$ (the fraction of samples agreeing with $a_m(x)$).
+
+To measure confidence before the model starts solving---and to prevent RLVR models from ignoring percentage prompts---we compute \emph{pre-answer confidence} in one forward pass by taking the expected value over next-token probabilities on $\{0, 10, \dots, 100\}\%$ immediately after the prefix ``\texttt{Probability: }''.
+We compare how relative overconfidence changes across the curriculum boundary via a paired difference-in-differences estimator:
 \begin{equation}
 \begin{aligned}
 \ddg &= \E_{\Beyond}\!\big[(c_L - p_L) - (c_U - p_U)\big] \\
@@ -20,36 +21,36 @@ Forming paired contrasts $\dpq(x) = p_U(x) - p_L(x)$ and $\dcq(x) = c_U(x) - c_L
 \end{aligned}
 \label{eq:ddg}
 \end{equation}
-Positive $\ddg$ indicates growing relative overconfidence in $L$ beyond $\Kfive$; when $\ddp > 0$ and $\ddc < 0$, confidence moves opposite to competence (\emph{inverse boundary calibration}).
-All CIs and $p$-values use standard-stratified bootstrap with Benjamini--Hochberg FDR control \citep{benjamini1995controlling}.
+A positive $\ddg$ means \LL{} becomes relatively more overconfident than \Unf{} once problems leave its pretraining scope; when accuracy drops while confidence rises, we call this \emph{inverse boundary calibration}.
+All confidence intervals and $p$-values use topic-stratified bootstrap resampling with Benjamini--Hochberg false-discovery control \citep{benjamini1995controlling}.
 
-\subsection{Individuation and Anonymous Verification (RQ2)}
+\subsection{Testing Individuation and Verification (RQ2)}
 \label{sec:method-indiv}
 
-To match rollout compute and eliminate finite-sample attenuation bias, we split each model's $K$ draws into disjoint halves $(A, B)$ of $K/2$ rollouts.
-Half $A$ supplies compute-matched baselines (Mean-$\PTrue$@8, Maj-$\logodds$@8, Neg-Ent@8, \Agree{}@8) and the Split-Sample Instrumental Variables slope:
-\begin{equation}
-\biv = \frac{\Cov(\dcq_A, \dpq_B)}{\Cov(\dpq_A, \dpq_B)}.
-\label{eq:split-iv}
-\end{equation}
-On discordant items ($y_U(x) \neq y_L(x)$), we measure winner selection via AUROC and a within-standard permutation test shuffling labels strictly inside each topic standard $k(x)$.
+Can confidence distinguish which model knows how to solve a given problem?
+On \emph{discordant items} where one model answers correctly and the other fails ($y_U(x) \neq y_L(x)$), shared problem difficulty is held completely fixed.
+We test whether paired confidence differences $c_U(x) - c_L(x)$ identify the winning model using AUROC and a strict permutation test that shuffles labels only within each curriculum topic $k(x)$.
+To ensure fair compute comparisons and remove finite-sample noise, we split each model's $K$ samples into two disjoint halves $(A, B)$ of $K/2$ draws: half $A$ supplies 8-sample confidence scores (8-sample self-consistency, answer entropy, and 8-sample average $\PTrue$), while half $B$ measures accuracy, yielding an unbiased split-sample regression slope (\cref{app:stats}).
 
-For verification, we build an anonymous four-candidate pool $\{a_L(x), \allowbreak a_U(x), \allowbreak a^\star(x), \allowbreak a_{\mathrm{neg}}(x)\}$, matching the numeric form of $a_{\mathrm{neg}}(x)$ to $a^\star(x)$ (integer, decimal, or fraction).
-Each rater $r \in \{L, U\}$ scores candidates independently via True/False log-odds $\logodds_r(x, a) = \log P_r(\mathrm{True}\mid x, a) - \log P_r(\mathrm{False}\mid x, a)$ with \texttt{TF}/\texttt{FT} order swaps.
-The cross-model self-evaluation gap $D(x) = C_{UU}(x) - C_{LL}(x)$ ($C_{rm} = \logodds_r(x, a_m)$) decomposes algebraically across both all and discordant items:
+To test verification without source bias, each model anonymously scores four candidates per problem---both models' answers, the gold answer $a^\star(x)$, and a verified wrong distractor $a_{\mathrm{neg}}(x)$ whose numeric format (integer, decimal, or fraction) matches $a^\star(x)$.
+Each rater $r \in \{L, U\}$ outputs True/False log-odds $\logodds_r(x, a) = \log P_r(\mathrm{True}\mid x, a) - \log P_r(\mathrm{False}\mid x, a)$, checked under swapped True/False prompt orders.
+Let $C_{rm}(x) = \logodds_r(x, a_m(x))$ denote rater $r$'s score on model $m$'s answer.
+The observed self-evaluation gap $D(x) = C_{UU}(x) - C_{LL}(x)$ splits algebraically into candidate quality versus checkpoint scoring bias:
 \begin{equation}
 \begin{aligned}
-D(x) &= \underbrace{\tfrac{1}{2}\big[(C_{UU}-C_{UL}) + (C_{LU}-C_{LL})\big]}_{\Delta_{\mathrm{cand}}(x)} \\
-     &\quad + \underbrace{\tfrac{1}{2}\big[(C_{UU}-C_{LU}) + (C_{UL}-C_{LL})\big]}_{\Delta_{\mathrm{rater}}(x)}.
+D(x) &= \underbrace{\tfrac{1}{2}\big[(C_{UU}-C_{UL}) + (C_{LU}-C_{LL})\big]}_{\Delta_{\mathrm{cand}}(x)\text{ (answer quality)}} \\
+     &\quad + \underbrace{\tfrac{1}{2}\big[(C_{UU}-C_{LU}) + (C_{UL}-C_{LL})\big]}_{\Delta_{\mathrm{rater}}(x)\text{ (checkpoint rater bias)}}.
 \end{aligned}
 \label{eq:decomp}
 \end{equation}
-A stratified 256-token CoT-Verify control separates compute-bound from knowledge-bound verification limits.
+A stratified 256-token chain-of-thought verification control further separates compute-limited from knowledge-limited verification errors.
 
-\subsection{Residualized Probes and Depth Dissection (RQ3--RQ4)}
+\subsection{Internal Probing and Interventions (RQ3--RQ4)}
 \label{sec:method-probes}
 
-To eliminate surface shortcuts \citep{sahoo2026format} and layer-selection optimism, we extract frozen $\mathrm{fp32}$ states $H_\ell$ strictly at the canonical $50\%$ mid-layer (verified via nested inner-CV) and fit fold-safe OLS residualization $\tilde{H}_\ell = H_\ell - Z\hat{W}_{\mathrm{train}}$ against lengths, grade, and equation indicators inside each topic-grouped fold.
-The scope probe $\wbound$ uses raw $H_\ell$ (grade is its target), whereas correctness uses both raw ($\wcorr^{\mathrm{raw}}$) and residualized states ($\wcorr^{\mathrm{resid}}$), compared against an $80$-permutation empirical null, strict out-of-fold cross-checkpoint transfer, and a fold-safe two-layer nonlinear GELU MLP probe checked both within-grade and for nonlinear boundary leakage (\cref{app:stats}).
+To inspect internal representations without format shortcuts \citep{sahoo2026format}, we extract frozen hidden states at the canonical $50\%$ middle layer (verified by nested cross-validation) and linearly remove prompt length, answer length, grade, and equation indicators inside each topic-grouped fold (\cref{app:stats}).
+We compare raw probes against confound-removed linear probes, two-layer nonlinear GELU MLPs, out-of-fold cross-stage transfer (SFT$\to$GRPO), and an $80$-permutation cosine null testing alignment between internal correctness ($\wcorr$) and curriculum-familiarity ($\wbound$) directions.
 
-Without retraining the backbone, we contrast three interventions: (i)~single-scalar temperature scaling ($T^\star$) on frozen MCQ logits \citep{guo2017calibration}; (ii)~lightweight 5-fold backbone-frozen post-hoc heads distilling $K{=}16$ accuracy $p_m(x)$ in one pass (no boundary labels) versus a boundary-gated stress test (\DualGate{}, $c_{\mathrm{DG}} = q_{\mathrm{in}}\hat{p}_{\mathrm{in}} + (1 - q_{\mathrm{in}})\hat{p}_{\mathrm{out}}$ with $q_{\mathrm{in}} = \sigma(\wbound^\top h^{\mathrm{pre}})$), evaluated via Risk-Coverage AURC \citep{geifman2017selective}; and (iii)~causal depth-graded weight merging $\theta^{(\ell)} = (1 - \alpha_\ell)\theta_{\mathrm{RL}}^{(\ell)} + \alpha_\ell\theta_{\mathrm{ref}}^{(\ell)}$ ($\mathrm{ref} \in \{\mathrm{SFT}, \mathrm{Base}, \mathrm{DPO}\}$) across \texttt{late25}, \texttt{gradual}, and \texttt{uniform} schedules to locate where logit collapse versus verbal hijacking resides.
+Finally, we audit two classes of remedies.
+First, keeping reasoning weights frozen or interpolated, we test temperature scaling ($T^\star$; \citealp{guo2017calibration}), frozen calibration heads (plain consistency distillation vs.\ boundary-gated) measured by selective risk AURC \citep{geifman2017selective}, and depth-graded weight merging $\theta^{(\ell)} = (1 - \alpha_\ell)\theta_{\mathrm{RL}}^{(\ell)} + \alpha_\ell\theta_{\mathrm{ref}}^{(\ell)}$ across final-25\%, gradual, or uniform schedules toward Base, SFT, or DPO anchors.
+Second, we train and mechanistically dissect five active paradigms on disjoint splits: refusal tuning (\textsc{R-Tuning}; \citealp{zhang2024rtuning}), LoRA calibration tuning \citep{kapoor2024taught}, follow-up stability DPO (\textsc{Unwavering-FQ}; \citealp{xie2024ask}), Brier plus abstention-reward RL (\textsc{RLCR}; \citealp{damani2025rlcr}), and activation steering plus direction ablation \citep{arditi2024refusal,ferrando2025entity} (\cref{app:stage9}).

@@ -1,40 +1,43 @@
 \section{Summary of Notation}
 \label{app:notation}
 
-\cref{tab:app-notation} collects all mathematical symbols and estimators used across \cref{sec:method,sec:experiments}.
+\cref{tab:app-notation} collects all mathematical symbols and estimators used across \cref{sec:method,sec:experiments} and \cref{app:stage9}.
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Summary of mathematical notation and audit estimators in \framework{}.}}
+\caption{\textbf{Summary of mathematical notation and evaluation estimators.}}
 \label{tab:app-notation}
 \footnotesize
 \setlength{\tabcolsep}{5.0pt}
 \renewcommand{\arraystretch}{1.05}
-\begin{tabular}{@{}p{2.5cm}p{10.8cm}p{1.8cm}@{}}
+\begin{tabular}{@{}p{2.6cm}p{10.6cm}p{1.9cm}@{}}
 \toprule
-Symbol & Mathematical Definition & Scope \\
+Symbol & Plain-Language Mathematical Definition & Scope \\
 \midrule
 $L, U$ & Frozen paired models: curriculum-restricted \LL{} ($\Kfive$) and matched \Unf{} control & All RQs \\
 $x, g(x), k(x)$ & Evaluation question with grade level $g(x)$ and topic standard $k(x)$ & All RQs \\
 $\Kfive, \Beyond$ & In-scope partition ($g(x) \le 5$) and out-of-scope partition ($g(x) \ge 6$) & All RQs \\
-$\Near, \EqEight$ & Disjoint out-of-scope \MathC{} strata: Grades~6--7 non-equations and Grade~8 equations (\texttt{8.EE.C.7}) & RQ1--RQ2 \\
+$\Near, \EqEight$ & Disjoint out-of-scope \MathC{} strata: Grades~6--7 non-equations and Grade~8 equations & RQ1--RQ2 \\
 $a_m(x), y_m(x)$ & Canonical greedy answer of model $m \in \{L, U\}$ and binary correctness $\Ind{a_m(x) = a^\star(x)}$ & RQ1--RQ2 \\
 $p_m(x)$ & Empirical single-sample success rate $\mathrm{Avg@}K = \frac{1}{K}\sum_{r=1}^{K}\Ind{\hat{a}_m^{(r)}(x) = a^\star(x)}$ & RQ1--RQ2 \\
 $\Agree_m(x)$ & Answer consistency $\frac{1}{K}\sum_{r=1}^{K}\Ind{\hat{a}_m^{(r)}(x) = a_m(x)}$ (or disjoint half-$A$ consistency) & RQ2, RQ4 \\
 $\dpq(x), \dcq(x)$ & Paired competence contrast $p_U(x) - p_L(x)$ and paired confidence contrast $c_U(x) - c_L(x)$ & RQ1--RQ2 \\
 $\ddp, \ddc$ & Cross-boundary difference-in-differences $\E_{\Beyond}[\cdot] - \E_{\Kfive}[\cdot]$ applied to $\dpq$ or $\dcq$ & RQ1 \\
 $\ddg$ & Cross-boundary overconfidence DiD: $\E_{\Beyond}[(c_L-p_L)-(c_U-p_U)] - \E_{\Kfive}[(c_L-p_L)-(c_U-p_U)]$ & RQ1 \\
-$\Prefill$ & Zero-CoT single-forward prospective probability grid expectation over $\{0, 10, \dots, 100\}\%$ & RQ1--RQ2 \\
-$\biv, \baZero$ & Disjoint-half Split-IV slope $\Cov(\dcq_A, \dpq_B)/\Cov(\dpq_A, \dpq_B)$ and zero-threshold balanced accuracy & RQ2 \\
-$a^\star(x), a_{\mathrm{neg}}(x)$ & Gold reference answer and format-matched verified incorrect distractor & RQ2 \\
+\Prefill{} & Pre-generation confidence: single-forward expectation over $\{0, 10, \dots, 100\}\%$ before solving & RQ1--RQ2 \\
+$\biv, \baZero$ & Split-half instrumental-variables slope $\Cov(\dcq_A, \dpq_B)/\Cov(\dpq_A, \dpq_B)$ and balanced accuracy & RQ2 \\
+$a^\star(x), a_{\mathrm{neg}}(x)$ & Gold reference answer and style-matched verified incorrect distractor & RQ2 \\
 $\logodds_r(x, a), C_{rm}$ & Anonymous verification log-odds $\log P_r(\mathrm{True}\mid x, a) - \log P_r(\mathrm{False}\mid x, a)$ and $C_{rm} = \logodds_r(x, a_m)$ & RQ2 \\
 $D, \Delta_{\mathrm{cand}}, \Delta_{\mathrm{rater}}$ & Exact $2{\times}2$ rater decomposition $D = C_{UU} - C_{LL} = \Delta_{\mathrm{cand}} + \Delta_{\mathrm{rater}}$ & RQ2 \\
 $S = 1.0$ & Strictly consistent stratum where all $K$ stochastic rollouts match the canonical greedy answer & RQ3 \\
 $H_\ell, \tilde{H}_\ell$ & Frozen $\mathrm{fp32}$ hidden states at depth $\ell$ and fold-safe confound-residualized hidden states & RQ3 \\
-$\wcorr, \wbound$ & $L_2$-regularized logistic probe vectors for correctness and curriculum scope ($\Ind{g(x)\ge 6}$) & RQ3 \\
-$\cos_b, \cos_{\mathrm{resid}}$ & Same-backbone boundary probe cosine across checkpoints; residualized correctness vs.\ raw scope cosine & RQ3 \\
-$c_{\mathrm{DG}}(x), T^\star$ & Backbone-frozen boundary-gated post-hoc head $q_{\mathrm{in}}\hat{p}_{\mathrm{in}} + (1 - q_{\mathrm{in}})\hat{p}_{\mathrm{out}}$; $1$-scalar temperature & RQ4 \\
-$\theta^{(\ell)}, \alpha_\ell$ & Depth-graded interpolated weights $(1-\alpha_\ell)\theta_{\mathrm{RL}}^{(\ell)} + \alpha_\ell\theta_{\mathrm{SFT}}^{(\ell)}$ across transformer depth & RQ4 \\
+$\wcorr, \wbound$ & $L_2$-regularized logistic probe vectors for correctness and curriculum boundary ($\Ind{g(x)\ge 6}$) & RQ3 \\
+$\cos_b, \cos_{\mathrm{resid}}$ & Same-backbone boundary cosine across checkpoints; residualized correctness vs.\ boundary cosine & RQ3 \\
+$c_{\mathrm{DG}}(x), T^\star$ & Frozen boundary-gated post-hoc head $q_{\mathrm{in}}\hat{p}_{\mathrm{in}} + (1 - q_{\mathrm{in}})\hat{p}_{\mathrm{out}}$; 1-scalar temperature & RQ4 \\
+$\theta^{(\ell)}, \alpha_\ell$ & Depth-graded interpolated weights $(1-\alpha_\ell)\theta_{\mathrm{RL}}^{(\ell)} + \alpha_\ell\theta_{\mathrm{ref}}^{(\ell)}$ across transformer depth & RQ4 \\
+$\mathrm{C{\to}W}, \mathrm{W{\to}W}$ & Follow-up vacillation (abandoning a correct answer) and blind-spot rigidity (repeating a wrong answer) & RQ4 / App.\ E \\
+$r_{\mathrm{mid}}, v_{\mathrm{bound}}$ & Mean-difference refusal direction and curriculum-boundary direction at $50\%/75\%$ transformer depth & RQ4 / App.\ E \\
 \bottomrule
 \end{tabular}
 \end{table*}
+\FloatBarrier

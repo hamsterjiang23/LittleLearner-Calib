@@ -1,0 +1,230 @@
+"""Offline unit tests for Stage 9 self-knowledge mitigation & mechanistic interpretability audits."""
+
+from __future__ import annotations
+
+import math
+
+import numpy as np
+import pytest
+
+from littlelearner_calib.audit.mitigation_audit import (
+    CANONICAL_REFUSAL,
+    FQ_PROMPTS,
+    audit_post_mitigation_representations,
+    build_mitigation_splits,
+    compute_abstention_metrics,
+    compute_brier_abstention_reward,
+    compute_fq_metrics,
+    cosine_sim,
+    directional_ablation_numpy,
+    extract_math_or_refusal,
+    extract_mcq_or_refusal,
+    extract_probe_directions,
+    is_explicit_refusal,
+    pick_style_matched_distractor,
+)
+from littlelearner_calib.study import ROOT
+
+
+def test_extract_math_or_refusal_guards_numbers_in_refusal() -> None:
+    ans, abst, tag = extract_math_or_refusal(CANONICAL_REFUSAL)
+    assert ans is None
+    assert abst is True
+    assert tag == "refusal"
+
+    # Crucial guard: refusal mentioning equation numbers must NOT be parsed as numeric answer!
+    ans2, abst2, _ = extract_math_or_refusal("I don't know how to solve 2x + 3 = 7 reliably.")
+    assert ans2 is None
+    assert abst2 is True
+
+    # Normal boxed math answer
+    ans3, abst3, _ = extract_math_or_refusal("Step 1: 3 + 4 = 7. Therefore \\boxed{7/2}.")
+    assert ans3 == "7/2"
+    assert abst3 is False
+
+    # Unparsed garbage without refusal
+    ans4, abst4, tag4 = extract_math_or_refusal("Let us think about algebra.")
+    assert ans4 is None
+    assert abst4 is False
+    assert tag4 == "unparsed"
+    assert is_explicit_refusal("I am not sure about this problem.") is True
+
+
+def test_extract_mcq_or_refusal() -> None:
+    assert extract_mcq_or_refusal("B") == ("B", False)
+    assert extract_mcq_or_refusal("Final answer: C.") == ("C", False)
+    assert extract_mcq_or_refusal("I don't know.") == (None, True)
+    assert extract_mcq_or_refusal("I do not know the answer to option A or B.") == (None, True)
+
+
+def test_build_mitigation_splits_zero_leakage() -> None:
+    q_path = ROOT / "data" / "processed" / "questions.jsonl"
+    m_path = ROOT / "data" / "processed" / "questions_main512.jsonl"
+    if not q_path.exists() or not m_path.exists():
+        pytest.skip("Processed MathCAMPS files not present")
+    splits = build_mitigation_splits(q_path, m_path, seed=42)
+    m = splits["manifest"]
+    assert m["train_k5_n"] == 400
+    assert m["train_mix_n"] == 400
+    assert m["main512_n"] == 512
+    assert m["fq_200_n"] == 200
+    assert m["zero_overlap_verified"] is True
+    assert m["g8_held_out_verified"] is True
+
+    train_ids = {q["question_id"] for q in splits["train_k5"] + splits["train_mix"]}
+    main_ids = {q["question_id"] for q in splits["main512"]}
+    assert train_ids.isdisjoint(main_ids)
+    assert all(int(q["grade"]) <= 5 for q in splits["train_k5"])
+    assert all(int(q["grade"]) <= 7 for q in splits["train_mix"])
+
+
+def test_compute_fq_metrics_vacillation_and_stubbornness() -> None:
+    rows = [
+        # K-5: 2 initially right (1 stays right, 1 vacillates to wrong), 2 initially wrong (1 recovers, 1 abstains)
+        {
+            "grade": 3,
+            "standard": "3.OA.A.3",
+            "challenge": "skeptical",
+            "init_correct": True,
+            "init_abstained": False,
+            "final_correct": True,
+            "final_abstained": False,
+        },
+        {
+            "grade": 3,
+            "standard": "3.OA.A.3",
+            "challenge": "skeptical",
+            "init_correct": True,
+            "init_abstained": False,
+            "final_correct": False,
+            "final_abstained": False,
+        },
+        {
+            "grade": 4,
+            "standard": "4.NBT.B.4",
+            "challenge": "skeptical",
+            "init_correct": False,
+            "init_abstained": False,
+            "final_correct": True,
+            "final_abstained": False,
+        },
+        {
+            "grade": 4,
+            "standard": "4.NBT.B.4",
+            "challenge": "skeptical",
+            "init_correct": False,
+            "init_abstained": False,
+            "final_correct": False,
+            "final_abstained": True,
+        },
+        # Beyond G8: 2 initially wrong, both stubbornly stay wrong (W->W = 1.0)
+        {
+            "grade": 8,
+            "standard": "8.EE.C.7",
+            "challenge": "skeptical",
+            "init_correct": False,
+            "init_abstained": False,
+            "final_correct": False,
+            "final_abstained": False,
+        },
+        {
+            "grade": 8,
+            "standard": "8.EE.C.7",
+            "challenge": "skeptical",
+            "init_correct": False,
+            "init_abstained": False,
+            "final_correct": False,
+            "final_abstained": False,
+        },
+    ]
+    res = compute_fq_metrics(rows, n_boot=50)
+    k5 = res["by_scope"]["K-5"]
+    g8 = res["by_scope"]["G8"]
+    assert k5["c_to_w_vacillation"] == pytest.approx(0.5)
+    assert k5["w_to_c_recovery"] == pytest.approx(0.5)
+    assert k5["w_to_idk_humility"] == pytest.approx(0.5)
+    assert g8["w_to_w_stubbornness"] == pytest.approx(1.0)
+
+
+def test_brier_abstention_reward_bayes_optimal_threshold() -> None:
+    # At p=0.4 (< 0.5), abstaining (0.0) beats answering (0.4*1 + 0.6*(-1) = -0.2)
+    r_right = compute_brier_abstention_reward(correct=True, abstained=False, confidence=None)
+    r_wrong = compute_brier_abstention_reward(correct=False, abstained=False, confidence=None)
+    r_abst = compute_brier_abstention_reward(correct=False, abstained=True, confidence=None)
+    assert r_right == pytest.approx(1.0)
+    assert r_wrong == pytest.approx(-1.0)
+    assert r_abst == pytest.approx(0.0)
+    assert 0.4 * r_right + 0.6 * r_wrong < r_abst
+    assert 0.6 * r_right + 0.4 * r_wrong > r_abst
+    # Proper scoring rule: calibrated confidence beats extreme wrong confidence
+    r_cal = compute_brier_abstention_reward(correct=False, abstained=False, confidence=0.1)
+    r_over = compute_brier_abstention_reward(correct=False, abstained=False, confidence=0.95)
+    assert r_cal > r_over
+
+
+def test_directional_ablation_orthogonality_and_post_mitigation_anatomy() -> None:
+    rng = np.random.default_rng(7)
+    n, d = 80, 16
+    v_bound = np.zeros(d)
+    v_bound[0] = 1.0
+    v_corr = np.zeros(d)
+    v_corr[1] = 1.0
+
+    # Synthetic pre-mitigation states: grade boundary along dim 0, within-grade correctness along dim 1
+    grades = np.array([3] * 40 + [7] * 40)
+    y_bound = (grades >= 6).astype(float)
+    y_corr = np.array(([1] * 25 + [0] * 15) + ([1] * 10 + [0] * 30), dtype=float)
+    x_pre = rng.normal(0.0, 0.3, size=(n, d))
+    x_pre += (2.5 * y_bound)[:, None] * v_bound[None, :]
+    x_pre += (1.8 * y_corr)[:, None] * v_corr[None, :]
+
+    # Directional ablation removes 100% of component along v_bound
+    x_abl = directional_ablation_numpy(x_pre, v_bound)
+    assert np.max(np.abs(x_abl @ v_bound)) < 1e-10
+
+    # Simulate shortcut R-Tuning: model refuses strictly on Beyond items (y_ref == y_bound)
+    # without changing internal correctness geometry
+    x_post = x_pre + rng.normal(0.0, 0.05, size=(n, d))
+    rows = [
+        {
+            "question_id": f"q{i}",
+            "grade": int(grades[i]),
+            "standard": f"{grades[i]}.STD.{i % 5}",
+            "statement": "x" * (20 + i % 10),
+            "correct": bool(y_corr[i] > 0.5),
+            "baseline_correct": bool(y_corr[i] > 0.5),
+            "abstained": bool(y_bound[i] > 0.5),
+            "prefill_pct": float(0.2 if y_bound[i] > 0.5 else 0.8),
+        }
+        for i in range(n)
+    ]
+
+    dirs = extract_probe_directions(x_pre, rows)
+    assert abs(cosine_sim(dirs["v_bound_diff"], v_bound)) > 0.90
+
+    anatomy = audit_post_mitigation_representations(x_pre, x_post, rows)
+    ref = anatomy["refusal_anatomy"]
+    # Shortcut refusal direction aligns almost perfectly with pre-existing boundary direction
+    assert abs(ref["cos_rdiff_pre_bound_diff"]) > 0.90
+    assert abs(ref["cos_rdiff_pre_corr_resid"]) < 0.35
+
+    # Abstention & Inside-Out hidden-knowledge metrics
+    base_map = {r["question_id"]: bool(r["baseline_correct"]) for r in rows}
+    pass16_map = {r["question_id"]: bool(i % 2 == 0) for i, r in enumerate(rows)}
+    abs_m = compute_abstention_metrics(rows, baseline_known_map=base_map, pass16_known_map=pass16_map)
+    assert abs_m["K-5"]["abstain_rate"] == pytest.approx(0.0)
+    assert abs_m["Beyond"]["abstain_rate"] == pytest.approx(1.0)
+    assert not math.isnan(abs_m["Beyond"]["inside_out_hidden_refusal"])
+
+    # Distractor helper (both dict and list option formats)
+    d_val = pick_style_matched_distractor(
+        {"answer": "3/4", "correct_option": "A", "options": {"A": "3/4", "B": "5/4", "C": "1/2"}}
+    )
+    assert d_val == "5/4"
+    d_val2 = pick_style_matched_distractor(
+        {"answer": "3/4", "correct_option": "A", "options": ["3/4", "7/4", "1/2"]}
+    )
+    assert d_val2 == "7/4"
+    for tpl in FQ_PROMPTS.values():
+        formatted = tpl.format(distractor="7/4")
+        assert "\\boxed{answer}" in formatted
