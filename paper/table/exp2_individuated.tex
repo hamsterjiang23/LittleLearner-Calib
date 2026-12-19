@@ -1,20 +1,22 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Sample consistency individuates competence at matched $K/2{=}8$ compute, while checkpoint rater bias dominates $\PTrue$ and style-matching exposes verification limits (RQ2).} Within-topic permutation $p$ on discordant items (\textsc{Main-512}; $^\dagger$5B Pure Base on \textsc{Pilot}, $K{=}8$, single-pass $\PTrue$ and bootstrap $p$; $^\ddagger$external non-Qwen \textsc{OLMo-2-7B} DPO vs.\ RLVR on \textsc{MATH-200}, $K{=}8$, within-level permutation $p$, right column reports wrong-item gold-over-distractor accuracy for DPO / RLVR; split-half slope omitted due to near-identical first-stage competence). Complete breakdowns appear in \cref{app:details-indiv,app:details-decomp,app:details-olmo2}.}
+\caption{\textbf{Sample consistency individuates competence at matched $K/2{=}8$ compute, while checkpoint rater bias dominates $\PTrue$ and style-matching exposes verification limits (RQ2).} Within-topic permutation $p$ on discordant items (\textsc{Main-512}: $n{=}94/117/135$ for 0.6B/1.3B/5B; $^\dagger$5B pure Base on \textsc{Pilot} $n{=}160$, $K{=}8$, discordant $n{=}38$, single-pass $\PTrue$ and bootstrap $p$; $^\ddagger$external \textsc{OLMo-2-7B} DPO vs.\ RLVR on \textsc{MATH-200}, $K{=}8$, discordant $n{=}36$, within-level $p$). Right columns report $2{\times}2$ rater-bias share (\%), style-matched wrong-item gold$>$distractor win rate ($L$/DPO vs.\ $U$/RLVR, \%), and small-sample 256-token CoT Grade~8 verification diagnostic ($n{=}16$/scope, $L$ vs.\ $U$, \%). Full breakdowns in \cref{app:details-indiv,app:details-decomp,app:details-olmo2}.}
 \label{tab:exp2}
 \footnotesize
-\setlength{\tabcolsep}{3.6pt}
-\renewcommand{\arraystretch}{1.08}
-\begin{tabular}{lcccccc}
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{0.95}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccc@{}}
 \toprule
-Regime & \makecell{Mean-$\PTrue$@8 \\ ($p$)} & \makecell{\Agree{}@8 \\ ($p$)} & \makecell{\Agree{}@16 \\ ($p$)} & \makecell{Split-Half \\ Slope $\biv$} & \makecell{Rater-Bias \\ Share} & \makecell{Wrong Gold $>$ Dist. \\ ($L$/DPO vs.\ $U$/RL)} \\
+ & \multicolumn{5}{c}{\textbf{Discordant Individuation AUROC ($p$) \& Slope}} & \multicolumn{3}{c}{\textbf{Anonymous Verification}} \\
+\cmidrule(lr){2-6}\cmidrule(l){7-9}
+\textbf{Regime} & \textbf{Pre 1$\times$} & \textbf{$\PTrue$@8} & \textbf{Con@8} & \textbf{Con@16} & \textbf{$\biv$} & \textbf{Rater\%} & \textbf{1$\times$ G$>$D} & \textbf{CoT $\EqEight$} \\
 \midrule
-0.6B \textsc{GRPO} & .449 (.993) & \textbf{.671} (.001) & \textbf{.763} (.001) & \textbf{+.385} & \textbf{96.9\%} & 44.2\% / \textbf{78.7\%} \\
-1.3B \textsc{GRPO} & .481 (.527) & \textbf{.730} (.005) & \textbf{.754} (.008) & \textbf{+.326} & \textbf{99.9\%} & 43.1\% / 47.2\% \\
-5B \textsc{GRPO} & .449 (.846) & \textbf{.836} (.001) & \textbf{.869} (.001) & \textbf{+.391} & \textbf{100.6\%} & 58.0\% / 64.5\% \\
-\textbf{5B Pure Base}$^\dagger$ & .419 (.525) & \textbf{.992} (.002) & --- & \textbf{+1.060} & \textbf{122.2\%} & 50.0\% / 57.7\% \\
+0.6B \textsc{GRPO} & .372 (.580) & .449 (.993) & \textbf{.671} (.001) & \textbf{.763} (.001) & \textbf{+.385} & \textbf{96.9} & 44.2 / \textbf{78.7} & 56 / 63 \\
+1.3B \textsc{GRPO} & .523 (.644) & .481 (.527) & \textbf{.730} (.005) & \textbf{.754} (.008) & \textbf{+.326} & \textbf{99.9} & 43.1 / 47.2 & 44 / 44 \\
+5B \textsc{GRPO} & .542 (.515) & .449 (.846) & \textbf{.836} (.001) & \textbf{.869} (.001) & \textbf{+.391} & \textbf{100.6} & 58.0 / 64.5 & 56 / \textbf{75} \\
+\textbf{5B Base}$^\dagger$ & --- & .419 (.525) & \textbf{.992} (.002) & --- & \textbf{+1.060} & \textbf{122.2} & 50.0 / 57.7 & --- \\
 \midrule
-\textbf{\textsc{OLMo-2-7B}}$^\ddagger$ & .500 (1.00) & \textbf{.879} (.001) & --- & --- & \textbf{98.8\%} & 49.6\% / 50.0\% \\
+\textbf{\textsc{OLMo-2-7B}}$^\ddagger$ & .503 (.985) & .500 (1.00) & \textbf{.879} (.001) & --- & --- & \textbf{98.8} & 49.6 / 50.0 & --- \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table*}

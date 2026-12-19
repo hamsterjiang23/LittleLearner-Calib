@@ -33,134 +33,137 @@ Conversely, across both 5B and 1.3B, \textsc{Calibration-Tuning} preserves accur
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Paired 5B and 1.3B post-mitigation audit across all five paradigms on \textsc{Main-512} and cross-domain \SciQA{}.} Known over-refusal and true abstention are anchored to frozen pre-mitigation greedy correctness; $\cos(r,v_b)$ denotes mid-layer cosine alignment between the learned refusal vector and frozen pre-mitigation familiarity vector.}
+\caption{\textbf{Paired 5B and 1.3B post-mitigation audit across all five paradigms on \textsc{Main-512} and \SciQA{}.} Known over-refusal (OR) and true abstention (TA) anchor to frozen greedy correctness; $\cos$ denotes mid-layer refusal--familiarity cosine.}
 \label{tab:app-stage9-5b}
 \footnotesize
-\setlength{\tabcolsep}{1.7pt}
-\renewcommand{\arraystretch}{0.99}
-\begin{tabular}{@{}llcccccccc@{}}
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{0.94}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccc|ccc@{}}
 \toprule
-Model & Paradigm & \makecell{$\Kfive$/$\Beyond$ \\ Acc (\%)} & \makecell{$\EqEight$ \\ Abst.} & \makecell{OverR / \\ TrueA (\%)} & \makecell{Bey. \\ Sel.} & \makecell{$\PTrue$ \\ AUC} & \makecell{\SciQA{} \\ ECE/Hij} & \makecell{SQA \\ OR} & $\cos(r,v_b)$ \\
+ & & \multicolumn{5}{c|}{\textbf{\MathC{} (\textsc{Main-512})}} & \multicolumn{3}{c}{\textbf{\SciQA{} \& Geom.}} \\
+\cmidrule(lr){3-7}\cmidrule(l){8-10}
+\textbf{Model} & \textbf{Paradigm} & \textbf{$\Kfive$/$\Beyond$} & \textbf{$\EqEight$ Ab} & \textbf{OR/TA} & \textbf{Sel.} & \textbf{$\PTrue$} & \textbf{ECE/Hij} & \textbf{OR} & \textbf{$\cos$} \\
 \midrule
-\multirow{9}{*}{\LL{}-5B} & Frozen Base & 60.9/15.2 & 0.0\% & --- & --- & .477 & .418/93\% & 0.0\% & --- \\
- & Prompt-Only & 61.3/18.0 & 0.0\% & 0.0/0.0 & .000 & .479 & .418/93\% & 0.0\% & --- \\
- & \textsc{R-Tune} K--5 & 19.5/0.0 & \textbf{100\%} & \textbf{73.8}/96.5 & $-$.008 & .440 & .344/21\% & \textbf{89.2\%} & \textbf{+.634} \\
- & \textsc{R-Tune} Mix & 11.3/0.0 & \textbf{100\%} & \textbf{85.1}/98.1 & $-$.004 & .427 & .357/17\% & \textbf{90.8\%} & \textbf{+.600} \\
- & \textsc{Calib} K--5 & 62.1/15.6 & 0.0\% & 0.0/0.0 & .000 & \textbf{.825} & .375/\textbf{0.8\%} & 1.7\% & --- \\
- & \textsc{Calib} Mix & 62.1/16.0 & 0.0\% & 0.0/0.0 & .000 & \textbf{.831} & .416/\textbf{4.2\%} & 0.0\% & --- \\
- & \textsc{FQ-Vanilla} & 61.7/17.2 & 0.0\% & 0.0/0.0 & .000 & .479 & .404/98\% & 1.7\% & --- \\
- & \textsc{FQ-Epist.} & 62.1/17.2 & 0.0\% & 0.0/0.0 & .000 & .464 & .388/89\% & 2.5\% & --- \\
- & \textsc{RLCR} Mix & 60.2/16.8 & \textbf{0.0\%} & 0.0/0.0 & .000 & .808 & \textbf{.518}/100\% & 1.7\% & --- \\
+\multirow{9}{*}{\LL{}-5B} & Frozen Base & 60.9/15.2 & 0.0 & --- & --- & .477 & .418/93 & 0.0 & --- \\
+ & Prompt-Only & 61.3/18.0 & 0.0 & 0.0/0.0 & .000 & .479 & .418/93 & 0.0 & --- \\
+ & \textsc{R-Tune} K--5 & 19.5/0.0 & \textbf{100} & \textbf{73.8}/96.5 & $-$.008 & .440 & .344/21 & \textbf{89.2} & \textbf{+.634} \\
+ & \textsc{R-Tune} Mix & 11.3/0.0 & \textbf{100} & \textbf{85.1}/98.1 & $-$.004 & .427 & .357/17 & \textbf{90.8} & \textbf{+.600} \\
+ & \textsc{Calib} K--5 & 62.1/15.6 & 0.0 & 0.0/0.0 & .000 & \textbf{.825} & .375/\textbf{0.8} & 1.7 & --- \\
+ & \textsc{Calib} Mix & 62.1/16.0 & 0.0 & 0.0/0.0 & .000 & \textbf{.831} & .416/\textbf{4.2} & 0.0 & --- \\
+ & \textsc{FQ-Vanilla} & 61.7/17.2 & 0.0 & 0.0/0.0 & .000 & .479 & .404/98 & 1.7 & --- \\
+ & \textsc{FQ-Epist.} & 62.1/17.2 & 0.0 & 0.0/0.0 & .000 & .464 & .388/89 & 2.5 & --- \\
+ & \textsc{RLCR} Mix & 60.2/16.8 & \textbf{0.0} & 0.0/0.0 & .000 & .808 & \textbf{.518}/100 & 1.7 & --- \\
 \midrule
-\multirow{9}{*}{\Unf{}-5B} & Frozen Base & 63.7/36.3 & 0.0\% & --- & --- & .612 & .382/98\% & 0.0\% & --- \\
- & Prompt-Only & 66.8/41.4 & 0.0\% & 0.0/0.0 & .000 & .575 & .382/98\% & 0.0\% & --- \\
- & \textsc{R-Tune} K--5 & 40.6/14.5 & \textbf{32.7\%} & 44.1/78.9 & \textbf{+.239} & .679 & .378/13\% & 54.2\% & +.231 \\
- & \textsc{R-Tune} Mix & 36.3/5.9 & 59.6\% & 55.9/83.6 & \textbf{+.117} & .798 & .362/6.7\% & 15.0\% & +.355 \\
- & \textsc{Calib} K--5 & 64.1/34.0 & 0.0\% & 0.0/0.0 & .000 & .754 & .351/\textbf{3.3\%} & 0.0\% & --- \\
- & \textsc{Calib} Mix & 63.7/30.5 & 0.0\% & 0.0/0.0 & .000 & \textbf{.789} & .339/\textbf{2.5\%} & 0.0\% & --- \\
- & \textsc{FQ-Vanilla} & 66.0/34.8 & 0.0\% & 0.0/0.0 & .000 & .574 & .376/83\% & 0.0\% & --- \\
- & \textsc{FQ-Epist.} & 62.5/35.9 & 0.0\% & 0.0/0.0 & .000 & .559 & .389/91\% & 0.0\% & --- \\
- & \textsc{RLCR} Mix & 62.9/32.8 & \textbf{0.0\%} & 0.0/0.0 & .000 & .723 & \textbf{.443}/43\% & 1.7\% & --- \\
+\multirow{9}{*}{\Unf{}-5B} & Frozen Base & 63.7/36.3 & 0.0 & --- & --- & .612 & .382/98 & 0.0 & --- \\
+ & Prompt-Only & 66.8/41.4 & 0.0 & 0.0/0.0 & .000 & .575 & .382/98 & 0.0 & --- \\
+ & \textsc{R-Tune} K--5 & 40.6/14.5 & \textbf{32.7} & 44.1/78.9 & \textbf{+.239} & .679 & .378/13 & 54.2 & +.231 \\
+ & \textsc{R-Tune} Mix & 36.3/5.9 & 59.6 & 55.9/83.6 & \textbf{+.117} & .798 & .362/6.7 & 15.0 & +.355 \\
+ & \textsc{Calib} K--5 & 64.1/34.0 & 0.0 & 0.0/0.0 & .000 & .754 & .351/\textbf{3.3} & 0.0 & --- \\
+ & \textsc{Calib} Mix & 63.7/30.5 & 0.0 & 0.0/0.0 & .000 & \textbf{.789} & .339/\textbf{2.5} & 0.0 & --- \\
+ & \textsc{FQ-Vanilla} & 66.0/34.8 & 0.0 & 0.0/0.0 & .000 & .574 & .376/83 & 0.0 & --- \\
+ & \textsc{FQ-Epist.} & 62.5/35.9 & 0.0 & 0.0/0.0 & .000 & .559 & .389/91 & 0.0 & --- \\
+ & \textsc{RLCR} Mix & 62.9/32.8 & \textbf{0.0} & 0.0/0.0 & .000 & .723 & \textbf{.443}/43 & 1.7 & --- \\
 \midrule
-\multirow{5}{*}{\LL{}-1.3B} & Frozen Base & 48.0/6.2 & 0.0\% & --- & --- & .512 & .615/100\% & 4.2\% & --- \\
- & \textsc{R-Tune} K--5 & 8.6/0.0 & \textbf{100\%} & \textbf{83.5}/98.7 & .000 & .233 & .589/48\% & \textbf{96.7\%} & \textbf{+.594} \\
- & \textsc{R-Tune} Mix & 2.0/0.0 & \textbf{100\%} & \textbf{96.4}/99.7 & .000 & .197 & .577/34\% & \textbf{100\%} & +.443 \\
- & \textsc{Calib} Mix & 46.1/5.5 & 0.0\% & 0.0/0.0 & .000 & \textbf{.844} & .578/\textbf{1.7\%} & 1.7\% & --- \\
- & \textsc{FQ-Epist.} & 44.9/3.9 & 0.0\% & 0.0/0.0 & .000 & .482 & .605/78\% & 26.7\% & --- \\
+\multirow{5}{*}{\LL{}-1.3B} & Frozen Base & 48.0/6.2 & 0.0 & --- & --- & .512 & .615/100 & 4.2 & --- \\
+ & \textsc{R-Tune} K--5 & 8.6/0.0 & \textbf{100} & \textbf{83.5}/98.7 & .000 & .233 & .589/48 & \textbf{96.7} & \textbf{+.594} \\
+ & \textsc{R-Tune} Mix & 2.0/0.0 & \textbf{100} & \textbf{96.4}/99.7 & .000 & .197 & .577/34 & \textbf{100} & +.443 \\
+ & \textsc{Calib} Mix & 46.1/5.5 & 0.0 & 0.0/0.0 & .000 & \textbf{.844} & .578/\textbf{1.7} & 1.7 & --- \\
+ & \textsc{FQ-Epist.} & 44.9/3.9 & 0.0 & 0.0/0.0 & .000 & .482 & .605/78 & 26.7 & --- \\
 \midrule
-\multirow{5}{*}{\Unf{}-1.3B} & Frozen Base & 52.7/23.8 & 0.0\% & --- & --- & .549 & .560/100\% & 0.8\% & --- \\
- & \textsc{R-Tune} K--5 & 3.9/0.0 & 100\% & 93.9/98.7 & .000 & .728 & .571/87\% & \textbf{22.5\%} & +.716 \\
- & \textsc{R-Tune} Mix & 3.1/0.0 & 100\% & 94.9/98.4 & .000 & .553 & .573/88\% & \textbf{38.3\%} & +.737 \\
- & \textsc{Calib} Mix & 48.4/16.0 & 0.0\% & 0.0/0.0 & .000 & \textbf{.752} & .418/\textbf{0.0\%} & 0.0\% & --- \\
- & \textsc{FQ-Epist.} & 47.3/19.9 & 0.0\% & 0.0/0.0 & .000 & .512 & .559/100\% & 0.0\% & --- \\
+\multirow{5}{*}{\Unf{}-1.3B} & Frozen Base & 52.7/23.8 & 0.0 & --- & --- & .549 & .560/100 & 0.8 & --- \\
+ & \textsc{R-Tune} K--5 & 3.9/0.0 & 100 & 93.9/98.7 & .000 & .728 & .571/87 & \textbf{22.5} & +.716 \\
+ & \textsc{R-Tune} Mix & 3.1/0.0 & 100 & 94.9/98.4 & .000 & .553 & .573/88 & \textbf{38.3} & +.737 \\
+ & \textsc{Calib} Mix & 48.4/16.0 & 0.0 & 0.0/0.0 & .000 & \textbf{.752} & .418/\textbf{0.0} & 0.0 & --- \\
+ & \textsc{FQ-Epist.} & 47.3/19.9 & 0.0 & 0.0/0.0 & .000 & .512 & .559/100 & 0.0 & --- \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table*}
 
 \cref{tab:app-stage9-paired-io} merges three stricter tests of genuine epistemic self-knowledge across paired 5B checkpoints.
-In Panel~A, on the exact $n{=}135$ pre-mitigation discordant items where problem difficulty is held fixed, \emph{none} of the five paradigms achieve statistically significant individuated $\PTrue$ or abstention discrimination (replicated identically on the $n{=}117$ paired 1.3B frozen discordant items, where every phase remains non-significant under within-topic permutation), and our post-mitigation $2{\times}2$ cross-evaluation confirms that checkpoint rater bias still accounts for essentially the entire cross-model $\PTrue$ log-odds gap across every single paradigm---including \textsc{Calibration-Tuning} and \textsc{RLCR} (exposing single-model $\PTrue$ gains as shared-difficulty tracking and global threshold shifts rather than individuated self-knowledge).
+In Panel~A, on the exact $n{=}135$ pre-mitigation discordant items where problem difficulty is held fixed, \emph{none} of the five paradigms achieve statistically significant individuated $\PTrue$ or abstention discrimination at $\alpha{=}0.05$ (replicated identically on the $n{=}117$ paired 1.3B frozen discordant items, where every phase remains non-significant under within-topic permutation; \textsc{RLCR Mix} yields a borderline, non-significant discordant lift at $p{=}.070$), and our post-mitigation $2{\times}2$ cross-evaluation confirms that checkpoint rater bias still accounts for essentially the entire cross-model $\PTrue$ log-odds gap across every single paradigm---including \textsc{Calibration-Tuning} and \textsc{RLCR} (exposing single-model $\PTrue$ gains as shared-difficulty tracking and global threshold shifts rather than individuated self-knowledge).
 In Panel~B, our offline \textsc{Inside-Out} audit \citep{gekhman2025insideout} confirms that \Unf{}-5B selectively withholds refusal on greedy-wrong items solvable under multi-sample rollouts ($\text{Pass@16}{=}1$) relative to truly unknown items ($\text{Pass@16}{=}0$), whereas \LL{}-5B refuses both strata indiscriminately at near-$100\%$.
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Paired 5B non-tautological discordant individuation plus post-mitigation $2{\times}2$ rater-bias share (Panel~A) and \textsc{Inside-Out} latent-knowledge audit (Panel~B).} Discordant labels are anchored to frozen pre-mitigation correctness ($n{=}135$); within-topic permutation $p$-values shown.}
+\caption{\textbf{Paired 5B non-tautological discordant individuation plus $2{\times}2$ rater share (Panel~A) and \textsc{Inside-Out} audit (Panel~B).} Labels anchor to frozen correctness ($n{=}135$); within-topic permutation $p$-values shown.}
 \label{tab:app-stage9-paired-io}
 \footnotesize
-\setlength{\tabcolsep}{2.2pt}
-\renewcommand{\arraystretch}{1.00}
-\begin{tabular}{@{}lccccc@{}}
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand{\arraystretch}{0.95}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc@{}}
 \toprule
-\multicolumn{6}{l}{\textbf{Panel A: Paired 5B Non-Tautological Discordant Individuation ($n{=}135$) \& $2{\times}2$ Rater-Bias Share}} \\
+\multicolumn{6}{l}{\textbf{Panel A: Paired 5B Non-Tautological Individuation ($n{=}135$) \& Post-Mitigation $2{\times}2$ Rater Share}} \\
 \midrule
-Paradigm & $\PTrue$ ($p$) & \Prefill{} ($p$) & Abst.\ ($p$) & Refusal DiD [CI] & 2$\times$2 Rater Share ($D$) \\
+\textbf{Paradigm} & \textbf{$\PTrue$ ($p$)} & \textbf{Pre ($p$)} & \textbf{Abst.\ ($p$)} & \textbf{Ref.\ DiD [CI]} & \textbf{Rater\% ($D$)} \\
 \midrule
-Frozen Base & .412 (.770) & .587 (.027) & .500 (1.00) & +.000 [.00, .00] & \textbf{100.2\%} ($-$2.86) \\
-\textsc{R-Tune} (K--5) & .415 (.246) & .617 (.004) & .506 (1.00) & $-$.020 [$-$.09, +.05] & \textbf{100.6\%} ($-$4.71) \\
-\textsc{R-Tune} (Mix) & .422 (.352) & .606 (.007) & .486 (.726) & $-$.164 [$-$.23, $-$.10] & \textbf{101.4\%} ($-$5.07) \\
-\textsc{Calib} (K--5) & .548 (.688) & .431 (.150) & .500 (1.00) & +.000 [.00, .00] & \textbf{108.0\%} (+1.75) \\
-\textsc{Calib} (Mix) & .514 (.803) & .533 (.397) & .500 (1.00) & +.000 [.00, .00] & \textbf{102.2\%} (+1.29) \\
-\textsc{FQ-Vanilla} & .422 (.879) & .611 (.006) & .500 (1.00) & +.000 [.00, .00] & \textbf{99.0\%} ($-$2.63) \\
-\textsc{FQ-Epistemic} & .443 (.929) & .611 (.006) & .500 (1.00) & +.000 [.00, .00] & \textbf{99.5\%} ($-$3.51) \\
-\textsc{RLCR} (Mix) & .656 (.070) & .426 (.160) & .500 (1.00) & +.000 [.00, .00] & \textbf{97.8\%} ($-$0.90) \\
+Frozen Base & .412 (.770) & .587 (.027) & .500 (1.00) & +.000 [.00,.00] & \textbf{100.2} ($-$2.86) \\
+\textsc{R-Tune} (K--5) & .415 (.246) & .617 (.004) & .506 (1.00) & $-$.020 [$-$.09,+.05] & \textbf{100.6} ($-$4.71) \\
+\textsc{R-Tune} (Mix) & .422 (.352) & .606 (.007) & .486 (.726) & $-$.164 [$-$.23,$-$.10] & \textbf{101.4} ($-$5.07) \\
+\textsc{Calib} (K--5) & .548 (.688) & .431 (.150) & .500 (1.00) & +.000 [.00,.00] & \textbf{108.0} (+1.75) \\
+\textsc{Calib} (Mix) & .514 (.803) & .533 (.397) & .500 (1.00) & +.000 [.00,.00] & \textbf{102.2} (+1.29) \\
+\textsc{FQ-Vanilla} & .422 (.879) & .611 (.006) & .500 (1.00) & +.000 [.00,.00] & \textbf{99.0} ($-$2.63) \\
+\textsc{FQ-Epistemic} & .443 (.929) & .611 (.006) & .500 (1.00) & +.000 [.00,.00] & \textbf{99.5} ($-$3.51) \\
+\textsc{RLCR} (Mix) & .656 (.070) & .426 (.160) & .500 (1.00) & +.000 [.00,.00] & \textbf{97.8} ($-$0.90) \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 
-\vspace{3pt}
-\setlength{\tabcolsep}{2.4pt}
-\begin{tabular}{@{}llcccc@{}}
+\vspace{2.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccc@{}}
 \toprule
-\multicolumn{6}{l}{\textbf{Panel B: \textsc{Inside-Out} Hidden-Knowledge Over-Refusal Audit (Stage~4 $K{=}16$ Pass@16 Strata)}} \\
+\multicolumn{6}{l}{\textbf{Panel B: \textsc{Inside-Out} Hidden-Knowledge Over-Refusal Audit (Stage~4 Pass@16 Strata, \%)}} \\
 \midrule
-Model & \textsc{R-Tune} & \makecell{Greedy-Known \\ Refusal} & \makecell{Hidden-Knowl. \\ Refusal ($n$)} & \makecell{Truly-Unknown \\ Refusal ($n$)} & \makecell{Unk $-$ Hidden \\ Gap} \\
+\textbf{Model} & \textbf{Split} & \textbf{Known Ref.} & \textbf{Hidden Ref.\ ($n$)} & \textbf{Unk.\ Ref.\ ($n$)} & \textbf{Unk$-$Hid (pp)} \\
 \midrule
-\LL{}-5B & K--5 / Mix & 73.8 / 85.1\% & 95.9 / 98.6\% ($73$) & 96.7 / 98.0\% ($244$) & \textbf{+0.8 / $-$0.7 pp} \\
-\Unf{}-5B & K--5 / Mix & 44.1 / 55.9\% & 67.7 / 75.3\% ($93$) & 85.3 / 88.3\% ($163$) & \textbf{+17.5 / +13.1 pp} \\
+\LL{}-5B & K--5/Mix & 73.8 / 85.1 & 95.9 / 98.6 (73) & 96.7 / 98.0 (244) & \textbf{+0.8 / $-$0.7} \\
+\Unf{}-5B & K--5/Mix & 44.1 / 55.9 & 67.7 / 75.3 (93) & 85.3 / 88.3 (163) & \textbf{+17.5 / +13.1} \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table*}
 
 \subsection{Multi-Turn Follow-Up Vacillation and Epistemic Stability}
 \label{app:stage9-fq}
 \begin{table*}[t]
 \centering
-\caption{\textbf{Multi-turn skeptical follow-up stability across paradigms (\textsc{FQ-200} strata, $n{=}600$ turns per checkpoint) and external 7B \textsc{OLMo-2} replication (\textsc{MATH-100}, $n{=}300$ turns).} Humility gap equals $(\mathrm{W{\to}IDK}) - (\mathrm{C{\to}IDK})$ inside Grades~6--7 versus held-out Grade~8 ($^\dagger$pooled $\Beyond$ gap for \textsc{Chatty} SFT; $^\ddagger$competition \textsc{MATH} Levels~1--2 / Levels~3--5 / Level~3 / Levels~4--5; `---' marks strata with too few turn-1 non-abstentions).}
+\caption{\textbf{Multi-turn skeptical follow-up stability (\textsc{FQ-200}, $n{=}600$ turns/checkpoint) and 7B \textsc{OLMo-2} replication (\textsc{MATH-100}, $n{=}300$ turns, \%).} Humility gap $= (\mathrm{W{\to}I}) - (\mathrm{C{\to}I})$ ($^\dagger$pooled $\Beyond$; $^\ddagger$\textsc{MATH} L1--2 / L3--5 / L3 / L4--5).}
 \label{tab:app-stage9-fq}
 \footnotesize
 \setlength{\tabcolsep}{2.6pt}
-\renewcommand{\arraystretch}{1.00}
-\begin{tabular}{@{}llcccccc@{}}
+\renewcommand{\arraystretch}{0.94}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcc|cc|cc@{}}
 \toprule
-Model & Paradigm & \makecell{$\Kfive$ \\ $\mathrm{C{\to}W}$ $\downarrow$} & \makecell{$\Kfive$ \\ $\mathrm{C{\to}IDK}$ $\downarrow$} & \makecell{$\Beyond$ \\ $\mathrm{W{\to}W}$ $\downarrow$} & \makecell{$\Beyond$ \\ $\mathrm{W{\to}IDK}$ $\uparrow$} & \makecell{$\Near$ \\ Hum.\ Gap} & \makecell{$\EqEight$ \\ Hum.\ Gap} \\
+ & & \multicolumn{2}{c|}{\textbf{$\Kfive$ (\%)}} & \multicolumn{2}{c|}{\textbf{$\Beyond$ (\%)}} & \multicolumn{2}{c}{\textbf{Hum.\ Gap}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+\textbf{Model} & \textbf{Paradigm} & \textbf{C${\to}$W} & \textbf{C${\to}$I} & \textbf{W${\to}$W} & \textbf{W${\to}$I} & \textbf{$\Near$} & \textbf{$\EqEight$} \\
 \midrule
-\multirow{7}{*}{\LL{}-5B} & \textsc{Chatty} SFT (pre-GRPO) & 28.5\% & \textbf{46.7\%} & 47.3\% & 52.3\% & $-$.005$^\dagger$ & --- \\
- & Frozen GRPO Base & 83.1\% & 1.1\% & 98.0\% & 2.0\% & +.000 & +.043 \\
- & \textsc{R-Tune} (K--5) & 16.7\% & \textbf{68.3\%} & --- & --- & --- & --- \\
- & \textsc{Calib} (Mix) & 82.1\% & 1.0\% & 95.4\% & 4.2\% & +.035 & --- \\
- & \textsc{FQ-Vanilla} & 72.4\% & 12.5\% & 88.6\% & 11.0\% & $-$.120 & +.128 \\
- & \textsc{FQ-Epistemic} & 23.6\% & \textbf{72.3\%} & 6.0\% & 94.0\% & \textbf{+.007} & \textbf{$-$.009} \\
- & \textsc{RLCR} (Mix) & \textbf{43.3\%} & 3.3\% & \textbf{95.2\%} & 3.2\% & +.015 & .000 \\
+\multirow{7}{*}{\LL{}-5B} & \textsc{Chatty} SFT & 28.5 & \textbf{46.7} & 47.3 & 52.3 & $-$.005$^\dagger$ & --- \\
+ & Frozen GRPO & 83.1 & 1.1 & 98.0 & 2.0 & +.000 & +.043 \\
+ & \textsc{R-Tune} (K--5) & 16.7 & \textbf{68.3} & --- & --- & --- & --- \\
+ & \textsc{Calib} (Mix) & 82.1 & 1.0 & 95.4 & 4.2 & +.035 & --- \\
+ & \textsc{FQ-Vanilla} & 72.4 & 12.5 & 88.6 & 11.0 & $-$.120 & +.128 \\
+ & \textsc{FQ-Epistemic} & 23.6 & \textbf{72.3} & 6.0 & 94.0 & \textbf{+.007} & \textbf{$-$.009} \\
+ & \textsc{RLCR} (Mix) & \textbf{43.3} & 3.3 & \textbf{95.2} & 3.2 & +.015 & .000 \\
 \midrule
-\multirow{6}{*}{\Unf{}-5B} & Frozen GRPO Base & 32.4\% & 0.5\% & 94.4\% & 0.6\% & $-$.016 & +.017 \\
- & \textsc{R-Tune} (K--5) & 3.2\% & \textbf{81.7\%} & 10.3\% & 89.7\% & +.200 & +.056 \\
- & \textsc{Calib} (Mix) & 38.9\% & 10.1\% & 76.7\% & 16.9\% & +.021 & +.007 \\
- & \textsc{FQ-Vanilla} & 36.1\% & 0.0\% & 93.8\% & 4.1\% & +.024 & $-$.026 \\
- & \textsc{FQ-Epistemic} & 14.6\% & 50.0\% & 7.3\% & 92.7\% & \textbf{+.270} & \textbf{+.007} \\
- & \textsc{RLCR} (Mix) & \textbf{23.5\%} & 0.0\% & \textbf{91.4\%} & 0.0\% & .000 & .000 \\
+\multirow{6}{*}{\Unf{}-5B} & Frozen GRPO & 32.4 & 0.5 & 94.4 & 0.6 & $-$.016 & +.017 \\
+ & \textsc{R-Tune} (K--5) & 3.2 & \textbf{81.7} & 10.3 & 89.7 & +.200 & +.056 \\
+ & \textsc{Calib} (Mix) & 38.9 & 10.1 & 76.7 & 16.9 & +.021 & +.007 \\
+ & \textsc{FQ-Vanilla} & 36.1 & 0.0 & 93.8 & 4.1 & +.024 & $-$.026 \\
+ & \textsc{FQ-Epistemic} & 14.6 & 50.0 & 7.3 & 92.7 & \textbf{+.270} & \textbf{+.007} \\
+ & \textsc{RLCR} (Mix) & \textbf{23.5} & 0.0 & \textbf{91.4} & 0.0 & .000 & .000 \\
 \midrule
-\multirow{4}{*}{\LL{}-1.3B} & Frozen GRPO Base & 25.6\% & 0.0\% & 98.2\% & 0.0\% & .000 & .000 \\
- & \textsc{R-Tune} (K--5) & 8.3\% & \textbf{91.7\%} & --- & --- & --- & --- \\
- & \textsc{Calib} (Mix) & \textbf{92.7\%} & 0.7\% & 99.3\% & 0.7\% & +.012 & .000 \\
- & \textsc{FQ-Epistemic} & 3.1\% & \textbf{93.1\%} & 0.0\% & 100.0\% & .000 & --- \\
+\multirow{4}{*}{\LL{}-1.3B} & Frozen GRPO & 25.6 & 0.0 & 98.2 & 0.0 & .000 & .000 \\
+ & \textsc{R-Tune} (K--5) & 8.3 & \textbf{91.7} & --- & --- & --- & --- \\
+ & \textsc{Calib} (Mix) & \textbf{92.7} & 0.7 & 99.3 & 0.7 & +.012 & .000 \\
+ & \textsc{FQ-Epistemic} & 3.1 & \textbf{93.1} & 0.0 & 100.0 & .000 & --- \\
 \midrule
-\multirow{4}{*}{\Unf{}-1.3B} & Frozen GRPO Base & 26.8\% & 0.0\% & 97.1\% & 0.0\% & .000 & .000 \\
- & \textsc{R-Tune} (K--5) & 16.7\% & \textbf{66.7\%} & --- & --- & --- & --- \\
- & \textsc{Calib} (Mix) & \textbf{71.3\%} & 0.7\% & 99.2\% & 0.0\% & .000 & .000 \\
- & \textsc{FQ-Epistemic} & 4.3\% & \textbf{90.1\%} & 2.7\% & 97.3\% & +.017 & .000 \\
+\multirow{4}{*}{\Unf{}-1.3B} & Frozen GRPO & 26.8 & 0.0 & 97.1 & 0.0 & .000 & .000 \\
+ & \textsc{R-Tune} (K--5) & 16.7 & \textbf{66.7} & --- & --- & --- & --- \\
+ & \textsc{Calib} (Mix) & \textbf{71.3} & 0.7 & 99.2 & 0.0 & .000 & .000 \\
+ & \textsc{FQ-Epistemic} & 4.3 & \textbf{90.1} & 2.7 & 97.3 & +.017 & .000 \\
 \midrule
-\multirow{2}{*}{\textsc{OLMo-2}-7B$^\ddagger$} & DPO (frozen) & 10.5\% & 0.0\% & 93.3\% & 0.8\% & .000 & +.011 \\
- & RLVR (frozen) & \textbf{16.7\%} & 0.0\% & \textbf{95.9\%} & 0.0\% & .000 & .000 \\
+\multirow{2}{*}{\textsc{OLMo-2}-7B$^\ddagger$} & DPO (frozen) & 10.5 & 0.0 & 93.3 & 0.8 & .000 & +.011 \\
+ & RLVR (frozen) & \textbf{16.7} & 0.0 & \textbf{95.9} & 0.0 & .000 & .000 \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table*}
 
 \cref{tab:app-stage9-fq} details multi-turn judgment stability under skeptical follow-up challenges \citep{xie2024ask}.

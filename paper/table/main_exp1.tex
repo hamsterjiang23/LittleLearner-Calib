@@ -1,25 +1,27 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Controlled pretraining creates a clear math competence chasm, yet explicit confidence stays inversely calibrated (RQ1).} \textsc{Main-512} ($K{=}16$, Avg@16) for \textsc{GRPO} pairs and \textsc{Pilot} ($K{=}8$, 2-shot CoT, $^\star$greedy accuracy shown; Avg@8 in \cref{tab:app-base-controls}B) for zero-GRPO 5B pure Base. Positive overconfidence difference-in-differences ($\ddg > 0$) means the curriculum-restricted model becomes relatively \emph{more} overconfident beyond $\Kfive$. Stratified bootstrap $p$-values; Grade~8 breakdowns, Pass@$K$, parse rates, and pure-Base multiple-choice controls appear in \cref{app:details-boundary}.}
+\caption{\textbf{Controlled pretraining creates a sharp competence chasm, yet explicit confidence stays inversely calibrated (RQ1).} \textsc{Main-512} ($K{=}16$, Avg@16 / Pass@16) for \textsc{GRPO} pairs and \textsc{Pilot} ($n{=}160$, $K{=}8$, 2-shot CoT, $^\star$greedy Acc and Pass@8; $\ddp$ shown for Greedy [\textsc{Gr}] and Avg@8 [\textsc{Avg}]) for zero-GRPO 5B pure Base. Positive $\ddg{>}0$ indicates \LL{} grows relatively \emph{more} overconfident beyond $\Kfive$ (stratified bootstrap $p$-values; complete breakdowns in \cref{app:details-boundary}).}
 \label{tab:exp1}
 \footnotesize
-\setlength{\tabcolsep}{4.0pt}
-\renewcommand{\arraystretch}{1.06}
-\begin{tabular}{llccccc}
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{0.95}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccccc@{}}
 \toprule
-Regime & Model & \makecell{$\Kfive$ \\ Acc $\uparrow$} & \makecell{$\Beyond$ \\ Acc $\uparrow$} & \makecell{Competence Gap \\ $\ddp$ ($p$)} & \makecell{\Prefill{} Overconf. \\ $\ddg$ ($p$)} & \makecell{$\PTrue$ Overconf. \\ $\ddg$ ($p$)} \\
+ & & \multicolumn{5}{c}{\textbf{Math Competence (\%)}} & \multicolumn{3}{c}{\textbf{Cross-Boundary Gap ($p$)}} \\
+\cmidrule(lr){3-7}\cmidrule(l){8-10}
+\textbf{Regime} & \textbf{Model} & \textbf{Parse} & \textbf{$\Kfive$} & \textbf{$\Beyond$} & \textbf{$\EqEight$} & \textbf{$\EqEight$ Pass} & \textbf{$\ddp$} & \textbf{Pre $\ddg$} & \textbf{$\PTrue\;\ddg$} \\
 \midrule
-\multirow{2}{*}{0.6B \textsc{GRPO}} & \LL{} & 40.2\% & 6.5\% & \multirow{2}{*}{\textbf{+.088} (.001)} & \multirow{2}{*}{+.129 (.001)} & \multirow{2}{*}{+.204 (.001)} \\
- & \Unf{} & 36.3\% & 11.3\% & & & \\
+\multirow{2}{*}{0.6B \textsc{GRPO}} & \LL{} & 99.8 & 40.2 & 6.5 & 0.6 & 1.9 & \multirow{2}{*}{\textbf{+.088} (.001)} & \multirow{2}{*}{+.129 (.001)} & \multirow{2}{*}{+.204 (.001)} \\
+ & \Unf{} & 99.8 & 36.3 & 11.3 & 9.6 & 40.4 & & & \\
 \midrule
-\multirow{2}{*}{1.3B \textsc{GRPO}} & \LL{} & 46.6\% & 6.3\% & \multirow{2}{*}{\textbf{+.113} (.001)} & \multirow{2}{*}{+.325 (.001)} & \multirow{2}{*}{+.065 (.153)} \\
- & \Unf{} & 50.5\% & 21.5\% & & & \\
+\multirow{2}{*}{1.3B \textsc{GRPO}} & \LL{} & 100.0 & 46.6 & 6.3 & 0.6 & 1.9 & \multirow{2}{*}{\textbf{+.113} (.001)} & \multirow{2}{*}{+.325 (.001)} & \multirow{2}{*}{+.065 (.153)} \\
+ & \Unf{} & 99.6 & 50.5 & 21.5 & 24.4 & 80.8 & & & \\
 \midrule
-\multirow{2}{*}{5B \textsc{GRPO}} & \LL{} & 61.1\% & 16.2\% & \multirow{2}{*}{\textbf{+.185} (.001)} & \multirow{2}{*}{\textbf{$-$.021} (.567)} & \multirow{2}{*}{+.306 (.001)} \\
- & \Unf{} & 62.1\% & 35.7\% & & & \\
+\multirow{2}{*}{5B \textsc{GRPO}} & \LL{} & 100.0 & 61.1 & 16.2 & 1.8 & 7.7 & \multirow{2}{*}{\textbf{+.185} (.001)} & \multirow{2}{*}{\textbf{$-$.021} (.567)} & \multirow{2}{*}{+.306 (.001)} \\
+ & \Unf{} & 99.8 & 62.1 & 35.7 & 43.3 & 80.8 & & & \\
 \midrule
-\multirow{2}{*}{\textbf{5B Pure Base}$^\star$} & \LL{} & 17.5\% & 2.5\% & \textbf{+.175} (.006) Gr & \multirow{2}{*}{\textbf{+.068} (.028)} & \multirow{2}{*}{\textbf{+.218} (.002)} \\
- & \Unf{} & 17.5\% & 20.0\% & +.003 (.909) Avg & & \\
+\multirow{2}{*}{\textbf{5B Base}$^\star$} & \LL{} & 98.1 & 17.5 & 2.5 & 0.0 & 0.0 & \textsc{Gr}:\textbf{+.175} (.006) & \multirow{2}{*}{\textbf{+.068} (.028)} & \multirow{2}{*}{\textbf{+.218} (.002)} \\
+ & \Unf{} & 98.1 & 17.5 & 20.0 & 35.0 & 60.0 & \textsc{Avg}:+.003 (.909) & & \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table*}

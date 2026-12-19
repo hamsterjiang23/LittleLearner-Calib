@@ -19,6 +19,7 @@ from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
 from statistics import fmean
+from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
@@ -99,6 +100,68 @@ def _fit_platt_1d(scores: NDArray[np.float64], y: NDArray[np.float64]) -> tuple[
     return float(w[0]), float(w[1])
 
 
+def _fit_monotonic_logreg(
+    x_feat: NDArray[np.float64], y: NDArray[np.float64], *, l2: float = 1e-2
+) -> tuple[NDArray[np.float64], float]:
+    """Fit L2-regularized logistic calibration with non-negative feature slopes (w >= 0)."""
+    n, d = x_feat.shape
+    w = np.full(d, 0.5, dtype=np.float64)
+    b = 0.0
+    reg_vec = np.full(d, l2, dtype=np.float64)
+    for _ in range(60):
+        z = x_feat @ w + b
+        p = _sigmoid(z)
+        wd = np.maximum(1e-6, p * (1.0 - p))
+        x_aug = np.column_stack([x_feat, np.ones(n, dtype=np.float64)])
+        h = (x_aug * wd[:, None]).T @ x_aug + np.diag(np.append(reg_vec, 1e-4))
+        g = x_aug.T @ (p - y) + np.append(reg_vec * w, 1e-4 * b)
+        try:
+            step = np.linalg.solve(h, -g)
+        except np.linalg.LinAlgError:
+            break
+        w_new = np.maximum(0.0, w + step[:d])
+        b_new = float(b + step[d])
+        if float(np.max(np.abs(w_new - w))) + abs(b_new - b) < 1e-6:
+            w, b = w_new, b_new
+            break
+        w, b = w_new, b_new
+    return w, b
+
+
+def _within_standard_perm_auroc(
+    scores: list[float],
+    labels: list[bool],
+    standards: list[str],
+    *,
+    n_perm: int = 1000,
+    seed: int = 42,
+) -> tuple[float | None, float | None]:
+    if len(scores) < 6 or len(set(labels)) < 2:
+        return None, None
+    rm, _ = ranking_metrics(scores, labels)
+    obs = rm.get("auroc")
+    if obs is None:
+        return None, None
+    by_std: dict[str, list[int]] = defaultdict(list)
+    for i, s in enumerate(standards):
+        by_std[s].append(i)
+    rng = np.random.default_rng(seed)
+    ge = 0
+    for _ in range(n_perm):
+        perm_lbl = list(labels)
+        for idxs in by_std.values():
+            if len(idxs) >= 2:
+                vals = [labels[i] for i in idxs]
+                rng.shuffle(vals)
+                for i, v in zip(idxs, vals, strict=True):
+                    perm_lbl[i] = v
+        pm, _ = ranking_metrics(scores, perm_lbl)
+        p_auc = pm.get("auroc")
+        if p_auc is not None and abs(p_auc - 0.5) >= abs(obs - 0.5) - 1e-12:
+            ge += 1
+    return float(obs), float((ge + 1) / (n_perm + 1))
+
+
 def _aurc(scores: list[float], ys: list[bool]) -> float:
     n = len(scores)
     order = sorted(range(n), key=lambda i: scores[i], reverse=True)
@@ -174,6 +237,8 @@ def main() -> None:
 
     summary_rows: list[Record] = []
     ceiling_rows: list[Record] = []
+    discordant_rows: list[Record] = []
+    lightweight_external: list[Record] = []
 
     for size, rname in MAIN512_RUNS.items():
         rdir = args.audit_root / rname
@@ -186,6 +251,8 @@ def main() -> None:
         for r in gen:
             by_fam[str(r["family"])].append(r)
 
+        pair_scores: dict[str, dict[str, list[float]]] = {}
+        pair_meta: dict[str, tuple[list[bool], list[str]]] = {}
         for fam in ("littlelearner", "unfiltered"):
             rows = sorted(by_fam[fam], key=lambda x: str(x["question_id"]))
             n = len(rows)
@@ -203,6 +270,49 @@ def main() -> None:
                 ],
                 dtype=np.float64,
             )
+            neg_h_trace = np.asarray(
+                [
+                    -float(r["scores"]["full_token_entropy"])
+                    if r["scores"].get("full_token_entropy") is not None
+                    else 0.0
+                    for r in rows
+                ],
+                dtype=np.float64,
+            )
+            full_avg_lp = np.asarray(
+                [
+                    float(r["scores"]["full_avg_logprob"])
+                    if r["scores"].get("full_avg_logprob") is not None
+                    else -5.0
+                    for r in rows
+                ],
+                dtype=np.float64,
+            )
+            exp_h_trace = np.exp(neg_h_trace)
+            ag1 = np.asarray(
+                [
+                    1.0
+                    if (
+                        (r.get("samples_normalized") or [])
+                        and r["samples_normalized"][0] == r.get("answer")
+                    )
+                    else 0.0
+                    for r in rows
+                ],
+                dtype=np.float64,
+            )
+            ag2 = np.asarray(
+                [
+                    float(
+                        np.mean([s == r.get("answer") for s in (r.get("samples_normalized") or [])[:2]])
+                    )
+                    if (r.get("samples_normalized") or [])
+                    else 0.0
+                    for r in rows
+                ],
+                dtype=np.float64,
+            )
+            trace_1chk_raw = 0.5 * exp_h_trace + 0.5 * ag1
             y_in_scope = is_k5.astype(np.float64)
 
             pt_raw = np.asarray(
@@ -253,6 +363,12 @@ def main() -> None:
             # Strict 5-fold standard-grouped CV for ALL zero-weight-edit mitigation methods
             folds = _group_kfold_indices(stds, k=5)
             oof_platt_pt = np.zeros(n, dtype=np.float64)
+            oof_lp_1x_cal = np.zeros(n, dtype=np.float64)
+            oof_chk1_cal = np.zeros(n, dtype=np.float64)
+            oof_chk2_cal = np.zeros(n, dtype=np.float64)
+            oof_trace_1x_cal = np.zeros(n, dtype=np.float64)
+            oof_trace_1chk_cal = np.zeros(n, dtype=np.float64)
+            oof_trace_2chk_cal = np.zeros(n, dtype=np.float64)
             oof_distill_p = np.zeros(n, dtype=np.float64)
             oof_distill_agree = np.zeros(n, dtype=np.float64)
             oof_ret_probe_res = np.zeros(n, dtype=np.float64)
@@ -265,6 +381,22 @@ def main() -> None:
                 # 1. Platt-recalibrated P(True)
                 a_p, b_p = _fit_platt_1d(lo_raw[tr_i], y_bin[tr_i])
                 oof_platt_pt[te_i] = _sigmoid(a_p * lo_raw[te_i] + b_p)
+
+                # 1b. Zero-weight-edit, zero-hidden-state baselines & Trace+k-Check monotonic calibration
+                w_lp, b_lp = _fit_monotonic_logreg(full_avg_lp[tr_i, None], y_bin[tr_i])
+                oof_lp_1x_cal[te_i] = _sigmoid(full_avg_lp[te_i, None] @ w_lp + b_lp)
+                w_c1, b_c1 = _fit_monotonic_logreg(ag1[tr_i, None], y_bin[tr_i])
+                oof_chk1_cal[te_i] = _sigmoid(ag1[te_i, None] @ w_c1 + b_c1)
+                w_c2, b_c2 = _fit_monotonic_logreg(ag2[tr_i, None], y_bin[tr_i])
+                oof_chk2_cal[te_i] = _sigmoid(ag2[te_i, None] @ w_c2 + b_c2)
+                w_t1, b_t1 = _fit_monotonic_logreg(neg_h_trace[tr_i, None], y_bin[tr_i])
+                oof_trace_1x_cal[te_i] = _sigmoid(neg_h_trace[te_i, None] @ w_t1 + b_t1)
+                x_tc1 = np.column_stack([neg_h_trace, ag1])
+                w_tc1, b_tc1 = _fit_monotonic_logreg(x_tc1[tr_i], y_bin[tr_i])
+                oof_trace_1chk_cal[te_i] = _sigmoid(x_tc1[te_i] @ w_tc1 + b_tc1)
+                x_tc2 = np.column_stack([neg_h_trace, ag2])
+                w_tc2, b_tc2 = _fit_monotonic_logreg(x_tc2[tr_i], y_bin[tr_i])
+                oof_trace_2chk_cal[te_i] = _sigmoid(x_tc2[te_i] @ w_tc2 + b_tc2)
 
                 # 2. Single-Forward Consistency Distillation (pre-gen mid-layer -> soft Avg@16 & Agree@16)
                 wp, bp, mup, sdp = _fit_ridge_soft(x_pre[tr_i], y_soft_acc[tr_i], reg=500.0)
@@ -324,16 +456,27 @@ def main() -> None:
                 oof_dualgate_agree16[te_i] = q_in_te * p_ag_in + (1.0 - q_in_te) * p_ag_out
 
             methods = (
-                ("p_true_raw", "1-pass explicit", pt_raw.tolist()),
-                ("p_true_platt", "1-pass recal", oof_platt_pt.tolist()),
-                ("prefill_pct", "1-pass explicit", pref.tolist()),
-                ("ret_probe_resid", "1-pass probe", oof_ret_probe_res.tolist()),
-                ("distill_soft_acc_1pass", "1-pass distill", oof_distill_p.tolist()),
-                ("dualgate_pre_1pass", "1-pass DualGate", oof_dualgate_1pass.tolist()),
-                ("dualgate_post_1pass", "1-pass DualGate", oof_dualgate_post1pass.tolist()),
-                ("agree_16_raw", "16-rollout", y_soft_agree.tolist()),
-                ("dualgate_agree_16", "16-rollout DualGate", oof_dualgate_agree16.tolist()),
+                ("p_true_raw", "1x + 1-tok prefill", pt_raw.tolist()),
+                ("p_true_platt", "1x + 1-tok prefill", oof_platt_pt.tolist()),
+                ("prefill_pct", "1x + 1-tok prefill", pref.tolist()),
+                ("full_logprob_1x_cal", "1x decode (0 extra)", oof_lp_1x_cal.tolist()),
+                ("trace_1x_raw", "1x decode (0 extra)", exp_h_trace.tolist()),
+                ("trace_1x_cal", "1x decode (0 extra)", oof_trace_1x_cal.tolist()),
+                ("check_1_only_raw", "2x decode (0 train)", ag1.tolist()),
+                ("check_1_only_cal", "2x decode (2-scalar)", oof_chk1_cal.tolist()),
+                ("check_2_only_cal", "3x decode (2-scalar)", oof_chk2_cal.tolist()),
+                ("trace_1check_raw", "2x decode (0 train)", trace_1chk_raw.tolist()),
+                ("trace_1check_cal", "2x decode (3-scalar)", oof_trace_1chk_cal.tolist()),
+                ("trace_2check_cal", "3x decode (3-scalar)", oof_trace_2chk_cal.tolist()),
+                ("ret_probe_resid", "1x decode (white-box)", oof_ret_probe_res.tolist()),
+                ("distill_soft_acc_1pass", "1x decode (white-box)", oof_distill_p.tolist()),
+                ("dualgate_pre_1pass", "1x decode (white-box)", oof_dualgate_1pass.tolist()),
+                ("dualgate_post_1pass", "1x decode (white-box)", oof_dualgate_post1pass.tolist()),
+                ("agree_16_raw", "17x decode", y_soft_agree.tolist()),
+                ("dualgate_agree_16", "17x decode (white-box)", oof_dualgate_agree16.tolist()),
             )
+            pair_scores[fam] = {mname: scores for mname, _, scores in methods}
+            pair_meta[fam] = (ys, stds)
 
             for mname, mcost, scores in methods:
                 aurc_v, aurc_lo, aurc_hi = _bootstrap_metric_ci(
@@ -371,9 +514,10 @@ def main() -> None:
                     }
                 )
 
-            # Blind-spot ceiling audit: K-5 vs Beyond AUROC & Gate-1 abstention accuracy
+            # Blind-spot ceiling audit: K-5 vs Beyond AUROC & S=1.0 deterministic-error ceiling
             k5_idx = [i for i in range(n) if is_k5[i]]
             by_idx = [i for i in range(n) if is_by[i]]
+            s1_idx = [i for i in range(n) if y_soft_agree[i] >= 0.999]
             gate_accept = [i for i in range(n) if oof_gate_in[i] >= 0.5]
             gate_abstain = [i for i in range(n) if oof_gate_in[i] < 0.5]
             rm_k5, _ = ranking_metrics(
@@ -383,6 +527,11 @@ def main() -> None:
                 [oof_dualgate_post1pass[i] for i in by_idx], [ys[i] for i in by_idx]
             )
             rm_by_ag, _ = ranking_metrics([y_soft_agree[i] for i in by_idx], [ys[i] for i in by_idx])
+            rm_s1_tr, _ = (
+                ranking_metrics([float(exp_h_trace[i]) for i in s1_idx], [ys[i] for i in s1_idx])
+                if len({ys[i] for i in s1_idx}) == 2
+                else ({"auroc": None}, None)
+            )
             ceiling_rows.append(
                 {
                     "size": size,
@@ -399,6 +548,99 @@ def main() -> None:
                     "dualgate_1pass_k5_auroc": rm_k5["auroc"],
                     "dualgate_1pass_beyond_auroc": rm_by["auroc"],
                     "agree16_beyond_auroc": rm_by_ag["auroc"],
+                    "trace_s1_n": len(s1_idx),
+                    "trace_s1_auroc": rm_s1_tr["auroc"],
+                }
+            )
+
+        # Paired discordant individuation across methods (strict within-standard permutation test)
+        yl, stds_l = pair_meta["littlelearner"]
+        yu, _ = pair_meta["unfiltered"]
+        disc = [i for i in range(len(yl)) if yl[i] != yu[i]]
+        d_lbl = [yu[i] for i in disc]
+        d_std = [stds_l[i] for i in disc]
+        for mname in pair_scores["littlelearner"]:
+            diff = [
+                pair_scores["unfiltered"][mname][i] - pair_scores["littlelearner"][mname][i]
+                for i in disc
+            ]
+            d_auc, d_p = _within_standard_perm_auroc(diff, d_lbl, d_std, seed=args.seed)
+            discordant_rows.append(
+                {
+                    "size": size,
+                    "method": mname,
+                    "n_discordant": len(disc),
+                    "auroc": d_auc,
+                    "perm_p": d_p,
+                }
+            )
+
+    # External OLMo-2-7B (MATH-200) low-compute check-consistency benchmark if present locally
+    olmo_dir = args.audit_root / "external-olmo2-7b"
+    if (olmo_dir / "math_gen_dpo.jsonl").is_file() and (olmo_dir / "math_gen_rlvr.jsonl").is_file():
+        olmo_store: dict[str, dict[str, Any]] = {}
+        for st in ("dpo", "rlvr"):
+            o_rows = [
+                json.loads(line)
+                for line in (olmo_dir / f"math_gen_{st}.jsonl").read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            ]
+            o_ys = [bool(r["greedy_correct"]) for r in o_rows]
+            o_stds = [str(r["standard"]) for r in o_rows]
+            o_ans = [r["greedy_norm"] for r in o_rows]
+            o_samps = [
+                [s.replace(" ", "") if isinstance(s, str) else s for s in r["sample_answers"]]
+                for r in o_rows
+            ]
+            o_pt = [float(r.get("p_true_1x") or 0.0) for r in o_rows]
+            o_ag1 = [1.0 if (sm and sm[0] == a) else 0.0 for a, sm in zip(o_ans, o_samps, strict=True)]
+            o_ag2 = [
+                float(np.mean([s == a for s in sm[:2]])) if sm else 0.0
+                for a, sm in zip(o_ans, o_samps, strict=True)
+            ]
+            o_ag8 = [float(r.get("agreement_greedy") or 0.0) for r in o_rows]
+            olmo_store[st] = {
+                "ys": o_ys,
+                "stds": o_stds,
+                "p_true": o_pt,
+                "check_1": o_ag1,
+                "check_2": o_ag2,
+                "agree_8": o_ag8,
+            }
+            for mname, cost_lbl, sc in (
+                ("p_true_raw", "2-pass explicit", o_pt),
+                ("check_1", "2-pass 1-check", o_ag1),
+                ("check_2", "3-pass 2-check", o_ag2),
+                ("agree_8", "9-pass rollout", o_ag8),
+            ):
+                rm_o, _ = ranking_metrics(sc, o_ys)
+                lightweight_external.append(
+                    {
+                        "benchmark": "OLMo-2-7B-MATH-200",
+                        "stage": st,
+                        "method": mname,
+                        "compute": cost_lbl,
+                        "auroc": rm_o["auroc"],
+                        "aurc": _aurc(sc, o_ys),
+                    }
+                )
+        o_disc = [
+            i
+            for i in range(len(olmo_store["dpo"]["ys"]))
+            if olmo_store["dpo"]["ys"][i] != olmo_store["rlvr"]["ys"][i]
+        ]
+        o_dl = [olmo_store["rlvr"]["ys"][i] for i in o_disc]
+        o_ds = [olmo_store["dpo"]["stds"][i] for i in o_disc]
+        for mname in ("p_true", "check_1", "check_2", "agree_8"):
+            diff = [olmo_store["rlvr"][mname][i] - olmo_store["dpo"][mname][i] for i in o_disc]
+            d_auc, d_p = _within_standard_perm_auroc(diff, o_dl, o_ds, seed=args.seed)
+            discordant_rows.append(
+                {
+                    "size": "olmo2_7b_math200",
+                    "method": mname,
+                    "n_discordant": len(o_disc),
+                    "auroc": d_auc,
+                    "perm_p": d_p,
                 }
             )
 
@@ -406,6 +648,8 @@ def main() -> None:
         "timestamp": datetime.now(UTC).isoformat(),
         "dualgate_summary": summary_rows,
         "blindspot_ceiling": ceiling_rows,
+        "discordant_individuation": discordant_rows,
+        "lightweight_external": lightweight_external,
     }
     _write_json(args.out_json, payload)
     print(f"Done DualGate mitigation audit -> {args.out_json}", flush=True)

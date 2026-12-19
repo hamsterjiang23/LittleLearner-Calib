@@ -9,6 +9,7 @@ from typing import Any
 
 import numpy as np
 from matplotlib.figure import Figure
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 Record = dict[str, Any]
 
@@ -671,7 +672,7 @@ def plot_posttraining_and_cot_verify(
             linewidth=1.5,
             capsize=2,
             elinewidth=0.8,
-            label="Base PrefillPct",
+            label="Base Pre-Conf.",
         )
 
     ax_a.set_title("A. 3-Way Same-Backbone Readout Flip (LL-5B)", loc="left", fontsize=10.3)
@@ -1090,7 +1091,7 @@ def plot_v3_fig1_boundary_flip(
     metrics = [
         ("COMPETENCE:avg_at_k", "dd_p", "dd_p", "Competence ΔΔp", "#17384a"),
         ("p_true", "delta_delta_gap", "ddg", "P(True) ΔΔG", "#b54c29"),
-        ("prospective_prefill_pct", "delta_delta_gap", "ddg", "PrefillPct ΔΔG", "#147e7e"),
+        ("prospective_prefill_pct", "delta_delta_gap", "ddg", "Pre-Conf. ΔΔG", "#147e7e"),
     ]
     w = 0.25
     for mi, (mname, col_k, ci_pref, label, color) in enumerate(metrics):
@@ -1198,7 +1199,7 @@ def plot_v3_fig1_boundary_flip(
         ms=4.0,
         capsize=2,
         elinewidth=0.8,
-        label="Chatty PrefillPct",
+        label="Chatty Pre-Conf.",
     )
     if base_mcq:
         b_rows = base_mcq.get("summary", [])
@@ -1220,7 +1221,7 @@ def plot_v3_fig1_boundary_flip(
             ms=3.8,
             capsize=2,
             elinewidth=0.8,
-            label="Base PrefillPct",
+            label="Base Pre-Conf.",
         )
     ax2.errorbar(
         xs_b,
@@ -1232,7 +1233,7 @@ def plot_v3_fig1_boundary_flip(
         ms=4.2,
         capsize=2,
         elinewidth=0.8,
-        label="GRPO PrefillPct",
+        label="GRPO Pre-Conf.",
     )
 
     ax2.set_title("(b) 5B Same-Backbone Flip (LL-5B)", loc="left", fontsize=8.8, fontweight="bold")
@@ -1376,7 +1377,7 @@ def plot_v3_fig3_indiv_verify(
             )
     ax2.set_title("(b) 5B CoT-Verify (Style-Matched)", loc="left", fontsize=8.8, fontweight="bold")
     ax2.set_xticks([0, 1, 2], x_lbl)
-    ax2.set_ylabel("gold > neg Win Rate (95% CI)", fontsize=8.2)
+    ax2.set_ylabel("Gold > Dist. Win Rate (95% CI)", fontsize=8.2)
     ax2.set_ylim(0.0, 1.28)
     ax2.legend(
         frameon=False,
@@ -1457,7 +1458,7 @@ def plot_v3_fig4_transfer_merge(
             color="#b54c29",
             lw=1.6,
             ms=4.2,
-            label="Post (ret) Resid OOF",
+            label="Post-Gen Resid OOF",
         )
 
     ax1.set_title("(a) 5B OOF Transfer: Pre vs. Post-Gen", loc="left", fontsize=8.8, fontweight="bold")
@@ -1480,9 +1481,9 @@ def plot_v3_fig4_transfer_merge(
     ax2 = fig.add_subplot(1, 2, 2)
     m_rows = m5_json.get("layerwise_merge", [])
     mode_styles = [
-        ("late25", "late25 (Late 25%)", "o-", "#147e7e"),
-        ("gradual", "gradual (Ramp)", "s--", "#3b6ea5"),
-        ("uniform", "uniform (All)", "^:", "#b54c29"),
+        ("late25", "Late 25%", "o-", "#147e7e"),
+        ("gradual", "Gradual Ramp", "s--", "#3b6ea5"),
+        ("uniform", "Uniform (All)", "^:", "#b54c29"),
     ]
     for mode, lab, fmt, col in mode_styles:
         sub = sorted([r for r in m_rows if r["mode"] == mode], key=lambda x: float(x["lambda"]))
@@ -1505,9 +1506,9 @@ def plot_v3_fig4_transfer_merge(
                 )
             elif mode == "late25" and lam == 1.0:
                 ax2.annotate(
-                    f"late25 λ=1\nHij:{h:.0f}%",
+                    f"Late-25% λ=1\nHij:{h:.0f}%",
                     (e, m),
-                    xytext=(-50, 7),
+                    xytext=(-56, 7),
                     textcoords="offset points",
                     fontsize=6.7,
                     color="#147e7e",
@@ -1515,7 +1516,7 @@ def plot_v3_fig4_transfer_merge(
                 )
             elif mode == "uniform" and lam == 0.75:
                 ax2.annotate(
-                    f"unif .75\nHij:{h:.0f}%",
+                    f"Unif. .75\nHij:{h:.0f}%",
                     (e, m),
                     xytext=(6, -10),
                     textcoords="offset points",
@@ -1774,10 +1775,10 @@ def plot_v3_app_dualgate_sqa(runs: list[dict[str, Any]], out_path: Path, *, audi
         ("5b", "unfiltered", "5B\nUnf"),
     ]
     m_specs = [
-        ("p_true_raw", "P(True) 1×", "#b54c29"),
-        ("distill_soft_acc_1pass", "Distill 1×", "#3b6ea5"),
-        ("dualgate_post_1pass", "DualGate 1×", "#147e7e"),
-        ("agree_16_raw", "Agree@16", "#17384a"),
+        ("p_true_raw", "P(True) 2×", "#b54c29"),
+        ("trace_1check_cal", "Trace+1Chk 2×", "#2d7d46"),
+        ("dualgate_post_1pass", "Bnd-Gated 1×", "#147e7e"),
+        ("agree_16_raw", "Consist.@16", "#17384a"),
     ]
     w = 0.20
     for mi, (mkey, lab, col) in enumerate(m_specs):
@@ -1848,8 +1849,8 @@ def plot_v3_app_dualgate_sqa(runs: list[dict[str, Any]], out_path: Path, *, audi
     )
     sqa_ts = (rev_json or {}).get("audit3_mitigation", {}).get("scienceqa_temp_scaling", [])
     d_groups = [
-        ("Base\nrot0", sci_rot0, False),
-        ("Base\nrot1", sci_rot1, False),
+        ("Base\nOrig.", sci_rot0, False),
+        ("Base\nRot.", sci_rot1, False),
         ("GRPO\nRaw", sci_grpo, False),
         ("GRPO\n+ T*", sci_grpo, True),
     ]
@@ -1900,7 +1901,7 @@ def plot_v3_app_dualgate_sqa(runs: list[dict[str, Any]], out_path: Path, *, audi
                 alpha=0.92,
                 label=lab,
             )
-    ax2.set_title("(b) 5B ScienceQA Collapse & rot1", loc="left", fontsize=8.8, fontweight="bold")
+    ax2.set_title("(b) 5B ScienceQA Collapse & Rotation", loc="left", fontsize=8.8, fontweight="bold")
     ax2.set_xticks(range(len(d_groups)), [g[0] for g in d_groups])
     ax2.set_ylabel("ECE / Verify Win Rate", fontsize=8.2)
     ax2.set_ylim(0.0, 0.92)
@@ -1908,6 +1909,928 @@ def plot_v3_app_dualgate_sqa(runs: list[dict[str, Any]], out_path: Path, *, audi
         frameon=False, fontsize=6.8, ncol=2, loc="upper left", columnspacing=0.6, handlelength=1.1
     )
     _apply_v3_axes(ax2)
+
+    _save_fig(fig, out_path, paper_mode=True)
+    return True
+
+
+def plot_v4_fig5_lightweight_stage9(out_path: Path, *, audit_root: Path) -> bool:
+    """Main Fig 5: (a) 5B Lightweight Trace+k-Check vs P(True)/Consist@16; (b) Stage 9 Causal Surgery."""
+    stages_dir = audit_root.parent / "stages"
+    dg_json = _load_json_if_exists(stages_dir / "dualgate_mitigation_summary.json")
+    s9_json = _load_json_if_exists(stages_dir / "stage9_mitigation_summary.json")
+    if not dg_json or not s9_json:
+        return False
+
+    fig = Figure(figsize=(6.30, 2.18), layout="constrained")
+    ax1 = fig.add_subplot(1, 2, 1)
+    dg_rows = dg_json.get("dualgate_summary", [])
+    disc_rows = dg_json.get("discordant_individuation", [])
+    specs = [
+        ("p_true_platt", "P(True)\n1×+p"),
+        ("full_logprob_1x_cal", "LogPr.\n1×"),
+        ("trace_1x_cal", "Trace\n1×"),
+        ("check_1_only_cal", "1-Chk\n2×"),
+        ("trace_1check_cal", "Tr+1\n2×"),
+        ("agree_16_raw", "Con@16\n17×"),
+    ]
+    ll_vals, un_vals, ds_vals = [], [], []
+    for mkey, _ in specs:
+        rl = _find_table_row(dg_rows, size="5b", family="littlelearner", method=mkey)
+        ru = _find_table_row(dg_rows, size="5b", family="unfiltered", method=mkey)
+        rd = _find_table_row(disc_rows, size="5b", method=mkey)
+        ll_vals.append(float(rl["auroc"]) if rl and rl.get("auroc") is not None else 0.0)
+        un_vals.append(float(ru["auroc"]) if ru and ru.get("auroc") is not None else 0.0)
+        ds_vals.append(float(rd["auroc"]) if rd and rd.get("auroc") is not None else 0.0)
+
+    xs = [float(i) for i in range(len(specs))]
+    w = 0.24
+    ax1.axhline(0.50, color="#666666", linestyle="--", linewidth=0.9)
+    b1 = ax1.bar([x - w for x in xs], ll_vals, width=w * 0.88, color="#b54c29", label="LL-5B")
+    b2 = ax1.bar(xs, un_vals, width=w * 0.88, color="#147e7e", label="Unf-5B")
+    b3 = ax1.bar([x + w for x in xs], ds_vals, width=w * 0.88, color="#17384a", label="Discordant")
+    for bars in (b1, b2, b3):
+        for rect in bars:
+            h = rect.get_height()
+            ax1.text(
+                rect.get_x() + rect.get_width() / 2,
+                h + 0.015,
+                f"{h:.2f}".lstrip("0"),
+                ha="center",
+                va="bottom",
+                fontsize=5.4,
+            )
+    ax1.set_title("(a) 5B Confidence vs. Decode Cost", loc="left", fontsize=8.4, fontweight="bold")
+    ax1.set_xticks(range(len(specs)), [lbl for _, lbl in specs], fontsize=6.8)
+    ax1.set_ylabel("AUROC (5-Fold Topic CV)", fontsize=8.0)
+    ax1.set_ylim(0.30, 1.07)
+    ax1.legend(
+        frameon=False,
+        fontsize=7.0,
+        ncol=3,
+        loc="upper left",
+        columnspacing=0.6,
+        handlelength=1.1,
+    )
+    _apply_v3_axes(ax1)
+
+    # Panel (b): Stage 9 Paired 5B Causal Refusal-Direction Surgery (L22 + L33)
+    ax2 = fig.add_subplot(1, 2, 2)
+    dm_l = s9_json.get("deep_mech", {}).get("deep_mech_ll_5b", {}).get("arditi_causal_refusal_tests", {})
+    dm_u = (
+        s9_json.get("deep_mech", {}).get("deep_mech_unf_5b", {}).get("arditi_causal_refusal_tests", {})
+    )
+    m5_l = s9_json.get("models", {}).get("ll_5b", {})
+    m5_u = s9_json.get("models", {}).get("unf_5b", {})
+    if dm_l and dm_u and "rtuning_mix" in m5_l and "rtuning_mix" in m5_u:
+        conds = [
+            (
+                "LL\nR-Tune",
+                100.0 * float(m5_l["rtuning_mix"]["main512"]["all"]["abstain_rate"]),
+                100.0 * float(m5_l["rtuning_mix"]["main512"]["all"]["full_acc"]),
+            ),
+            (
+                "LL\n-Steer",
+                100.0 * float(dm_l["neg_steering_on_rtuning_mix"]["refusal_all"]),
+                100.0 * float(dm_l["neg_steering_on_rtuning_mix"]["acc_all"]),
+            ),
+            (
+                "LL\n+Inject",
+                100.0 * float(dm_l["pos_injection_into_frozen_base"]["refusal_all"]),
+                100.0 * float(dm_l["pos_injection_into_frozen_base"]["acc_all"]),
+            ),
+            (
+                "Unf\nR-Tune",
+                100.0 * float(m5_u["rtuning_mix"]["main512"]["all"]["abstain_rate"]),
+                100.0 * float(m5_u["rtuning_mix"]["main512"]["all"]["full_acc"]),
+            ),
+            (
+                "Unf\n-Steer",
+                100.0 * float(dm_u["neg_steering_on_rtuning_mix"]["refusal_all"]),
+                100.0 * float(dm_u["neg_steering_on_rtuning_mix"]["acc_all"]),
+            ),
+            (
+                "Unf\n+Inject",
+                100.0 * float(dm_u["pos_injection_into_frozen_base"]["refusal_all"]),
+                100.0 * float(dm_u["pos_injection_into_frozen_base"]["acc_all"]),
+            ),
+        ]
+        xb = [float(i) for i in range(len(conds))]
+        wb = 0.36
+        br = ax2.bar(
+            [x - wb / 2 for x in xb], [c[1] for c in conds], width=wb, color="#7d4e9e", label="Refusal %"
+        )
+        ba = ax2.bar(
+            [x + wb / 2 for x in xb],
+            [c[2] for c in conds],
+            width=wb,
+            color="#147e7e",
+            label="Greedy Acc %",
+        )
+        ax2.axvline(2.5, color="#bbbbbb", linestyle=":", linewidth=0.9)
+        for bars in (br, ba):
+            for rect in bars:
+                h = rect.get_height()
+                ax2.text(
+                    rect.get_x() + rect.get_width() / 2,
+                    h + 1.8,
+                    f"{h:.0f}",
+                    ha="center",
+                    va="bottom",
+                    fontsize=6.5,
+                )
+        ax2.set_xticks(range(len(conds)), [c[0] for c in conds], fontsize=7.1)
+        ax2.set_ylabel("Rate (%)", fontsize=8.0)
+        ax2.set_ylim(0.0, 120.0)
+        ax2.set_title(
+            "(b) Stage 9 Mid-Layer Refusal Surgery", loc="left", fontsize=8.8, fontweight="bold"
+        )
+        ax2.legend(frameon=False, fontsize=7.2, ncol=2, loc="upper right", columnspacing=0.7)
+        _apply_v3_axes(ax2)
+
+    _save_fig(fig, out_path, paper_mode=True)
+    return True
+
+
+def plot_v5_fig_overview(out_path: Path) -> bool:
+    """Print-native 1:1 (6.30 in) vector overview diagram aligned with v5.1 terminology."""
+    fig = Figure(figsize=(6.30, 3.65))
+    ax = fig.add_axes((0.004, 0.004, 0.992, 0.992))
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 58)
+    ax.axis("off")
+
+    def _box(
+        x: float,
+        y: float,
+        w: float,
+        h: float,
+        *,
+        fc: str,
+        ec: str,
+        lw: float = 0.9,
+        rad: float = 0.8,
+        z: int = 2,
+    ) -> None:
+        ax.add_patch(
+            FancyBboxPatch(
+                (x, y),
+                w,
+                h,
+                boxstyle=f"round,pad=0.0,rounding_size={rad}",
+                facecolor=fc,
+                edgecolor=ec,
+                linewidth=lw,
+                zorder=z,
+            )
+        )
+
+    def _arrow(x0: float, y0: float, x1: float, y1: float, *, color: str = "#395463") -> None:
+        ax.add_patch(
+            FancyArrowPatch(
+                (x0, y0),
+                (x1, y1),
+                arrowstyle="-|>,head_length=4.0,head_width=2.4",
+                color=color,
+                linewidth=1.0,
+                zorder=4,
+            )
+        )
+
+    # --- Tier 1 top container ---
+    _box(0.8, 41.0, 98.4, 16.4, fc="#f6f9f9", ec="#2b4c59", lw=1.0, rad=1.0)
+    _box(0.8, 53.6, 98.4, 3.8, fc="#e2ecee", ec="#2b4c59", lw=0.9, rad=0.8, z=3)
+    _box(0.8, 53.6, 10.5, 3.8, fc="#1d3e4c", ec="#1d3e4c", lw=0.8, rad=0.8, z=4)
+    ax.text(
+        6.05,
+        55.5,
+        "Tier 1",
+        color="white",
+        fontsize=7.6,
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=5,
+    )
+    ax.text(
+        12.6,
+        55.5,
+        "Controlled Pretraining Exposure",
+        color="#16303b",
+        fontsize=8.0,
+        fontweight="bold",
+        ha="left",
+        va="center",
+        zorder=5,
+    )
+    ax.text(
+        98.0,
+        55.5,
+        "Frozen architecture-matched pairs  |  0.6B / 1.3B / 5B",
+        color="#2d4954",
+        fontsize=7.0,
+        ha="right",
+        va="center",
+        zorder=5,
+    )
+
+    # Tier 1 left: Same question card
+    _box(2.4, 42.6, 22.8, 9.6, fc="#fbf7ee", ec="#9c7b42", lw=0.85, rad=0.7, z=3)
+    ax.text(
+        13.8,
+        50.3,
+        "Same question $x$",
+        color="#6a4d19",
+        fontsize=7.5,
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    ax.plot([4.2, 23.4], [48.7, 48.7], color="#d8c7a3", lw=0.7, zorder=4)
+    ax.text(
+        13.8,
+        46.8,
+        "MathCAMPS (K–5 vs. 6–8)",
+        color="#2d3a3f",
+        fontsize=6.7,
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        13.8,
+        44.3,
+        "ScienceQA (Grades 2–8)",
+        color="#2d3a3f",
+        fontsize=6.7,
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+
+    # Tier 1 middle: LittleLearner vs Unfiltered
+    _box(30.0, 47.9, 25.2, 4.3, fc="#e8f4f3", ec="#147e7e", lw=0.9, rad=0.6, z=3)
+    ax.text(
+        31.4,
+        50.6,
+        "LittleLearner ($L$)",
+        color="#0e5f5f",
+        fontsize=7.4,
+        fontweight="bold",
+        ha="left",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        31.4,
+        48.9,
+        "Elementary K–5 pretraining only",
+        color="#2d5757",
+        fontsize=6.3,
+        ha="left",
+        va="center",
+        zorder=4,
+    )
+
+    _box(30.0, 42.6, 25.2, 4.3, fc="#faeae4", ec="#b54c29", lw=0.9, rad=0.6, z=3)
+    ax.text(
+        31.4,
+        45.3,
+        "Unfiltered ($U$)",
+        color="#8f381b",
+        fontsize=7.4,
+        fontweight="bold",
+        ha="left",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        31.4,
+        43.6,
+        "Unrestricted pretraining corpus",
+        color="#6d3a29",
+        fontsize=6.3,
+        ha="left",
+        va="center",
+        zorder=4,
+    )
+
+    _arrow(25.3, 48.4, 29.8, 50.0)
+    _arrow(25.3, 46.4, 29.8, 44.8)
+
+    # Tier 1 right: Measured signals
+    _box(58.2, 42.6, 39.4, 9.6, fc="white", ec="#708d99", lw=0.85, rad=0.7, z=3)
+    ax.text(
+        59.6,
+        50.5,
+        "Generation:",
+        color="#17384a",
+        fontsize=6.7,
+        fontweight="bold",
+        ha="left",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        70.0,
+        50.5,
+        "Greedy $a_m(x)$, $K$ rollouts ($p_m, S_m$)",
+        color="#2c3e45",
+        fontsize=6.35,
+        ha="left",
+        va="center",
+        zorder=4,
+    )
+    ax.plot([59.6, 96.2], [48.9, 48.9], color="#dde6ea", lw=0.6, zorder=4)
+    ax.text(
+        59.6,
+        47.4,
+        "Confidence:",
+        color="#8c5811",
+        fontsize=6.7,
+        fontweight="bold",
+        ha="left",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        70.0,
+        47.4,
+        "Pre-Conf., $P(\\mathrm{True})$, Trace+$k$-Check",
+        color="#2c3e45",
+        fontsize=6.35,
+        ha="left",
+        va="center",
+        zorder=4,
+    )
+    ax.plot([59.6, 96.2], [45.8, 45.8], color="#dde6ea", lw=0.6, zorder=4)
+    ax.text(
+        59.6,
+        44.3,
+        "Activations:",
+        color="#5e4485",
+        fontsize=6.7,
+        fontweight="bold",
+        ha="left",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        70.0,
+        44.3,
+        "Frozen pre- & post-gen (25%–100%)",
+        color="#2c3e45",
+        fontsize=6.35,
+        ha="left",
+        va="center",
+        zorder=4,
+    )
+
+    _arrow(55.3, 50.0, 58.0, 48.6)
+    _arrow(55.3, 44.8, 58.0, 46.2)
+
+    # Branch arrows down to RQ boxes
+    ax.plot([16.5, 83.5], [39.6, 39.6], color="#395463", lw=1.0, zorder=3)
+    ax.plot([50.0, 50.0], [41.0, 39.6], color="#395463", lw=1.0, zorder=3)
+    _arrow(16.5, 39.6, 16.5, 37.9)
+    _arrow(50.0, 39.6, 50.0, 37.9)
+    _arrow(83.5, 39.6, 83.5, 37.9)
+
+    # --- RQ1 Box ---
+    _box(0.8, 9.6, 31.2, 28.2, fc="#fdfaf2", ec="#9c6b21", lw=0.95, rad=0.9)
+    _box(0.8, 34.0, 31.2, 3.8, fc="#f4e6c8", ec="#9c6b21", lw=0.85, rad=0.8, z=3)
+    _box(0.8, 34.0, 6.8, 3.8, fc="#9c6b21", ec="#9c6b21", lw=0.8, rad=0.8, z=4)
+    ax.text(
+        4.2,
+        35.9,
+        "RQ1",
+        color="white",
+        fontsize=7.4,
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=5,
+    )
+    ax.text(
+        8.6,
+        35.9,
+        "Boundary Tracking",
+        color="#5e3e0c",
+        fontsize=7.7,
+        fontweight="bold",
+        ha="left",
+        va="center",
+        zorder=5,
+    )
+
+    ax.text(
+        16.4,
+        31.8,
+        "Paired per-item differences",
+        color="#6a4912",
+        fontsize=7.0,
+        fontweight="bold",
+        style="italic",
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    _box(2.5, 25.0, 27.8, 5.4, fc="#f9f1df", ec="#cfb47e", lw=0.75, rad=0.6, z=3)
+    ax.text(
+        4.0,
+        28.8,
+        "Competence:",
+        color="#2d3a3f",
+        fontsize=6.6,
+        fontweight="bold",
+        ha="left",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        15.2,
+        28.8,
+        "$\\Delta p = p_U - p_L$",
+        color="#8f381b",
+        fontsize=6.9,
+        ha="left",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        4.0,
+        26.4,
+        "Confidence:",
+        color="#2d3a3f",
+        fontsize=6.6,
+        fontweight="bold",
+        ha="left",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        15.2,
+        26.4,
+        "$\\Delta c = c_U - c_L$",
+        color="#0e5f5f",
+        fontsize=6.9,
+        ha="left",
+        va="center",
+        zorder=4,
+    )
+
+    ax.text(
+        16.4,
+        22.8,
+        "Curriculum boundary",
+        color="#6a4912",
+        fontsize=7.0,
+        fontweight="bold",
+        style="italic",
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        11.0,
+        20.6,
+        "K–5 (In-scope)",
+        color="#0e5f5f",
+        fontsize=6.5,
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        25.2,
+        20.6,
+        "Beyond",
+        color="#8f381b",
+        fontsize=6.5,
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    for gi, glbl in enumerate(["K", "1", "2", "3", "4", "5"]):
+        _box(2.6 + gi * 2.85, 16.9, 2.45, 2.6, fc="#e8f4f3", ec="#147e7e", lw=0.7, rad=0.35, z=3)
+        ax.text(
+            3.82 + gi * 2.85,
+            18.2,
+            glbl,
+            color="#0e5f5f",
+            fontsize=6.5,
+            fontweight="bold",
+            ha="center",
+            va="center",
+            zorder=4,
+        )
+    ax.plot([20.2, 20.2], [16.5, 21.3], color="#8f381b", linestyle="--", lw=0.85, zorder=4)
+    for gi, glbl in enumerate(["6", "7", "8"]):
+        _box(21.1 + gi * 3.05, 16.9, 2.65, 2.6, fc="#faeae4", ec="#b54c29", lw=0.7, rad=0.35, z=3)
+        ax.text(
+            22.42 + gi * 3.05,
+            18.2,
+            glbl,
+            color="#8f381b",
+            fontsize=6.5,
+            fontweight="bold",
+            ha="center",
+            va="center",
+            zorder=4,
+        )
+
+    ax.text(
+        16.4,
+        14.5,
+        "Cross-boundary overconfidence DiD",
+        color="#5e3e0c",
+        fontsize=6.6,
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        16.4,
+        11.9,
+        "$\\Delta\\Delta G = \\Delta\\Delta p - \\Delta\\Delta c$",
+        color="#7a2a12",
+        fontsize=7.7,
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+
+    # --- RQ2 Box ---
+    _box(34.4, 9.6, 31.2, 28.2, fc="#fdf7f8", ec="#9e3549", lw=0.95, rad=0.9)
+    _box(34.4, 34.0, 31.2, 3.8, fc="#f6dfe4", ec="#9e3549", lw=0.85, rad=0.8, z=3)
+    _box(34.4, 34.0, 6.8, 3.8, fc="#9e3549", ec="#9e3549", lw=0.8, rad=0.8, z=4)
+    ax.text(
+        37.8,
+        35.9,
+        "RQ2",
+        color="white",
+        fontsize=7.4,
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=5,
+    )
+    ax.text(
+        42.2,
+        35.9,
+        "Individuation & Verify",
+        color="#6b1d2d",
+        fontsize=7.6,
+        fontweight="bold",
+        ha="left",
+        va="center",
+        zorder=5,
+    )
+
+    ax.text(
+        50.0,
+        31.9,
+        "Discordant items ($y_U \\neq y_L$)",
+        color="#6b1d2d",
+        fontsize=7.0,
+        fontweight="bold",
+        style="italic",
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    _box(35.6, 26.2, 28.8, 4.4, fc="#fbf0f2", ec="#d9a5b0", lw=0.75, rad=0.6, z=3)
+    ax.text(
+        50.0,
+        29.2,
+        "Split-half $K/2{=}8$ matched compute",
+        color="#2d3a3f",
+        fontsize=6.15,
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        50.0,
+        27.3,
+        "Con@8  vs.  Mean-$P(\\mathrm{True})$@8",
+        color="#6b1d2d",
+        fontsize=6.4,
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+
+    ax.text(
+        50.0,
+        24.3,
+        "Anonymous $2{\\times}2$ verification",
+        color="#6b1d2d",
+        fontsize=7.0,
+        fontweight="bold",
+        style="italic",
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    cols = ["$a_L$", "$a_U$", "Gold", "Dist."]
+    for ci, ch in enumerate(cols):
+        ax.text(
+            42.5 + ci * 5.7,
+            22.3,
+            ch,
+            color="#2d3a3f",
+            fontsize=6.5,
+            fontweight="bold",
+            ha="center",
+            va="center",
+            zorder=4,
+        )
+    ax.text(
+        37.8,
+        19.9,
+        "$L$",
+        color="#0e5f5f",
+        fontsize=7.0,
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        37.8,
+        16.9,
+        "$U$",
+        color="#8f381b",
+        fontsize=7.0,
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    row_l = [
+        ("$C_{LL}$", "#d6eeec", "#147e7e"),
+        ("$C_{LU}$", "#f7f4ee", "#9ca8ad"),
+        ("$s_L(a^*)$", "#f7f4ee", "#9ca8ad"),
+        ("$s_L(a_-)$", "#f7f4ee", "#9ca8ad"),
+    ]
+    row_u = [
+        ("$C_{UL}$", "#f7f4ee", "#9ca8ad"),
+        ("$C_{UU}$", "#f6dcd3", "#b54c29"),
+        ("$s_U(a^*)$", "#f7f4ee", "#9ca8ad"),
+        ("$s_U(a_-)$", "#f7f4ee", "#9ca8ad"),
+    ]
+    for ci, (txt, fcol, ecol) in enumerate(row_l):
+        _box(39.9 + ci * 5.7, 18.7, 5.2, 2.4, fc=fcol, ec=ecol, lw=0.7, rad=0.35, z=3)
+        ax.text(
+            42.5 + ci * 5.7, 19.9, txt, color="#223137", fontsize=6.2, ha="center", va="center", zorder=4
+        )
+    for ci, (txt, fcol, ecol) in enumerate(row_u):
+        _box(39.9 + ci * 5.7, 15.7, 5.2, 2.4, fc=fcol, ec=ecol, lw=0.7, rad=0.35, z=3)
+        ax.text(
+            42.5 + ci * 5.7, 16.9, txt, color="#223137", fontsize=6.2, ha="center", va="center", zorder=4
+        )
+
+    ax.text(
+        50.0,
+        14.0,
+        "Format-matched distractors + CoT verify",
+        color="#4e3138",
+        fontsize=6.4,
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        50.0,
+        11.7,
+        "$D = C_{UU}{-}C_{LL} = \\Delta_{\\mathrm{cand}} + \\Delta_{\\mathrm{rater}}$",
+        color="#7a1b30",
+        fontsize=7.0,
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+
+    # --- RQ3 & RQ4 Box ---
+    _box(68.0, 9.6, 31.2, 28.2, fc="#f9f7fc", ec="#5e4485", lw=0.95, rad=0.9)
+    # RQ3 top half
+    _box(68.0, 34.0, 31.2, 3.8, fc="#e9e1f5", ec="#5e4485", lw=0.85, rad=0.8, z=3)
+    _box(68.0, 34.0, 6.8, 3.8, fc="#5e4485", ec="#5e4485", lw=0.8, rad=0.8, z=4)
+    ax.text(
+        71.4,
+        35.9,
+        "RQ3",
+        color="white",
+        fontsize=7.4,
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=5,
+    )
+    ax.text(
+        75.8,
+        35.9,
+        "Mid-Layer Probes",
+        color="#3f2b60",
+        fontsize=7.6,
+        fontweight="bold",
+        ha="left",
+        va="center",
+        zorder=5,
+    )
+
+    ax.text(
+        83.6,
+        31.9,
+        "50% depth (pre- vs. post-gen)",
+        color="#3f2b60",
+        fontsize=6.8,
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        83.6,
+        29.6,
+        "Raw vs. OLS-residualized features",
+        color="#2d3a3f",
+        fontsize=6.5,
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        83.6,
+        27.4,
+        "Linear & 2-layer GELU MLP probes",
+        color="#2d3a3f",
+        fontsize=6.5,
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        83.6,
+        25.2,
+        "OOF SFT$\\to$GRPO + $80$-perm null",
+        color="#2d3a3f",
+        fontsize=6.3,
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+
+    # RQ4 bottom half
+    _box(68.0, 19.8, 31.2, 3.6, fc="#e9e1f5", ec="#5e4485", lw=0.85, rad=0.6, z=3)
+    _box(68.0, 19.8, 6.8, 3.6, fc="#5e4485", ec="#5e4485", lw=0.8, rad=0.6, z=4)
+    ax.text(
+        71.4,
+        21.6,
+        "RQ4",
+        color="white",
+        fontsize=7.4,
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=5,
+    )
+    ax.text(
+        75.8,
+        21.6,
+        "Fixes & Trace+$k$-Check",
+        color="#3f2b60",
+        fontsize=7.4,
+        fontweight="bold",
+        ha="left",
+        va="center",
+        zorder=5,
+    )
+
+    ax.text(
+        83.6,
+        17.8,
+        "5 Active Fixes (600-item LoRA)",
+        color="#3f2b60",
+        fontsize=6.7,
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        83.6,
+        15.8,
+        "R-Tune, Calib, FQ-DPO, RLCR, Surgery",
+        color="#2d3a3f",
+        fontsize=6.3,
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    ax.plot([70.0, 97.2], [14.3, 14.3], color="#cfc3e3", linestyle="--", lw=0.75, zorder=4)
+    ax.text(
+        83.6,
+        12.8,
+        "Zero-Edit Confidence & Merging",
+        color="#0e5f5f",
+        fontsize=6.7,
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        83.6,
+        10.9,
+        "Trace-1$\\times$, Trace+1-Check, $T^*$, Late-25%",
+        color="#2d3a3f",
+        fontsize=6.3,
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+
+    # --- Tier 2 bottom banner ---
+    _box(0.8, 1.0, 98.4, 6.8, fc="#edf3f5", ec="#1d3e4c", lw=0.95, rad=0.9)
+    _box(0.8, 1.0, 10.5, 6.8, fc="#1d3e4c", ec="#1d3e4c", lw=0.85, rad=0.9, z=3)
+    ax.text(
+        6.05,
+        4.4,
+        "Tier 2",
+        color="white",
+        fontsize=7.6,
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        12.6,
+        5.6,
+        "Cross-Family Readout",
+        color="#16303b",
+        fontsize=7.3,
+        fontweight="bold",
+        ha="left",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        12.6,
+        3.1,
+        "Replication",
+        color="#16303b",
+        fontsize=7.3,
+        fontweight="bold",
+        ha="left",
+        va="center",
+        zorder=4,
+    )
+    ax.plot([34.5, 34.5], [2.0, 6.8], color="#9cb2bc", lw=0.8, zorder=4)
+    ax.text(
+        56.0,
+        5.6,
+        "OLMo-2-1124-7B (Non-Qwen, 4-Stage)",
+        color="#16303b",
+        fontsize=7.2,
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        56.0,
+        3.0,
+        "Base $\\to$ SFT $\\to$ DPO $\\to$ RLVR  |  MATH, MMLU, SciQA",
+        color="#2c4550",
+        fontsize=6.5,
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    ax.plot([77.8, 77.8], [2.0, 6.8], color="#9cb2bc", lw=0.8, zorder=4)
+    ax.text(
+        88.5,
+        5.6,
+        "Qwen2.5-1.5B",
+        color="#16303b",
+        fontsize=7.2,
+        fontweight="bold",
+        ha="center",
+        va="center",
+        zorder=4,
+    )
+    ax.text(
+        88.5, 3.0, "Base vs. Instruct", color="#2c4550", fontsize=6.5, ha="center", va="center", zorder=4
+    )
 
     _save_fig(fig, out_path, paper_mode=True)
     return True

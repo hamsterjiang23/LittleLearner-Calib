@@ -16,6 +16,8 @@ from littlelearner_calib.audit.synthesize import (
     plot_v3_fig1_boundary_flip,
     plot_v3_fig3_indiv_verify,
     plot_v3_fig4_transfer_merge,
+    plot_v4_fig5_lightweight_stage9,
+    plot_v5_fig_overview,
 )
 from littlelearner_calib.study import ROOT
 
@@ -36,10 +38,12 @@ def main() -> None:
     p5 = plot_remedies_and_merging(out_dir / "fig5_remedies_and_merging.png", audit_root=audit_root)
     paper_fig = ROOT / "paper/fig"
     if paper_fig.parent.is_dir():
-        # Print-native 1:1 (6.30 in) v3.0 main paper figures
+        # Print-native 1:1 (6.30 in) v5.1 main paper figures
         plot_v3_fig1_boundary_flip(runs, paper_fig / "fig1_rq1_boundary_flip.pdf", audit_root=audit_root)
+        plot_v5_fig_overview(paper_fig / "fig_overview.pdf")
         plot_v3_fig3_indiv_verify(runs, paper_fig / "fig3_rq2_indiv_verify.pdf", audit_root=audit_root)
         plot_v3_fig4_transfer_merge(paper_fig / "fig4_rq34_transfer_merge.pdf", audit_root=audit_root)
+        plot_v4_fig5_lightweight_stage9(paper_fig / "fig5_lightweight_stage9.pdf", audit_root=audit_root)
         # Print-native 1:1 (6.30 in) v3.0 Appendix figures
         plot_v3_app_gen_verify(runs, paper_fig / "fig_app_gen_verify.pdf")
         plot_v3_app_probes(paper_fig / "fig_app_probes.pdf", audit_root=audit_root)

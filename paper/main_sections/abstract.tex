@@ -1,9 +1,9 @@
 \begin{abstract}
-Reliable language models should be confident when they know an answer and uncertain when they do not.
-Yet prior evaluations compare unrelated models on unknown pretraining data, confounding self-knowledge with shared problem difficulty.
-We isolate pretraining exposure using frozen, architecture-matched pairs of \LL{} (elementary pretraining only) and \Unf{} models (0.6B--5B), paired with cross-family replication on 7B four-stage \textsc{OLMo-2} (Base$\to$SFT$\to$DPO$\to$RLVR) and \textsc{Qwen2.5-1.5B}.
-Across controlled pairs, explicit confidence fails to track pretraining boundaries: single-pass $\PTrue$ grows more overconfident on unseen middle-school problems in both RLVR and pure Base models, while pre-answer confidence flips downward at 5B only due to RLVR readout shifts.
-Even with chain-of-thought verification, models cannot reliably verify solutions beyond pretraining once format shortcuts are removed, and neither linear nor nonlinear probes uncover hidden correctness inside that blind spot.
-Conversely, multi-sample self-consistency individuates which model knows the answer at matched compute, whereas cross-model $\PTrue$ gaps arise almost entirely from checkpoint scoring bias.
-Auditing five active fixes (refusal tuning, calibration tuning, follow-up DPO, Brier-reward RL, and steering) shows that none create new blind-spot self-knowledge: they only rewire familiarity or shared-difficulty cues, whereas temperature scaling and late-layer rollback cleanly repair off-domain overconfidence.
+Reliable language models should be confident when they know an answer and uncertain when they do not, yet prior audits compare unrelated models on unknown pretraining data.
+We isolate pretraining exposure via frozen, architecture-matched \LL{} (elementary pretraining only) and \Unf{} pairs (0.6B--5B), paired with cross-family replication on 7B four-stage \textsc{OLMo-2} (Base$\to$SFT$\to$DPO$\to$RLVR) and \textsc{Qwen2.5-1.5B}.
+Across controlled pairs, explicit confidence fails to track pretraining boundaries: single-pass $\PTrue$ grows more overconfident on unseen middle-school math in both RLVR and pure Base models, while downward 5B pre-answer confidence is an RLVR readout shift.
+Style-matched verification remains exposure-bounded even under chain-of-thought diagnostics, and neither linear nor nonlinear probes uncover hidden correctness inside that blind spot.
+Conversely, multi-sample self-consistency individuates competence at matched compute, whereas cross-model $\PTrue$ gaps reflect checkpoint scoring bias.
+Auditing five active fixes within a 600-item rank-16 LoRA budget (refusal tuning, calibration tuning, follow-up DPO, Brier RL, and steering) shows none create blind-spot self-knowledge: they rewire familiarity or shared-difficulty cues.
+Guided by these mechanisms, reading greedy reasoning-trace entropy alone (\textbf{Trace-1$\times$}, zero extra passes) already cuts ECE and restores 5B paired individuation, while adding one stochastic check (\textbf{Trace+1-Check}, $2\times$ decode---$8.5\times$ cheaper than $17$-decode consistency, 3~monotonic scalars, zero hidden states or weight edits) achieves top discrimination and minimal ECE across scales; on general-purpose checkpoints, temperature scaling and late-layer rollback substantially cut off-domain overconfidence.
 \end{abstract}

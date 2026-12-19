@@ -1,13 +1,13 @@
 \begin{table}[t]
 \centering
-\caption{\textbf{Comparison with closest calibration, probing, and abstention studies.} Our audit combines controlled pretraining pairs, compute-matched item individuation, style-matched verification, cross-domain post-training audits, and causal depth/mitigation interventions.}
+\caption{\textbf{Comparison with closest calibration, probing, and abstention audits.} Only this work combines controlled exposure pairs, compute-matched individuation, style-matched verification, off-domain post-training audits, and active/frozen fixes.}
 \label{tab:intro-comparison}
 \footnotesize
-\setlength{\tabcolsep}{2.0pt}
-\renewcommand{\arraystretch}{1.04}
-\begin{tabular}{@{}lccccc@{}}
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{0.96}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccc@{}}
 \toprule
-Study & Pairs & Indiv. & Verify & \makecell{Off-\\Dom.} & Fix \\
+\textbf{Study} & \textbf{Pairs} & \textbf{Indiv.} & \textbf{Verify} & \textbf{Off-D.} & \textbf{Fix} \\
 \midrule
 \citet{kadavath2022know} & \xmark & \xmark & \xmark & \xmark & \xmark \\
 \citet{sanzguerrero2026own} & \xmark & \xmark & \cmark & \xmark & \xmark \\
@@ -15,7 +15,8 @@ Study & Pairs & Indiv. & Verify & \makecell{Off-\\Dom.} & Fix \\
 \citet{bereket2025grpo} & \xmark & \xmark & \xmark & \xmark & \xmark \\
 \citet{sahoo2026format} & \xmark & \xmark & \xmark & \xmark & \cmark \\
 \citet{zhang2024rtuning} & \xmark & \xmark & \xmark & \xmark & \cmark \\
+\midrule
 \textbf{This work} & \cmark & \cmark & \cmark & \cmark & \cmark \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}

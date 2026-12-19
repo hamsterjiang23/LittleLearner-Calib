@@ -1,27 +1,26 @@
 \section{Introduction}
 \label{sec:intro}
 
-When a language model encounters a question it cannot solve, its confidence score should drop so downstream systems can abstain, defer, or route to a stronger model \citep{kadavath2022know,tian2023just,xiong2024uncertainty}.
-In practice, however, good calibration on familiar benchmarks \citep{tian2023just} or strong self-consistency \citep{farquhar2024semantic} does not prove that a model knows its own limits.
-Consider a Grade~8 equation whose correct answer is a fraction: a model trained only on elementary math often guesses an integer, and an uncontrolled verifier can look accurate merely by rejecting integers rather than understanding algebra.
+Reliable language models should lower confidence when they cannot solve a problem so systems can abstain or route \citep{kadavath2022know,tian2023just,xiong2024uncertainty}.
+Yet high benchmark calibration or self-consistency \citep{farquhar2024semantic} does not prove a model knows its own limits.
+Consider a Grade~8 equation with a fractional solution: a model pretrained only on elementary math often guesses an integer, so an uncontrolled verifier can score highly merely by rejecting integers rather than understanding algebra.
 
-Standard evaluations cannot separate genuine self-knowledge from three strong confounds.
-First, comparing unrelated models mixes unknown pretraining data with different architectures, so apparent confidence often tracks shared problem difficulty rather than what each model uniquely knows \citep{moran2026individuated}.
-Second, reinforcement learning with verifiable rewards (RLVR), such as GRPO \citep{shao2024deepseekmath}, sharpens output probabilities and triggers severe overconfidence \citep{bereket2025grpo,wang2026capo}.
-Third, hidden-state probes can score highly by detecting surface cues like prompt length or grade format rather than internal correctness \citep{sahoo2026format}.
+Standard evaluations confound genuine self-knowledge with three artifacts:
+(1)~comparing unrelated models mixes unknown pretraining corpora with shared problem difficulty \citep{moran2026individuated};
+(2)~reinforcement learning with verifiable rewards (RLVR), such as GRPO \citep{shao2024deepseekmath}, sharpens logits into severe overconfidence \citep{bereket2025grpo,wang2026capo}; and
+(3)~hidden-state probes exploit surface cues like prompt length or grade format \citep{sahoo2026format}.
 
 \input{table/intro_comparison}
 \input{fig/fig1_inverse_boundary}
 
-To untangle these factors, we pair controlled pretraining exposure with cross-family replication (\cref{tab:intro-comparison}).
-First, we evaluate frozen, architecture-matched \LL{} (elementary pretraining only) and \Unf{} pairs \citep{li2026littlelearner} at 0.6B, 1.3B, and 5B across pure Base, dialogue SFT, and math GRPO on grade-labeled math (\MathC{}; \citealp{mishra2025mathcamps}) and science (\SciQA{}; \citealp{lu2022scienceqa}).
-Second, to verify cross-family generalization, we replicate all transferable readout and repair tests on 7B four-stage \textsc{OLMo-2-1124-7B} \citep{olmo2025two} (Base$\to$SFT$\to$DPO$\to$RLVR) across \textsc{MATH}, \textsc{MMLU}, and \SciQA{}, alongside \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
+We untangle these factors by pairing controlled pretraining exposure with cross-family replication (\cref{tab:intro-comparison}).
+First, we audit frozen, architecture-matched \LL{} (elementary pretraining only) and \Unf{} pairs \citep{li2026littlelearner} at 0.6B, 1.3B, and 5B across pure Base, dialogue SFT, and math GRPO on grade-labeled math (\MathC{}; \citealp{mishra2025mathcamps}) and science (\SciQA{}; \citealp{lu2022scienceqa}).
+Second, we replicate all transferable readout and repair findings on 7B four-stage \textsc{OLMo-2-1124-7B} \citep{olmo2025two} (Base$\to$SFT$\to$DPO$\to$RLVR) over \textsc{MATH}, \textsc{MMLU}, and \SciQA{}, alongside \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
 
-We organize our study around four questions: whether explicit confidence tracks pretraining boundaries (RQ1, \cref{fig:inverse-boundary}); whether models can tell who knows the answer or verify beyond pretraining (RQ2); whether missing self-knowledge reflects absent internal features or post-training distortion (RQ3); and how far lightweight fixes and five active post-mitigation paradigms---refusal tuning, calibration tuning, follow-up DPO, Brier-reward RL, and steering---can go (RQ4).
-
+We organize our study around four questions: whether explicit confidence tracks pretraining boundaries (RQ1, \cref{fig:inverse-boundary}); whether models individuate competence or verify beyond pretraining (RQ2); whether missing signal reflects absent internal features or post-training distortion (RQ3); and how far active mitigations versus lightweight confidence expressions can go (RQ4).
 Our contributions are three-fold:
-\begin{itemize}[leftmargin=*,nosep,topsep=2pt]
-\item \textbf{Controlled-exposure plus cross-family audit:} We separate pretraining scope, sampling compute, format shortcuts, and post-training shifts across 0.6B--5B pairs and a 7B four-stage chain (\cref{sec:method}).
-\item \textbf{Hard limits beyond pretraining:} Explicit confidence fails across boundaries, style-matched verification remains exposure-bounded even with chain-of-thought, and neither linear nor nonlinear probes uncover hidden correctness inside unseen domains (\cref{sec:rq1,sec:rq2,sec:rq3}).
-\item \textbf{Mechanistic diagnosis of post-training fixes:} Across 5B pairs and 7B \textsc{OLMo-2}, checkpoint bias dominates $\PTrue$, self-consistency beats multi-sample $\PTrue$, and five active mitigation paradigms rewire familiarity or difficulty cues rather than creating blind-spot self-knowledge, whereas temperature scaling and late-layer rollback cleanly repair off-domain overconfidence (\cref{sec:rq2,sec:rq3,sec:rq4}).
+\begin{itemize}[leftmargin=*,nosep,topsep=1.5pt]
+\item \textbf{Exposure-controlled + cross-family audit:} We separate pretraining scope, sampling compute, format shortcuts, and post-training shifts across 0.6B--5B pairs and 7B \textsc{OLMo-2} (\cref{sec:method}).
+\item \textbf{Hard limits beyond pretraining:} Explicit confidence fails across boundaries, style-matched verification remains exposure-bounded even under chain-of-thought diagnostics, and neither linear/nonlinear probes nor five 600-item rank-16 LoRA active mitigations create new blind-spot self-knowledge (\cref{sec:rq1,sec:rq2,sec:rq3,sec:rq4}).
+\item \textbf{Lightweight confidence \& off-domain repair:} Reading greedy trace entropy alone (\textbf{Trace-1$\times$}, zero extra passes) already restores 5B paired individuation, and adding one check sample (\textbf{Trace+1-Check}, $2\times$ decode, $8.5\times$ cheaper than $17$-decode consistency, 3~monotonic scalars, zero weight edits) delivers top AUROC and minimal ECE across scales, while $T^\star$ and late-layer rollback curb off-domain overconfidence on general-purpose checkpoints (\cref{sec:rq4}).
 \end{itemize}

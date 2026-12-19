@@ -1,39 +1,47 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Frozen calibration heads and causal layer-wise merging across \LL{}-5B and non-Qwen \textsc{OLMo-2-7B} (RQ3--RQ4).} Panel~A: 5-fold topic-grouped cross-validation on 5B \textsc{Main-512}. Panel~B: cross-domain multiple-choice collapse (\SciQA{} for \LL{}-5B/\textsc{Qwen2.5}; \textsc{MMLU-570} for \textsc{OLMo-2-7B}), depth-graded weight merging (Math: $\Kfive$ for \LL{}/\textsc{Qwen2.5}, \textsc{MATH-200} for \textsc{OLMo-2}), and 1-scalar temperature scaling $T^\star$. Complete sweeps and the five-paradigm post-mitigation audit appear in \cref{app:details-heads,app:details-merge,app:stage9}.}
+\caption{\textbf{Lightweight confidence vs.\ baselines and white-box heads (Panel~A; 5-fold topic CV, 5B \textsc{Main-512}) and off-domain merging/$T^\star$ (Panel~B; \SciQA{} for \LL{}/\textsc{Qwen2.5}, \textsc{MMLU-570} for \textsc{OLMo-2-7B}).} Exact decode budgets shown ($\PTrue$ adds 1-token prefill [$1\times{+}p$]; \textbf{Trace-1$\times$} adds $0$ passes; \textbf{Trace+1-Check} uses $2\times$ decode, $8.5\times$ cheaper than $17\times$ consistency). Full 3-scale and \textsc{OLMo-2} sweeps in \cref{app:details-heads,app:details-merge}.}
 \label{tab:exp6}
 \footnotesize
-\setlength{\tabcolsep}{3.0pt}
-\renewcommand{\arraystretch}{1.04}
-\begin{tabular}{@{}llcccc@{}}
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{0.91}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccc@{}}
 \toprule
-\multicolumn{6}{l}{\textbf{Panel A: 5B Frozen Post-Hoc Heads on \textsc{Main-512} (5-Fold Topic-Grouped CV)}} \\
+\multicolumn{9}{l}{\textbf{Panel A: 5B Lightweight Confidence vs.\ Calibrated Baselines \& White-Box Heads (\textsc{Main-512}, 5-Fold Topic CV)}} \\
 \midrule
-Model & Method & Cost & AUROC $\uparrow$ & ECE $\downarrow$ & AURC [95\% CI] $\downarrow$ \\
+ & & \multicolumn{3}{c}{\textbf{\LL{}-5B}} & \multicolumn{3}{c}{\textbf{\Unf{}-5B}} & \textbf{Paired} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(l){9-9}
+\textbf{Method} & \textbf{Decode} & \textbf{AUC} & \textbf{ECE} & \textbf{AURC} & \textbf{AUC} & \textbf{ECE} & \textbf{AURC} & \textbf{Disc.\ ($p$)} \\
 \midrule
-\multirow{4}{*}{\LL{}-5B} & $\PTrue$ Raw & $1\times$ explicit & .472 & .591 & .615 [.56, .67] \\
- & 1-Head Distill & $1\times$ frozen & \textbf{.795} & .060 & \textbf{.406} [.36, .45] \\
- & \DualGate{} & $1\times$ frozen & .780 & \textbf{.056} & .409 [.37, .46] \\
- & \Agree{}@16 & $16\times$ rollout & \textbf{.915} & .195 & \textbf{.296} [.26, .33] \\
+$\PTrue$ Raw / Platt & 1$\times$+p & .472/.496 & .591/.434 & .615/.485 & .609/.582 & .321/.053 & .406/.439 & .445/.431 (NS) \\
+Full Log-Prob (2-scalar) & 1$\times$ & .670 & .035 & .493 & .673 & .067 & .375 & .657 (.004) \\
+1-Head Distill (white-box) & 1$\times$ & .795 & .060 & .406 & .690 & .119 & .329 & .455 (.555) \\
+\DualGate{} (white-box) & 1$\times$ & .780 & .056 & .409 & .726 & .100 & \textbf{.294} & .602 (.416) \\
+\textbf{Trace-1$\times$} (2-scalar, no HS) & 1$\times$ & .709 & .033 & .471 & .689 & .065 & .358 & \textbf{.705} (.001) \\
 \midrule
-\multirow{4}{*}{\Unf{}-5B} & $\PTrue$ Raw & $1\times$ explicit & .609 & .321 & .406 [.36, .46] \\
- & 1-Head Distill & $1\times$ frozen & .690 & .119 & .329 [.29, .37] \\
- & \DualGate{} & $1\times$ frozen & \textbf{.726} & \textbf{.100} & \textbf{.294} [.26, .33] \\
- & \Agree{}@16 & $16\times$ rollout & \textbf{.879} & .139 & \textbf{.218} [.19, .25] \\
+1-Check-Only (2-scalar) & 2$\times$ & .742 & .045 & .444 & .707 & .038 & .367 & .686 (.001) \\
+\textbf{Trace+1-Check} (0-train) & 2$\times$ & \textbf{.834} & .387 & \textbf{.391} & \textbf{.789} & .295 & \textbf{.294} & \textbf{.778} (.001) \\
+\textbf{Trace+1-Check} (3-scalar) & 2$\times$ & .809 & \textbf{.021} & .424 & .777 & \textbf{.021} & .323 & .761 (.001) \\
+\textbf{Trace+2-Check} (3-scalar) & 3$\times$ & \textbf{.840} & .051 & .418 & \textbf{.811} & \textbf{.019} & .310 & \textbf{.847} (.001) \\
 \midrule
-\multicolumn{6}{l}{\textbf{Panel B: Cross-Domain Collapse, Causal Merging, and 1-Scalar Temperature $T^\star$}} \\
-\midrule
-Checkpoint / Merge & \makecell{Math \\ Acc $\uparrow$} & \makecell{MCQ \\ Acc $\uparrow$} & \makecell{MCQ \\ ECE $\downarrow$} & \makecell{Hijack \\ $\downarrow$} & Causal Takeaway \\
-\midrule
-\LL{}-5B Base / GRPO & 17.5 / 58.8\% & 44.8 / 41.1\% & .119 / .418 & 0.2 / 100\% & Sharp logits + hijack \\
-\LL{}-5B Late-25\% ($\lambda{=}1$) & 53.8\% & 37.3\% & \textbf{.296} & 99.2\% & Late logit fix only \\
-\LL{}-5B Uniform ($.75$) & 47.5\% & 37.1\% & .283 & \textbf{11.7\%} & Hijack rollback \\
-\LL{}-5B Chatty ($\lambda{=}1$) & 48.8\% & 37.9\% & .252 & \textbf{1.7\%} & SFT endpoint \\
-\midrule
-\textsc{OLMo-2} Base / RLVR & --- / 44.0\% & 62.6 / 60.2\% & .038 / .204 & 3.3 / \textbf{0.0\%} & Sharp logits, 0 hijack \\
-\textsc{OLMo-2} Late-25\% ($\lambda{=}1$) & \textbf{41.0\%} & 59.6\% & \textbf{.106} & --- & $\to$Base: $-$48\% ECE \\
-\textsc{OLMo-2} RLVR $+T^\star$ & \textbf{44.0\%} & 60.2\% & \textbf{.065} & 0.0\% & $T^\star{=}2.33$ ($-$68\%, 0 loss) \\
-\textsc{Qwen2.5} Inst $+T^\star$ & 53.8\% & 79.5\% & .140$\to$\textbf{.036} & 0.0\% & $T^\star{=}2.48$ ($-$74\%, 0 loss) \\
+\Agree{}@16 (upper bound) & 17$\times$ & .915 & .195 & .296 & .879 & .139 & .218 & .869 (.001) \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
+
+\vspace{1.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccl@{}}
+\toprule
+\multicolumn{6}{l}{\textbf{Panel B: Off-Domain Collapse, Causal Depth Merging, and 1-Scalar Temperature $T^\star$}} \\
+\midrule
+\textbf{Checkpoint / Merge} & \textbf{Math\%} & \textbf{MCQ\%} & \textbf{ECE} & \textbf{Hij\%} & \textbf{Causal Trade-Off} \\
+\midrule
+\LL{}-5B Base / GRPO & 17.5/58.8 & 44.8/41.1 & .119/.418 & 0.2/100 & Sharp logits + hijack \\
+\LL{}-5B Late-25\% ($\lambda{=}1$) & 53.8 & 37.3 & .296 & 99.2 & Partial ECE; $-$5pp Math \\
+\LL{}-5B Uniform ($.75$) / SFT & 47.5/48.8 & 37.1/37.9 & .283/.252 & \textbf{11.7/1.7} & Hijack fix ($-$11pp Math) \\
+\midrule
+\textsc{OLMo-2} Base / RLVR & ---/44.0 & 62.6/60.2 & .038/.204 & 3.3/\textbf{0.0} & Sharp logits, 0 hijack \\
+\textsc{OLMo-2} Late-25\% ($\to$Base) & 41.0 & 59.6 & \textbf{.106} & --- & $-$48\% ECE ($-$3pp Math) \\
+\textsc{OLMo-2} / \textsc{Qwen2.5} $+T^\star$ & \textbf{44.0/53.8} & 60.2/79.5 & \textbf{.065/.036} & 0.0/0.0 & $-$68\% / $-$74\% ECE (0 loss) \\
+\bottomrule
+\end{tabular*}
 \end{table*}
