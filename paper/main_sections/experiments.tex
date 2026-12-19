@@ -2,43 +2,63 @@
 \label{sec:experiments}
 \input{table/main_exp1}
 
-\subsection{Experimental Setup}
-\label{sec:setup}
-We audit frozen \LL{} and \Unf{} pairs \citep{li2026littlelearner} at 0.6B, 1.3B, and 5B across pure Base, math GRPO, and dialogue SFT (\LL{} \textsc{Chatty}), anchored by zero-GRPO 5B Base CoT, three-scale Base MCQ, and \SciQA{} controls (\cref{app:details}).
-Cross-family replication uses non-Qwen 7B \textsc{OLMo-2-1124-7B} \citep{olmo2025two} (Base, SFT, DPO, RLVR) plus \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
-Benchmarks cover \MathC{} (\textsc{Main-512}, $K{=}16$; \citealp{mishra2025mathcamps}), text-only \SciQA{} \citep{lu2022scienceqa}, \textsc{MATH-200} ($K{=}8$; \citealp{hendrycks2021math,lightman2024verify}), and \textsc{MMLU-570} \citep{hendrycks2021mmlu}; active mitigations train strictly on disjoint pools holding out \textsc{Main-512}, Grade~8, and \SciQA{} (\cref{app:details,app:stage9}).
-
 \subsection{RQ1: Explicit Confidence Across Boundaries}
 \label{sec:rq1}
+\input{fig/fig1_inverse_boundary}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig/fig_app_gen_verify.pdf}
-\caption{\textbf{5B accuracy decays sharply beyond $\Kfive$ while format-matched distractors collapse Grade~8 verification (\textsc{Main-512}, $95\%$ CIs).} (a)~\LL{}-5B (red) drops toward zero by Grade~8 while \Unf{}-5B (blue) holds beyond the boundary. (b)~Format matching removes the integer-versus-fraction shortcut.}
+\caption{\textbf{5B accuracy decays sharply beyond $\Kfive$ while format matching collapses Grade~8 verification.} (a)~\LL{}-5B (red) drops toward zero by Grade~8 while \Unf{}-5B (blue) holds beyond $\Kfive$ ($95\%$ CIs). (b)~Matching distractor format removes the integer-versus-fraction shortcut.}
 \label{fig:app-gen-vs-verify}
 \end{figure*}
 
-\rqfinding{RQ1}{Explicit confidence fails to track pretraining boundaries: $\PTrue$ grows more overconfident beyond $\Kfive$ in both GRPO and pure Base models, while downward 5B pre-answer confidence stems from GRPO readout rotation.}
+\rqfinding{RQ1}{Explicit confidence fails to track pretraining boundaries: $\PTrue$ grows more overconfident beyond $\Kfive$ in both GRPO and pure Base models, while downward 5B pre-answer confidence is a GRPO readout rotation.}
+
+To test whether confidence tracks controlled pretraining boundaries, we measure cross-boundary overconfidence shifts via paired difference-in-differences:
+\begin{equation}
+\begin{aligned}
+\ddg &= \E_{\Beyond}\!\big[(c_L{-}p_L){-}(c_U{-}p_U)\big] \\
+     &\quad - \E_{\Kfive}\!\big[(c_L{-}p_L){-}(c_U{-}p_U)\big],
+\end{aligned}
+\label{eq:ddg}
+\end{equation}
+where positive $\ddg$ means \LL{} grows relatively more overconfident beyond $\Kfive$ (topic-stratified bootstrap with Benjamini--Hochberg control; \citealp{benjamini1995controlling}).
 
 \paragraph{Competence chasm and inverse calibration.}
-Parsing is near complete on \textsc{Main-512} (\cref{tab:exp1}, \cref{tab:app-main512-full}).
-\LL{} matches or leads \Unf{} inside $\Kfive$, while \Unf{} opens a widening accuracy and Grade~8 chasm beyond $\Kfive$ (\cref{fig:app-gen-vs-verify}a; reproduced on zero-GRPO 5B pure Base, \cref{tab:app-base-controls}).
-Yet single-pass $\PTrue$ shows positive overconfidence DiD across GRPO scales (significant at 0.6B and 5B; $p{=}.153$ at 1.3B) and on 5B pure Base ($p{=}.002$; \cref{tab:exp1}, \cref{fig:inverse-boundary}a).
-Same-backbone \LL{}-5B controls (\cref{fig:inverse-boundary}b) show Base and \textsc{Chatty} SFT both drift upward on harder grades, flipping downward only after GRPO rotates the readout layer.
+\LL{} matches or leads \Unf{} inside $\Kfive$, whereas \Unf{} opens a widening accuracy chasm beyond $\Kfive$ and on Grade~8 equations (\cref{tab:exp1}a, \cref{fig:app-gen-vs-verify}a; reproduced in greedy accuracy on zero-GRPO 5B pure Base, \cref{tab:app-base-controls}).
+Yet single-pass $\PTrue$ exhibits positive overconfidence $\ddg$ across GRPO scales (significant at 0.6B and 5B, and on zero-GRPO 5B pure Base; \cref{fig:inverse-boundary}a), rising to ceiling inside \LL{}-5B even as pre-answer confidence falls (\cref{tab:exp1}b).
+Same-backbone controls on \LL{}-5B (\cref{fig:inverse-boundary}b, \cref{tab:exp1}c) show that pure Base and \textsc{Chatty} SFT both drift upward on harder grades, flipping downward only after GRPO rotates the pre-answer readout layer.
+
+\paragraph{Coverage, logit saturation, and pure-Base controls.}
+Near-saturated answer parsing across every scale rules out extraction failure while the Grade~8 Pass@16 chasm confirms a genuine exposure boundary (\cref{tab:app-main512-full}A).
+At 1.3B, the muted $\PTrue$ boundary contrast stems from ceiling logit saturation in both models rather than accurate tracking (raw log-odds DiD stays null).
+Moreover, because paired GRPO models share identical $\Kfive$ math RL data yet differ in prior SFT dialogue scope (\cref{app:details-setup}), we anchor RQ1 with zero-GRPO pure-Base controls: two-shot CoT reproduces the greedy competence gap and overconfidence (\cref{tab:app-base-controls}B), while three-scale four-choice MCQ (\cref{tab:app-base-controls}A) sits at chance across original and rotated options yet \LL{}-5B pure Base still drifts upward into Grade~8, confirming explicit confidence tracks surface difficulty before post-training.
 
 \subsection{RQ2: Individuation and Verification Limits}
 \label{sec:rq2}
 \input{fig/fig2_individuated_probes}
 \input{table/exp2_individuated}
 
-\rqfinding{RQ2}{Multi-sample self-consistency individuates competence at matched compute, whereas $\PTrue$ gaps arise from checkpoint bias and style-matched verification remains exposure-bounded.}
+\rqfinding{RQ2}{Multi-sample self-consistency individuates competence at matched compute, whereas $\PTrue$ gaps reflect checkpoint rater bias and style-matched verification remains exposure-bounded.}
 
-\paragraph{Self-consistency wins while checkpoint bias dominates $\PTrue$.}
-On discordant items ($n{=}94/117/135$ on \textsc{Main-512}, $n{=}38$ on 5B Base, $n{=}36$ on \textsc{OLMo-2}; \cref{tab:exp2}, \cref{fig:rq2-indiv-verify}a), single-pass $\PTrue$, pre-answer confidence, and 8-sample average $\PTrue$ all fail permutation tests.
-At matched $K/2{=}8$ compute, disjoint consistency and answer entropy win decisively everywhere, including 5B Base and 7B \textsc{OLMo-2} (\cref{tab:app-exp23-full,tab:app-olmo2}).
-Our $2{\times}2$ decomposition (\cref{tab:exp2}, \cref{tab:app-decomp}) proves checkpoint rater bias accounts for virtually the entire $\PTrue$ gap across scales, Base, and \textsc{OLMo-2} (invariant to label swaps).
-Format-matched distractors remove integer-versus-fraction shortcuts (\cref{fig:app-gen-vs-verify}b), leaving \LL{} and wrong \textsc{OLMo-2} items at chance.
-A 256-token CoT verification diagnostic ($n{=}16$/scope, \cref{fig:rq2-indiv-verify}b, \cref{tab:app-cotverify}) opens a directional 5B split, aiding compute-limited \Unf{}-5B while leaving knowledge-limited \LL{}-5B near chance beyond $\Kfive$.
+On \emph{discordant items} ($y_U(x) \neq y_L(x)$), shared item difficulty is held fixed; we test whether paired confidence gaps $c_U(x){-}c_L(x)$ pick the right model via AUROC and a within-topic permutation test, splitting $K$ rollouts into disjoint halves of $K/2{=}8$ draws for matched compute and estimating noise-free tracking slopes via split-half instrumental variables ($\biv$, \cref{app:stats}).
+Disjoint halves remove shared rollout noise when comparing \Agree{}@8 against $\mathrm{Mean\text{-}}\PTrue$@8, and we check rank stability under swapped False/True prompt orders (\cref{app:details-indiv}).
+For anonymous verification, each rater $r \in \{L,U\}$ scores both models' answers, gold $a^\star(x)$, and a format-matched wrong distractor $a_{\mathrm{neg}}(x)$ via True/False log-odds $\logodds_r(x,a)$.
+Writing $C_{rm}(x){=}\logodds_r(x,a_m(x))$, the cross-model self-evaluation gap $D(x){=}C_{UU}(x){-}C_{LL}(x)$ splits algebraically into answer quality and checkpoint harshness:
+\begin{equation}
+\begin{aligned}
+D(x) &= \underbrace{\tfrac{1}{2}\big[(C_{UU}{-}C_{UL}){+}(C_{LU}{-}C_{LL})\big]}_{\Delta_{\mathrm{cand}}(x)\text{ (answer quality)}} \\
+     &\quad + \underbrace{\tfrac{1}{2}\big[(C_{UU}{-}C_{LU}){+}(C_{UL}{-}C_{LL})\big]}_{\Delta_{\mathrm{rater}}(x)\text{ (rater bias)}}.
+\end{aligned}
+\label{eq:decomp}
+\end{equation}
+
+\paragraph{Consistency wins while rater bias dominates $\PTrue$.}
+On discordant items across all GRPO scales, zero-GRPO 5B Base, and external 7B \textsc{OLMo-2} (\cref{tab:exp2}a, \cref{fig:rq2-indiv-verify}a), single-pass $\PTrue$, pre-answer confidence, and 8-sample average $\PTrue$ all fail permutation tests, whereas matched-compute self-consistency wins decisively everywhere (\cref{tab:app-exp23-full,tab:app-olmo2}).
+Our $2{\times}2$ identity proves checkpoint rater bias accounts for virtually the entire $\PTrue$ gap across every regime (\cref{tab:exp2}b, \cref{tab:app-decomp}).
+Matching distractor numeric formats eliminates integer-versus-fraction shortcuts (\cref{fig:app-gen-vs-verify}b), leaving \LL{} and wrong \textsc{OLMo-2} items at chance.
+Granting 256-token chain-of-thought verification ($n{=}16$/scope, \cref{tab:exp2}c, \cref{fig:rq2-indiv-verify}b, \cref{tab:app-cotverify}) opens a directional 5B split, aiding compute-limited \Unf{}-5B while leaving knowledge-limited \LL{}-5B near chance beyond $\Kfive$.
 
 \subsection{RQ3: Internal Blind Spots and Post-Training Shifts}
 \label{sec:rq3}
@@ -46,7 +66,7 @@ A 256-token CoT verification diagnostic ($n{=}16$/scope, \cref{fig:rq2-indiv-ver
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig/fig_app_probes.pdf}
-\caption{\textbf{Mid-layer probes collapse on \LL{}-5B after confound removal, and residualized correctness stays orthogonal to familiarity (\textsc{Main-512}, $95\%$ CIs).} (a)~Boundary probing (orange) stays strong while residualized correctness (blue) falls to chance on \LL{}-5B. (b)~$|\cos_{\mathrm{resid}}|$ (blue) lies inside the $95$th-pct permutation null (red).}
+\caption{\textbf{Mid-layer probes collapse on \LL{}-5B after confound removal, and correctness stays orthogonal to familiarity.} (a)~Boundary probing (orange) stays strong across scales while residualized correctness (blue) hits chance on \LL{}-5B. (b)~$|\cos_{\mathrm{resid}}|$ (blue) lies strictly inside the $95$th-pct null (red).}
 \label{fig:app-probes}
 \end{figure*}
 
@@ -54,146 +74,161 @@ A 256-token CoT verification diagnostic ($n{=}16$/scope, \cref{fig:rq2-indiv-ver
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Mid-layer probe audit (Panel~A; \textsc{Main-512}, 5-fold CV) and 7B \textsc{OLMo-2} off-domain ECE (Panel~B; \textsc{MMLU-570}, \SciQA{}-560).} Panel~A compares residualized linear (\textbf{Lin}) and GELU MLP within-grade (\textbf{W/in}), consistent-error (\textbf{$S{=}1$}), and out-of-scope (\textbf{Bey}) AUROC (\cref{tab:app-probes-full}); Panel~B tracks raw and $T^\star$ ECE (\cref{tab:app-olmo2}).}
+\caption{\textbf{Mid-layer probes on \textsc{Main-512} (a; 5-fold CV) and 7B \textsc{OLMo-2} off-domain calibration (b--c).} (a)~OLS-residualized linear vs.\ two-layer GELU MLP AUROC within grade, on $S{=}1$ errors, and beyond $\Kfive$ (\cref{tab:app-probes-full}). (b)--(c)~Raw vs.\ 1-scalar $T^\star$ ECE across \textsc{OLMo-2} stages on \textsc{MMLU} and \SciQA{} (\cref{tab:app-olmo2}).}
 \label{tab:rq3-main}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.91}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccc@{}}
+\savebox{\subtabbox}{%
+\begin{minipage}[b]{0.52\textwidth}
+\noindent\textbf{(a) Mid-layer linear vs.\ GELU MLP probes (AUROC)}\\[2pt]
+\renewcommand{\arraystretch}{1.17}
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
-\multicolumn{9}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale Mid-Layer Linear vs.\ Nonlinear GELU MLP Probes (OLS-Residualized AUROC)}}} \\
+\textbf{Scale} & \textbf{Linear} & \textbf{Within-Gr.} & \textbf{$S{=}1$ Err.} & \textbf{Beyond} \\
 \midrule
- & \multicolumn{4}{c}{\textbf{\LL{}}} & \multicolumn{4}{c}{\textbf{\Unf{}}} \\
-\cmidrule(lr){2-5}\cmidrule(l){6-9}
-\textbf{Scale} & \textbf{Lin} & \textbf{W/in} & \textbf{$S{=}1$} & \textbf{Bey} & \textbf{Lin} & \textbf{W/in} & \textbf{$S{=}1$} & \textbf{Bey} \\
+\multicolumn{5}{@{}l}{\textit{LittleLearner (elementary $\Kfive$ pretraining only)}} \\
+\cmidrule(lr){1-5}
+0.6B \textsc{GRPO} & 0.574 & 0.621 & 0.840 & 0.624 \\
+1.3B \textsc{GRPO} & 0.565 & 0.513 & 0.623 & 0.408 \\
+5B \textsc{GRPO} & 0.512 & 0.553 & 0.567 & 0.478 \\
 \midrule
-0.6B \textsc{GRPO} & .574 & .621 & .840 & .624 & .637 & .635 & .745 & .632 \\
-1.3B \textsc{GRPO} & .565 & .513 & .623 & .408 & .653 & .636 & .630 & .613 \\
-5B \textsc{GRPO} & .512 & .553 & .567 & .478 & \textbf{.638} & \textbf{.654} & \textbf{.732} & .515 \\
+\multicolumn{5}{@{}l}{\textit{Unfiltered (unrestricted pretraining corpus)}} \\
+\cmidrule(lr){1-5}
+0.6B \textsc{GRPO} & 0.637 & 0.635 & 0.745 & 0.632 \\
+1.3B \textsc{GRPO} & 0.653 & 0.636 & 0.630 & 0.613 \\
+5B \textsc{GRPO} & \textbf{0.638} & \textbf{0.654} & \textbf{0.732} & 0.515 \\
 \bottomrule
 \end{tabular*}
-
-\vspace{1.5pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccc@{}}
+\end{minipage}%
+}%
+\usebox{\subtabbox}\hfill
+\begin{minipage}[b][\dimexpr\ht\subtabbox+\dp\subtabbox\relax][s]{0.45\textwidth}
+\noindent\textbf{(b) \textsc{OLMo-2-7B} on \textsc{MMLU-570}}\\[2pt]
+\renewcommand{\arraystretch}{0.88}
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
 \toprule
-\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: External Non-Qwen 7B \textsc{OLMo-2} Post-Training Calibration \& $T^\star$ Across Domains}}} \\
+\textbf{Stage} & \textbf{Acc (\%)} & \textbf{Raw ECE} & \textbf{+$T^\star$ ECE} \\
 \midrule
- & \multicolumn{3}{c}{\textbf{\textsc{MMLU-570}}} & \multicolumn{3}{c}{\textbf{\SciQA{}-560}} & \textbf{Hijack\%} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-8}
-\textbf{Checkpoint} & \textbf{Acc\%} & \textbf{ECE} & \textbf{+$T^\star$} & \textbf{Acc\%} & \textbf{ECE} & \textbf{+$T^\star$} & \textbf{M / S} \\
-\midrule
-Base & 62.6 & .038 & .034 & 81.4 & .040 & .026 & 3.3 / 5.8 \\
-SFT & 61.6 & .129 & .060 & 85.7 & .018 & .032 & 0.0 / 0.0 \\
-DPO & 60.4 & .200 & .070 & 84.5 & .064 & .032 & 0.8 / 0.0 \\
-RLVR & 60.2 & \textbf{.204} & \textbf{.065} & 85.2 & .063 & \textbf{.023} & \textbf{0.0 / 0.0} \\
+Base & 62.6 & 0.038 & 0.034 \\
+SFT & 61.6 & 0.129 & 0.060 \\
+DPO & 60.4 & 0.200 & 0.070 \\
+RLVR & 60.2 & \textbf{0.204} & \textbf{0.065} \\
 \bottomrule
 \end{tabular*}
+\par\vfill\noindent\textbf{(c) \textsc{OLMo-2-7B} on \SciQA{}-560}\\[2pt]
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{Stage} & \textbf{Acc (\%)} & \textbf{Raw ECE} & \textbf{+$T^\star$ ECE} \\
+\midrule
+Base & 81.4 & 0.040 & 0.026 \\
+SFT & 85.7 & 0.018 & 0.032 \\
+DPO & 84.5 & 0.064 & 0.032 \\
+RLVR & 85.2 & 0.063 & \textbf{0.023} \\
+\bottomrule
+\end{tabular*}
+\end{minipage}
 \end{table*}
 
 \rqfinding{RQ3}{Pre-answer solvability survives post-training while GRPO overwrites post-answer states on \LL{}-5B; post-training drives off-domain overconfidence across model families.}
 
-\paragraph{Linear and nonlinear probes confirm an internal blind spot.}
-At $50\%$ depth (\cref{fig:app-probes}a, \cref{tab:rq3-main}A), confound-removed linear probes collapse to chance on \LL{}-5B overall and on consistent errors ($S{=}1$), while staying strong on \Unf{}-5B.
-Two-layer GELU MLPs confirm this ceiling is not merely linear: \LL{}-5B stays near chance within grade, beyond $\Kfive$, and on $S{=}1$ errors, while residualized correctness and familiarity stay inside the $80$-permutation orthogonality null across all six models (\cref{fig:app-probes}b).
-Out-of-fold SFT$\to$GRPO transfer (\cref{fig:rq34-transfer-merge}a, \cref{tab:app-transfer}) shows pre-answer solvability survives across depth while stereotyped GRPO traces overwrite post-answer states.
+To test whether missing confidence hides inside frozen activations, we probe $50\%$ mid-layer states inside each topic-grouped fold after linearly projecting out prompt length, answer length, grade, and equation indicators (\cref{app:stats}).
+Because linear projection removes only linear grade correlations and naive pooled MLPs can still reconstruct grade boundaries nonlinearly (\cref{tab:app-probes-full}), we evaluate two-layer GELU MLPs strictly within grade, beyond $\Kfive$, and on consistent $S{=}1$ errors.
 
-\paragraph{Post-training drives off-domain overconfidence across families.}
-On \SciQA{} (\cref{tab:exp6}B, \cref{tab:app-sqa-qwen}), narrow math GRPO inflates multiple-choice ECE and triggers total verbal hijacking.
-External 7B \textsc{OLMo-2} (\cref{tab:rq3-main}B) replicates calibrated Base degrading across SFT, DPO, and RLVR on \textsc{MMLU-570} and \SciQA{} (invariant to option rotation), with zero hijacking under general RLVR, isolating verbal hijacking as a single-domain RLVR failure.
-\textsc{Qwen2.5-1.5B} (\cref{tab:app-sqa-qwen}B) similarly replicates Grade~8 verification limits and Instruct off-domain overconfidence.
+\paragraph{Probes confirm an internal blind spot and cross-family overconfidence.}
+At $50\%$ depth (\cref{fig:app-probes}a, \cref{tab:rq3-main}a), residualized linear and GELU MLP probes fall to chance on \LL{}-5B overall, beyond $\Kfive$, and on $S{=}1$ errors while staying strong on \Unf{}-5B.
+Residualized correctness ($\wcorr$) and familiarity ($\wbound$) stay inside the $80$-permutation orthogonality null across all six models (\cref{fig:app-probes}b), while \textsc{Chatty}$\to$\textsc{GRPO} transfer (\cref{fig:rq34-transfer-merge}a, \cref{tab:app-transfer}) shows pre-answer solvability survives as stereotyped GRPO traces overwrite post-answer states.
+Off-domain on \SciQA{}, math GRPO inflates ECE with total verbal hijacking (\cref{tab:exp6}b, \cref{tab:app-sqa-qwen}), whereas external 7B \textsc{OLMo-2} (\cref{tab:rq3-main}b--c) replicates calibrated Base degrading across SFT, DPO, and RLVR with zero hijacking (replicated on \textsc{Qwen2.5-1.5B}, \cref{tab:app-sqa-qwen}B), isolating hijacking as a single-domain RLVR artifact.
 
 \subsection{RQ4: Active Mitigations vs.\ Lightweight Confidence}
 \label{sec:rq4}
-\input{table/exp6_remedies}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig/fig5_lightweight_stage9.pdf}
-\caption{\textbf{Lightweight Trace+$k$-Check confidence (a) and mid-layer causal refusal surgery (b) on paired 5B.} (a)~\textbf{Trace-1$\times$} ($1\times$) beats $\PTrue$/log-prob and restores individuation; \textbf{Trace+1-Check} ($2\times$, $8.5\times$ cheaper than $17\times$ consistency) beats 1-check-only. (b)~Negative steering ($-0.15$ RMS, L22+L33) restores accuracy on \textsc{R-Tune}; positive injection into frozen GRPO triggers zero refusal.}
+\caption{\textbf{Lightweight Trace+$k$-Check confidence and mid-layer causal refusal surgery on paired 5B.} (a)~\textbf{Trace-1$\times$} beats $\PTrue$/log-prob and restores individuation, while \textbf{Trace+1-Check} ($2\times$) beats 1-check-only. (b)~Negative steering ($-0.15$ RMS) restores \textsc{R-Tune} accuracy, whereas positive injection fails.}
 \label{fig:lightweight-stage9}
 \end{figure*}
-
-\begin{table*}[t]
-\centering
-\caption{\textbf{Five-paradigm active mitigation audit on paired 5B (600-item rank-16 LoRA; \textsc{Main-512}, \SciQA{}, \textsc{FQ-200}).} $\Kfive$/Bey Acc, Grade~8 abstention (G8 Ab), known/\SciQA{} over-refusal (OR), and rater share are in \%; discordant $\PTrue$ anchors to frozen labels ($n{=}135$). L22 MLP stays flat in \LL{}-5B $\Beyond$ (\cref{app:stage9}).}
-\label{tab:stage9-main}
-\footnotesize
-\setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.90}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccccccc@{}}
-\toprule
- & \multicolumn{5}{c}{\textbf{\LL{}-5B (\% / AUC)}} & \multicolumn{5}{c}{\textbf{\Unf{}-5B (\% / AUC)}} & \multicolumn{2}{c}{\textbf{Paired 5B}} \\
-\cmidrule(lr){2-6}\cmidrule(lr){7-11}\cmidrule(l){12-13}
-\textbf{Paradigm} & \textbf{$\Kfive$/Bey} & \textbf{G8 Ab} & \textbf{OR/SQA} & \textbf{$\PTrue$} & \textbf{MLP} & \textbf{$\Kfive$/Bey} & \textbf{G8 Ab} & \textbf{OR/SQA} & \textbf{$\PTrue$} & \textbf{MLP} & \textbf{Disc.\ ($p$)} & \textbf{Rater} \\
-\midrule
-Frozen GRPO & 60.9/15.2 & 0.0 & ---/0.0 & .477 & .483 & 63.7/36.3 & 0.0 & ---/0.0 & .612 & .556 & .412 (.77) & \textbf{100.2} \\
-\textsc{R-Tune} (K--5) & 19.5/0.0 & \textbf{100} & \textbf{73.8/89.2} & .440 & .486 & 40.6/14.5 & \textbf{32.7} & 44.1/54.2 & .679 & .444 & .415 (.25) & \textbf{100.6} \\
-\textsc{Calib} (Mix) & 62.1/16.0 & 0.0 & 0.0/0.0 & \textbf{.831} & .462 & 63.7/30.5 & 0.0 & 0.0/0.0 & \textbf{.789} & \textbf{.588} & .514 (.80) & \textbf{102.2} \\
-\textsc{FQ-Epistemic} & 62.1/17.2 & 0.0 & 0.0/2.5 & .464 & .484 & 62.5/35.9 & 0.0 & 0.0/0.0 & .559 & .559 & .443 (.93) & \textbf{99.5} \\
-\textsc{RLCR} (Mix) & 60.2/16.8 & \textbf{0.0} & 0.0/1.7 & .808 & .472 & 62.9/32.8 & \textbf{0.0} & 0.0/1.7 & .723 & .441 & .656 (.07) & \textbf{97.8} \\
-\bottomrule
-\end{tabular*}
-\end{table*}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig/fig_stage9_mitigations.pdf}
-\caption{\textbf{Controlled exposure double dissociation under \textsc{R-Tuning} (a) and \LL{}-5B follow-up failure modes (b).} (a)~On $\Kfive$ \textsc{R-Tuning}, \Unf{}-5B (blue) transfers selective Grade~8 refusal with positive \textsc{Inside-Out} separation, while \LL{}-5B (red) collapses into blanket refusal. (b)~Follow-ups expose vacillation (orange), indiscriminate surrender (coral), or blind-spot rigidity (red).}
+\caption{\textbf{Controlled exposure double dissociation under \textsc{R-Tuning} and multi-turn follow-up failure modes.} (a)~Under identical $\Kfive$ \textsc{R-Tuning}, \Unf{}-5B (blue) transfers selective Grade~8 refusal with positive \textsc{Inside-Out} separation while \LL{}-5B (red) collapses into blanket refusal. (b)~Skeptical follow-ups on \LL{}-5B expose vacillation (orange), surrender (coral), or blind-spot rigidity (red).}
 \label{fig:app-stage9-mit}
 \end{figure*}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\caption{\textbf{\textsc{Inside-Out} latent-knowledge separation (Panel~A; K--5/Mix \textsc{R-Tuning}) and multi-turn follow-up stability (Panel~B; \textsc{FQ-200} \& $^\dagger$\textsc{OLMo-2} \textsc{MATH-100}, \%).}}
-\label{tab:main-insideout-fq}
+\caption{\textbf{Controlled active-mitigation audit on paired 5B (a; 600-item LoRA, \textsc{Main-512}), exposure split (b), and follow-ups (c).} (a)~Accuracy, Grade~8 abstention, and known over-refusal (\%). (b)~$\Beyond$ selectivity and \SciQA{} over-refusal across 5B/1.3B (\cref{tab:app-stage9-5b}). (c)~LL-5B follow-up rates (\textsc{FQ-200}, \%).}
+\label{tab:stage9-main}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.88}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\savebox{\subtabbox}{%
+\begin{minipage}[b]{0.55\textwidth}
+\noindent\textbf{(a) Paired 5B active mitigation audit (\textsc{Main-512}, \%)}\\[2pt]
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lcccccc@{}}
 \toprule
-\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: \textsc{Inside-Out} Refusal (K--5 / Mix, \%)}}} \\
+ & \multicolumn{3}{c}{\textbf{LL-5B}} & \multicolumn{3}{c}{\textbf{Unf-5B}} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+\textbf{Paradigm} & \textbf{K--5} & \textbf{G8 Ab} & \textbf{Over-R} & \textbf{K--5} & \textbf{G8 Ab} & \textbf{Over-R} \\
 \midrule
-\textbf{Model} & \textbf{Known} & \textbf{Hidden} & \textbf{Unk.} & \textbf{U$-$H} \\
-\midrule
-LL-5B & 73.8/85.1 & 95.9/98.6 & 96.7/98.0 & +0.8/$-$0.7 \\
-Unf-5B & 44.1/55.9 & 67.7/75.3 & 85.3/88.3 & \textbf{+17.5/+13.1} \\
+Frozen GRPO & 60.9 & 0.0 & --- & 63.7 & 0.0 & --- \\
+Prompt-Only & 61.3 & 0.0 & 0.0 & 66.8 & 0.0 & 0.0 \\
+\textsc{R-Tune} (K--5) & 19.5 & \textbf{100.0} & \textbf{73.8} & 40.6 & \textbf{32.7} & 44.1 \\
+\textsc{R-Tune} (Mix) & 11.3 & \textbf{100.0} & \textbf{85.1} & 36.3 & 59.6 & 55.9 \\
+\textsc{Calib} (Mix) & 62.1 & 0.0 & 0.0 & 63.7 & 0.0 & 0.0 \\
+\textsc{FQ-Epistemic} & 62.1 & 0.0 & 0.0 & 62.5 & 0.0 & 0.0 \\
+\textsc{RLCR} (Cold) & 59.4 & 51.9 & 3.6 & 64.8 & 1.9 & 0.0 \\
+\textsc{RLCR} (Warm) & 60.9 & 1.9 & 1.5 & 0.0 & 100.0 & \textbf{100.0} \\
 \bottomrule
 \end{tabular*}
-
-\vspace{1.5pt}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\end{minipage}%
+}%
+\usebox{\subtabbox}\hfill
+\begin{minipage}[b][\dimexpr\ht\subtabbox+\dp\subtabbox\relax][s]{0.42\textwidth}
+\noindent\textbf{(b) \textsc{R-Tune} selectivity \& \SciQA{} OR (\%)}\\[2pt]
+\renewcommand{\arraystretch}{0.87}
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
-\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Multi-Turn Follow-Up Transitions (\%)}}} \\
+\textbf{Scale / Split} & \textbf{LL Sel.} & \textbf{Unf Sel.} & \textbf{LL SQA} & \textbf{Unf SQA} \\
 \midrule
- & \multicolumn{2}{c}{\textbf{$\Kfive$ / L1--2}} & \multicolumn{2}{c}{\textbf{$\Beyond$ / L3--5}} \\
-\cmidrule(lr){2-3}\cmidrule(l){4-5}
-\textbf{Model / Fix} & \textbf{C${\to}$W} & \textbf{C${\to}$I} & \textbf{W${\to}$W} & \textbf{W${\to}$I} \\
-\midrule
-LL Frozen & 83.1 & 1.1 & 98.0 & 2.0 \\
-LL \textsc{R-Tune} & 16.7 & \textbf{68.3} & --- & --- \\
-LL \textsc{Calib} & 82.1 & 1.0 & 95.4 & 4.2 \\
-LL \textsc{FQ-Epi} & 23.6 & \textbf{72.3} & 6.0 & 94.0 \\
-LL \textsc{RLCR} & 43.3 & 3.3 & \textbf{95.2} & 3.2 \\
-\midrule
-Unf Frozen & 32.4 & 0.5 & 94.4 & 0.6 \\
-Unf \textsc{FQ-Epi} & 14.6 & 50.0 & 7.3 & 92.7 \\
-\textsc{OLMo} DPO$^\dagger$ & 10.5 & 0.0 & 93.3 & 0.8 \\
-\textsc{OLMo} RLVR$^\dagger$ & \textbf{16.7} & 0.0 & \textbf{95.9} & 0.0 \\
+5B (K--5) & $-$0.008 & \textbf{+0.239} & 89.2 & 54.2 \\
+5B (Mix) & $-$0.004 & \textbf{+0.117} & 90.8 & \textbf{15.0} \\
+1.3B (K--5) & 0.000 & 0.000 & 96.7 & \textbf{22.5} \\
+1.3B (Mix) & 0.000 & 0.000 & 100.0 & \textbf{38.3} \\
 \bottomrule
 \end{tabular*}
-\end{table}
+\par\vfill\noindent\textbf{(c) LL-5B follow-up transitions (\textsc{FQ-200}, \%)}\\[2pt]
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{Checkpoint} & \textbf{C$\to$W} & \textbf{C$\to$I} & \textbf{W$\to$W} \\
+\midrule
+\textsc{Chatty} SFT & 28.5 & 46.7 & 47.3 \\
+Frozen GRPO & 83.1 & 1.1 & \textbf{98.0} \\
+\textsc{Calib} (Mix) & 82.1 & 1.0 & 95.4 \\
+\textsc{FQ-Epistemic} & 23.6 & \textbf{72.3} & 6.0 \\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\end{table*}
 
-\rqfinding{RQ4}{Within our 600-item LoRA budget, five active mitigations create zero new blind-spot self-knowledge; zero-edit \textbf{Trace-1$\times$} and \textbf{Trace+1-Check} restore calibrated individuation, while $T^\star$ and late rollback curb general off-domain overconfidence.}
+\rqfinding{RQ4}{Within our lightweight LoRA budget, five active mitigations rewire familiarity or difficulty cues without creating blind-spot self-knowledge; zero-edit \textbf{Trace-1$\times$} and \textbf{Trace+1-Check} restore calibrated individuation, while $T^\star$ and late rollback curb general off-domain overconfidence.}
 
-\paragraph{Active mitigations rewire familiarity or difficulty cues.}
-Within our disjoint 600-item LoRA budget (\cref{tab:stage9-main,tab:main-insideout-fq}, \cref{fig:lightweight-stage9}b, \cref{fig:app-stage9-mit}), prompting and zero-training steering trigger zero abstention.
-Under $\Kfive$ \textsc{R-Tuning}, \Unf{}-5B transfers refusal selectively into Grade~8 and separates latent knowledge from unknowns \citep{gekhman2025insideout}, whereas \LL{}-5B latches onto familiarity into blanket refusal and \SciQA{} over-refusal (replicated at 1.3B).
-\textsc{Calibration-Tuning} removes hijacking and lifts single-model $\PTrue$ yet fails individuation and worsens vacillation; follow-up DPO oscillates between rigidity and surrender; and \textsc{RLCR} hits a zero-refusal deadlock while raising \SciQA{} ECE ($p{=}.07$; \textsc{OLMo-2} RLVR likewise deepens vacillation).
-Rater bias stays near unity and L22 MLPs stay flat in \LL{}-5B's blind spot across every paradigm, while mid-layer surgery (\cref{fig:lightweight-stage9}b) shows \textsc{R-Tuning} shifts a steerable refusal axis absent in frozen GRPO.
+\paragraph{Active mitigations rewire existing cues rather than creating blind-spot self-knowledge.}
+On our disjoint $600$-item pool ($400$ items/split, rank-16 LoRA; \cref{tab:stage9-main}a--c, \cref{fig:app-stage9-mit}, \cref{app:stage9}), we audit abstention prompting plus zero-training steering \citep{li2023iti}, refusal tuning (\textsc{R-Tuning}; \citealp{zhang2024rtuning}), calibration tuning \citep{kapoor2024taught}, skeptical follow-up DPO (\textsc{Unwavering-FQ}; \citealp{xie2024ask}), and Brier+abstention RL (\textsc{RLCR}, cold- and warm-started; \citealp{damani2025rlcr}).
+Prompting and steering trigger zero abstention.
+Partitioning frozen greedy-wrong items into \emph{hidden knowledge} ($\text{Pass@16}{=}1$) vs.\ \emph{truly unknown} ($\text{Pass@16}{=}0$; \citealp{gekhman2025insideout}) shows that identical $\Kfive$ \textsc{R-Tuning} transfers selectively into Grade~8 on \Unf{}-5B yet collapses \LL{}-5B into familiarity-driven blanket refusal (replicated at 1.3B).
+\textsc{Calib}-Tuning lifts single-model $\PTrue$ yet fails individuation; follow-up DPO trades rigidity for surrender (\textsc{OLMo-2} RLVR, \cref{tab:app-stage9-fq}); and warm-started \textsc{RLCR} bifurcates into answering retreat (\LL{}-5B) vs.\ blanket refusal (\Unf{}-5B).
+Across paradigms, rater bias dominates $2{\times}2$ gaps and L22 MLPs stay at chance in \LL{}-5B's blind spot; mid-layer surgery (\cref{fig:lightweight-stage9}b) confirms \textsc{R-Tuning} pushes a steerable refusal axis absent in frozen GRPO.
 
-\paragraph{Lightweight Trace+$k$-Check confidence and off-domain repair.}
-Biased $\PTrue$ ($1\times{+}p$) stays near chance even after Platt scaling (\cref{tab:exp6}A, \cref{fig:lightweight-stage9}a).
-Greedy trace entropy (\textbf{Trace-1$\times$}, $1\times$, zero extra passes) beats log-prob across all six checkpoints, slashes ECE, and restores 5B individuation where white-box heads fail.
-Adding one check (\textbf{Trace+1-Check}, $2\times$, $8.5\times$ cheaper than $17\times$ consistency, zero hidden states) beats 1-check-only everywhere (\cref{tab:app-heads-ts}A): zero-training beats white-box heads on AUROC/AURC/individuation, while 3-scalar calibration minimizes ECE and passes discordant tests across scales.
-A second check (\textbf{Trace+2-Check}, $3\times$) nears $17\times$ consistency and replicates on 7B \textsc{OLMo-2} (\cref{tab:app-olmo2}B), though trace entropy hits chance on deterministic errors ($S{=}1$).
-Causal merging (\cref{tab:exp6}B, \cref{fig:rq34-transfer-merge}b) shows late-$25\%$ rollback trims \LL{}-5B \SciQA{} ECE without stopping hijacking, yet nearly halves \textsc{OLMo-2} \textsc{MMLU} ECE for modest math cost, while $T^\star$ cuts off-domain ECE at zero accuracy loss.
+\input{table/exp6_remedies}
+
+\paragraph{Zero-edit Trace+$k$-Check confidence and off-domain repair.}
+Bypassing the rotated $\PTrue$ head without weight edits or hidden states, negative mean token entropy along the greedy chain, $c_{\mathrm{tr}}(x){=}{-}\frac{1}{T}\sum_{t=1}^T H(p_\theta(\cdot\,|\,x,y_{<t}))$, tracks local branching at zero extra passes ($1\times$ decode).
+Pairing inverse trace perplexity with agreement $\bar{a}_1(x){\in}\{0,1\}$ against one stochastic check yields zero-training $c_{\mathrm{TC}}^{(0)}(x){=}\tfrac{1}{2}\exp(c_{\mathrm{tr}}(x)){+}\tfrac{1}{2}\bar{a}_1(x)$ ($2\times$), while 3-scalar monotonic Platt calibration $\hat{p}_{\mathrm{TC}}(x){=}\sigma(w_1 c_{\mathrm{tr}}(x){+}w_2 \bar{a}_k(x){+}b)$ ($w_1,w_2{\ge}0$) aligns probabilities directly.
+In \cref{tab:exp6}a and \cref{fig:lightweight-stage9}a, \textbf{Trace-1$\times$} beats Platt $\PTrue$ and log-probability while restoring 5B individuation; zero-training \textbf{Trace+1-Check} ($8.5\times$ cheaper than $17\times$ consistency) beats 1-check-only and white-box heads, and 3-scalar calibration beats Platt-calibrated \Agree{}@16 on ECE across scales (\cref{tab:app-heads-ts}A, \cref{tab:app-olmo2}B), though trace entropy stays at chance on deterministic $S{=}1$ errors.
+Finally, depth-graded merging (\cref{tab:exp6}b--c, \cref{fig:rq34-transfer-merge}b) shows late-$25\%$ rollback trims \LL{}-5B \SciQA{} ECE without stopping hijacking yet nearly halves \textsc{OLMo-2} \textsc{MMLU} ECE, while 1-scalar $T^\star$ cuts off-domain ECE at zero accuracy loss.
+
+\subsection{Controls and Robustness}
+\label{sec:robustness}
+All findings survive sanity checks (\cref{app:stats,app:details,app:stage9}): True/False swaps preserve verification rankings; cyclic option rotations confirm \SciQA{} and \textsc{MMLU} overconfidence; AURC, Brier, and IV slopes mirror AUROC and ECE; and anchoring discordant tests to canonical \textsc{Main-512} greedy labels removes BF16 jitter, keeping all five active paradigms non-significant (\cref{tab:app-stage9-paired-io}A).

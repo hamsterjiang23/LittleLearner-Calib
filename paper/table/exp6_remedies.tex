@@ -1,47 +1,72 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Lightweight confidence vs.\ baselines and white-box heads (Panel~A; 5B \textsc{Main-512}, 5-fold CV) and causal merging vs.\ $T^\star$ (Panel~B).} Exact decode costs shown (\textbf{Trace-1$\times$} adds $0$ passes; \textbf{Trace+1-Check} uses $2\times$, $8.5\times$ cheaper than $17\times$ consistency). Panel~B merges \LL{}-5B$\to$\textsc{Chatty} and \textsc{OLMo-2}$\to$Base ($^\star$near-chance \SciQA{} floor; \cref{app:details-heads,app:details-merge}).}
+\caption{\textbf{Lightweight confidence vs.\ calibrated baselines (a; 5B \textsc{Main-512}) and causal merging vs.\ $T^\star$ (b--c).} (a)~5-fold topic CV AUROC, ECE, and paired discordant AUROC ($^\star p{\le}0.004$; AURC in \cref{app:details-heads}). (b)--(c)~Depth-graded rollback on \LL{}-5B ($\to$\textsc{Chatty}) and \textsc{OLMo-2-7B} ($\to$Base; $^\dagger$near-chance floor).}
 \label{tab:exp6}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
+\savebox{\subtabbox}{%
+\begin{minipage}[b]{0.57\textwidth}
+\textbf{(a) 5B lightweight confidence vs.\ baselines (5-fold CV)}\\[2pt]
 \renewcommand{\arraystretch}{0.88}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccc@{}}
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccccc@{}}
 \toprule
-\multicolumn{9}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: 5B Lightweight Confidence vs.\ Calibrated Baselines \& White-Box Heads (\textsc{Main-512}, 5-Fold Topic CV)}}} \\
+ & \multicolumn{2}{c}{\textbf{LL-5B}} & \multicolumn{2}{c}{\textbf{Unf-5B}} & \textbf{Paired} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-6}
+\textbf{Method} & \textbf{AUC} & \textbf{ECE} & \textbf{AUC} & \textbf{ECE} & \textbf{Disc.} \\
 \midrule
- & & \multicolumn{3}{c}{\textbf{\LL{}-5B}} & \multicolumn{3}{c}{\textbf{\Unf{}-5B}} & \textbf{Paired} \\
-\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(l){9-9}
-\textbf{Method} & \textbf{Dec.} & \textbf{AUC} & \textbf{ECE} & \textbf{AURC} & \textbf{AUC} & \textbf{ECE} & \textbf{AURC} & \textbf{Disc.\ ($p$)} \\
+\multicolumn{6}{@{}l}{\textit{Single-pass ($1\times$ decode; $\PTrue$ adds 1-token prefill)}} \\
+\cmidrule(lr){1-6}
+$\PTrue$ (Raw) & 0.472 & 0.591 & 0.609 & 0.321 & 0.445 \\
+$\PTrue$ (Platt, 2-sc) & 0.496 & 0.434 & 0.582 & 0.053 & 0.431 \\
+Log-Prob (2-sc) & 0.670 & 0.035 & 0.673 & 0.067 & 0.657$^\star$ \\
+\DualGate{} (wb) & 0.780 & 0.056 & 0.726 & 0.100 & 0.602 \\
+\textbf{Trace-1$\times$} (2-sc) & 0.709 & 0.033 & 0.689 & 0.065 & \textbf{0.705}$^\star$ \\
 \midrule
-$\PTrue$ Raw / Platt & 1$\times$+p & .472/.496 & .591/.434 & .615/.485 & .609/.582 & .321/.053 & .406/.439 & .445/.431 (NS) \\
-Full Log-Prob (2-scalar) & 1$\times$ & .670 & .035 & .493 & .673 & .067 & .375 & .657 (.004) \\
-1-Head Distill (white-box) & 1$\times$ & .795 & .060 & .406 & .690 & .119 & .329 & .455 (.555) \\
-\DualGate{} (white-box) & 1$\times$ & .780 & .056 & .409 & .726 & .100 & \textbf{.294} & .602 (.416) \\
-\textbf{Trace-1$\times$} (2-scalar, no HS) & 1$\times$ & .709 & .033 & .471 & .689 & .065 & .358 & \textbf{.705} (.001) \\
+\multicolumn{6}{@{}l}{\textit{Low-compute checks ($2\times$--$3\times$ decode, zero hidden states)}} \\
+\cmidrule(lr){1-6}
+1-Check (2-sc) & 0.742 & 0.045 & 0.707 & 0.038 & 0.686$^\star$ \\
+\textbf{Trace+1} (0-train) & \textbf{0.834} & 0.387 & \textbf{0.789} & 0.295 & \textbf{0.778}$^\star$ \\
+\textbf{Trace+1} (3-sc) & 0.809 & \textbf{0.021} & 0.777 & \textbf{0.021} & 0.761$^\star$ \\
+\textbf{Trace+2} (3-sc) & \textbf{0.840} & 0.051 & \textbf{0.811} & \textbf{0.019} & \textbf{0.847}$^\star$ \\
 \midrule
-1-Check-Only (2-scalar) & 2$\times$ & .742 & .045 & .444 & .707 & .038 & .367 & .686 (.001) \\
-\textbf{Trace+1-Check} (0-train) & 2$\times$ & \textbf{.834} & .387 & \textbf{.391} & \textbf{.789} & .295 & \textbf{.294} & \textbf{.778} (.001) \\
-\textbf{Trace+1-Check} (3-scalar) & 2$\times$ & .809 & \textbf{.021} & .424 & .777 & \textbf{.021} & .323 & .761 (.001) \\
-\textbf{Trace+2-Check} (3-scalar) & 3$\times$ & \textbf{.840} & .051 & .418 & \textbf{.811} & \textbf{.019} & .310 & \textbf{.847} (.001) \\
-\midrule
-\Agree{}@16 (upper bound) & 17$\times$ & .915 & .195 & .296 & .879 & .139 & .218 & .869 (.001) \\
+\multicolumn{6}{@{}l}{\textit{Multi-sample upper bound ($17\times$ decode)}} \\
+\cmidrule(lr){1-6}
+Con@16 (Raw) & 0.915 & 0.195 & 0.879 & 0.139 & 0.869$^\star$ \\
+Con@16 (Platt) & 0.895 & 0.049 & 0.870 & 0.032 & 0.851$^\star$ \\
 \bottomrule
 \end{tabular*}
-
-\vspace{1.5pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccc@{}}
+\end{minipage}%
+}%
+\usebox{\subtabbox}\hfill
+\begin{minipage}[b][\dimexpr\ht\subtabbox+\dp\subtabbox\relax][s]{0.40\textwidth}
+\noindent\textbf{(b) \LL{}-5B ($\to$\textsc{Chatty})}\\[2pt]
+\renewcommand{\arraystretch}{0.91}
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
 \toprule
-\multicolumn{9}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Causal Depth-Graded Merging \& 1-Scalar $T^\star$ (\LL{}-5B vs.\ External 7B \textsc{OLMo-2})}}} \\
+\textbf{Checkpoint / Fix} & \textbf{Math} & \textbf{ECE} & \textbf{Hij.\%} \\
 \midrule
- & \multicolumn{4}{c}{\textbf{\LL{}-5B}} & \multicolumn{4}{c}{\textbf{\textsc{OLMo-2-7B}}} \\
-\cmidrule(lr){2-5}\cmidrule(l){6-9}
-\textbf{Checkpoint / Fix} & \textbf{Math\%} & \textbf{SQA\%} & \textbf{ECE} & \textbf{Hij\%} & \textbf{MATH\%} & \textbf{MMLU\%} & \textbf{M-ECE} & \textbf{S-ECE} \\
-\midrule
-Base (pre-RL) & 17.5 & 44.8 & .119 & 0.2 & --- & 62.6 & .038 & .040 \\
-GRPO / RLVR & 58.8 & 41.1 & .418 & 100.0 & 44.0 & 60.2 & .204 & .063 \\
-Late-25\% ($\lambda{=}1$) & 53.8 & 37.3 & .296 & 99.2 & 41.0 & 59.6 & \textbf{.106} & \textbf{.033} \\
-Uniform ($\lambda{=}.75$) & 47.5 & 37.1 & .283 & \textbf{11.7} & 37.0 & 50.2 & .077 & .132 \\
-1-Scalar $T^\star$ (0 edit) & \textbf{58.8} & 41.1 & .017$^\star$ & 100.0 & \textbf{44.0} & 60.2 & \textbf{.065} & \textbf{.023} \\
+Base (pre-RL) & 17.5 & 0.119 & 0.2 \\
+GRPO ($\lambda{=}0$) & 58.8 & 0.418 & 100.0 \\
+Late-25\% ($\lambda{=}1$) & 53.8 & 0.296 & 99.2 \\
+Gradual ($\lambda{=}1$) & 52.5 & 0.289 & 99.2 \\
+Uniform ($\lambda{=}0.75$) & 47.5 & 0.283 & \textbf{11.7} \\
+\textsc{Chatty} ($\lambda{=}1$) & 48.8 & 0.252 & \textbf{1.7} \\
+1-Scalar $T^\star$ & \textbf{58.8} & 0.017$^\dagger$ & 100.0 \\
 \bottomrule
 \end{tabular*}
+\par\vfill\noindent\textbf{(c) \textsc{OLMo-2-7B} ($\to$Base)}\\[2pt]
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{Checkpoint / Fix} & \textbf{MATH} & \textbf{MMLU} & \textbf{SciQA} \\
+\midrule
+Base (pre-RL) & --- & 0.038 & 0.040 \\
+SFT (anchor) & 26.5 & 0.129 & 0.018 \\
+RLVR ($\lambda{=}0$) & 44.0 & 0.204 & 0.063 \\
+Late-25\% ($\lambda{=}1$) & 41.0 & \textbf{0.106} & \textbf{0.033} \\
+Gradual ($\lambda{=}1$) & 37.0 & 0.111 & 0.030 \\
+Uniform ($\lambda{=}0.75$) & 37.0 & 0.077 & 0.132 \\
+1-Scalar $T^\star$ & \textbf{44.0} & \textbf{0.065} & \textbf{0.023} \\
+\bottomrule
+\end{tabular*}
+\end{minipage}
 \end{table*}

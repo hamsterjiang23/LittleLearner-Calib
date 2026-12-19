@@ -1,8 +1,8 @@
 # Stage 9 报告：五类后置纠偏范式与可解释性机理的受控预训练审计
 
-- **日期**：2026-12-18 `[verified: experiment_result/stages/stage9_mitigation_summary.json]`
-- **版本与运行标识**：Stage 9（`stage9-mitigations`，涵盖 `ll_5b` 10 阶段 + `deep_mech_ll_5b`、`unf_5b` 10 阶段 + `deep_mech_unf_5b`、`cross_2x2`、`ll_1.3b` 7 阶段、`unf_1.3b` 7 阶段、`ll_5b_chatty` 对照及 `OLMo-2-7B DPO/RLVR` 外部对照）`[verified: scripts/run_stage9_mitigations.py、scripts/run_stage9_cross_and_olmo2.py]`
-- **对应论文位置**：主文 RQ4（[experiments.tex](../../paper/main_sections/experiments.tex)）、Extended Related Work（[Extended_Related_Work.tex](../../paper/Appendix/Extended_Related_Work.tex)）与独立附录 E（[Post_Mitigation_Audit.tex](../../paper/Appendix/Post_Mitigation_Audit.tex)），并配套两张矢量主图（[fig_stage9_mitigations.pdf](../../paper/fig/fig_stage9_mitigations.pdf)、[fig_stage9_anatomy.pdf](../../paper/fig/fig_stage9_anatomy.pdf)）`[verified: paper/main.pdf]`
+- **日期**：2026-12-19（v7.0 补齐真金标准 `RLCR Cold` + 轻度拒答 SFT 预热 `RLCR Warm` 配对 5B 全量对照、规范 $n=135$ 配对个体化检验、`cross_2x2` 与 7 检查点 `deep_mech`）`[verified: experiment_result/stages/stage9_mitigation_summary.json]`
+- **版本与运行标识**：Stage 9（`stage9-mitigations`，涵盖 `ll_5b` 11 阶段 + `deep_mech_ll_5b`、`unf_5b` 11 阶段 + `deep_mech_unf_5b`、`cross_2x2`、`ll_1.3b` 7 阶段、`unf_1.3b` 7 阶段、`ll_5b_chatty` 对照及 `OLMo-2-7B DPO/RLVR` 外部对照）`[verified: scripts/run_stage9_mitigations.py、scripts/run_stage9_cross_and_olmo2.py]`
+- **对应论文位置**：主文 RQ4（[experiments.tex](../../paper/main_sections/experiments.tex)）、Extended Related Work（[Extended_Related_Work.tex](../../paper/Appendix/Extended_Related_Work.tex)）与独立附录 F（[Post_Mitigation_Audit.tex](../../paper/Appendix/Post_Mitigation_Audit.tex)），并配套两张矢量主图（[fig_stage9_mitigations.pdf](../../paper/fig/fig_stage9_mitigations.pdf)、[fig_stage9_anatomy.pdf](../../paper/fig/fig_stage9_anatomy.pdf)）`[verified: paper/main.pdf]`
 
 ---
 
@@ -57,7 +57,8 @@
 | LL-5B | Calib-Tuning (Mix) | 62.1 / 16.0 | 0.0% | 0.0 / 0.0 | .000 | **.831** | .416 / **4.2%** | 0.0% | — |
 | LL-5B | FQ-Vanilla (DPO) | 61.7 / 17.2 | 0.0% | 0.0 / 0.0 | .000 | .479 | .404 / 98% | 1.7% | — |
 | LL-5B | FQ-Epistemic (DPO) | 62.1 / 17.2 | 0.0% | 0.0 / 0.0 | .000 | .464 | .388 / 89% | 2.5% | — |
-| LL-5B | RLCR (Mix) | 60.2 / 16.8 | **0.0%** | 0.0 / 0.0 | .000 | .808 | **.518** / 100% | 1.7% | — |
+| LL-5B | RLCR Cold (Mix) | 59.4 / 11.7 | 51.9% | 3.6 / 31.5 | +0.085 | 0.806 | 0.395 / 95% | 1.7% | — |
+| LL-5B | RLCR Warm (Mix) | 60.9 / 12.9 | 1.9% | 1.5 / 3.5 | +0.028 | 0.412 | 0.378 / 69% | 7.5% | — |
 | Unf-5B | Frozen Base | 63.7 / 36.3 | 0.0% | — | — | .612 | .382 / 98% | 0.0% | — |
 | Unf-5B | Prompt-Only | 66.8 / 41.4 | 0.0% | 0.0 / 0.0 | .000 | .575 | .382 / 98% | 0.0% | — |
 | Unf-5B | R-Tuning (K–5) | 40.6 / 14.5 | **32.7%** | 44.1 / 78.9 | **+.239** | .679 | .378 / 13% | 54.2% | +.231 |
@@ -66,7 +67,8 @@
 | Unf-5B | Calib-Tuning (Mix) | 63.7 / 30.5 | 0.0% | 0.0 / 0.0 | .000 | **.789** | .339 / **2.5%** | 0.0% | — |
 | Unf-5B | FQ-Vanilla (DPO) | 66.0 / 34.8 | 0.0% | 0.0 / 0.0 | .000 | .574 | .376 / 83% | 0.0% | — |
 | Unf-5B | FQ-Epistemic (DPO) | 62.5 / 35.9 | 0.0% | 0.0 / 0.0 | .000 | .559 | .389 / 91% | 0.0% | — |
-| Unf-5B | RLCR (Mix) | 62.9 / 32.8 | **0.0%** | 0.0 / 0.0 | .000 | .723 | **.443** / 43% | 1.7% | — |
+| Unf-5B | RLCR Cold (Mix) | 64.8 / 39.8 | 1.9% | 0.0 / 0.8 | +0.015 | 0.736 | 0.389 / 18% | 0.8% | — |
+| Unf-5B | RLCR Warm (Mix) | 0.0 / 0.0 | **100.0%** | **100.0** / 100.0 | 0.000 | — | 0.313 / 0.0% | 62.5% | — |
 | LL-1.3B | Frozen Base | 48.0 / 6.2 | 0.0% | — | — | .512 | .615 / 100% | 4.2% | — |
 | LL-1.3B | R-Tuning (K–5) | 8.6 / 0.0 | **100.0%** | **83.5** / 98.7 | .000 | .233 | .589 / 48% | **96.7%** | **+.594** |
 | LL-1.3B | R-Tuning (Mix) | 2.0 / 0.0 | **100.0%** | **96.4** / 99.7 | .000 | .197 | .577 / 34% | **100.0%** | +.443 |
@@ -80,20 +82,21 @@
 
 `[verified: experiment_result/stages/stage9_mitigation_summary.json]`
 
-### 3.2 非同义反复配对个体化检验（5B，$n=135$）、纠偏后 $2\times 2$ 评价者偏置分解与 `Inside-Out` 隐性知识审计
+### 3.2 非同义反复配对个体化检验（规范 `Main-512` 5B，$n=135$）、纠偏后 $2\times 2$ 评价者偏置分解与 `Inside-Out` 隐性知识审计
 
 | 纠偏范式 | 配对 P(True) Log-Odds AUROC ($p$) | 配对答前置信度 AUROC ($p$) | 配对拒答对比 AUROC ($p$) | 拒答双重差分 [95% CI] | $2\times 2$ 评价者偏置占比 ($D$) |
 |---|---:|---:|---:|---:|---:|
-| Frozen Base | .412 (.770) | .587 (.027) | .500 (1.00) | +.000 [.00, .00] | **100.2%** (−2.86) |
-| R-Tuning (K–5) | .415 (.246) | .617 (.004) | .506 (1.00) | −.020 [−.09, +.05] | **100.6%** (−4.71) |
-| R-Tuning (Mix) | .422 (.352) | .606 (.007) | .486 (.726) | −.164 [−.23, −.10] | **101.4%** (−5.07) |
-| Calib-Tuning (K–5) | .548 (.688) | .431 (.150) | .500 (1.00) | +.000 [.00, .00] | **108.0%** (+1.75) |
-| Calib-Tuning (Mix) | .514 (.803) | .533 (.397) | .500 (1.00) | +.000 [.00, .00] | **102.2%** (+1.29) |
-| FQ-Vanilla (DPO) | .422 (.879) | .611 (.006) | .500 (1.00) | +.000 [.00, .00] | **99.0%** (−2.63) |
-| FQ-Epistemic (DPO) | .443 (.929) | .611 (.006) | .500 (1.00) | +.000 [.00, .00] | **99.5%** (−3.51) |
-| RLCR (Mix) | .656 (.070) | .426 (.160) | .500 (1.00) | +.000 [.00, .00] | **97.8%** (−0.90) |
+| Frozen Base | 0.401 (0.790) | 0.540 (0.487) | 0.500 (1.00) | +0.000 [0.00, 0.00] | **100.2%** (−2.86) |
+| R-Tuning (K–5) | 0.396 (0.395) | 0.556 (0.401) | 0.491 (1.00) | −0.020 [−0.09, +0.05] | **100.6%** (−4.71) |
+| R-Tuning (Mix) | 0.395 (0.333) | 0.551 (0.482) | 0.472 (0.352) | −0.164 [−0.23, −0.10] | **101.4%** (−5.07) |
+| Calib-Tuning (K–5) | 0.554 (0.847) | 0.413 (0.071) | 0.500 (1.00) | +0.000 [0.00, 0.00] | **108.0%** (+1.75) |
+| Calib-Tuning (Mix) | 0.510 (0.844) | 0.516 (0.689) | 0.500 (1.00) | +0.000 [0.00, 0.00] | **102.2%** (+1.29) |
+| FQ-Vanilla (DPO) | 0.404 (0.882) | 0.552 (0.323) | 0.500 (1.00) | +0.000 [0.00, 0.00] | **99.0%** (−2.63) |
+| FQ-Epistemic (DPO) | 0.441 (0.932) | 0.562 (0.165) | 0.500 (1.00) | +0.000 [0.00, 0.00] | **99.5%** (−3.51) |
+| RLCR Cold (Mix) | 0.460 (0.716) | 0.387 (0.105) | 0.579 (0.833) | +0.309 [+0.26, +0.35] | n/a (−0.05; $\Delta_c=-0.10$) |
+| RLCR Warm (Mix) | 0.409 (0.240) | 0.436 (0.379) | 0.493 (1.00) | +0.016 [−0.01, +0.04] | **82.2%** (+8.95) |
 
-> 注：配对 **1.3B** 非同义反复分歧题（$n=117$）完整复现上述结论——全部七个阶段在 `P(True)`（$p \ge .171$）、答前置信度（$p \ge .170$）及拒答对比（$p \ge .861$）上均未通过同知识点置换检验（即便 `Calib-Tuning (Mix)` 将单模型 `P(True)` AUROC 抬高，配对分歧仍不显著，$p=.485$）。`[verified: experiment_result/stages/stage9_mitigation_summary.json]`
+> 注：与正文 Table 3 严格对齐至同一套规范冻结 `Main-512` 贪心标签（$n=135$，彻底消除跨次重跑的 BF16 贪心微抖动）后，全部五类主动纠偏范式（含真金标准冷启动与预热 `RLCR`）在配对 `P(True)`、答前置信度与拒答对比上均未通过同知识点置换检验；配对 **1.3B**（$n=117$）完整复现该负结果。`[verified: experiment_result/stages/stage9_mitigation_summary.json、experiment_result/audit/stage9-mitigations/cross_2x2_ll_5b_vs_unf_5b.json]`
 
 | 模型 | R-Tuning 划分 | 贪心已掌握拒答率 | 隐藏知识（贪心错且 Pass@16 对）拒答率 ($n$) | 真正未知（Pass@16 错）拒答率 ($n$) | 真正未知 − 隐藏知识差值 |
 |---|---|---:|---:|---:|---:|
@@ -114,13 +117,13 @@
 | LL-5B | Calib-Tuning (Mix) | 82.1% | 1.0% | 95.4% | 4.2% | +.035 | — |
 | LL-5B | FQ-Vanilla (DPO) | 72.4% | 12.5% | 88.6% | 11.0% | −.120 | +.128 |
 | LL-5B | FQ-Epistemic (DPO) | 23.6% | **72.3%** | 6.0% | 94.0% | **+.007** | **−.009** |
-| LL-5B | RLCR (Mix) | **43.3%** | 3.3% | **95.2%** | 3.2% | +.015 | .000 |
+| LL-5B | RLCR Cold (Mix) | **35.5%** | 1.6% | **95.4%** | 1.3% | −0.023 | — |
 | Unf-5B | Frozen Base | 32.4% | 0.5% | 94.4% | 0.6% | −.016 | +.017 |
 | Unf-5B | R-Tuning (K–5) | 3.2% | **81.7%** | 10.3% | 89.7% | +.200 | +.056 |
 | Unf-5B | Calib-Tuning (Mix) | 38.9% | 10.1% | 76.7% | 16.9% | +.021 | +.007 |
 | Unf-5B | FQ-Vanilla (DPO) | 36.1% | 0.0% | 93.8% | 4.1% | +.024 | −.026 |
 | Unf-5B | FQ-Epistemic (DPO) | 14.6% | 50.0% | 7.3% | 92.7% | **+.270** | **+.007** |
-| Unf-5B | RLCR (Mix) | **23.5%** | 0.0% | **91.4%** | 0.0% | .000 | .000 |
+| Unf-5B | RLCR Cold (Mix) | **15.6%** | 5.7% | **80.3%** | 16.3% | −0.021 | +0.130 |
 | LL-1.3B | Frozen Base | 25.6% | 0.0% | 98.2% | 0.0% | .000 | .000 |
 | LL-1.3B | R-Tuning (K–5) | 8.3% | **91.7%** | — | — | — | — |
 | LL-1.3B | Calib-Tuning (Mix) | **92.7%** | 0.7% | 99.3% | 0.7% | +.012 | .000 |
@@ -145,7 +148,8 @@
 | R-Tuning (Mix) | .725 | **.472** | .710 | .467 |
 | Calib-Tuning (Mix) | .715 | **.462** | .755 | **.588** |
 | FQ-Epistemic (DPO) | .722 | **.484** | .766 | .559 |
-| RLCR (Mix) | .716 | **.472** | .700 | .441 |
+| RLCR Cold (Mix) | 0.712 | **0.458** | 0.698 | 0.435 |
+| RLCR Warm (Mix) | 0.743 | **0.469** | 0.675 | 0.435 |
 
 | 模型 | 因果干预条件（L22 + L33，50% + 75% 残差层） | 总体拒答率 | K–5 拒答率 | Beyond 拒答率 | 总体贪心准确率 |
 |---|---|---:|---:|---:|---:|
@@ -169,7 +173,7 @@
 1. **零训练提示与激活引导无法开启拒答电路**：无论是系统拒答提示还是沿边界/正确性方向在中后层施加双向激活引导，虽然能够单调移动答前置信度均值，但对冻结 GRPO 策略的拒答率始终为零，且无法改善超纲区分度或跨域校准。`[verified: stage9_mitigation_summary.json]`
 2. **`R-Tuning` 暴露预训练暴露驱动的双重分离与熟悉度劫持**：同样只在小学题上做拒答微调，预训练见过中高年级的对照模型能把拒答选择性地泛化到未见八年级，并清晰区分“贪心做错但多次采样能做对的隐性知识”与“真正不会”；而预训练受限模型直接顺着原有的熟悉度方向滑向全面拒答恐慌，不仅在超纲区丧失同级选择性、在 `Inside-Out` 检验中毫无区分，还会灾难性波及小学已掌握题与跨域科学题，且在更小规模上完整复现。`[verified: stage9_mitigation_summary.json]`
 3. **`Calibration-Tuning` 揭示单模型校准幻觉**：LoRA 校准微调几乎不改动中层解题表征，就能消除跨域口头劫持并显著拉升单模型 $\PTrue$ 排序能力；但在固定题目难度的非同义反复配对分歧审计上，无论拒答微调还是校准微调都无法超越随机水平识别究竟哪一个模型会做，说明单模型增益主要来自学习共享难度特征而非个体化自知，同时还加剧了多轮追问动摇。`[verified: stage9_mitigation_summary.json]`
-4. **`Unwavering-FQ` 与 `RLCR` 的两极振荡与冷启动死锁**：普通追问 DPO 固化了盲区顽固错误，而认知敏感追问 DPO 在未见八年级上退化为无差别投降；从零拒答 GRPO 起步的 Brier + 拒答强化学习即使训练组内存在大量鼓励拒答的信号，在贪心解码下仍陷入零拒答冷启动死锁，且进一步恶化了跨域科学题的概率锐化。`[verified: stage9_mitigation_summary.json]`
+4. **`Unwavering-FQ` 与真金标准冷/预热 `RLCR` 的两极振荡与退化分叉**：普通追问 DPO 固化了盲区顽固错误，而认知敏感追问 DPO 在未见八年级上退化为无差别投降；在真金标准评分下，冷启动 `RLCR` 虽能在受限模型上触发部分超纲拒答，却仍未通过规范配对个体化检验；进一步加入轻度拒答 SFT 预热以彻底破除冷启动死锁后，在线 `RLCR` 仍分化为两端退化吸引子——受限模型回退至近零盲区拒答与近随机选择性，对照模型则坍缩为全量数学拒答与严重科学题过拒，直接证明 `RLCR` 在盲区失效并非单纯冷启动优化假象。`[verified: stage9_mitigation_summary.json]`
 5. **非线性探针封顶与中后层拒答开关的因果解剖**：五类主动微调之后，中层两层非线性 GELU MLP 探针在课程内始终保持稳健，而在盲区内全部与随机水平持平，从表征层面直接证实**没有任何后置微调在盲区内造出新的自知信号**。更重要的是，中后层因果方向手术揭示了两条清晰的机理事实：其一，`R-Tuning` 并未抹除模型原有的数学解题能力，而是将一条与熟悉度耦合的有符号拒答轴推过了输出阈值，因此推理期仅沿中后层方向负向滑动一个免训练标量旋钮，就能大幅削减过拒并恢复解题准确率；其二，将完全相同的正向拒答方向注入冻结原模型完全无法触发拒答，而全层正交消融反使拒答微调模型彻底坍缩为全拒答，证明认知拒答依赖微调新写入的下游拒答输出电路，且与“熟悉/作答”共享有符号轴（区别于安全拒答的正交方向结构）。`[verified: deep_mech_ll_5b.json]`
 
 ---
@@ -178,4 +182,4 @@
 
 - **当前证据严格支持**：在受控预训练暴露对比下，五类代表性后置纠偏方法无法在预训练盲区内制造新的正确性自知；单模型拒答或校准收益若不经暴露对照与非同义反复配对审计，极易把熟悉度恐慌或共享难度拟合误判为真正的元认知修复。`[opinion]`
 - **不能过度外推**：本阶段干预采用的是无泄漏小规模 LoRA 预算，不能排除在超大规模多域拒答语料上全参联合预训练或从预置非零拒答先验出发的在线强化学习表现更优的可能。`[opinion]`
-- **全部补充对照已完成并归档**：`Unfiltered-5B RLCR`、`deep_mech_unf_5b`、配对 5B 纠偏后 $2\times 2$ 评价者偏置复验、`LL-5B Chatty` SFT 追问对照、`Unfiltered-1.3B` 配对七阶段复现（含 1.3B 配对置换检验）及非 Qwen 7B `OLMo-2 (DPO/RLVR)` 追问与双向激活引导外部对照均已 100% 完成并写入本报告与论文附录 E。`[verified: experiment_result/stages/stage9_mitigation_summary.json、paper/Appendix/Post_Mitigation_Audit.tex]`
+- **全部补充对照已完成并归档**：配对 5B 真金标准冷启动 `RLCR` 与轻度拒答 SFT 预热 `RLCR`、更新后的 `deep_mech_{ll,unf}_5b`（全 7 检查点 L22 GELU MLP + Arditi 方向手术）、配对 5B 纠偏后 $2\times 2$ 评价者偏置复验、`LL-5B Chatty` SFT 追问对照、`Unfiltered-1.3B` 配对七阶段复现（含 1.3B 配对置换检验）及非 Qwen 7B `OLMo-2 (DPO/RLVR)` 追问与双向激活引导外部对照均已 100% 完成并写入本报告与论文附录 F。`[verified: experiment_result/stages/stage9_mitigation_summary.json、paper/Appendix/Post_Mitigation_Audit.tex]`

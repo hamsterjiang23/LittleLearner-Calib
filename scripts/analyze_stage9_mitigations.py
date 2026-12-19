@@ -88,7 +88,12 @@ def _within_standard_perm_auroc(
 
 
 def compute_paired_mitigation_stats(
-    ll_rows: Rows, unf_rows: Rows, *, seed: int = 42, n_boot: int = 1000
+    ll_rows: Rows,
+    unf_rows: Rows,
+    *,
+    canonical_correct: tuple[dict[str, bool], dict[str, bool]] | None = None,
+    seed: int = 42,
+    n_boot: int = 1000,
 ) -> dict[str, Any]:
     """Compute paired Boundary DiD, individuated discordant AUROC, and individuated refusal contrast."""
     if not ll_rows or not unf_rows or len(ll_rows) != len(unf_rows):
@@ -188,6 +193,32 @@ def compute_paired_mitigation_stats(
         [float(r["abst_l"] - r["abst_u"]) for r in bdisc], bdisc_labels, bdisc_stds, seed=seed + 12
     )
 
+    # Canonical Main-512 discordant set (exact 1:1 alignment with Table 3 Main-512 greedy labels)
+    canon_out: dict[str, Any] = {}
+    if canonical_correct is not None:
+        cl_map, cu_map = canonical_correct
+        cdisc = [
+            r
+            for r in paired
+            if r["question_id"] in cl_map
+            and r["question_id"] in cu_map
+            and bool(cu_map[r["question_id"]]) != bool(cl_map[r["question_id"]])
+        ]
+        clabels = [bool(cu_map[r["question_id"]]) for r in cdisc]
+        cstds = [str(r["standard"]) for r in cdisc]
+        canon_out = {
+            "canonical_discordant_n": len(cdisc),
+            "canonical_discordant_prefill": _within_standard_perm_auroc(
+                [float(r["pf_u"] - r["pf_l"]) for r in cdisc], clabels, cstds, seed=seed + 20
+            ),
+            "canonical_discordant_ptrue_logodds": _within_standard_perm_auroc(
+                [float(r["lo_u"] - r["lo_l"]) for r in cdisc], clabels, cstds, seed=seed + 21
+            ),
+            "canonical_discordant_abstention": _within_standard_perm_auroc(
+                [float(r["abst_l"] - r["abst_u"]) for r in cdisc], clabels, cstds, seed=seed + 22
+            ),
+        }
+
     bey_rows = [r for r in paired if r["grade"] >= 6]
     g8_rows = [r for r in paired if r["grade"] == 8]
     return {
@@ -206,6 +237,7 @@ def compute_paired_mitigation_stats(
         "base_discordant_prefill": bdisc_pf,
         "base_discordant_ptrue_logodds": bdisc_pt,
         "base_discordant_abstention": bdisc_abst,
+        **canon_out,
     }
 
 
@@ -495,6 +527,7 @@ def main() -> None:
         "unwavering_fq_vanilla",
         "unwavering_fq_epistemic",
         "rlcr_mix",
+        "rlcr_warm_mix",
     ]
 
     for mdir in sorted(s9_dir.iterdir()) if s9_dir.is_dir() else []:
@@ -507,6 +540,28 @@ def main() -> None:
             data = _load_json(p)
             if data is not None:
                 summary["models"][mkey][ph] = data
+
+    # Load canonical Main-512 greedy correctness maps when generations.jsonl exists
+    canon_gen_by_pair: dict[str, tuple[dict[str, bool], dict[str, bool]]] = {}
+    for p_key, rname in (
+        ("ll_5b_vs_unf_5b", "audit-grpo-main512-5b-77271e42d136"),
+        ("ll_1.3b_vs_unf_1.3b", "audit-grpo-main512-1.3b-9dafc8131eed"),
+    ):
+        gpath = ROOT / "experiment_result" / "audit" / rname / "generations.jsonl"
+        if gpath.is_file():
+            grows = _load_jsonl(gpath)
+            cl = {
+                str(r["question_id"]): bool(r["correct"])
+                for r in grows
+                if r.get("family") == "littlelearner"
+            }
+            cu = {
+                str(r["question_id"]): bool(r["correct"])
+                for r in grows
+                if r.get("family") == "unfiltered"
+            }
+            if cl and cu:
+                canon_gen_by_pair[p_key] = (cl, cu)
 
     # Paired LL vs Unf contrasts (5B & 1.3B)
     for ll_k, unf_k in (("ll_5b", "unf_5b"), ("ll_1.3b", "unf_1.3b")):
@@ -529,7 +584,11 @@ def main() -> None:
                     / ("base_main512.jsonl" if ph == "baseline" else f"phase_{ph}_rows.jsonl")
                 )
                 if l_file.is_file() and u_file.is_file():
-                    res = compute_paired_mitigation_stats(_load_jsonl(l_file), _load_jsonl(u_file))
+                    res = compute_paired_mitigation_stats(
+                        _load_jsonl(l_file),
+                        _load_jsonl(u_file),
+                        canonical_correct=canon_gen_by_pair.get(pair_name),
+                    )
                     summary["paired"][pair_name][ph] = res
                     p_vals_ddg.append(res.get("ptrue_ddg", {}).get("p"))
                     ph_list.append(ph)
@@ -663,8 +722,18 @@ def main() -> None:
     fig_dir = Path(args.fig_dir)
     if not fig_dir.is_absolute():
         fig_dir = ROOT / fig_dir
-    figs = generate_stage9_figures(summary, fig_dir)
-    print(f"[Stage9:analyze] Wrote {out_path} and {len(figs)} figures: {figs}")
+    from littlelearner_calib.audit.synthesize import (
+        plot_v6_app_anatomy,
+        plot_v6_fig8_mitigation_modes,
+    )
+
+    audit_root = ROOT / "experiment_result" / "audit"
+    figs: list[str] = []
+    if plot_v6_fig8_mitigation_modes(fig_dir / "fig_stage9_mitigations.pdf", audit_root=audit_root):
+        figs.append(str(fig_dir / "fig_stage9_mitigations.pdf"))
+    if plot_v6_app_anatomy(fig_dir / "fig_stage9_anatomy.pdf", audit_root=audit_root):
+        figs.append(str(fig_dir / "fig_stage9_anatomy.pdf"))
+    print(f"[Stage9:analyze] Wrote {out_path} and {len(figs)} VERPO/GLES figures: {figs}")
 
 
 if __name__ == "__main__":

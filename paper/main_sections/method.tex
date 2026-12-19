@@ -1,53 +1,20 @@
-\section{Evaluation Design and Mechanistic Audits}
+\section{Experimental Framework}
 \label{sec:method}
-\input{fig/fig_overview}
 
-Our framework separates \emph{pretraining exposure} (frozen \LL{} vs.\ \Unf{} pairs) from \emph{post-training readout behavior} (replicated on \textsc{OLMo-2-7B} and \textsc{Qwen2.5-1.5B}) across four modules (\cref{fig:overview}).
-All primary audits freeze weights; parameter updates appear only in layer-merging and active-mitigation tests (full protocol in \cref{app:notation,app:stats,app:details}).
+Our framework separates \emph{pretraining exposure} from \emph{post-training readout behavior} across four research questions (\cref{fig:overview}).
+To keep notation light, this section defines only the shared models, benchmarks, and primary metrics; each specialized diagnostic is introduced directly inside the subsection that uses it (full preliminaries, notation, and statistical protocol appear in \cref{app:prelim,app:notation,app:stats}).
 
-\subsection{Measuring Boundary Tracking (RQ1)}
-\label{sec:method-boundary}
+\paragraph{Controlled pairs and cross-family models.}
+We audit frozen, architecture-matched \LL{} (elementary $\Kfive$ pretraining only) and \Unf{} pairs \citep{li2026littlelearner} at 0.6B, 1.3B, and 5B across pure Base, math GRPO, and dialogue SFT (\LL{} \textsc{Chatty}), anchored by zero-GRPO 5B pure-Base two-shot CoT and three-scale Base MCQ controls (\cref{app:details}).
+To verify that post-training readout and repair findings transfer outside Qwen, we replicate them on four-stage 7B \textsc{OLMo-2-1124-7B} \citep{olmo2025two} (Base, SFT, DPO, RLVR) alongside \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
 
-Each math item $x$ carries a grade $g(x)$ and standard $k(x)$, splitting into elementary ($\Kfive$, Grades~2--5) and middle-school ($\Beyond$, Grades~6--8, separating Grades~6--7 from Grade~8 equations).
-Greedy decoding yields answer $a_m(x)$ and correctness $y_m(x) \in \{0,1\}$, while $K$ stochastic draws give empirical accuracy $p_m(x)$ and self-consistency $S_m(x)$ (fraction matching $a_m(x)$).
-Pre-answer confidence takes the next-token expectation over $\{0,10,\dots,100\}\%$ after ``\texttt{Probability: }'', avoiding RLVR prompt hijacking.
-Cross-boundary overconfidence is measured by paired difference-in-differences:
-\begin{equation}
-\begin{aligned}
-\ddg &= \E_{\Beyond}\!\big[(c_L{-}p_L){-}(c_U{-}p_U)\big] \\
-     &\quad - \E_{\Kfive}\!\big[(c_L{-}p_L){-}(c_U{-}p_U)\big].
-\end{aligned}
-\label{eq:ddg}
-\end{equation}
-Positive $\ddg$ means \LL{} grows more overconfident beyond $\Kfive$; rising confidence under falling accuracy marks \emph{inverse boundary calibration}.
-CIs and $p$-values use topic-stratified bootstrap with Benjamini--Hochberg control \citep{benjamini1995controlling}.
+\paragraph{Benchmarks and leakage-free splits.}
+On grade-labeled math (\MathC{}; \citealp{mishra2025mathcamps}), our confirmatory \textsc{Main-512} split ($K{=}16$ stochastic rollouts plus greedy decoding) partitions items into elementary ($\Kfive$, Grades~2--5) and middle-school ($\Beyond$, Grades~6--8, isolating Grade~8 linear equations).
+Off-domain and external evaluations cover text-only \SciQA{} \citep{lu2022scienceqa}, competition \textsc{MATH-200} ($K{=}8$; \citealp{hendrycks2021math,lightman2024verify}), and \textsc{MMLU-570} \citep{hendrycks2021mmlu}.
+All active weight-updating mitigations train strictly on a disjoint $600$-item \MathC{} pool ($400$ items per split) holding out \textsc{Main-512}, Grade~8, and \SciQA{} (\cref{app:stage9}).
+All checkpoints load from pinned immutable commits with prompts frozen prior to confirmatory runs; smaller pairs execute in $\mathrm{fp32}$ to prevent $\mathrm{fp16}$ logit overflow, larger models in native $\mathrm{bf16}$, and exported hidden states in $\mathrm{fp32}$ (\cref{app:details-setup}).
 
-\subsection{Individuation and Verification (RQ2)}
-\label{sec:method-indiv}
-
-On \emph{discordant items} ($y_U(x) \neq y_L(x)$), shared item difficulty is held fixed; we test whether $c_U(x) - c_L(x)$ identifies the correct model via AUROC and a within-topic permutation test.
-Splitting $K$ rollouts into disjoint halves $(A,B)$ of $K/2$ draws puts 8-sample consistency, answer entropy, and 8-sample average $\PTrue$ at equal compute (\cref{app:stats}).
-
-For anonymous verification, rater $r \in \{L,U\}$ scores four candidates (both models' answers, gold $a^\star(x)$, and a format-matched wrong distractor $a_{\mathrm{neg}}(x)$) via True/False log-odds $\logodds_r(x,a)$ under both label orders.
-Writing $C_{rm}(x)=\logodds_r(x,a_m(x))$, the self-evaluation gap $D(x)=C_{UU}(x)-C_{LL}(x)$ splits into answer quality and checkpoint bias:
-\begin{equation}
-\begin{aligned}
-D(x) &= \underbrace{\tfrac{1}{2}\big[(C_{UU}{-}C_{UL}){+}(C_{LU}{-}C_{LL})\big]}_{\Delta_{\mathrm{cand}}(x)\text{ (answer quality)}} \\
-     &\quad + \underbrace{\tfrac{1}{2}\big[(C_{UU}{-}C_{LU}){+}(C_{UL}{-}C_{LL})\big]}_{\Delta_{\mathrm{rater}}(x)\text{ (rater bias)}}.
-\end{aligned}
-\label{eq:decomp}
-\end{equation}
-A 256-token chain-of-thought verification diagnostic separates compute-limited from knowledge-limited errors.
-
-\subsection{Probing, Fixes, and Lightweight Confidence (RQ3--RQ4)}
-\label{sec:method-probes}
-
-We probe frozen $50\%$ mid-layer states inside each topic-grouped fold after linearly removing prompt length, answer length, grade, and equation cues (\cref{app:stats}), comparing linear probes, two-layer GELU MLPs, out-of-fold SFT$\to$GRPO transfer, and an $80$-permutation orthogonality null between correctness ($\wcorr$) and familiarity ($\wbound$).
-
-We then test three remedy families.
-First, for off-domain overconfidence, we evaluate 1-scalar temperature scaling ($T^\star$; \citealp{guo2017calibration}) and depth-graded merging $\theta^{(\ell)}=(1-\alpha_\ell)\theta_{\mathrm{RL}}^{(\ell)}+\alpha_\ell\theta_{\mathrm{ref}}^{(\ell)}$ across final-25\%, gradual, and uniform schedules.
-Second, we audit five active mitigations via rank-16 LoRA on disjoint $600$-item pools (\cref{app:stage9}): refusal tuning (\textsc{R-Tuning}; \citealp{zhang2024rtuning}), calibration tuning \citep{kapoor2024taught}, follow-up DPO (\textsc{Unwavering-FQ}; \citealp{xie2024ask}), Brier+abstention RL (\textsc{RLCR}; \citealp{damani2025rlcr}), and activation surgery \citep{arditi2024refusal,ferrando2025entity}.
-
-Third, we introduce \emph{lightweight Trace+$k$-Check confidence} requiring zero weight edits or hidden states.
-Negative mean greedy token entropy, $c_{\mathrm{tr}}(x) = -\frac{1}{T}\sum_{t=1}^T H(p_\theta(\cdot\mid x,y_{<t}))$, tracks policy branching at zero extra passes ($1\times$ decode), bypassing the rotated $\PTrue$ readout ($1\times{+}p$ prefill).
-\textbf{Trace-1$\times$} ($1\times$) uses $c_{\mathrm{tr}}(x)$ alone, while \textbf{Trace+$k$-Check} ($(k{+}1)\times$, $k{\in}\{1,2\}$) combines $c_{\mathrm{tr}}(x)$ with $k$-draw agreement $\bar{a}_k(x)$ via a 3-scalar monotonic logistic map $\hat{p}_{\mathrm{TC}}(x)=\sigma(w_1 c_{\mathrm{tr}}(x) + w_2 \bar{a}_k(x) + b)$ ($w_1,w_2{\ge}0$), evaluated by ECE, AUROC, individuation, and selective risk AURC \citep{geifman2017selective}.
+\paragraph{Primary metrics.}
+Throughout the main text we anchor on two orthogonal axes: \textbf{competence} (greedy and empirical $K$-sample accuracy $p_m(x)$) and \textbf{confidence quality} (calibration error \textbf{ECE} $\downarrow$ and correctness discrimination \textbf{AUROC} $\uparrow$).
+For every item $x$, we elicit pre-answer confidence via the next-token expectation over $\{0,10,\dots,100\}\%$ after ``\texttt{Probability: }'', post-answer confidence via anonymous True/False probability $\PTrue$, and multi-sample self-consistency $S_m(x)$ (fraction of stochastic draws matching the greedy answer $a_m(x)$).
+Auxiliary risk and scoring metrics (AURC, Brier, split-half IV slopes) and robustness checks confirm identical trends and are archived in \cref{app:details,app:stage9}.

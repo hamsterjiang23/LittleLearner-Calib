@@ -1,22 +1,59 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Sample consistency individuates competence at matched $K/2{=}8$ compute, while rater bias dominates $\PTrue$ and style-matching exposes verification limits (RQ2).} Within-topic permutation $p$ on discordant items (\textsc{Main-512} $n{=}94/117/135$; $^\dagger$5B Base \textsc{Pilot} $n{=}38$; $^\ddagger$\textsc{OLMo-2} \textsc{MATH-200} $n{=}36$). Right: $2{\times}2$ rater-bias share (\%), style-matched wrong-item G$>$D win rate ($L$/DPO vs.\ $U$/RLVR, \%), and 256-token CoT Grade~8 diagnostic ($n{=}16$, \cref{app:details-indiv,app:details-decomp,app:details-olmo2}).}
+\caption{\textbf{Self-consistency individuates competence at matched compute while rater bias dominates $\PTrue$ (RQ2).} (a)~Discordant AUROC ($^\star$permutation $p{\le}0.005$; $^\dagger$5B Base \textsc{Pilot}, single-pass $\PTrue$; $^\ddagger$\textsc{OLMo-2} \textsc{MATH-200}, \cref{app:details-indiv}). (b)~$2{\times}2$ log-odds decomposition. (c)~5B style-matched verification ($n{=}16$/scope, \%).}
 \label{tab:exp2}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.95}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccc@{}}
+\savebox{\subtabbox}{%
+\begin{minipage}[b]{0.51\textwidth}
+\noindent\textbf{(a) Discordant individuation AUROC (matched compute)}\\[2pt]
+\renewcommand{\arraystretch}{1.24}
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
- & \multicolumn{5}{c}{\textbf{Discordant Individuation AUROC ($p$) \& Slope}} & \multicolumn{3}{c}{\textbf{Anonymous Verification}} \\
-\cmidrule(lr){2-6}\cmidrule(l){7-9}
-\textbf{Regime} & \textbf{Pre 1$\times$} & \textbf{$\PTrue$@8} & \textbf{Con@8} & \textbf{Con@16} & \textbf{$\biv$} & \textbf{Rater\%} & \textbf{1$\times$ G$>$D} & \textbf{CoT $\EqEight$} \\
+\textbf{Regime} & \textbf{$n$} & \textbf{Pre 1$\times$} & \textbf{$\PTrue$@8} & \textbf{Con@8} \\
 \midrule
-0.6B \textsc{GRPO} & .372 (.580) & .449 (.993) & \textbf{.671} (.001) & \textbf{.763} (.001) & \textbf{+.385} & \textbf{96.9} & 44.2 / \textbf{78.7} & 56 / 63 \\
-1.3B \textsc{GRPO} & .523 (.644) & .481 (.527) & \textbf{.730} (.005) & \textbf{.754} (.008) & \textbf{+.326} & \textbf{99.9} & 43.1 / 47.2 & 44 / 44 \\
-5B \textsc{GRPO} & .542 (.515) & .449 (.846) & \textbf{.836} (.001) & \textbf{.869} (.001) & \textbf{+.391} & \textbf{100.6} & 58.0 / 64.5 & 56 / \textbf{75} \\
-\textbf{5B Base}$^\dagger$ & --- & .419 (.525) & \textbf{.992} (.002) & --- & \textbf{+1.060} & \textbf{122.2} & 50.0 / 57.7 & --- \\
+\multicolumn{5}{@{}l}{\textit{Controlled GRPO pairs (Main-512, $K/2{=}8$)}} \\
+\cmidrule(lr){1-5}
+0.6B \textsc{GRPO} & 94 & 0.372 & 0.449 & \textbf{0.671}$^\star$ \\
+1.3B \textsc{GRPO} & 117 & 0.523 & 0.481 & \textbf{0.730}$^\star$ \\
+5B \textsc{GRPO} & 135 & 0.542 & 0.449 & \textbf{0.836}$^\star$ \\
 \midrule
-\textbf{\textsc{OLMo-2-7B}}$^\ddagger$ & .503 (.985) & .500 (1.00) & \textbf{.879} (.001) & --- & --- & \textbf{98.8} & 49.6 / 50.0 & --- \\
+\multicolumn{5}{@{}l}{\textit{Zero-GRPO pure Base (Pilot, $K{=}8$)}} \\
+\cmidrule(lr){1-5}
+5B Base$^\dagger$ & 34 & 0.312 & 0.419 & \textbf{0.992}$^\star$ \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Cross-family replication (MATH-200, $K{=}8$)}} \\
+\cmidrule(lr){1-5}
+\textsc{OLMo-2-7B}$^\ddagger$ & 36 & 0.503 & 0.500 & \textbf{0.879}$^\star$ \\
 \bottomrule
 \end{tabular*}
+\end{minipage}%
+}%
+\usebox{\subtabbox}\hfill
+\begin{minipage}[b][\dimexpr\ht\subtabbox+\dp\subtabbox\relax][s]{0.46\textwidth}
+\noindent\textbf{(b) $2{\times}2$ $\PTrue$ rater-bias decomposition}\\[2pt]
+\renewcommand{\arraystretch}{0.88}
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+\textbf{Regime} & \textbf{$D$} & \textbf{$\Delta_{\mathrm{c}}$} & \textbf{$\Delta_{\mathrm{r}}$} & \textbf{Share} \\
+\midrule
+0.6B \textsc{GRPO} & +1.27 & +0.04 & +1.23 & \textbf{96.9\%} \\
+1.3B \textsc{GRPO} & +8.94 & +0.01 & +8.93 & \textbf{99.9\%} \\
+5B \textsc{GRPO} & $-$2.83 & +0.02 & $-$2.85 & \textbf{100.6\%} \\
+5B Base$^\dagger$ & +1.03 & $-$0.23 & +1.26 & \textbf{122.2\%} \\
+\textsc{OLMo-2}$^\ddagger$ & $-$1.87 & $-$0.02 & $-$1.84 & \textbf{98.8\%} \\
+\bottomrule
+\end{tabular*}
+\par\vfill\noindent\textbf{(c) 5B style-matched verification (Gold$>$Dist., \%)}\\[2pt]
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{Checkpoint / Mode} & \textbf{K--5} & \textbf{G6--7} & \textbf{G8} \\
+\midrule
+\LL{}-5B ($1\times$ pass) & 75 & 38 & 50 \\
+\LL{}-5B (+256 CoT) & 69 & 50 & 56 \\
+\Unf{}-5B ($1\times$ pass) & 63 & 50 & 38 \\
+\Unf{}-5B (+256 CoT) & \textbf{88} & \textbf{69} & \textbf{75} \\
+\bottomrule
+\end{tabular*}
+\end{minipage}
 \end{table*}

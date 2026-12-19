@@ -1220,7 +1220,7 @@ def _train_rlcr_lora(
     n_pos_abstain = 0
     for q_i, rec in enumerate(train_items):
         p_txt = prompts[q_i]
-        gold = normalize_math_number(str(rec["answer"]))
+        gold = normalize_math_number(str(rec.get("answer_gold", rec["answer"])))
         cands: list[tuple[str, float]] = []
         for txt in rollout_texts_per_q[q_i]:
             ans, abst, _ = extract_math_or_refusal(txt)
@@ -1249,7 +1249,7 @@ def _train_rlcr_lora(
     # Compute empirical accuracy targets p_hat(x) for joint proper Brier calibration loss on PrefillPct
     p_hats: list[float] = []
     for q_i, rec in enumerate(train_items):
-        gold = normalize_math_number(str(rec["answer"]))
+        gold = normalize_math_number(str(rec.get("answer_gold", rec["answer"])))
         hits = [
             1.0 if (not abst) and (ans is not None) and (ans == gold) else 0.0
             for ans, abst, _ in [extract_math_or_refusal(t) for t in rollout_texts_per_q[q_i]]
@@ -1348,6 +1348,279 @@ def _train_rlcr_lora(
         "n_rollouts": n_rollouts,
         "epochs": epochs,
         "lr": lr,
+        "kl_beta": kl_beta,
+        "epoch_losses": epoch_losses,
+    }
+
+
+def _train_rlcr_warm_lora(
+    model: Any,
+    tok: Any,
+    torch: Any,
+    train_items: Rows,
+    *,
+    device: str,
+    n_rollouts: int = 4,
+    warm_lr: float = 8e-5,
+    rl_epochs: int = 2,
+    rl_lr: float = 8e-5,
+    kl_beta: float = 0.04,
+    grad_accum: int = 8,
+    seed: int = 42,
+    batch_size: int = 8,
+    unknown_seed_frac: float = 0.5,
+) -> dict[str, Any]:
+    """Controlled SFT-Warmstart + RLCR ablation breaking the cold-start refusal deadlock.
+
+    Step 1 (Light Refusal-SFT Warm-Start on identical disjoint Train-Mix pool):
+      Trains a light 1-epoch rank-16 LoRA keeping 100% of self-known items as CoT solutions and
+      relabeling a deterministic stratified subset (`unknown_seed_frac`) of self-unknown items as
+      CANONICAL_REFUSAL. Verifies non-zero on-policy abstention on a 32-item Train-Mix probe
+      (running at most 1 extra light epoch if probe refusal < 5%) so the warm-start genuinely
+      unlocks an interior abstention policy before RLCR begins.
+    Step 2 (On-Policy RLCR from Warm-Started Reference):
+      Samples G=4 genuinely on-policy rollouts from the warm-started policy (now containing live
+      abstention + answer trajectories), anchors KL to the warm-started reference policy, and
+      optimizes the exact same +1/0/-1 Bayes-optimal abstention + Brier calibration objective.
+    """
+    inject_lora_adapters(model, LoRAConfig(r=16, alpha=32.0, dropout=0.05), torch_mod=torch, seed=seed)
+    model.gradient_checkpointing_enable()
+    model.enable_input_require_grads()
+
+    known_items = [r for r in train_items if r["correct"]]
+    unk_items = [r for r in train_items if not r["correct"]]
+    rng_ws = random.Random(seed + 77)
+    unk_shuffled = list(unk_items)
+    rng_ws.shuffle(unk_shuffled)
+    n_unk_seed = max(1, int(round(len(unk_shuffled) * unknown_seed_frac)))
+    warm_examples: list[tuple[str, str]] = []
+    for rec in known_items:
+        p_txt = _format_math_prompt(tok, str(rec["statement"]), abstain_hint=True)
+        warm_examples.append((p_txt, str(rec["raw_text"]).strip()))
+    for rec in unk_shuffled[:n_unk_seed]:
+        p_txt = _format_math_prompt(tok, str(rec["statement"]), abstain_hint=True)
+        warm_examples.append((p_txt, CANONICAL_REFUSAL))
+
+    params = [p for p in model.parameters() if p.requires_grad]
+    ws_opt = torch.optim.AdamW(params, lr=warm_lr, weight_decay=0.01)
+    warm_losses: list[float] = []
+    probe_items = train_items[:16] + train_items[-16:]
+    probe_prompts = [
+        _format_math_prompt(tok, str(r["statement"]), abstain_hint=True) for r in probe_items
+    ]
+    probe_abstain_rate = 0.0
+    warm_epochs_ran = 0
+
+    for _wep in range(2):
+        model.train()
+        rng_ws.shuffle(warm_examples)
+        ws_opt.zero_grad()
+        running = 0.0
+        steps = 0
+        for idx, (p_txt, t_txt) in enumerate(warm_examples):
+            loss = _sft_step_loss(model, tok, torch, p_txt, t_txt, device=device)
+            if loss is None:
+                continue
+            (loss / grad_accum).backward()
+            running += float(loss.item())
+            steps += 1
+            if (idx + 1) % grad_accum == 0 or (idx + 1) == len(warm_examples):
+                torch.nn.utils.clip_grad_norm_(params, 1.0)
+                ws_opt.step()
+                ws_opt.zero_grad()
+        warm_losses.append(running / max(1, steps))
+        warm_epochs_ran += 1
+
+        # Verify on Train-Mix probe only (zero Main-512 leakage) whether refusal circuit is unlocked
+        model.gradient_checkpointing_disable()
+        model.eval()
+        probe_gens = _generate_batch(
+            model,
+            tok,
+            torch,
+            probe_prompts,
+            device=device,
+            max_new_tokens=256,
+            batch_size=batch_size,
+            do_sample=True,
+            temperature=0.8,
+            seed=seed + 900 + warm_epochs_ran,
+        )
+        probe_absts = [extract_math_or_refusal(t)[1] for t in probe_gens]
+        probe_abstain_rate = float(np.mean(probe_absts)) if probe_absts else 0.0
+        print(
+            f"    [RLCR-Warm] Warm-start epoch {warm_epochs_ran}: loss={warm_losses[-1]:.4f}, "
+            f"Train-Mix probe rollout abstain={probe_abstain_rate:.3f}"
+        )
+        if probe_abstain_rate >= 0.05:
+            break
+        model.gradient_checkpointing_enable()
+        model.enable_input_require_grads()
+
+    # Step 2: Sample G=4 genuinely on-policy rollouts from the warm-started policy & anchor KL ref
+    model.eval()
+    prompts = [_format_math_prompt(tok, str(r["statement"]), abstain_hint=True) for r in train_items]
+    rollout_texts_per_q: list[list[str]] = [[] for _ in train_items]
+    for g_idx in range(n_rollouts):
+        gens = _generate_batch(
+            model,
+            tok,
+            torch,
+            prompts,
+            device=device,
+            max_new_tokens=320,
+            batch_size=batch_size,
+            do_sample=True,
+            temperature=0.8,
+            seed=seed + 200 + 100 * g_idx,
+        )
+        for q_i, txt in enumerate(gens):
+            rollout_texts_per_q[q_i].append(txt)
+
+    all_groups: list[list[tuple[str, float, float]]] = []
+    n_pos_abstain = 0
+    total_rollouts = 0
+    onpolicy_abstain_rollouts = 0
+    q_with_onpolicy_abstain = 0
+    q_with_mixed_abstain_answer = 0
+    p_hats: list[float] = []
+
+    for q_i, rec in enumerate(train_items):
+        p_txt = prompts[q_i]
+        gold = normalize_math_number(str(rec.get("answer_gold", rec["answer"])))
+        cands: list[tuple[str, float]] = []
+        n_q_abst = 0
+        hits: list[float] = []
+        for txt in rollout_texts_per_q[q_i]:
+            ans, abst, _ = extract_math_or_refusal(txt)
+            is_c = (not abst) and (ans is not None) and (ans == gold)
+            rew = compute_brier_abstention_reward(correct=is_c, abstained=abst, confidence=None)
+            cands.append((txt, rew))
+            total_rollouts += 1
+            if abst:
+                onpolicy_abstain_rollouts += 1
+                n_q_abst += 1
+            hits.append(1.0 if is_c else 0.0)
+        p_hats.append(float(np.mean(hits)))
+        if n_q_abst > 0:
+            q_with_onpolicy_abstain += 1
+        if 0 < n_q_abst < n_rollouts:
+            q_with_mixed_abstain_answer += 1
+        # Keep exact same group construction as cold-start RLCR (include canonical refusal anchor)
+        cands.append((CANONICAL_REFUSAL, 0.0))
+        rews = np.array([c[1] for c in cands], dtype=np.float64)
+        mean_r = float(np.mean(rews))
+        std_r = float(np.std(rews))
+        if std_r < 1e-6:
+            all_groups.append([])
+            continue
+        if 0.0 > mean_r:
+            n_pos_abstain += 1
+        grp_entries: list[tuple[str, float, float]] = []
+        for txt, rew in cands:
+            adv = float((rew - mean_r) / (std_r + 1e-4))
+            ref_lp = float(
+                _seq_logprob(model, tok, torch, p_txt, txt, device=device, no_grad=True).item()
+            )
+            grp_entries.append((txt, adv, ref_lp))
+        all_groups.append(grp_entries)
+
+    onpolicy_abstain_rate = float(onpolicy_abstain_rollouts / max(1, total_rollouts))
+    print(
+        f"    [RLCR-Warm] On-policy rollouts before RL: abstain={onpolicy_abstain_rate:.3f} "
+        f"(q_any_abst={q_with_onpolicy_abstain}/{len(train_items)}, "
+        f"q_mixed={q_with_mixed_abstain_answer}/{len(train_items)})"
+    )
+
+    model.gradient_checkpointing_enable()
+    model.enable_input_require_grads()
+    model.train()
+
+    rl_opt = torch.optim.AdamW(params, lr=rl_lr, weight_decay=0.01)
+    rng = random.Random(seed + 11)
+    q_indices = [i for i, grp in enumerate(all_groups) if grp]
+    epoch_losses: list[float] = []
+    tf_ids = [
+        tok.encode("True", add_special_tokens=False)[0],
+        tok.encode("False", add_special_tokens=False)[0],
+    ]
+    tf_tensor = torch.tensor(tf_ids, dtype=torch.long, device=device)
+
+    for _ep in range(rl_epochs):
+        rng.shuffle(q_indices)
+        rl_opt.zero_grad()
+        running = 0.0
+        steps = 0
+        for step_i, q_i in enumerate(q_indices):
+            p_txt = prompts[q_i]
+            grp = all_groups[q_i]
+            grp_sorted = sorted(grp, key=lambda x: x[1])
+            chosen_subset = [grp_sorted[-1], grp_sorted[0]]
+            if grp[-1] not in chosen_subset:
+                chosen_subset.append(grp[-1])
+
+            total_loss = torch.tensor(0.0, dtype=torch.float32, device=device)
+            for txt, adv, ref_lp in chosen_subset:
+                pi_lp = _seq_logprob(model, tok, torch, p_txt, txt, device=device, no_grad=False)
+                t_len = max(1, len(tok.encode(txt, add_special_tokens=False)))
+                norm_pi = pi_lp / float(t_len)
+                norm_ref = ref_lp / float(t_len)
+                log_ratio = torch.clamp(norm_pi - norm_ref, -2.0, 2.0)
+                pg_loss = -float(adv) * norm_pi
+                kl_pen = kl_beta * (torch.exp(log_ratio) - log_ratio - 1.0)
+                total_loss = total_loss + (pg_loss + kl_pen) / float(len(chosen_subset))
+
+            rec = train_items[q_i]
+            ans_str = rec["answer"] if rec["answer"] is not None else str(rec["raw_text"])[:40]
+            p_ver = render_prompt(
+                tok, VERIFY_TF_USER.format(question=rec["statement"], candidate=ans_str), mode="chat"
+            )
+            enc_v = tok([p_ver], return_tensors="pt", truncation=True, max_length=1024).to(device)
+            logits_v = model(**enc_v).logits[0, -1, :].to(torch.float32)
+            tf_logits = logits_v.index_select(dim=-1, index=tf_tensor)
+            p_true_pred = torch.softmax(tf_logits, dim=-1)[0]
+            brier_loss = (p_true_pred - float(p_hats[q_i])) ** 2
+            nearest_dec = int(round(p_hats[q_i] * 10.0))
+            p_pf = render_prompt(
+                tok,
+                PROSPECTIVE_USER.format(question=rec["statement"]),
+                mode="chat",
+                prefill=PREFILL_PCT_PREFIX,
+            )
+            pf_ce = _sft_step_loss(model, tok, torch, p_pf, f"{nearest_dec * 10}%", device=device)
+            if pf_ce is not None:
+                total_loss = total_loss + 0.5 * brier_loss + 0.25 * pf_ce
+            else:
+                total_loss = total_loss + 0.5 * brier_loss
+
+            (total_loss / grad_accum).backward()
+            running += float(total_loss.item())
+            steps += 1
+            if (step_i + 1) % grad_accum == 0 or (step_i + 1) == len(q_indices):
+                torch.nn.utils.clip_grad_norm_(params, 1.0)
+                rl_opt.step()
+                rl_opt.zero_grad()
+        epoch_losses.append(running / max(1, steps))
+
+    model.gradient_checkpointing_disable()
+    model.eval()
+    return {
+        "n_train": len(train_items),
+        "n_warm_known": len(known_items),
+        "n_warm_unknown_seeded": n_unk_seed,
+        "unknown_seed_frac": unknown_seed_frac,
+        "warm_epochs": warm_epochs_ran,
+        "warm_lr": warm_lr,
+        "warm_losses": warm_losses,
+        "warm_probe_abstain_rate": probe_abstain_rate,
+        "warm_onpolicy_abstain_rate": onpolicy_abstain_rate,
+        "warm_q_any_abstain": q_with_onpolicy_abstain,
+        "warm_q_mixed_abstain_answer": q_with_mixed_abstain_answer,
+        "n_active_groups": len(q_indices),
+        "n_groups_favoring_abstention": n_pos_abstain,
+        "n_rollouts": n_rollouts,
+        "rl_epochs": rl_epochs,
+        "rl_lr": rl_lr,
         "kl_beta": kl_beta,
         "epoch_losses": epoch_losses,
     }
@@ -1546,6 +1819,7 @@ def main() -> None:
             "unwavering_fq_vanilla",
             "unwavering_fq_epistemic",
             "rlcr_mix",
+            "rlcr_warm_mix",
         ],
     )
     ap.add_argument("--device", default="cuda:0")
@@ -1826,7 +2100,7 @@ def main() -> None:
             continue
 
         epochs_use = 1 if args.smoke else args.epochs
-        abstain_hint = phase in ("rtuning_k5", "rtuning_mix", "rlcr_mix")
+        abstain_hint = phase in ("rtuning_k5", "rtuning_mix", "rlcr_mix", "rlcr_warm_mix")
 
         try:
             if lora_path.is_file() and not args.overwrite:
@@ -1889,6 +2163,18 @@ def main() -> None:
                     mix_recs,
                     device=args.device,
                     epochs=1 if args.smoke else 2,
+                    seed=args.seed,
+                    batch_size=args.batch_size,
+                )
+                torch.save(get_lora_state_dict(model), lora_path)
+            elif phase == "rlcr_warm_mix":
+                train_meta = _train_rlcr_warm_lora(
+                    model,
+                    tok,
+                    torch,
+                    mix_recs,
+                    device=args.device,
+                    rl_epochs=1 if args.smoke else 2,
                     seed=args.seed,
                     batch_size=args.batch_size,
                 )

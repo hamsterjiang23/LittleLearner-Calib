@@ -1,6 +1,6 @@
 {
   "model_key": "ll_5b",
-  "timestamp": "2026-12-18T13:58:51+00:00",
+  "timestamp": "2026-12-19T17:41:05+00:00",
   "nonlinear_mlp_post_mitigation": {
     "baseline": {
       "mid_layer_key": "pre_L22",
@@ -85,17 +85,33 @@
     "rlcr_mix": {
       "mid_layer_key": "pre_L22",
       "mid_resid_mlp_cv": {
-        "pooled": 0.7727331553829977,
-        "k5": 0.7161858974358974,
-        "beyond": 0.4718185040765686,
-        "within_grade": 0.5706021717875879
+        "pooled": 0.763390762759848,
+        "k5": 0.7121153846153846,
+        "beyond": 0.4576391350584899,
+        "within_grade": 0.5611528144076449
       },
       "last_layer_key": "pre_L43",
       "last_resid_mlp_cv": {
-        "pooled": 0.7644422874706787,
-        "k5": 0.723525641025641,
-        "beyond": 0.45598487533971405,
-        "within_grade": 0.6150474083056178
+        "pooled": 0.7669821240799158,
+        "k5": 0.6989102564102564,
+        "beyond": 0.5232187167671039,
+        "within_grade": 0.6274021428861014
+      }
+    },
+    "rlcr_warm_mix": {
+      "mid_layer_key": "pre_L22",
+      "mid_resid_mlp_cv": {
+        "pooled": 0.7754428536762922,
+        "k5": 0.7432692307692308,
+        "beyond": 0.4693371144984048,
+        "within_grade": 0.5211329678563353
+      },
+      "last_layer_key": "pre_L43",
+      "last_resid_mlp_cv": {
+        "pooled": 0.7820108387931731,
+        "k5": 0.6987179487179487,
+        "beyond": 0.6378352829965733,
+        "within_grade": 0.5344541793558815
       }
     }
   },

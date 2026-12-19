@@ -1049,7 +1049,7 @@ V_GRAY = "#8C939B"
 
 
 def _apply_v3_axes(ax: Any) -> None:
-    """Apply sleek VERPO/GLES print-native styling (1:1 ACL 6.30 in width, crisp clean axes)."""
+    """Apply sleek VERPO/GLES print-native styling (1:1 ACL 6.30 in width, zero background gridlines)."""
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.spines["left"].set_linewidth(0.75)
@@ -1057,8 +1057,36 @@ def _apply_v3_axes(ax: Any) -> None:
     ax.spines["left"].set_color("#334155")
     ax.spines["bottom"].set_color("#334155")
     ax.tick_params(axis="both", labelsize=7.2, width=0.7, length=2.4, colors="#1e293b")
-    ax.grid(axis="y", color="#cbd5e1", linestyle="--", alpha=0.55, linewidth=0.5)
-    ax.set_axisbelow(True)
+    ax.grid(False)
+
+
+def _place_top_legend(
+    ax: Any,
+    title: str,
+    *,
+    ncol: int,
+    rows: int = 1,
+    fontsize: float = 6.1,
+    columnspacing: float = 0.70,
+    handlelength: float = 1.05,
+    handletextpad: float = 0.35,
+    title_fontsize: float = 8.0,
+) -> None:
+    """Place a symmetric 1xN or NxN legend directly beneath a centered subplot title without occluding data."""
+    pad = 15.5 if rows == 1 else 25.5
+    ax.set_title(title, loc="center", fontsize=title_fontsize, fontweight="bold", pad=pad)
+    ax.legend(
+        frameon=False,
+        fontsize=fontsize,
+        ncol=ncol,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.01),
+        borderaxespad=0.0,
+        columnspacing=columnspacing,
+        handlelength=handlelength,
+        handletextpad=handletextpad,
+        labelspacing=0.22,
+    )
 
 
 def plot_v3_fig1_boundary_flip(
@@ -1096,7 +1124,7 @@ def plot_v3_fig1_boundary_flip(
     root = audit_root or Path(chatty_5b["_run_dir"]).parent
     base_mcq = _load_json_if_exists(root / "math-base-mcq-main512/report/summary.json")
 
-    fig = Figure(figsize=(6.30, 1.68), layout="constrained")
+    fig = Figure(figsize=(6.30, 1.62), layout="constrained")
 
     # Panel (a): 3-Scale MathCAMPS Competence DiD vs Explicit Overconfidence (95% CI)
     ax1 = fig.add_subplot(1, 2, 1)
@@ -1133,18 +1161,17 @@ def plot_v3_fig1_boundary_flip(
                 alpha=0.93,
                 label=label,
             )
-    ax1.set_title("(a) MathCAMPS Boundary DiD (GRPO)", loc="left", fontsize=8.1, fontweight="bold")
     ax1.set_xticks(range(len(order)), [s.upper() for s in order])
     ax1.set_ylabel("Diff.-in-Diff. (95% CI)", fontsize=7.5)
-    ax1.set_ylim(-0.11, 0.53)
-    ax1.legend(
-        frameon=False,
-        fontsize=6.3,
-        ncol=2,
-        loc="upper left",
-        columnspacing=0.6,
-        handlelength=1.1,
-        labelspacing=0.18,
+    ax1.set_ylim(-0.11, 0.44)
+    _place_top_legend(
+        ax1,
+        "(a) MathCAMPS Boundary DiD (GRPO)",
+        ncol=3,
+        rows=1,
+        fontsize=5.9,
+        columnspacing=0.55,
+        handlelength=0.95,
     )
     _apply_v3_axes(ax1)
 
@@ -1197,7 +1224,7 @@ def plot_v3_fig1_boundary_flip(
         ms=3.8,
         capsize=1.8,
         elinewidth=0.75,
-        label="GRPO P(True)",
+        label="P(True)",
     )
     ax2.errorbar(
         xs_b,
@@ -1209,7 +1236,7 @@ def plot_v3_fig1_boundary_flip(
         ms=3.6,
         capsize=1.8,
         elinewidth=0.75,
-        label="GRPO Acc",
+        label="Acc",
     )
     ax2.errorbar(
         xs_b,
@@ -1221,7 +1248,7 @@ def plot_v3_fig1_boundary_flip(
         ms=3.6,
         capsize=1.8,
         elinewidth=0.75,
-        label="Chatty Pre-Conf.",
+        label="Chatty",
     )
     if base_mcq:
         b_rows = base_mcq.get("summary", [])
@@ -1243,7 +1270,7 @@ def plot_v3_fig1_boundary_flip(
             ms=3.4,
             capsize=1.8,
             elinewidth=0.75,
-            label="Base Pre-Conf.",
+            label="Base",
         )
     ax2.errorbar(
         xs_b,
@@ -1255,21 +1282,21 @@ def plot_v3_fig1_boundary_flip(
         ms=3.8,
         capsize=1.8,
         elinewidth=0.75,
-        label="GRPO Pre-Conf.",
+        label="GRPO Pre",
     )
 
-    ax2.set_title("(b) 5B Same-Backbone Flip (LL-5B)", loc="left", fontsize=8.1, fontweight="bold")
     ax2.set_xticks(xs_b, x_lbl)
     ax2.set_ylabel("Acc / Conf (95% CI)", fontsize=7.5)
-    ax2.set_ylim(-0.04, 1.50)
-    ax2.legend(
-        frameon=False,
-        fontsize=6.1,
-        ncol=2,
-        loc="upper center",
-        columnspacing=0.6,
-        handlelength=1.3,
-        labelspacing=0.14,
+    ax2.set_ylim(-0.04, 1.06)
+    _place_top_legend(
+        ax2,
+        "(b) 5B Same-Backbone Flip (LL-5B)",
+        ncol=5,
+        rows=1,
+        fontsize=5.55,
+        columnspacing=0.55,
+        handlelength=1.0,
+        handletextpad=0.25,
     )
     _apply_v3_axes(ax2)
 
@@ -1298,7 +1325,7 @@ def plot_v3_fig3_indiv_verify(
         else []
     )
 
-    fig = Figure(figsize=(6.30, 1.66), layout="constrained")
+    fig = Figure(figsize=(6.30, 1.64), layout="constrained")
 
     # Panel (a): Compute-Matched Individuation on Discordant Pairs (95% CI)
     ax1 = fig.add_subplot(1, 2, 1)
@@ -1347,18 +1374,17 @@ def plot_v3_fig3_indiv_verify(
                 alpha=0.93,
                 label=lab,
             )
-    ax1.set_title("(a) Compute-Matched Individuation", loc="left", fontsize=8.1, fontweight="bold")
     ax1.set_xticks(range(len(order)), [s.upper() for s in order])
     ax1.set_ylabel("Discordant AUROC", fontsize=7.5)
-    ax1.set_ylim(0.24, 1.18)
-    ax1.legend(
-        frameon=False,
-        fontsize=6.2,
+    ax1.set_ylim(0.24, 1.00)
+    _place_top_legend(
+        ax1,
+        "(a) Compute-Matched Individuation",
         ncol=2,
-        loc="upper left",
-        columnspacing=0.55,
+        rows=2,
+        fontsize=6.0,
+        columnspacing=0.75,
         handlelength=1.0,
-        labelspacing=0.16,
     )
     _apply_v3_axes(ax1)
 
@@ -1397,18 +1423,17 @@ def plot_v3_fig3_indiv_verify(
                 alpha=0.93,
                 label=lab,
             )
-    ax2.set_title("(b) 5B CoT-Verify (Style-Matched)", loc="left", fontsize=8.1, fontweight="bold")
     ax2.set_xticks([0, 1, 2], x_lbl)
     ax2.set_ylabel("Gold > Dist. Win Rate", fontsize=7.5)
-    ax2.set_ylim(0.0, 1.30)
-    ax2.legend(
-        frameon=False,
-        fontsize=6.2,
+    ax2.set_ylim(0.0, 1.04)
+    _place_top_legend(
+        ax2,
+        "(b) 5B CoT-Verify (Style-Matched)",
         ncol=2,
-        loc="upper center",
-        columnspacing=0.65,
+        rows=2,
+        fontsize=6.0,
+        columnspacing=0.80,
         handlelength=1.0,
-        labelspacing=0.16,
     )
     _apply_v3_axes(ax2)
 
@@ -1483,18 +1508,17 @@ def plot_v3_fig4_transfer_merge(
             label="Post-Gen Resid",
         )
 
-    ax1.set_title("(a) 5B OOF Transfer: Pre vs. Post-Gen", loc="left", fontsize=8.1, fontweight="bold")
     ax1.set_xticks([0, 1, 2, 3], ["L11", "L22", "L33", "L44"])
     ax1.set_ylabel("OOF AUROC / Cosine", fontsize=7.5)
-    ax1.set_ylim(0.14, 1.04)
-    ax1.legend(
-        frameon=False,
-        fontsize=6.0,
+    ax1.set_ylim(0.24, 0.98)
+    _place_top_legend(
+        ax1,
+        "(a) 5B OOF Transfer: Pre vs. Post-Gen",
         ncol=2,
-        loc="lower right",
-        columnspacing=0.5,
-        handlelength=1.3,
-        labelspacing=0.14,
+        rows=2,
+        fontsize=5.9,
+        columnspacing=0.70,
+        handlelength=1.25,
     )
     _apply_v3_axes(ax1)
 
@@ -1565,11 +1589,18 @@ def plot_v3_fig4_transfer_merge(
         color=V_BLUE,
         fontweight="bold",
     )
-    ax2.set_title("(b) 5B Causal Depth Merging", loc="left", fontsize=8.1, fontweight="bold")
-    ax2.set(xlim=(-0.01, 0.46), ylim=(0.45, 0.635))
+    ax2.set(xlim=(-0.01, 0.46), ylim=(0.45, 0.652))
     ax2.set_xlabel("ScienceQA MSP ECE (↓)", fontsize=7.4)
     ax2.set_ylabel("Math K–5 Acc (↑)", fontsize=7.5)
-    ax2.legend(frameon=False, fontsize=6.0, loc="lower left", handlelength=1.1, labelspacing=0.14)
+    _place_top_legend(
+        ax2,
+        "(b) 5B Causal Depth Merging",
+        ncol=2,
+        rows=2,
+        fontsize=5.9,
+        columnspacing=0.80,
+        handlelength=1.25,
+    )
     _apply_v3_axes(ax2)
 
     _save_fig(fig, out_path, paper_mode=True)
@@ -1583,7 +1614,7 @@ def plot_v3_app_gen_verify(runs: list[dict[str, Any]], out_path: Path) -> bool:
         return False
     order = [sz for sz in ("0.6b", "1.3b", "5b") if sz in selected]
 
-    fig = Figure(figsize=(6.30, 1.62), layout="constrained")
+    fig = Figure(figsize=(6.30, 1.58), layout="constrained")
 
     # Panel (a): 5B Grade-by-Grade Generation Acc (Avg@16) across Grades 2-8
     ax1 = fig.add_subplot(1, 2, 1)
@@ -1617,11 +1648,18 @@ def plot_v3_app_gen_verify(runs: list[dict[str, Any]], out_path: Path) -> bool:
             elinewidth=0.75,
             label=lab,
         )
-    ax1.set_title("(a) 5B Generation Accuracy by Grade", loc="left", fontsize=8.1, fontweight="bold")
     ax1.set_xticks(grades, [f"G{g}" for g in grades])
     ax1.set_ylabel("Avg@16 Acc (95% CI)", fontsize=7.5)
-    ax1.set_ylim(-0.04, 1.06)
-    ax1.legend(frameon=False, fontsize=6.3, loc="upper right", handlelength=1.2, labelspacing=0.16)
+    ax1.set_ylim(-0.04, 1.00)
+    _place_top_legend(
+        ax1,
+        "(a) 5B Generation Accuracy by Grade",
+        ncol=3,
+        rows=1,
+        fontsize=5.9,
+        columnspacing=0.55,
+        handlelength=1.05,
+    )
     _apply_v3_axes(ax1)
 
     # Panel (b): Grade 8 Wrong-Item Format Shortcut Collapse
@@ -1629,9 +1667,9 @@ def plot_v3_app_gen_verify(runs: list[dict[str, Any]], out_path: Path) -> bool:
     ax2.axhline(0.5, color=V_GRAY, linestyle=":", linewidth=0.85)
     specs = [
         ("littlelearner", "gold_vs_own_wrong", "wrong_parsed", "LL Unctrl", V_CORAL),
-        ("littlelearner", "gold_vs_neg", "wrong_gen", "LL Matched", V_RED),
+        ("littlelearner", "gold_vs_neg", "wrong_gen", "LL Match", V_RED),
         ("unfiltered", "gold_vs_own_wrong", "wrong_parsed", "Unf Unctrl", V_SKY),
-        ("unfiltered", "gold_vs_neg", "wrong_gen", "Unf Matched", V_BLUE),
+        ("unfiltered", "gold_vs_neg", "wrong_gen", "Unf Match", V_BLUE),
     ]
     w = 0.20
     for si_m, (fam, comp, cond, lab, col) in enumerate(specs):
@@ -1669,18 +1707,18 @@ def plot_v3_app_gen_verify(runs: list[dict[str, Any]], out_path: Path) -> bool:
                 alpha=0.93,
                 label=lab,
             )
-    ax2.set_title("(b) Grade 8 Format Shortcut Collapse", loc="left", fontsize=8.1, fontweight="bold")
     ax2.set_xticks(range(len(order)), [s.upper() for s in order])
     ax2.set_ylabel("Wrong-Item Win Rate", fontsize=7.5)
-    ax2.set_ylim(0.0, 1.32)
-    ax2.legend(
-        frameon=False,
-        fontsize=6.2,
-        ncol=2,
-        loc="upper center",
-        columnspacing=0.6,
-        handlelength=1.0,
-        labelspacing=0.14,
+    ax2.set_ylim(0.0, 1.04)
+    _place_top_legend(
+        ax2,
+        "(b) Grade 8 Format Shortcut Collapse",
+        ncol=4,
+        rows=1,
+        fontsize=5.6,
+        columnspacing=0.42,
+        handlelength=0.85,
+        handletextpad=0.25,
     )
     _apply_v3_axes(ax2)
 
@@ -1705,7 +1743,7 @@ def plot_v3_app_probes(out_path: Path, *, audit_root: Path) -> bool:
     ]
     rows = [_find_table_row(probes_v2, size=sz, family=fam) for sz, fam, _ in order]
 
-    fig = Figure(figsize=(6.30, 1.62), layout="constrained")
+    fig = Figure(figsize=(6.30, 1.58), layout="constrained")
 
     # Panel (a): Fixed 50% Mid-Layer Raw vs Residualized Correctness & Boundary AUROC
     ax1 = fig.add_subplot(1, 2, 1)
@@ -1736,12 +1774,17 @@ def plot_v3_app_probes(out_path: Path, *, audit_root: Path) -> bool:
             alpha=0.93,
             label=lab,
         )
-    ax1.set_title("(a) Fixed 50% Mid-Layer Probes", loc="left", fontsize=8.1, fontweight="bold")
     ax1.set_xticks(range(len(order)), [o[2] for o in order], fontsize=6.8)
     ax1.set_ylabel("5-Fold AUROC", fontsize=7.5)
-    ax1.set_ylim(0.36, 1.07)
-    ax1.legend(
-        frameon=False, fontsize=6.3, ncol=3, loc="upper center", columnspacing=0.6, handlelength=1.0
+    ax1.set_ylim(0.36, 0.90)
+    _place_top_legend(
+        ax1,
+        "(a) Fixed 50% Mid-Layer Probes",
+        ncol=3,
+        rows=1,
+        fontsize=6.1,
+        columnspacing=0.70,
+        handlelength=1.0,
     )
     _apply_v3_axes(ax1)
 
@@ -1772,12 +1815,17 @@ def plot_v3_app_probes(out_path: Path, *, audit_root: Path) -> bool:
         label=r"$|\cos_{\mathrm{resid}}|$",
     )
     ax2.plot(xs_r, ys_null, "o--", color=V_RED, lw=1.35, ms=3.4, label="95th-pct Null")
-    ax2.set_title("(b) Cosine vs. Permutation Null", loc="left", fontsize=8.1, fontweight="bold")
     ax2.set_xticks(range(len(order)), [o[2] for o in order], fontsize=6.8)
     ax2.set_ylabel("Abs. Weight Cosine", fontsize=7.5)
-    ax2.set_ylim(0.0, 0.47)
-    ax2.legend(
-        frameon=False, fontsize=6.3, ncol=2, loc="upper right", columnspacing=0.5, handlelength=1.1
+    ax2.set_ylim(0.0, 0.42)
+    _place_top_legend(
+        ax2,
+        "(b) Cosine vs. Permutation Null",
+        ncol=3,
+        rows=1,
+        fontsize=6.1,
+        columnspacing=0.65,
+        handlelength=1.1,
     )
     _apply_v3_axes(ax2)
 
@@ -1808,7 +1856,7 @@ def plot_v3_app_dualgate_sqa(runs: list[dict[str, Any]], out_path: Path, *, audi
     ]
     m_specs = [
         ("p_true_raw", "P(True)", V_RED),
-        ("trace_1check_cal", "Trace+1Chk", V_ORANGE),
+        ("trace_1check_cal", "Trace+1", V_ORANGE),
         ("dualgate_post_1pass", "Bnd-Gated", V_SKY),
         ("agree_16_raw", "Con@16", V_BLUE),
     ]
@@ -1836,12 +1884,18 @@ def plot_v3_app_dualgate_sqa(runs: list[dict[str, Any]], out_path: Path, *, audi
             alpha=0.93,
             label=lab,
         )
-    ax1.set_title("(a) 3-Scale Selective Risk AURC (↓)", loc="left", fontsize=8.1, fontweight="bold")
     ax1.set_xticks(range(len(groups)), [g[2] for g in groups], fontsize=6.8)
     ax1.set_ylabel("Risk-Coverage AURC", fontsize=7.5)
-    ax1.set_ylim(0.0, 1.08)
-    ax1.legend(
-        frameon=False, fontsize=6.2, ncol=2, loc="upper right", columnspacing=0.5, handlelength=1.0
+    ax1.set_ylim(0.0, 0.92)
+    _place_top_legend(
+        ax1,
+        "(a) 3-Scale Selective Risk AURC (↓)",
+        ncol=4,
+        rows=1,
+        fontsize=5.65,
+        columnspacing=0.45,
+        handlelength=0.85,
+        handletextpad=0.25,
     )
     _apply_v3_axes(ax1)
 
@@ -1933,12 +1987,18 @@ def plot_v3_app_dualgate_sqa(runs: list[dict[str, Any]], out_path: Path, *, audi
                 alpha=0.93,
                 label=lab,
             )
-    ax2.set_title("(b) 5B ScienceQA Collapse & Rotation", loc="left", fontsize=8.1, fontweight="bold")
     ax2.set_xticks(range(len(d_groups)), [g[0] for g in d_groups], fontsize=6.9)
     ax2.set_ylabel("ECE / Verify Rate", fontsize=7.5)
-    ax2.set_ylim(0.0, 0.94)
-    ax2.legend(
-        frameon=False, fontsize=6.2, ncol=2, loc="upper left", columnspacing=0.55, handlelength=1.0
+    ax2.set_ylim(0.0, 0.78)
+    _place_top_legend(
+        ax2,
+        "(b) 5B ScienceQA Collapse & Rotation",
+        ncol=4,
+        rows=1,
+        fontsize=5.65,
+        columnspacing=0.45,
+        handlelength=0.85,
+        handletextpad=0.25,
     )
     _apply_v3_axes(ax2)
 
@@ -1954,7 +2014,7 @@ def plot_v4_fig5_lightweight_stage9(out_path: Path, *, audit_root: Path) -> bool
     if not dg_json or not s9_json:
         return False
 
-    fig = Figure(figsize=(6.30, 1.64), layout="constrained")
+    fig = Figure(figsize=(6.30, 1.58), layout="constrained")
     ax1 = fig.add_subplot(1, 2, 1)
     dg_rows = dg_json.get("dualgate_summary", [])
     disc_rows = dg_json.get("discordant_individuation", [])
@@ -1995,12 +2055,17 @@ def plot_v4_fig5_lightweight_stage9(out_path: Path, *, audit_root: Path) -> bool
                 fontsize=5.2,
                 color="#1e293b",
             )
-    ax1.set_title("(a) 5B Confidence vs. Decode Cost", loc="left", fontsize=8.1, fontweight="bold")
     ax1.set_xticks(range(len(specs)), [lbl for _, lbl in specs], fontsize=6.5)
     ax1.set_ylabel("5-Fold AUROC", fontsize=7.5)
-    ax1.set_ylim(0.30, 1.12)
-    ax1.legend(
-        frameon=False, fontsize=6.3, ncol=3, loc="upper left", columnspacing=0.55, handlelength=1.0
+    ax1.set_ylim(0.30, 1.06)
+    _place_top_legend(
+        ax1,
+        "(a) 5B Confidence vs. Decode Cost",
+        ncol=3,
+        rows=1,
+        fontsize=6.1,
+        columnspacing=0.75,
+        handlelength=1.0,
     )
     _apply_v3_axes(ax1)
 
@@ -2078,12 +2143,15 @@ def plot_v4_fig5_lightweight_stage9(out_path: Path, *, audit_root: Path) -> bool
                 )
         ax2.set_xticks(range(len(conds)), [c[0] for c in conds], fontsize=6.6)
         ax2.set_ylabel("Rate (%)", fontsize=7.5)
-        ax2.set_ylim(0.0, 124.0)
-        ax2.set_title(
-            "(b) Mid-Layer Causal Refusal Surgery", loc="left", fontsize=8.1, fontweight="bold"
-        )
-        ax2.legend(
-            frameon=False, fontsize=6.4, ncol=2, loc="upper right", columnspacing=0.6, handlelength=1.0
+        ax2.set_ylim(0.0, 108.0)
+        _place_top_legend(
+            ax2,
+            "(b) Mid-Layer Causal Refusal Surgery",
+            ncol=2,
+            rows=1,
+            fontsize=6.1,
+            columnspacing=0.85,
+            handlelength=1.0,
         )
         _apply_v3_axes(ax2)
 
@@ -2097,7 +2165,7 @@ def plot_v6_fig8_mitigation_modes(out_path: Path, *, audit_root: Path) -> bool:
     if not s9_json:
         return False
 
-    fig = Figure(figsize=(6.30, 1.64), layout="constrained")
+    fig = Figure(figsize=(6.30, 1.58), layout="constrained")
     m_l = s9_json["models"]["ll_5b"]
     m_u = s9_json["models"]["unf_5b"]
     io = s9_json["inside_out"]
@@ -2142,14 +2210,17 @@ def plot_v6_fig8_mitigation_modes(out_path: Path, *, audit_root: Path) -> bool:
                 fontsize=6.0,
                 color="#1e293b",
             )
-    ax1.set_title(
-        "(a) Identical K–5 R-Tuning Double Dissociation", loc="left", fontsize=8.0, fontweight="bold"
-    )
     ax1.set_xticks(range(len(cats)), cats, fontsize=6.4)
     ax1.set_ylabel("Rate / Gap (% / pp)", fontsize=7.4)
-    ax1.set_ylim(-14.0, 126.0)
-    ax1.legend(
-        frameon=False, fontsize=6.4, ncol=2, loc="upper right", columnspacing=0.6, handlelength=1.0
+    ax1.set_ylim(-14.0, 114.0)
+    _place_top_legend(
+        ax1,
+        "(a) Identical K–5 R-Tuning Double Dissociation",
+        ncol=2,
+        rows=1,
+        fontsize=6.1,
+        columnspacing=0.85,
+        handlelength=1.0,
     )
     _apply_v3_axes(ax1)
 
@@ -2171,23 +2242,21 @@ def plot_v6_fig8_mitigation_modes(out_path: Path, *, audit_root: Path) -> bool:
         rig.append(100.0 * float(fq["Beyond"].get("w_to_w_stubbornness") or 0.0))
     x2 = [float(i) for i in range(len(p_specs))]
     w2 = 0.25
-    ax2.bar(
-        [x - w2 for x in x2], vac, width=w2 * 0.88, color=V_ORANGE, alpha=0.93, label="K–5 C→W Vacill."
-    )
+    ax2.bar([x - w2 for x in x2], vac, width=w2 * 0.88, color=V_ORANGE, alpha=0.93, label="K–5 C→W Vac.")
     ax2.bar(x2, surr, width=w2 * 0.88, color=V_CORAL, alpha=0.93, label="K–5 C→IDK Surr.")
-    ax2.bar([x + w2 for x in x2], rig, width=w2 * 0.88, color=V_RED, alpha=0.93, label="Bey. W→W Rigid")
-    ax2.set_title("(b) LL-5B Multi-Turn Follow-Up Modes", loc="left", fontsize=8.0, fontweight="bold")
+    ax2.bar([x + w2 for x in x2], rig, width=w2 * 0.88, color=V_RED, alpha=0.93, label="Bey. W→W Rig.")
     ax2.set_xticks(range(len(p_specs)), [lbl for _, lbl in p_specs], fontsize=6.6)
     ax2.set_ylabel("Follow-Up Rate (%)", fontsize=7.4)
-    ax2.set_ylim(0.0, 128.0)
-    ax2.legend(
-        frameon=False,
-        fontsize=6.0,
-        ncol=2,
-        loc="upper center",
-        columnspacing=0.55,
-        handlelength=1.0,
-        labelspacing=0.14,
+    ax2.set_ylim(0.0, 108.0)
+    _place_top_legend(
+        ax2,
+        "(b) LL-5B Multi-Turn Follow-Up Modes",
+        ncol=3,
+        rows=1,
+        fontsize=5.65,
+        columnspacing=0.45,
+        handlelength=0.85,
+        handletextpad=0.25,
     )
     _apply_v3_axes(ax2)
 
@@ -2201,7 +2270,7 @@ def plot_v6_app_anatomy(out_path: Path, *, audit_root: Path) -> bool:
     if not s9_json:
         return False
 
-    fig = Figure(figsize=(6.30, 1.68), layout="constrained")
+    fig = Figure(figsize=(6.30, 1.30), layout="constrained")
     dm = s9_json["deep_mech"]["deep_mech_ll_5b"]
     mlp = dm["nonlinear_mlp_post_mitigation"]
     ard = dm["arditi_causal_refusal_tests"]
@@ -2216,7 +2285,8 @@ def plot_v6_app_anatomy(out_path: Path, *, audit_root: Path) -> bool:
         ("rtuning_mix", "R-Tune\nMix"),
         ("calibtuning_mix", "Calib\nMix"),
         ("unwavering_fq_epistemic", "FQ-Epi\nDPO"),
-        ("rlcr_mix", "RLCR\nMix"),
+        ("rlcr_mix", "RLCR\nCold"),
+        ("rlcr_warm_mix", "RLCR\nWarm"),
     ]
     k5_v = [float(mlp[k]["mid_resid_mlp_cv"]["k5"]) for k, _ in ckpts]
     by_v = [float(mlp[k]["mid_resid_mlp_cv"]["beyond"]) for k, _ in ckpts]
@@ -2236,33 +2306,32 @@ def plot_v6_app_anatomy(out_path: Path, *, audit_root: Path) -> bool:
             f"{h:.2f}",
             ha="center",
             va="bottom",
-            fontsize=5.8,
+            fontsize=5.4,
             color="#1e293b",
         )
     for rect in b2:
         h = rect.get_height()
         ax1.text(
             rect.get_x() + rect.get_width() / 2,
-            h - 0.055,
-            f"{h:.2f}".lstrip("0"),
+            h + 0.014,
+            f"{h:.2f}",
             ha="center",
-            va="top",
-            fontsize=5.8,
-            color="white",
-            fontweight="bold",
+            va="bottom",
+            fontsize=4.9,
+            color="#1e293b",
         )
-    ax1.set_title("(a) LL-5B Post-Mitigation Nonlinear MLP", loc="left", fontsize=8.0, fontweight="bold")
-    ax1.set_xticks(range(len(ckpts)), [lbl for _, lbl in ckpts], fontsize=6.4)
+    ax1.set_xticks(range(len(ckpts)), [lbl for _, lbl in ckpts], fontsize=5.9)
     ax1.set_ylabel("L22 MLP AUROC", fontsize=7.4)
-    ax1.set_ylim(0.30, 0.96)
-    ax1.legend(
-        frameon=False,
-        fontsize=6.1,
-        ncol=2,
-        loc="upper right",
-        columnspacing=0.5,
-        handlelength=1.1,
-        labelspacing=0.14,
+    ax1.set_ylim(0.30, 0.84)
+    _place_top_legend(
+        ax1,
+        "(a) LL-5B Post-Mitigation Nonlinear MLP",
+        ncol=3,
+        rows=1,
+        fontsize=5.65,
+        columnspacing=0.45,
+        handlelength=0.90,
+        handletextpad=0.25,
     )
     _apply_v3_axes(ax1)
 
@@ -2320,12 +2389,17 @@ def plot_v6_app_anatomy(out_path: Path, *, audit_root: Path) -> bool:
                 fontsize=6.0,
                 color="#1e293b",
             )
-    ax2.set_title("(b) LL-5B Mid-Layer Refusal Surgery", loc="left", fontsize=8.0, fontweight="bold")
     ax2.set_xticks(range(len(s_conds)), [c[0] for c in s_conds], fontsize=6.5)
     ax2.set_ylabel("Rate (%)", fontsize=7.4)
-    ax2.set_ylim(0.0, 134.0)
-    ax2.legend(
-        frameon=False, fontsize=6.3, ncol=2, loc="upper right", columnspacing=0.6, handlelength=1.0
+    ax2.set_ylim(0.0, 114.0)
+    _place_top_legend(
+        ax2,
+        "(b) LL-5B Mid-Layer Refusal Surgery",
+        ncol=2,
+        rows=1,
+        fontsize=6.1,
+        columnspacing=0.85,
+        handlelength=1.0,
     )
     _apply_v3_axes(ax2)
 
@@ -2335,7 +2409,7 @@ def plot_v6_app_anatomy(out_path: Path, *, audit_root: Path) -> bool:
 
 def plot_v5_fig_overview(out_path: Path) -> bool:
     """v6 Fig 2 (6.30 x 2.55 in): Crisp VERPO/GLES Red-Orange-Blue vector overview diagram."""
-    fig = Figure(figsize=(6.30, 2.55))
+    fig = Figure(figsize=(6.30, 2.40))
     ax = fig.add_axes((0.004, 0.004, 0.992, 0.992))
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 56)

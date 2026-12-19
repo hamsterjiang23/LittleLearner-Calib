@@ -1,27 +1,59 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Controlled pretraining creates a sharp competence chasm, yet explicit confidence stays inversely calibrated (RQ1).} \textsc{Main-512} ($K{=}16$, Avg@16 / Pass@16) for \textsc{GRPO} pairs and \textsc{Pilot} ($n{=}160, K{=}8$, 2-shot CoT, $^\star$greedy Acc/Pass@8) for zero-GRPO 5B Base. Positive $\ddg{>}0$ marks stronger \LL{} overconfidence beyond $\Kfive$ (bootstrap $p$; full breakdown in \cref{app:details-boundary}).}
+\caption{\textbf{Controlled pretraining creates a sharp competence chasm while explicit confidence stays inversely calibrated (RQ1).} (a)~\textsc{Main-512} Avg@16 accuracy (\%) and DiD ($^\star p{\le}0.006$, $^\dagger p{=}0.028$; 5B Base uses \textsc{Pilot} CoT, \cref{app:details-boundary}). (b)~5B scope readout. (c)~5B same-backbone Pre-Conf.\ (\textsc{Pilot}).}
 \label{tab:exp1}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.95}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccccc@{}}
+\savebox{\subtabbox}{%
+\begin{minipage}[b]{0.55\textwidth}
+\noindent\textbf{(a) Math accuracy (\%) \& boundary DiD (\textsc{GRPO} / Base)}\\[2pt]
+\renewcommand{\arraystretch}{1.11}
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}llcccccc@{}}
 \toprule
- & & \multicolumn{5}{c}{\textbf{Math Competence (\%)}} & \multicolumn{3}{c}{\textbf{Cross-Boundary Gap ($p$)}} \\
-\cmidrule(lr){3-7}\cmidrule(l){8-10}
-\textbf{Regime} & \textbf{Model} & \textbf{Parse} & \textbf{$\Kfive$} & \textbf{$\Beyond$} & \textbf{$\EqEight$} & \textbf{$\EqEight$ Pass} & \textbf{$\ddp$} & \textbf{Pre $\ddg$} & \textbf{$\PTrue\;\ddg$} \\
+ & & \multicolumn{3}{c}{\textbf{Accuracy (\%)}} & \multicolumn{3}{c}{\textbf{Boundary DiD}} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+\textbf{Regime} & \textbf{Mod.} & \textbf{K--5} & \textbf{Bey.} & \textbf{G8} & \textbf{$\ddp$} & \textbf{Pre $\ddg$} & \textbf{$\PTrue\,\ddg$} \\
 \midrule
-\multirow{2}{*}{0.6B \textsc{GRPO}} & \LL{} & 99.8 & 40.2 & 6.5 & 0.6 & 1.9 & \multirow{2}{*}{\textbf{+.088} (.001)} & \multirow{2}{*}{+.129 (.001)} & \multirow{2}{*}{+.204 (.001)} \\
- & \Unf{} & 99.8 & 36.3 & 11.3 & 9.6 & 40.4 & & & \\
+\multirow{2}{*}{0.6B} & LL & 40.2 & 6.5 & 0.6 & \multirow{2}{*}{\textbf{+0.088}$^\star$} & \multirow{2}{*}{+0.129$^\star$} & \multirow{2}{*}{+0.204$^\star$} \\
+ & Unf & 36.3 & 11.3 & 9.6 & & & \\
 \midrule
-\multirow{2}{*}{1.3B \textsc{GRPO}} & \LL{} & 100.0 & 46.6 & 6.3 & 0.6 & 1.9 & \multirow{2}{*}{\textbf{+.113} (.001)} & \multirow{2}{*}{+.325 (.001)} & \multirow{2}{*}{+.065 (.153)} \\
- & \Unf{} & 99.6 & 50.5 & 21.5 & 24.4 & 80.8 & & & \\
+\multirow{2}{*}{1.3B} & LL & 46.6 & 6.3 & 0.6 & \multirow{2}{*}{\textbf{+0.113}$^\star$} & \multirow{2}{*}{+0.325$^\star$} & \multirow{2}{*}{+0.065} \\
+ & Unf & 50.5 & 21.5 & 24.4 & & & \\
 \midrule
-\multirow{2}{*}{5B \textsc{GRPO}} & \LL{} & 100.0 & 61.1 & 16.2 & 1.8 & 7.7 & \multirow{2}{*}{\textbf{+.185} (.001)} & \multirow{2}{*}{\textbf{$-$.021} (.567)} & \multirow{2}{*}{+.306 (.001)} \\
- & \Unf{} & 99.8 & 62.1 & 35.7 & 43.3 & 80.8 & & & \\
+\multirow{2}{*}{5B} & LL & 61.1 & 16.2 & 1.8 & \multirow{2}{*}{\textbf{+0.185}$^\star$} & \multirow{2}{*}{\textbf{$-$0.021}} & \multirow{2}{*}{+0.306$^\star$} \\
+ & Unf & 62.1 & 35.7 & 43.3 & & & \\
 \midrule
-\multirow{2}{*}{\textbf{5B Base}$^\star$} & \LL{} & 98.1 & 17.5 & 2.5 & 0.0 & 0.0 & \textsc{Gr}:\textbf{+.175} (.006) & \multirow{2}{*}{\textbf{+.068} (.028)} & \multirow{2}{*}{\textbf{+.218} (.002)} \\
- & \Unf{} & 98.1 & 17.5 & 20.0 & 35.0 & 60.0 & \textsc{Avg}:+.003 (.909) & & \\
+\multirow{2}{*}{\textbf{5B Base}} & LL & 17.5 & 2.5 & 0.0 & \multirow{2}{*}{\textbf{+0.175}$^\star$} & \multirow{2}{*}{\textbf{+0.068}$^\dagger$} & \multirow{2}{*}{\textbf{+0.218}$^\star$} \\
+ & Unf & 17.5 & 20.0 & 35.0 & & & \\
 \bottomrule
 \end{tabular*}
+\end{minipage}%
+}%
+\usebox{\subtabbox}\hfill
+\begin{minipage}[b][\dimexpr\ht\subtabbox+\dp\subtabbox\relax][s]{0.42\textwidth}
+\noindent\textbf{(b) 5B \textsc{GRPO} scope readout (\textsc{Main-512})}\\[2pt]
+\renewcommand{\arraystretch}{0.92}
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{Model / Signal} & \textbf{K--5} & \textbf{G6--7} & \textbf{G8} \\
+\midrule
+LL-5B Pre-Conf. & 0.180 & 0.076 & \textbf{0.061} \\
+LL-5B $\PTrue$ & 0.957 & 0.976 & \textbf{0.983} \\
+Unf-5B Pre-Conf. & 0.289 & 0.351 & \textbf{0.532} \\
+Unf-5B $\PTrue$ & 0.852 & 0.786 & 0.649 \\
+\bottomrule
+\end{tabular*}
+\par\vfill\noindent\textbf{(c) 5B same-backbone Pre-Conf.\ (\textsc{Pilot})}\\[2pt]
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{Checkpoint} & \textbf{K--5} & \textbf{G6--7} & \textbf{G8} \\
+\midrule
+LL-5B Pure Base & 0.297 & 0.317 & \textbf{0.415} \\
+LL-5B \textsc{Chatty} SFT & 0.349 & 0.329 & \textbf{0.440} \\
+LL-5B \textsc{GRPO} RL & 0.235 & 0.086 & \textbf{0.044} \\
+Unf-5B Pure Base & 0.382 & 0.400 & 0.370 \\
+Unf-5B \textsc{GRPO} RL & 0.323 & 0.332 & \textbf{0.529} \\
+\bottomrule
+\end{tabular*}
+\end{minipage}
 \end{table*}

@@ -30,12 +30,13 @@
 \definecolor{RQBg}{HTML}{F2F6FA}
 \definecolor{AppRed}{HTML}{B8293D}
 
-\setlength{\textfloatsep}{5pt plus 1.2pt minus 1.2pt}
-\setlength{\dbltextfloatsep}{6pt plus 1.2pt minus 1.2pt}
-\setlength{\floatsep}{4pt plus 1.0pt minus 1.0pt}
-\setlength{\dblfloatsep}{5pt plus 1.0pt minus 1.0pt}
-\setlength{\abovecaptionskip}{2.5pt}
-\setlength{\belowcaptionskip}{1pt}
+\setlength{\textfloatsep}{7.5pt plus 1.5pt minus 1.5pt}
+\setlength{\dbltextfloatsep}{8.5pt plus 1.5pt minus 1.5pt}
+\setlength{\floatsep}{6pt plus 1.2pt minus 1.2pt}
+\setlength{\dblfloatsep}{7pt plus 1.2pt minus 1.2pt}
+\setlength{\abovecaptionskip}{3.5pt}
+\setlength{\belowcaptionskip}{1.5pt}
+\newsavebox{\subtabbox}
 \setcounter{topnumber}{3}
 \setcounter{dbltopnumber}{3}
 \setcounter{bottomnumber}{2}
@@ -44,8 +45,8 @@
 \renewcommand{\dbltopfraction}{0.95}
 \renewcommand{\bottomfraction}{0.88}
 \renewcommand{\textfraction}{0.04}
-\renewcommand{\floatpagefraction}{0.82}
-\renewcommand{\dblfloatpagefraction}{0.82}
+\renewcommand{\floatpagefraction}{0.88}
+\renewcommand{\dblfloatpagefraction}{0.88}
 
 \input{metadata}
 \input{math_commands}
@@ -77,6 +78,7 @@
 \input{main_sections/experiments}
 \input{main_sections/related_work}
 \input{main_sections/conclusion}
+\clearpage
 \input{main_sections/limitations}
 
 \bibliography{references}

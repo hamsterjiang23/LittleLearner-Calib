@@ -375,6 +375,7 @@ def main() -> None:
             oof_gate_in = np.zeros(n, dtype=np.float64)
             oof_dualgate_1pass = np.zeros(n, dtype=np.float64)
             oof_dualgate_post1pass = np.zeros(n, dtype=np.float64)
+            oof_agree_16_platt = np.zeros(n, dtype=np.float64)
             oof_dualgate_agree16 = np.zeros(n, dtype=np.float64)
 
             for tr_i, te_i in folds:
@@ -448,7 +449,9 @@ def main() -> None:
                     q_in_te * (0.5 * p_in_1p + 0.5 * p_in_post) + (1.0 - q_in_te) * p_out_prior
                 )
 
-                # Gate 2C (Multi-sample upper bound): calibrated Agree@16 gated by Gate 1
+                # Gate 2C (Multi-sample upper bound): Platt-calibrated Agree@16 & boundary-gated Agree@16
+                w_a16, b_a16 = _fit_monotonic_logreg(y_soft_agree[tr_i, None], y_bin[tr_i])
+                oof_agree_16_platt[te_i] = _sigmoid(y_soft_agree[te_i, None] @ w_a16 + b_a16)
                 a_ag, b_ag = _fit_platt_1d(y_soft_agree[tr_k5], y_bin[tr_k5])
                 p_ag_in = _sigmoid(a_ag * y_soft_agree[te_i] + b_ag)
                 a_ag_o, b_ag_o = _fit_platt_1d(y_soft_agree[tr_by], y_bin[tr_by])
@@ -473,6 +476,7 @@ def main() -> None:
                 ("dualgate_pre_1pass", "1x decode (white-box)", oof_dualgate_1pass.tolist()),
                 ("dualgate_post_1pass", "1x decode (white-box)", oof_dualgate_post1pass.tolist()),
                 ("agree_16_raw", "17x decode", y_soft_agree.tolist()),
+                ("agree_16_platt", "17x decode (2-scalar)", oof_agree_16_platt.tolist()),
                 ("dualgate_agree_16", "17x decode (white-box)", oof_dualgate_agree16.tolist()),
             )
             pair_scores[fam] = {mname: scores for mname, _, scores in methods}

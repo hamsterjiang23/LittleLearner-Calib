@@ -5,7 +5,7 @@ First, multi-scale comparisons use official \textsc{GRPO-Math-Expert} pairs trai
 Second, controlled boundary claims rest on the only public exposure-controlled family (\LL{}/\Unf{}) and one Grade~8 standard (\texttt{8.EE.C.7}), while external 7B \textsc{OLMo-2} and \textsc{Qwen2.5-1.5B} validate transferable post-training mechanisms rather than controlled pretraining boundaries.
 Third, grade labels approximate corpus exposure rather than item-level inclusion, and \SciQA{} option-rotation tests show position sensitivity in letter-based accuracy.
 Fourth, high-dimensional grade residualization shrinks raw cosines toward zero, and temperature scaling on near-chance GRPO \SciQA{} flattens probabilities toward the uniform choice floor.
-Fifth, active mitigations use rank-16 LoRA on $600$-item disjoint math pools; larger multi-domain calibration corpora and full-parameter RLCR from a pre-seeded abstention policy remain open for future work.
+Fifth, active mitigations operate under a lightweight rank-16 LoRA budget on our disjoint $600$-item math pool ($400$ items per training split); scaling to larger multi-domain calibration corpora or full-parameter RLCR remains open for future work.
 
 \section*{Ethics Statement}
 

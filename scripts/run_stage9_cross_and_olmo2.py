@@ -62,6 +62,7 @@ def run_cross_2x2_audit(
     device: str,
     batch_size: int,
     local_files_only: bool,
+    mlp_only: bool = False,
 ) -> dict[str, Any]:
     """Compute exact 2x2 candidate-vs-rater decomposition for paired mitigated checkpoints."""
     ll_dir = stage9_root / ll_key
@@ -411,6 +412,7 @@ def run_deep_mech_audit(
     device: str,
     batch_size: int,
     local_files_only: bool,
+    mlp_only: bool = False,
 ) -> dict[str, Any]:
     """Post-mitigation nonlinear 2-layer GELU MLP probe + Arditi all-layer refusal ablation/injection."""
     from importlib import import_module
@@ -519,6 +521,7 @@ def run_deep_mech_audit(
         "calibtuning_mix",
         "unwavering_fq_epistemic",
         "rlcr_mix",
+        "rlcr_warm_mix",
     ):
         hp = mdir / ("base_main512_hidden.npz" if ph == "baseline" else f"phase_{ph}_hidden.npz")
         if not hp.is_file():
@@ -535,8 +538,12 @@ def run_deep_mech_audit(
 
     # 2. Exact Arditi et al. (NeurIPS 2024) All-Layer Single-Direction Refusal Ablation & Positive Injection
     arditi_res: dict[str, Any] = {}
+    out_file = stage9_root / f"deep_mech_{model_key}.json"
+    if mlp_only and out_file.is_file():
+        prev = json.loads(out_file.read_text(encoding="utf-8"))
+        arditi_res = dict(prev.get("arditi_causal_refusal_tests", {}))
     rt_adapter = mdir / "adapters" / "lora_rtuning_mix.pt"
-    if rt_adapter.is_file():
+    if (not mlp_only) and rt_adapter.is_file():
         model, tok, _, n_layers = _load_model_and_tokenizer(
             model_key, device=device, local_files_only=local_files_only
         )
@@ -690,11 +697,13 @@ def main() -> None:
             "unwavering_fq_vanilla",
             "unwavering_fq_epistemic",
             "rlcr_mix",
+            "rlcr_warm_mix",
         ],
     )
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--local-files-only", action="store_true")
+    ap.add_argument("--mlp-only", action="store_true")
     ap.add_argument("--out-dir", default="experiment_result/audit/stage9-mitigations")
     args = ap.parse_args()
 
@@ -721,6 +730,7 @@ def main() -> None:
             device=args.device,
             batch_size=args.batch_size,
             local_files_only=args.local_files_only,
+            mlp_only=args.mlp_only,
         )
         print(
             f"[Stage9:deep_mech:{args.model_key}] Done in {time.time() - t0:.1f}s | "
