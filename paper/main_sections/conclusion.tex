@@ -1,7 +1,7 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Pairing exposure-controlled models with 7B cross-family replication and five active audits separates pretraining limits from post-training distortions.
-Within our controlled pairs, self-knowledge does not generalize beyond pretraining: explicit confidence fails across boundaries, style-matched verification stays exposure-bounded even under CoT diagnostics, and neither linear/nonlinear probes nor five 600-item rank-16 LoRA fixes create blind-spot self-knowledge.
-Across 5B pairs and 7B \textsc{OLMo-2}, checkpoint bias dominates $\PTrue$ while policy dispersion tracks competence.
-Accordingly, zero-extra-pass \textbf{Trace-1$\times$} already restores 5B individuation, \textbf{Trace+1-Check} ($2\times$ decode, $8.5\times$ cheaper than $17\times$ consistency, zero hidden states or weight edits) achieves top AUROC and minimal ECE across scales, and $T^\star$ or late-layer rollback substantially curb off-domain overconfidence on general-purpose checkpoints---pointing toward decoupling boundary detection from output calibration.
+Controlled pretraining pairs and cross-family 7B replication separate what pretraining limits from what post-training distorts.
+Self-knowledge does not generalize beyond pretraining: explicit confidence fails across boundaries, style-matched verification stays exposure-bounded, and neither probes nor five active LoRA mitigations create new blind-spot signal.
+Because checkpoint bias dominates $\PTrue$ while policy dispersion tracks competence, zero-extra-pass \textbf{Trace-1$\times$} and $2\times$-decode \textbf{Trace+1-Check} restore calibrated individuation without weight edits or hidden states.
+More broadly, reliable uncertainty requires decoupling knowledge-boundary detection from output calibration.

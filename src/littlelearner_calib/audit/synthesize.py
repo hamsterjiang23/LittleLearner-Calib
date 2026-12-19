@@ -1082,7 +1082,7 @@ def plot_v3_fig1_boundary_flip(
     root = audit_root or Path(chatty_5b["_run_dir"]).parent
     base_mcq = _load_json_if_exists(root / "math-base-mcq-main512/report/summary.json")
 
-    fig = Figure(figsize=(6.30, 2.58), layout="constrained")
+    fig = Figure(figsize=(6.30, 2.15), layout="constrained")
 
     # Panel (a): 3-Scale MathCAMPS Competence DiD vs Explicit Overconfidence (95% CI)
     ax1 = fig.add_subplot(1, 2, 1)
@@ -1276,7 +1276,7 @@ def plot_v3_fig3_indiv_verify(
         else []
     )
 
-    fig = Figure(figsize=(6.30, 2.58), layout="constrained")
+    fig = Figure(figsize=(6.30, 2.15), layout="constrained")
 
     # Panel (a): Compute-Matched Individuation on Discordant Pairs (95% CI)
     ax1 = fig.add_subplot(1, 2, 1)
@@ -1406,7 +1406,7 @@ def plot_v3_fig4_transfer_merge(
     if not rev_json or not m5_json:
         return False
 
-    fig = Figure(figsize=(6.30, 2.60), layout="constrained")
+    fig = Figure(figsize=(6.30, 2.18), layout="constrained")
 
     # Panel (a): 5B OOF Chatty -> GRPO Transfer (Pre-Gen Conserved vs Post-Gen Collapsed)
     ax1 = fig.add_subplot(1, 2, 1)
@@ -1564,7 +1564,7 @@ def plot_v3_app_gen_verify(runs: list[dict[str, Any]], out_path: Path) -> bool:
         return False
     order = [sz for sz in ("0.6b", "1.3b", "5b") if sz in selected]
 
-    fig = Figure(figsize=(6.30, 2.45), layout="constrained")
+    fig = Figure(figsize=(6.30, 2.15), layout="constrained")
 
     # Panel (a): 5B Grade-by-Grade Generation Acc (Avg@16) across Grades 2-8
     ax1 = fig.add_subplot(1, 2, 1)
@@ -1677,7 +1677,7 @@ def plot_v3_app_probes(out_path: Path, *, audit_root: Path) -> bool:
     ]
     rows = [_find_table_row(probes_v2, size=sz, family=fam) for sz, fam, _ in order]
 
-    fig = Figure(figsize=(6.30, 2.45), layout="constrained")
+    fig = Figure(figsize=(6.30, 2.02), layout="constrained")
 
     # Panel (a): Fixed 50% Mid-Layer Raw vs Residualized Correctness & Boundary AUROC
     ax1 = fig.add_subplot(1, 2, 1)
@@ -1761,7 +1761,7 @@ def plot_v3_app_dualgate_sqa(runs: list[dict[str, Any]], out_path: Path, *, audi
     if not dg_json:
         return False
 
-    fig = Figure(figsize=(6.30, 2.48), layout="constrained")
+    fig = Figure(figsize=(6.30, 2.04), layout="constrained")
 
     # Panel (a): 6-Model Selective Risk AURC (P(True) vs Distill vs DualGate vs Agree@16)
     ax1 = fig.add_subplot(1, 2, 1)
@@ -1922,7 +1922,7 @@ def plot_v4_fig5_lightweight_stage9(out_path: Path, *, audit_root: Path) -> bool
     if not dg_json or not s9_json:
         return False
 
-    fig = Figure(figsize=(6.30, 2.18), layout="constrained")
+    fig = Figure(figsize=(6.30, 1.92), layout="constrained")
     ax1 = fig.add_subplot(1, 2, 1)
     dg_rows = dg_json.get("dualgate_summary", [])
     disc_rows = dg_json.get("discordant_individuation", [])
@@ -2043,7 +2043,7 @@ def plot_v4_fig5_lightweight_stage9(out_path: Path, *, audit_root: Path) -> bool
         ax2.set_ylabel("Rate (%)", fontsize=8.0)
         ax2.set_ylim(0.0, 120.0)
         ax2.set_title(
-            "(b) Stage 9 Mid-Layer Refusal Surgery", loc="left", fontsize=8.8, fontweight="bold"
+            "(b) Mid-Layer Causal Refusal Surgery", loc="left", fontsize=8.4, fontweight="bold"
         )
         ax2.legend(frameon=False, fontsize=7.2, ncol=2, loc="upper right", columnspacing=0.7)
         _apply_v3_axes(ax2)
@@ -2053,8 +2053,8 @@ def plot_v4_fig5_lightweight_stage9(out_path: Path, *, audit_root: Path) -> bool
 
 
 def plot_v5_fig_overview(out_path: Path) -> bool:
-    """Print-native 1:1 (6.30 in) vector overview diagram aligned with v5.1 terminology."""
-    fig = Figure(figsize=(6.30, 3.65))
+    """Print-native 1:1 (6.30 in) vector overview diagram aligned with v5.2 terminology."""
+    fig = Figure(figsize=(6.30, 3.12))
     ax = fig.add_axes((0.004, 0.004, 0.992, 0.992))
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 58)
@@ -2104,7 +2104,7 @@ def plot_v5_fig_overview(out_path: Path) -> bool:
     ax.text(
         6.05,
         55.5,
-        "Tier 1",
+        "Core",
         color="white",
         fontsize=7.6,
         fontweight="bold",
@@ -2764,7 +2764,7 @@ def plot_v5_fig_overview(out_path: Path) -> bool:
     ax.text(
         6.05,
         4.4,
-        "Tier 2",
+        "Ext.",
         color="white",
         fontsize=7.6,
         fontweight="bold",
@@ -2798,7 +2798,7 @@ def plot_v5_fig_overview(out_path: Path) -> bool:
     ax.text(
         56.0,
         5.6,
-        "OLMo-2-1124-7B (Non-Qwen, 4-Stage)",
+        "OLMo-2-1124-7B (Non-Qwen)",
         color="#16303b",
         fontsize=7.2,
         fontweight="bold",

@@ -1,17 +1,17 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Lightweight confidence vs.\ baselines and white-box heads (Panel~A; 5-fold topic CV, 5B \textsc{Main-512}) and off-domain merging/$T^\star$ (Panel~B; \SciQA{} for \LL{}/\textsc{Qwen2.5}, \textsc{MMLU-570} for \textsc{OLMo-2-7B}).} Exact decode budgets shown ($\PTrue$ adds 1-token prefill [$1\times{+}p$]; \textbf{Trace-1$\times$} adds $0$ passes; \textbf{Trace+1-Check} uses $2\times$ decode, $8.5\times$ cheaper than $17\times$ consistency). Full 3-scale and \textsc{OLMo-2} sweeps in \cref{app:details-heads,app:details-merge}.}
+\caption{\textbf{Lightweight confidence vs.\ baselines and white-box heads (Panel~A; 5B \textsc{Main-512}, 5-fold topic CV) and symmetric depth-graded merging vs.\ $T^\star$ (Panel~B).} Exact decode costs shown ($\PTrue$ adds 1-token prefill [$1\times{+}p$]; \textbf{Trace-1$\times$} adds $0$ passes; \textbf{Trace+1-Check} uses $2\times$ decode, $8.5\times$ cheaper than $17\times$ consistency). Panel~B merges \LL{}-5B toward \textsc{Chatty} SFT and \textsc{OLMo-2-7B} toward Base ($^\star$near-chance GRPO \SciQA{} floor; full sweeps in \cref{app:details-heads,app:details-merge}).}
 \label{tab:exp6}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.91}
+\renewcommand{\arraystretch}{0.88}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccc@{}}
 \toprule
-\multicolumn{9}{l}{\textbf{Panel A: 5B Lightweight Confidence vs.\ Calibrated Baselines \& White-Box Heads (\textsc{Main-512}, 5-Fold Topic CV)}} \\
+\multicolumn{9}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: 5B Lightweight Confidence vs.\ Calibrated Baselines \& White-Box Heads (\textsc{Main-512}, 5-Fold Topic CV)}}} \\
 \midrule
  & & \multicolumn{3}{c}{\textbf{\LL{}-5B}} & \multicolumn{3}{c}{\textbf{\Unf{}-5B}} & \textbf{Paired} \\
 \cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(l){9-9}
-\textbf{Method} & \textbf{Decode} & \textbf{AUC} & \textbf{ECE} & \textbf{AURC} & \textbf{AUC} & \textbf{ECE} & \textbf{AURC} & \textbf{Disc.\ ($p$)} \\
+\textbf{Method} & \textbf{Dec.} & \textbf{AUC} & \textbf{ECE} & \textbf{AURC} & \textbf{AUC} & \textbf{ECE} & \textbf{AURC} & \textbf{Disc.\ ($p$)} \\
 \midrule
 $\PTrue$ Raw / Platt & 1$\times$+p & .472/.496 & .591/.434 & .615/.485 & .609/.582 & .321/.053 & .406/.439 & .445/.431 (NS) \\
 Full Log-Prob (2-scalar) & 1$\times$ & .670 & .035 & .493 & .673 & .067 & .375 & .657 (.004) \\
@@ -29,19 +29,19 @@ Full Log-Prob (2-scalar) & 1$\times$ & .670 & .035 & .493 & .673 & .067 & .375 &
 \end{tabular*}
 
 \vspace{1.5pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccl@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccc@{}}
 \toprule
-\multicolumn{6}{l}{\textbf{Panel B: Off-Domain Collapse, Causal Depth Merging, and 1-Scalar Temperature $T^\star$}} \\
+\multicolumn{9}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Causal Depth-Graded Merging \& 1-Scalar $T^\star$ (\LL{}-5B vs.\ External 7B \textsc{OLMo-2})}}} \\
 \midrule
-\textbf{Checkpoint / Merge} & \textbf{Math\%} & \textbf{MCQ\%} & \textbf{ECE} & \textbf{Hij\%} & \textbf{Causal Trade-Off} \\
+ & \multicolumn{4}{c}{\textbf{\LL{}-5B}} & \multicolumn{4}{c}{\textbf{\textsc{OLMo-2-7B}}} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+\textbf{Checkpoint / Fix} & \textbf{Math\%} & \textbf{SQA\%} & \textbf{ECE} & \textbf{Hij\%} & \textbf{MATH\%} & \textbf{MMLU\%} & \textbf{M-ECE} & \textbf{S-ECE} \\
 \midrule
-\LL{}-5B Base / GRPO & 17.5/58.8 & 44.8/41.1 & .119/.418 & 0.2/100 & Sharp logits + hijack \\
-\LL{}-5B Late-25\% ($\lambda{=}1$) & 53.8 & 37.3 & .296 & 99.2 & Partial ECE; $-$5pp Math \\
-\LL{}-5B Uniform ($.75$) / SFT & 47.5/48.8 & 37.1/37.9 & .283/.252 & \textbf{11.7/1.7} & Hijack fix ($-$11pp Math) \\
-\midrule
-\textsc{OLMo-2} Base / RLVR & ---/44.0 & 62.6/60.2 & .038/.204 & 3.3/\textbf{0.0} & Sharp logits, 0 hijack \\
-\textsc{OLMo-2} Late-25\% ($\to$Base) & 41.0 & 59.6 & \textbf{.106} & --- & $-$48\% ECE ($-$3pp Math) \\
-\textsc{OLMo-2} / \textsc{Qwen2.5} $+T^\star$ & \textbf{44.0/53.8} & 60.2/79.5 & \textbf{.065/.036} & 0.0/0.0 & $-$68\% / $-$74\% ECE (0 loss) \\
+Base (pre-RL) & 17.5 & 44.8 & .119 & 0.2 & --- & 62.6 & .038 & .040 \\
+GRPO / RLVR & 58.8 & 41.1 & .418 & 100.0 & 44.0 & 60.2 & .204 & .063 \\
+Late-25\% ($\lambda{=}1$) & 53.8 & 37.3 & .296 & 99.2 & 41.0 & 59.6 & \textbf{.106} & \textbf{.033} \\
+Uniform ($\lambda{=}.75$) & 47.5 & 37.1 & .283 & \textbf{11.7} & 37.0 & 50.2 & .077 & .132 \\
+1-Scalar $T^\star$ (0 edit) & \textbf{58.8} & 41.1 & .017$^\star$ & 100.0 & \textbf{44.0} & 60.2 & \textbf{.065} & \textbf{.023} \\
 \bottomrule
 \end{tabular*}
 \end{table*}

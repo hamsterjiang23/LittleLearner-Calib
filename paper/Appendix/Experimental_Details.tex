@@ -86,7 +86,7 @@ $\EqEight$ (52) & \textbf{.061} & \textbf{.983} (+4.76) & 1.8 / 3.8 & \textbf{.5
 \end{table*}
 
 To verify that inverse explicit calibration and rater-bias dominance are not mere artifacts of math-domain GRPO, \cref{tab:app-base-controls} combines our zero-post-training pure-Base multiple-choice control (Panel~A) and two-shot chain-of-thought control (Panel~B).
-Under four-choice formatting, pure Base models sit near the random chance floor across scales, yet \LL{}-5B-Base still drifts \emph{upward} in pre-generation confidence across the boundary---confirming that its downward slope under GRPO arises from a post-training readout rotation.
+Under four-choice formatting, pure Base models sit near the random chance floor across scales, yet \LL{}-5B-Base still drifts \emph{upward} in pre-generation confidence across the boundary, confirming that its downward slope under GRPO arises from a post-training readout rotation.
 Under two-shot chain-of-thought prompting, 5B pure Base recovers a clean greedy and Pass@8 competence chasm with zero GRPO/SFT, and reproduces both positive explicit overconfidence and rater-bias dominance.
 
 \begin{table*}[t]
@@ -144,7 +144,7 @@ Meanwhile, uncontrolled comparisons between fractional gold answers and integer 
 \renewcommand{\arraystretch}{0.95}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llc|cccccc@{}}
 \toprule
-\multicolumn{9}{l}{\textbf{Panel A: Three-Scale Discordant Individuation AUROC ($p$) \& Split-Half Slope}} \\
+\multicolumn{9}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale Discordant Individuation AUROC ($p$) \& Split-Half Slope}}} \\
 \midrule
 \textbf{Size} & \textbf{Scope} & \textbf{$U/L$} & \textbf{Pre 1$\times$} & \textbf{LP 1$\times$} & \textbf{MajLO@8} & \textbf{Ent@8} & \textbf{Con@16 $\baZero$} & \textbf{$\biv$ [CI]} \\
 \midrule
@@ -165,7 +165,7 @@ Meanwhile, uncontrolled comparisons between fractional gold answers and integer 
 \vspace{2.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccc@{}}
 \toprule
-\multicolumn{7}{l}{\textbf{Panel B: Anonymous Verification Win Rates (\%, BH-$q$) \& True/False Swap Reliability}} \\
+\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Anonymous Verification Win Rates (\%, BH-$q$) \& True/False Swap Reliability}}} \\
 \midrule
 \textbf{Size} & \textbf{Rater} & \textbf{$\Near$ G$>$D ($q$)} & \textbf{$\EqEight$ G$>$D ($q$)} & \textbf{$\EqEight$ Unctrl ($q$)} & \textbf{$\EqEight$ Match ($n$)} & \textbf{TF $\rho$} \\
 \midrule
@@ -297,7 +297,7 @@ Every model strongly encodes the curriculum boundary in raw states, yet after co
 \vspace{2.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
 \toprule
-\multicolumn{7}{l}{\textbf{Panel B: Two-Layer Nonlinear GELU MLP vs.\ Linear Probe (Lin / MLP, 3-Seed Avg.)}} \\
+\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Two-Layer Nonlinear GELU MLP vs.\ Linear Probe (Lin / MLP, 3-Seed Avg.)}}} \\
 \midrule
 \textbf{Model} & \textbf{Pooled} & \textbf{W/in-Gr.} & \textbf{Bnd Leak} & \textbf{$S{=}1$ ($p$)} & \textbf{$\Beyond$ ($p$)} & \textbf{$\Kfive{\to}\Beyond$ ($p$)} \\
 \midrule
@@ -391,7 +391,7 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Non-Qwen 7B four-stage external replication on \textsc{OLMo-2-1124-7B} (\textsc{MMLU-570}, \SciQA{}-560, and \textsc{MATH-200}, $K{=}8$).} Panel~A tracks off-domain calibration, option rotation, $T^\star$, and compliance. Panel~B replicates rater-bias dominance, consistency superiority, low-compute check-consistency, and verification collapse ($^\dagger$discordant $n{=}36$).}
+\caption{\textbf{Non-Qwen 7B four-stage external replication on \textsc{OLMo-2-1124-7B} (\textsc{MMLU-570}, \SciQA{}-560, and \textsc{MATH-200}, $K{=}8$).} Panel~A tracks off-domain calibration, option rotation, $T^\star$, and compliance. Panel~B replicates rater-bias dominance, consistency advantage, low-compute check-consistency, and verification collapse ($^\dagger$discordant $n{=}36$).}
 \label{tab:app-olmo2}
 \footnotesize
 \setlength{\tabcolsep}{2.6pt}
@@ -449,14 +449,14 @@ To isolate where post-training overconfidence and verbal hijacking live across t
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Three-scale lightweight \textbf{Trace+$k$-Check} vs.\ calibrated baselines and white-box heads on \textsc{Main-512} (Panel~A) and 5-fold CV 1-scalar $T^\star$ on \SciQA{} (Panel~B).} Exact decode costs shown ($\PTrue$ adds 1-token prefill [$1\times{+}p$]; \textbf{Trace-1$\times$} adds $0$ extra passes and beats sequence log-probability on AUROC/AURC across all six checkpoints; \textbf{Trace+1-Check} uses $2\times$ decode---$8.5\times$ cheaper than $17\times$ consistency---beats 1-check-only on all six checkpoints, and passes paired discordant permutation tests at every scale: 0.6B $.630, p{=}.005$; 1.3B $.648, p{=}.006$; 5B $.761, p{=}.001$).}
+\caption{\textbf{Three-scale lightweight \textbf{Trace+$k$-Check} vs.\ calibrated baselines and white-box heads on \textsc{Main-512} (Panel~A) and 5-fold CV 1-scalar $T^\star$ on \SciQA{} (Panel~B).} Exact decode costs shown ($\PTrue$ adds 1-token prefill [$1\times{+}p$]; \textbf{Trace-1$\times$} adds $0$ extra passes and beats sequence log-probability on AUROC/AURC across all six checkpoints; \textbf{Trace+1-Check} uses $2\times$ decode, $8.5\times$ cheaper than $17\times$ consistency, beats 1-check-only on all six checkpoints, and passes paired discordant permutation tests at every scale: 0.6B $.630, p{=}.005$; 1.3B $.648, p{=}.006$; 5B $.761, p{=}.001$).}
 \label{tab:app-heads-ts}
 \footnotesize
 \setlength{\tabcolsep}{2.0pt}
 \renewcommand{\arraystretch}{0.94}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
 \toprule
-\multicolumn{7}{l}{\textbf{Panel A: Three-Scale Lightweight Confidence vs.\ White-Box Heads (ECE / AUC / AURC, 5-Fold Topic CV)}} \\
+\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale Lightweight Confidence vs.\ White-Box Heads (ECE / AUC / AURC, 5-Fold Topic CV)}}} \\
 \midrule
 \textbf{Model} & \textbf{$\PTrue$ (1$\times$+p)} & \textbf{Trace (1$\times$)} & \textbf{Tr+1 (2$\times$)} & \textbf{Tr+2 (3$\times$)} & \textbf{Bnd-G (1$\times$)} & \textbf{Con@16 (17$\times$)} \\
 \midrule
@@ -566,5 +566,5 @@ All baseline, mechanistic, and external replication tables in Appendices~A--D de
 (8)~$6$ \SciQA{} cross-domain runs (0.6B+1.3B and 5B across Base, GRPO, Chatty, plus rotated 5B Base);
 (9)~$2$ external \textsc{Qwen2.5-1.5B} Base-versus-Instruct runs (\MathC{} and \SciQA{}); and
 (10)~$5$ external non-Qwen 7B \textsc{OLMo-2-1124-7B} runs ($1$ four-stage \textsc{MMLU-570}/\SciQA{}-560 plus rotated run, $1$ paired DPO/RLVR \textsc{MATH-200} $K{=}8$ run, and $3$ causal layer-wise merging sweeps toward Base, SFT, and DPO).
-The additional Stage~9 post-mitigation training, steering, follow-up, and mechanistic surgery runs are archived in \cref{app:stage9}.
+The post-mitigation training, steering, follow-up, and mechanistic surgery runs are archived in \cref{app:stage9}.
 \FloatBarrier

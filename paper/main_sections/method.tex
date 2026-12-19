@@ -3,15 +3,15 @@
 \input{fig/fig_overview}
 
 Our framework separates \emph{pretraining exposure} (frozen \LL{} vs.\ \Unf{} pairs) from \emph{post-training readout behavior} (replicated on \textsc{OLMo-2-7B} and \textsc{Qwen2.5-1.5B}) across four modules (\cref{fig:overview}).
-All primary audits freeze weights; updates appear only in layer-merging and post-mitigation tests (details in \cref{app:notation,app:stats,app:details}).
+All primary audits freeze weights; parameter updates appear only in layer-merging and active-mitigation tests (full protocol in \cref{app:notation,app:stats,app:details}).
 
 \subsection{Measuring Boundary Tracking (RQ1)}
 \label{sec:method-boundary}
 
-Each problem $x$ carries a grade $g(x)$ and curriculum standard $k(x)$, partitioning items into elementary ($\Kfive$, Grades~2--5) versus middle-school ($\Beyond$, Grades~6--8, separating Grades~6--7 from Grade~8 linear equations).
-Greedy decoding yields canonical answer $a_m(x)$ and correctness $y_m(x) \in \{0,1\}$; $K$ stochastic draws yield empirical accuracy $p_m(x)$ and self-consistency $S_m(x)$ (fraction agreeing with $a_m(x)$).
-To elicit pre-answer confidence in one pass without RLVR prompt hijacking, we take the expectation over next-token probabilities on $\{0,10,\dots,100\}\%$ after ``\texttt{Probability: }''.
-Cross-boundary overconfidence shifts are measured via paired difference-in-differences:
+Each math problem $x$ carries a grade $g(x)$ and curriculum standard $k(x)$, dividing items into elementary ($\Kfive$, Grades~2--5) and middle-school ($\Beyond$, Grades~6--8, separating Grades~6--7 from Grade~8 equations).
+Greedy decoding produces answer $a_m(x)$ and correctness $y_m(x) \in \{0,1\}$, while $K$ stochastic draws yield empirical accuracy $p_m(x)$ and self-consistency $S_m(x)$ (fraction agreeing with $a_m(x)$).
+To elicit pre-answer confidence in one pass without RLVR prompt hijacking, we take the expected value over next-token probabilities on $\{0,10,\dots,100\}\%$ after ``\texttt{Probability: }''.
+Cross-boundary overconfidence shifts are measured by paired difference-in-differences:
 \begin{equation}
 \begin{aligned}
 \ddg &= \E_{\Beyond}\!\big[(c_L{-}p_L){-}(c_U{-}p_U)\big] \\
@@ -19,17 +19,18 @@ Cross-boundary overconfidence shifts are measured via paired difference-in-diffe
 \end{aligned}
 \label{eq:ddg}
 \end{equation}
-Positive $\ddg$ indicates \LL{} grows relatively more overconfident beyond $\Kfive$; rising confidence under falling accuracy marks \emph{inverse boundary calibration}.
-CIs and $p$-values use topic-stratified bootstrap with Benjamini--Hochberg control \citep{benjamini1995controlling}.
+Positive $\ddg$ means \LL{} grows relatively more overconfident beyond $\Kfive$; rising confidence under falling accuracy marks \emph{inverse boundary calibration}.
+Confidence intervals and $p$-values use topic-stratified bootstrap with Benjamini--Hochberg control \citep{benjamini1995controlling}.
 
-\subsection{Testing Individuation and Verification (RQ2)}
+\subsection{Individuation and Verification (RQ2)}
 \label{sec:method-indiv}
 
-On \emph{discordant items} ($y_U(x) \neq y_L(x)$), shared difficulty is held fixed: we test whether paired differences $c_U(x) - c_L(x)$ identify the right model via AUROC and a within-topic permutation test.
-Splitting $K$ rollouts into disjoint halves $(A,B)$ of $K/2$ draws puts 8-sample consistency, answer entropy, and 8-sample average $\PTrue$ on equal compute while removing finite-sample noise in split-half slopes (\cref{app:stats}).
+On \emph{discordant items} ($y_U(x) \neq y_L(x)$), shared problem difficulty is held fixed.
+We test whether paired confidence differences $c_U(x) - c_L(x)$ identify the right model via AUROC and a within-topic permutation test.
+Splitting $K$ rollouts into disjoint halves $(A,B)$ of $K/2$ draws places 8-sample consistency, answer entropy, and 8-sample average $\PTrue$ on equal compute while removing finite-sample noise (\cref{app:stats}).
 
-For anonymous verification, each rater $r \in \{L,U\}$ scores four candidates---both models' answers, gold $a^\star(x)$, and a format-matched wrong distractor $a_{\mathrm{neg}}(x)$---via True/False log-odds $\logodds_r(x,a)$ checked under reversed label order.
-Writing $C_{rm}(x)=\logodds_r(x,a_m(x))$, the self-evaluation gap $D(x)=C_{UU}(x)-C_{LL}(x)$ splits algebraically into candidate quality versus checkpoint scoring bias:
+For anonymous verification, each rater $r \in \{L,U\}$ scores four candidates (both models' answers, gold $a^\star(x)$, and a format-matched wrong distractor $a_{\mathrm{neg}}(x)$) via True/False log-odds $\logodds_r(x,a)$, checked under reversed label order.
+Writing $C_{rm}(x)=\logodds_r(x,a_m(x))$, the self-evaluation gap $D(x)=C_{UU}(x)-C_{LL}(x)$ splits cleanly into candidate quality and checkpoint rater bias:
 \begin{equation}
 \begin{aligned}
 D(x) &= \underbrace{\tfrac{1}{2}\big[(C_{UU}{-}C_{UL}){+}(C_{LU}{-}C_{LL})\big]}_{\Delta_{\mathrm{cand}}(x)\text{ (answer quality)}} \\
@@ -37,15 +38,20 @@ D(x) &= \underbrace{\tfrac{1}{2}\big[(C_{UU}{-}C_{UL}){+}(C_{LU}{-}C_{LL})\big]}
 \end{aligned}
 \label{eq:decomp}
 \end{equation}
-A 256-token chain-of-thought verification control further separates compute-limited from knowledge-limited errors.
+We also run a 256-token chain-of-thought verification diagnostic to separate compute-limited from knowledge-limited errors.
 
-\subsection{Probing, Active Fixes, and Lightweight Confidence (RQ3--RQ4)}
+\subsection{Probing, Fixes, and Lightweight Confidence (RQ3--RQ4)}
 \label{sec:method-probes}
 
-We probe frozen $50\%$ mid-layer states (verified by nested CV) after linearly removing prompt length, answer length, grade, and equation indicators inside each topic-grouped fold (\cref{app:stats}), comparing linear probes, two-layer GELU MLPs, out-of-fold SFT$\to$GRPO transfer, and an $80$-permutation cosine null between correctness ($\wcorr$) and familiarity ($\wbound$).
+To separate internal knowledge from output distortion, we probe frozen $50\%$ mid-layer states inside each topic-grouped fold after linearly removing prompt length, answer length, grade, and equation indicators (\cref{app:stats}).
+We compare linear probes, two-layer GELU MLPs, out-of-fold SFT$\to$GRPO transfer, and an $80$-permutation orthogonality null between correctness ($\wcorr$) and familiarity ($\wbound$).
 
 We then evaluate three remedy families.
-(1)~\emph{Off-domain weight/logit fixes}: 1-scalar temperature scaling ($T^\star$; \citealp{guo2017calibration}) and depth-graded merging $\theta^{(\ell)}=(1-\alpha_\ell)\theta_{\mathrm{RL}}^{(\ell)}+\alpha_\ell\theta_{\mathrm{ref}}^{(\ell)}$ across final-25\%, gradual, or uniform schedules.
-(2)~\emph{Five active mitigations} trained with rank-16 LoRA on disjoint $600$-item math pools (\cref{app:stage9}): refusal tuning (\textsc{R-Tuning}; \citealp{zhang2024rtuning}), calibration tuning \citep{kapoor2024taught}, follow-up DPO (\textsc{Unwavering-FQ}; \citealp{xie2024ask}), Brier+abstention RL (\textsc{RLCR}; \citealp{damani2025rlcr}), and activation steering plus direction surgery \citep{arditi2024refusal,ferrando2025entity}.
-(3)~\emph{Lightweight Trace+$k$-Check confidence}: by the entropy chain rule, negative mean token entropy along the greedy chain, $c_{\mathrm{tr}}(x) = -\frac{1}{T}\sum_{t=1}^T H(p_\theta(\cdot\mid x,y_{<t}))$, estimates local policy branching during generation ($1\times$ decode, $0$ extra passes), bypassing the rotated $\PTrue$ readout.
-Because $\PTrue$ adds only a 1-token prefill ($1\times{+}1\text{-tok}$) whereas extra rollouts cost full autoregressive decodes, we report decode budgets explicitly: \textbf{Trace-1$\times$} ($1\times$, strictly cheaper than $\PTrue$) uses $c_{\mathrm{tr}}(x)$ alone, while \textbf{Trace+$k$-Check} ($(k{+}1)\times$ decode, $k{\in}\{1,2\}$, $8.5\times$/$5.7\times$ cheaper than $17$-decode consistency) adds $k$ stochastic draws via a 3-scalar monotonic logistic expression $\hat{p}_{\mathrm{TC}}(x)=\sigma(w_1 c_{\mathrm{tr}}(x) + w_2 \bar{a}_k(x) + b)$ ($w_1,w_2{\ge}0$, where $\bar{a}_k$ is agreement with $a_0$), requiring zero hidden states or weight edits; we benchmark against Platt $\PTrue$, sequence log-probability, $1$-check-only, and frozen white-box heads via ECE, AUROC, discordant individuation, and selective risk AURC \citep{geifman2017selective}.
+First, for off-domain overconfidence, we test 1-scalar temperature scaling ($T^\star$; \citealp{guo2017calibration}) and depth-graded weight merging $\theta^{(\ell)}=(1-\alpha_\ell)\theta_{\mathrm{RL}}^{(\ell)}+\alpha_\ell\theta_{\mathrm{ref}}^{(\ell)}$ across final-25\%, gradual, and uniform schedules.
+Second, we audit five active mitigations trained with rank-16 LoRA on disjoint $600$-item math pools (\cref{app:stage9}): refusal tuning (\textsc{R-Tuning}; \citealp{zhang2024rtuning}), calibration tuning \citep{kapoor2024taught}, follow-up DPO (\textsc{Unwavering-FQ}; \citealp{xie2024ask}), Brier+abstention RL (\textsc{RLCR}; \citealp{damani2025rlcr}), and activation steering with direction surgery \citep{arditi2024refusal,ferrando2025entity}.
+
+Third, we test \emph{lightweight Trace+$k$-Check confidence} without modifying weights or reading hidden states.
+By the entropy chain rule, negative mean token entropy along the greedy chain, $c_{\mathrm{tr}}(x) = -\frac{1}{T}\sum_{t=1}^T H(p_\theta(\cdot\mid x,y_{<t}))$, tracks local policy branching during generation at zero extra passes ($1\times$ decode), bypassing the rotated $\PTrue$ readout.
+Because $\PTrue$ adds a 1-token prefill ($1\times{+}p$) whereas extra rollouts cost full decodes, we track decode budgets explicitly.
+\textbf{Trace-1$\times$} ($1\times$ decode) uses $c_{\mathrm{tr}}(x)$ alone, while \textbf{Trace+$k$-Check} ($(k{+}1)\times$ decode, $k{\in}\{1,2\}$) couples $c_{\mathrm{tr}}(x)$ with agreement $\bar{a}_k(x)$ over $k$ stochastic draws via a 3-scalar monotonic logistic map $\hat{p}_{\mathrm{TC}}(x)=\sigma(w_1 c_{\mathrm{tr}}(x) + w_2 \bar{a}_k(x) + b)$ ($w_1,w_2{\ge}0$).
+We benchmark against Platt $\PTrue$, sequence log-probability, $1$-check-only, and frozen white-box heads using ECE, AUROC, paired individuation, and selective risk AURC \citep{geifman2017selective}.
