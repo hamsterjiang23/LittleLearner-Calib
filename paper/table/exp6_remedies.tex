@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Lightweight confidence vs.\ baselines and white-box heads (Panel~A; 5B \textsc{Main-512}, 5-fold topic CV) and symmetric depth-graded merging vs.\ $T^\star$ (Panel~B).} Exact decode costs shown ($\PTrue$ adds 1-token prefill [$1\times{+}p$]; \textbf{Trace-1$\times$} adds $0$ passes; \textbf{Trace+1-Check} uses $2\times$ decode, $8.5\times$ cheaper than $17\times$ consistency). Panel~B merges \LL{}-5B toward \textsc{Chatty} SFT and \textsc{OLMo-2-7B} toward Base ($^\star$near-chance GRPO \SciQA{} floor; full sweeps in \cref{app:details-heads,app:details-merge}).}
+\caption{\textbf{Lightweight confidence vs.\ baselines and white-box heads (Panel~A; 5B \textsc{Main-512}, 5-fold CV) and causal merging vs.\ $T^\star$ (Panel~B).} Exact decode costs shown (\textbf{Trace-1$\times$} adds $0$ passes; \textbf{Trace+1-Check} uses $2\times$, $8.5\times$ cheaper than $17\times$ consistency). Panel~B merges \LL{}-5B$\to$\textsc{Chatty} and \textsc{OLMo-2}$\to$Base ($^\star$near-chance \SciQA{} floor; \cref{app:details-heads,app:details-merge}).}
 \label{tab:exp6}
 \footnotesize
 \setlength{\tabcolsep}{0pt}

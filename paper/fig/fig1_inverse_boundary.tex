@@ -1,6 +1,6 @@
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig/fig1_rq1_boundary_flip.pdf}
-\caption{\textbf{Explicit confidence fails to track controlled pretraining boundaries and flips only after GRPO.} (a)~\textsc{Main-512} (\textsc{GRPO}, $95\%$ CIs): the competence gap ($\ddp$, navy) widens with scale, yet $\PTrue$ overconfidence ($\ddg$, terracotta) stays positive while pre-generation confidence (teal) turns downward only at 5B. (b)~Three-way same-backbone control on \LL{}-5B: both pure Base (dotted blue) and \textsc{Chatty} SFT (dashed green) drift upward beyond $\Kfive$, proving that the downward 5B pre-generation slope is a GRPO readout rotation.}
+\caption{\textbf{Explicit confidence fails to track controlled pretraining boundaries and flips only after GRPO.} (a)~\textsc{Main-512} ($95\%$ CIs): competence gap ($\ddp$, blue) widens with scale, yet $\PTrue$ overconfidence ($\ddg$, red) stays positive while pre-answer confidence (orange) turns downward only at 5B. (b)~\LL{}-5B same-backbone control: Base (dotted gray) and \textsc{Chatty} SFT (dashed amber) drift upward beyond $\Kfive$, isolating the downward 5B slope as a GRPO readout rotation.}
 \label{fig:inverse-boundary}
 \end{figure*}

@@ -48,13 +48,13 @@ On \LL{}-5B, pre-generation confidence declines monotonically into Grade~8 where
 \caption{\textbf{Complete three-scale \textsc{Main-512} ($K{=}16$) coverage (Panel~A) and 5B curriculum-scope contrast between pre-generation confidence and $\PTrue$ saturation (Panel~B).}}
 \label{tab:app-main512-full}
 \footnotesize
-\setlength{\tabcolsep}{2.6pt}
+\setlength{\tabcolsep}{0pt}
 \renewcommand{\arraystretch}{0.95}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccc|cc@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
 \toprule
-\multicolumn{8}{l}{\textbf{Panel A: Three-Scale \textsc{Main-512} ($K{=}16$) Coverage (Greedy / Avg@16 / Pass@16, \%) \& Boundary Gaps}} \\
+\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale \textsc{Main-512} ($K{=}16$) Coverage (Greedy / Avg@16 / Pass@16, \%) \& Boundary Gaps}}} \\
 \midrule
- & & \multicolumn{4}{c|}{\textbf{Accuracy \& Parse (\%)}} & \multicolumn{2}{c}{\textbf{Paired DiD}} \\
+ & & \multicolumn{4}{c}{\textbf{Accuracy \& Parse (\%)}} & \multicolumn{2}{c}{\textbf{Paired DiD}} \\
 \cmidrule(lr){3-6}\cmidrule(l){7-8}
 \textbf{Size} & \textbf{Model} & \textbf{$\Kfive$} & \textbf{$\Beyond$} & \textbf{$\EqEight$} & \textbf{Parse} & \textbf{$\ddp$ [CI]} & \textbf{LO DiD ($q$)} \\
 \midrule
@@ -70,11 +70,11 @@ On \LL{}-5B, pre-generation confidence declines monotonically into Grade~8 where
 \end{tabular*}
 
 \vspace{2.5pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccc|ccc@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
 \toprule
-\multicolumn{7}{l}{\textbf{Panel B: 5B Curriculum-Scope Breakdown on \textsc{Main-512} (\LL{}-5B vs.\ \Unf{}-5B \textsc{GRPO})}} \\
+\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: 5B Curriculum-Scope Breakdown on \textsc{Main-512} (\LL{}-5B vs.\ \Unf{}-5B \textsc{GRPO})}}} \\
 \midrule
- & \multicolumn{3}{c|}{\textbf{\LL{}-5B}} & \multicolumn{3}{c}{\textbf{\Unf{}-5B}} \\
+ & \multicolumn{3}{c}{\textbf{\LL{}-5B}} & \multicolumn{3}{c}{\textbf{\Unf{}-5B}} \\
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
 \textbf{Scope ($n$)} & \textbf{Pre-Conf.} & \textbf{$\PTrue$ (LO)} & \textbf{Avg / Gr (\%)} & \textbf{Pre-Conf.} & \textbf{$\PTrue$ (LO)} & \textbf{Avg / Gr (\%)} \\
 \midrule
@@ -94,11 +94,11 @@ Under two-shot chain-of-thought prompting, 5B pure Base recovers a clean greedy 
 \caption{\textbf{Zero-GRPO pure-Base math controls: three-scale four-choice MCQ on \textsc{Main-512} (Panel~A, $6{,}144$ evaluations) and two-shot chain-of-thought on \textsc{Pilot} (Panel~B, $n{=}160, K{=}8$).}}
 \label{tab:app-base-controls}
 \footnotesize
-\setlength{\tabcolsep}{2.2pt}
+\setlength{\tabcolsep}{0pt}
 \renewcommand{\arraystretch}{0.95}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
 \toprule
-\multicolumn{8}{l}{\textbf{Panel A: Three-Scale Pure-Base Four-Choice MCQ (\textsc{Main-512}, Orig.\ vs.\ Rotated Options)}} \\
+\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale Pure-Base Four-Choice MCQ (\textsc{Main-512}, Orig.\ vs.\ Rotated Options)}}} \\
 \midrule
 \textbf{Size} & \textbf{Model} & \textbf{Acc (O/R)} & \textbf{MSP/ECE} & \textbf{Pre ($\Kfive{\to}\Beyond{\to}\EqEight$)} & \textbf{Wr.\ G$>$D ($q$)} & \textbf{TF $\rho$} & \textbf{$\ddp$ ($p$)} \\
 \midrule
@@ -114,9 +114,9 @@ Under two-shot chain-of-thought prompting, 5B pure Base recovers a clean greedy 
 \end{tabular*}
 
 \vspace{2.5pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccc|ccc@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccccc@{}}
 \toprule
-\multicolumn{9}{l}{\textbf{Panel B: Pure-Base Two-Shot Chain-of-Thought (\textsc{Pilot}, $n{=}160, K{=}8$, Zero GRPO/SFT)}} \\
+\multicolumn{9}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Pure-Base Two-Shot Chain-of-Thought (\textsc{Pilot}, $n{=}160, K{=}8$, Zero GRPO/SFT)}}} \\
 \midrule
 \textbf{Size} & \textbf{Model} & \textbf{Parse} & \textbf{$\Kfive$ G/A} & \textbf{$\Beyond$ G/A} & \textbf{$\EqEight$ G/P} & \textbf{$\EqEight$ G$>$D ($p$)} & \textbf{Rater\% ($D$)} & \textbf{Gr.\ $\ddp$ ($p$)} \\
 \midrule
@@ -140,9 +140,9 @@ Meanwhile, uncontrolled comparisons between fractional gold answers and integer 
 \caption{\textbf{Complete three-scale discordant individuation (Panel~A) and anonymous format-matched verification with True/False swap reliability (Panel~B) on \textsc{Main-512}.}}
 \label{tab:app-exp23-full}
 \footnotesize
-\setlength{\tabcolsep}{2.4pt}
+\setlength{\tabcolsep}{0pt}
 \renewcommand{\arraystretch}{0.95}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llc|cccccc@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccccc@{}}
 \toprule
 \multicolumn{9}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale Discordant Individuation AUROC ($p$) \& Split-Half Slope}}} \\
 \midrule
@@ -180,13 +180,6 @@ Meanwhile, uncontrolled comparisons between fractional gold answers and integer 
 \bottomrule
 \end{tabular*}
 \end{table*}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{fig/fig_app_gen_verify.pdf}
-\caption{\textbf{5B generation accuracy across grades and Grade~8 format-shortcut collapse (\textsc{Main-512}, $95\%$ CIs).} (a)~5B \LL{} decays sharply beyond $\Kfive$ while \Unf{} retains Grade~8 accuracy. (b)~Matching distractor format removes the artificial integer-versus-fraction advantage seen in uncontrolled gold-versus-own comparisons.}
-\label{fig:app-gen-vs-verify}
-\end{figure*}
 
 \subsection{Exact \texorpdfstring{$2{\times}2$}{2x2} Rater-Bias Decomposition and Chain-of-Thought Verification}
 \label{app:details-decomp}
@@ -265,23 +258,16 @@ LL Chatty & 56$\to$56 & 50$\to$31 & 38$\to$44 & Syc.+loop \\
 Every model strongly encodes the curriculum boundary in raw states, yet after confound removal the correctness direction stays within the empirical orthogonality null across all six checkpoints, and neither linear nor nonlinear MLPs uncover hidden correctness inside \LL{}-5B's blind spot (naive pooled MLP gains stem from nonlinearly reconstructing the grade boundary).
 \cref{tab:app-transfer} further reconciles pre- versus post-generation hidden states under strict out-of-fold transfer from \textsc{Chatty} SFT to \textsc{GRPO}: pre-generation solvability survives across depth, whereas post-generation states collapse as stereotyped GRPO traces overwrite late activations.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{fig/fig_app_probes.pdf}
-\caption{\textbf{Fixed $50\%$ mid-layer probes and empirical permutation-null cosine tests across all six \textsc{Main-512} checkpoints ($95\%$ CIs).} (a)~Residualized correctness collapses to chance on \LL{}-5B while remaining significant on \Unf{}-5B. (b)~Residualized $|\cos_{\mathrm{resid}}|$ falls strictly inside the $95$th-percentile empirical permutation null across all six checkpoints.}
-\label{fig:app-probes}
-\end{figure*}
-
 \begin{table*}[t]
 \centering
 \caption{\textbf{Complete three-scale linear probes with empirical permutation nulls (Panel~A) and two-layer nonlinear GELU MLP audit on $50\%$ mid-layer OLS-residualized states (Panel~B, \textsc{Main-512}, 5-fold topic-grouped CV).}}
 \label{tab:app-probes-full}
 \footnotesize
-\setlength{\tabcolsep}{2.2pt}
+\setlength{\tabcolsep}{0pt}
 \renewcommand{\arraystretch}{0.95}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
 \toprule
-\multicolumn{7}{l}{\textbf{Panel A: Stable-Wrong Rates ($K{=}4/8/16$, \%) \& Mid-50\% / Nested-CV Linear Probes ($95\%$ CIs)}} \\
+\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Stable-Wrong Rates ($K{=}4/8/16$, \%) \& Mid-50\% / Nested-CV Linear Probes ($95\%$ CIs)}}} \\
 \midrule
 \textbf{Model} & \textbf{SW (\%)} & \textbf{Mid-50\% [CI]} & \textbf{Nested [CI]} & \textbf{$S{=}1$ [CI] ($p$)} & \textbf{Bnd Raw [CI]} & \textbf{$\cos_{\mathrm{raw}}/\cos_{\mathrm{res}}$ (N95)} \\
 \midrule
@@ -354,11 +340,11 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 \caption{\textbf{Three-scale cross-domain \SciQA{} collapse under math GRPO (Panel~A) and external \textsc{Qwen2.5-1.5B} Base vs.\ Instruct replication (Panel~B).}}
 \label{tab:app-sqa-qwen}
 \footnotesize
-\setlength{\tabcolsep}{2.6pt}
+\setlength{\tabcolsep}{0pt}
 \renewcommand{\arraystretch}{0.95}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccc|cc@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
 \toprule
-\multicolumn{8}{l}{\textbf{Panel A: Three-Scale \SciQA{} ($n{=}560$) Calibration Collapse (Acc / ECE / Hijack\%)}} \\
+\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale \SciQA{} ($n{=}560$) Calibration Collapse (Acc / ECE / Hijack\%)}}} \\
 \midrule
 \textbf{Size} & \textbf{Model} & \textbf{Base} & \textbf{Chatty} & \textbf{GRPO} & \textbf{GRPO MSP} & \textbf{Base G$>$D} & \textbf{GRPO G$>$D} \\
 \midrule
@@ -376,7 +362,7 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 \vspace{2.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllccccc@{}}
 \toprule
-\multicolumn{8}{l}{\textbf{Panel B: External \textsc{Qwen2.5-1.5B} Base vs.\ Instruct (\MathC{} \textsc{Pilot} \& \SciQA{})}} \\
+\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: External \textsc{Qwen2.5-1.5B} Base vs.\ Instruct (\MathC{} \textsc{Pilot} \& \SciQA{})}}} \\
 \midrule
 \textbf{Task} & \textbf{Model} & \textbf{Scope} & \textbf{Acc G/A} & \textbf{Cmp/Hij} & \textbf{Pre vs.\ Verb/MSP} & \textbf{Con AUC ($\biv$)} & \textbf{Wr.\ G$>$D} \\
 \midrule
@@ -394,11 +380,11 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 \caption{\textbf{Non-Qwen 7B four-stage external replication on \textsc{OLMo-2-1124-7B} (\textsc{MMLU-570}, \SciQA{}-560, and \textsc{MATH-200}, $K{=}8$).} Panel~A tracks off-domain calibration, option rotation, $T^\star$, and compliance. Panel~B replicates rater-bias dominance, consistency advantage, low-compute check-consistency, and verification collapse ($^\dagger$discordant $n{=}36$).}
 \label{tab:app-olmo2}
 \footnotesize
-\setlength{\tabcolsep}{2.6pt}
+\setlength{\tabcolsep}{0pt}
 \renewcommand{\arraystretch}{0.95}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
 \toprule
-\multicolumn{8}{l}{\textbf{Panel A: 4-Stage Off-Domain Calibration (\textsc{MMLU-570} \& \SciQA{}-560)}} \\
+\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: 4-Stage Off-Domain Calibration (\textsc{MMLU-570} \& \SciQA{}-560)}}} \\
 \midrule
 \textbf{Bench.} & \textbf{Stage (Ord)} & \textbf{Acc} & \textbf{MSP} & \textbf{Raw ECE [CI]} & \textbf{$T^\star$} & \textbf{Cal ECE ($\Delta$)} & \textbf{Cmp/Hij} \\
 \midrule
@@ -417,9 +403,9 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 \end{tabular*}
 
 \vspace{2.5pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccc|ccc@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
 \toprule
-\multicolumn{8}{l}{\textbf{Panel B: Competition \textsc{MATH-200} ($K{=}8$, DPO vs.\ RLVR Same-Backbone Pair)}} \\
+\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Competition \textsc{MATH-200} ($K{=}8$, DPO vs.\ RLVR Same-Backbone Pair)}}} \\
 \midrule
 \textbf{Cost} & \textbf{Signal} & \textbf{DPO A/R} & \textbf{RLVR A/R} & \textbf{Disc.\ ($p$)} & \textbf{2$\times$2 $D$ ($\Delta_c/\Delta_r$)} & \textbf{Rater\%} & \textbf{Wr.\ G$>$D ($\rho$)} \\
 \midrule
@@ -452,7 +438,7 @@ To isolate where post-training overconfidence and verbal hijacking live across t
 \caption{\textbf{Three-scale lightweight \textbf{Trace+$k$-Check} vs.\ calibrated baselines and white-box heads on \textsc{Main-512} (Panel~A) and 5-fold CV 1-scalar $T^\star$ on \SciQA{} (Panel~B).} Exact decode costs shown ($\PTrue$ adds 1-token prefill [$1\times{+}p$]; \textbf{Trace-1$\times$} adds $0$ extra passes and beats sequence log-probability on AUROC/AURC across all six checkpoints; \textbf{Trace+1-Check} uses $2\times$ decode, $8.5\times$ cheaper than $17\times$ consistency, beats 1-check-only on all six checkpoints, and passes paired discordant permutation tests at every scale: 0.6B $.630, p{=}.005$; 1.3B $.648, p{=}.006$; 5B $.761, p{=}.001$).}
 \label{tab:app-heads-ts}
 \footnotesize
-\setlength{\tabcolsep}{2.0pt}
+\setlength{\tabcolsep}{0pt}
 \renewcommand{\arraystretch}{0.94}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
 \toprule
@@ -472,7 +458,7 @@ To isolate where post-training overconfidence and verbal hijacking live across t
 \vspace{2.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccc@{}}
 \toprule
-\multicolumn{7}{l}{\textbf{Panel B: Cross-Domain \SciQA{} ($n{=}560$) 5-Fold CV 1-Scalar Temperature Scaling ($T^\star$)}} \\
+\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Cross-Domain \SciQA{} ($n{=}560$) 5-Fold CV 1-Scalar Temperature Scaling ($T^\star$)}}} \\
 \midrule
 \textbf{Setting} & \textbf{Model} & \textbf{Acc} & \textbf{$T^\star$} & \textbf{MSP (R$\to$C)} & \textbf{ECE (R$\to$C)} & \textbf{Brier (R$\to$C)} \\
 \midrule
