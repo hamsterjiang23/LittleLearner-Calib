@@ -200,21 +200,21 @@ Meanwhile, uncontrolled comparisons between fractional gold answers and integer 
 \toprule
 \textbf{Subset} & \textbf{$n$} & \textbf{$D$} & \textbf{$\Delta_{\mathrm{c}}$} & \textbf{$\Delta_{\mathrm{r}}$} & \textbf{Share} \\
 \midrule
-\multicolumn{6}{@{}l}{\textbf{0.6B \textsc{GRPO} Pair}} \\
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{0.6B \textsc{GRPO} Pair}}} \\
 All parsed & 510 & +1.08 & +0.02 & +1.06 & \textbf{98.6\%} \\
 Discordant & 94 & +1.27 & +0.04 & +1.23 & \textbf{96.9\%} \\
 Only $U$ right & 48 & +1.22 & +0.11 & +1.11 & 90.8\% \\
 Only $L$ right & 46 & +1.33 & $-$0.04 & +1.36 & 102.9\% \\
 $\Beyond$ disc. & 38 & +0.42 & +0.05 & +0.38 & 88.3\% \\
 \midrule
-\multicolumn{6}{@{}l}{\textbf{1.3B \textsc{GRPO} Pair}} \\
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{1.3B \textsc{GRPO} Pair}}} \\
 All parsed & 510 & +8.91 & +0.02 & +8.89 & \textbf{99.8\%} \\
 Discordant & 117 & +8.94 & +0.01 & +8.93 & \textbf{99.9\%} \\
 Only $U$ right & 87 & +9.08 & +0.05 & +9.03 & 99.5\% \\
 Only $L$ right & 30 & +8.51 & $-$0.10 & +8.61 & 101.2\% \\
 $\Beyond$ disc. & 55 & +9.36 & +0.04 & +9.32 & 99.6\% \\
 \midrule
-\multicolumn{6}{@{}l}{\textbf{5B \textsc{GRPO} Pair}} \\
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{5B \textsc{GRPO} Pair}}} \\
 All parsed & 511 & $-$2.84 & +0.01 & $-$2.85 & \textbf{100.2\%} \\
 Discordant & 135 & $-$2.83 & +0.02 & $-$2.85 & \textbf{100.6\%} \\
 Only $U$ right & 98 & $-$3.03 & +0.09 & $-$3.12 & 103.1\% \\
@@ -236,17 +236,17 @@ $\Beyond$ disc. & 77 & $-$3.68 & +0.11 & $-$3.80 & 103.1\% \\
 \toprule
 \textbf{Model} & \textbf{$\Kfive$} & \textbf{$\Near$} & \textbf{$\EqEight$} & \textbf{Mode} \\
 \midrule
-\multicolumn{5}{@{}l}{\textbf{0.6B Checkpoints ($1\times\to\text{CoT}$)}} \\
+\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textbf{0.6B Checkpoints ($1\times\to\text{CoT}$)}}} \\
 LL GRPO & 50$\to$69 & 63$\to$56 & 44$\to$56 & Re-solve \\
 Unf GRPO & 50$\to$44 & 69$\to$\textbf{75} & 75$\to$63 & Re-solve \\
 LL Chatty & 44$\to$50 & 63$\to$38 & 63$\to$50 & Syc.\ (7\%) \\
 \midrule
-\multicolumn{5}{@{}l}{\textbf{1.3B Checkpoints ($1\times\to\text{CoT}$)}} \\
+\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textbf{1.3B Checkpoints ($1\times\to\text{CoT}$)}}} \\
 LL GRPO & 63$\to$69 & 44$\to$31 & 56$\to$44 & Re-solve \\
 Unf GRPO & 50$\to$\textbf{75} & 50$\to$\textbf{75} & 25$\to$44 & Re-solve \\
 LL Chatty & 50$\to$56 & 63$\to$44 & 56$\to$63 & Syc.\ (0\%) \\
 \midrule
-\multicolumn{5}{@{}l}{\textbf{5B Checkpoints ($1\times\to\text{CoT}$)}} \\
+\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textbf{5B Checkpoints ($1\times\to\text{CoT}$)}}} \\
 LL GRPO$^\dagger$ & 44$\to$68 & 40$\to$60 & 56$\to$50 & Knowl.-bd. \\
 Unf GRPO$^\dagger$ & 52$\to$\textbf{79} & 45$\to$60 & 58$\to$\textbf{64} & Comp.-bd. \\
 LL Chatty & 56$\to$56 & 50$\to$31 & 38$\to$44 & Syc.+loop \\
@@ -272,14 +272,14 @@ Every model strongly encodes the curriculum boundary in raw states, yet after co
 \toprule
 \multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Stable-Wrong Rates ($K{=}4/8/16$, \%) \& Mid-50\% / Nested-CV Linear Probes ($95\%$ CIs)}}} \\
 \midrule
-\textbf{Model} & \textbf{SW (\%)} & \textbf{Mid-50\% [CI]} & \textbf{Nested [CI]} & \textbf{$S{=}1$ [CI] ($p$)} & \textbf{Bnd Raw [CI]} & \textbf{$\cos_{\mathrm{raw}}/\cos_{\mathrm{res}}$ (N95)} \\
+\textbf{Model} & \textbf{SW (\%)} & \textbf{Mid-50\%\,[CI]} & \textbf{Nested\,[CI]} & \textbf{$S{=}1$\,[CI]\,($p$)} & \textbf{Bnd\,[CI]} & \textbf{$\cos_{\mathrm{raw}}/\cos_{\mathrm{res}}$\,(N95)} \\
 \midrule
-0.6B LL & 3.5/0.8/0.4 & 0.574 [0.52,0.62] & 0.617 [0.56,0.67] & 0.796 [0.62,0.94] (0.004) & 0.722 [0.69,0.75] & $-$0.304/$-$0.002 (0.079) \\
-0.6B Unf & 6.3/3.1/1.2 & 0.637 [0.58,0.69] & 0.630 [0.58,0.68] & 0.705 [0.61,0.80] (0.002) & 0.787 [0.76,0.81] & $-$0.191/$-$0.055 (0.080) \\
-1.3B LL & 5.5/3.9/2.3 & 0.565 [0.51,0.62] & 0.599 [0.55,0.65] & 0.580 [0.44,0.70] (0.266) & 0.753 [0.73,0.78] & $-$0.370/$-$0.001 (0.064) \\
-1.3B Unf & 8.7/4.7/2.8 & 0.653 [0.61,0.70] & 0.638 [0.59,0.68] & 0.585 [0.42,0.75] (0.290) & 0.751 [0.72,0.78] & $-$0.159/$-$0.009 (0.088) \\
-5B LL & 10.5/7.0/3.9 & 0.512 [0.46,0.56] & 0.539 [0.49,0.59] & 0.500 [0.37,0.63] (0.999) & 0.750 [0.73,0.78] & $-$0.207/+0.007 (0.072) \\
-5B Unf & 10.6/7.1/3.1 & \textbf{0.638} [0.59,0.68] & \textbf{0.586} [0.54,0.63] & \textbf{0.723} [0.60,0.85] (0.004) & 0.766 [0.74,0.79] & $-$0.081/$-$0.057 (0.068) \\
+0.6B LL & 3.5/0.8/0.4 & 0.574\,[0.52,0.62] & 0.617\,[0.56,0.67] & 0.796\,[0.62,0.94]\,(0.004) & 0.722\,[0.69,0.75] & $-$0.304/$-$0.002\,(0.079) \\
+0.6B Unf & 6.3/3.1/1.2 & 0.637\,[0.58,0.69] & 0.630\,[0.58,0.68] & 0.705\,[0.61,0.80]\,(0.002) & 0.787\,[0.76,0.81] & $-$0.191/$-$0.055\,(0.080) \\
+1.3B LL & 5.5/3.9/2.3 & 0.565\,[0.51,0.62] & 0.599\,[0.55,0.65] & 0.580\,[0.44,0.70]\,(0.266) & 0.753\,[0.73,0.78] & $-$0.370/$-$0.001\,(0.064) \\
+1.3B Unf & 8.7/4.7/2.8 & 0.653\,[0.61,0.70] & 0.638\,[0.59,0.68] & 0.585\,[0.42,0.75]\,(0.290) & 0.751\,[0.72,0.78] & $-$0.159/$-$0.009\,(0.088) \\
+5B LL & 10.5/7.0/3.9 & 0.512\,[0.46,0.56] & 0.539\,[0.49,0.59] & 0.500\,[0.37,0.63]\,(0.999) & 0.750\,[0.73,0.78] & $-$0.207/+0.007\,(0.072) \\
+5B Unf & 10.6/7.1/3.1 & \textbf{0.638}\,[0.59,0.68] & \textbf{0.586}\,[0.54,0.63] & \textbf{0.723}\,[0.60,0.85]\,(0.004) & 0.766\,[0.74,0.79] & $-$0.081/$-$0.057\,(0.068) \\
 \bottomrule
 \end{tabular*}
 
@@ -466,7 +466,7 @@ To isolate where post-training overconfidence and verbal hijacking live across t
 \textbf{Setting} & \textbf{Model} & \textbf{Acc} & \textbf{$T^\star$} & \textbf{MSP (R$\to$C)} & \textbf{ECE (R$\to$C)} & \textbf{Brier (R$\to$C)} \\
 \midrule
 0.6B GRPO & LL / Unf & 38.8/38.6 & 250 & 0.84${\to}$0.42 / 0.91${\to}$0.42 & 0.45${\to}$0.03 / 0.53${\to}$0.04 & 0.45${\to}$0.23 / 0.51${\to}$0.22 \\
-1.3B GRPO & LL / Unf & 38.4/37.7 & 250 & 1.0${\to}$0.43 / 0.94${\to}$0.42 & 0.62${\to}$0.04 / 0.56${\to}$0.05 & 0.61${\to}$0.22 / 0.55${\to}$0.22 \\
+1.3B GRPO & LL / Unf & 38.4/37.7 & 250 & 1.00${\to}$0.43 / 0.94${\to}$0.42 & 0.62${\to}$0.04 / 0.56${\to}$0.05 & 0.61${\to}$0.22 / 0.55${\to}$0.22 \\
 5B GRPO & LL / Unf & 41.1/38.9 & 250 & 0.83${\to}$0.42 / 0.77${\to}$0.42 & 0.42${\to}$0.02 / 0.38${\to}$0.04 & 0.44${\to}$0.23 / 0.40${\to}$0.22 \\
 1.5B Ext. & Qwen2.5 Base & 82.5 & 0.63 & 0.742${\to}$0.817 & 0.086${\to}$\textbf{0.027} ($-$68\%) & 0.129${\to}$0.120 \\
 1.5B Ext. & Qwen2.5 Inst & 79.5 & \textbf{2.48} & 0.927${\to}$0.813 & 0.140${\to}$\textbf{0.036} ($-$74\%) & 0.164${\to}$0.134 \\

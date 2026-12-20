@@ -14,7 +14,7 @@
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-6}
 \textbf{Method} & \textbf{AUC} & \textbf{ECE} & \textbf{AUC} & \textbf{ECE} & \textbf{Disc.} \\
 \midrule
-\multicolumn{6}{@{}l}{\textit{Single-pass ($1\times$ decode; $\PTrue$ adds 1-token prefill)}} \\
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textit{Single-pass ($1\times$ decode; $\PTrue$ adds 1-token prefill)}}} \\
 \cmidrule(lr){1-6}
 $\PTrue$ (Raw) & 0.472 & 0.591 & 0.609 & 0.321 & 0.445 \\
 $\PTrue$ (Platt, 2-sc) & 0.496 & 0.434 & 0.582 & 0.053 & 0.431 \\
@@ -22,14 +22,14 @@ Log-Prob (2-sc) & 0.670 & 0.035 & 0.673 & 0.067 & 0.657$^\star$ \\
 \DualGate{} (wb) & 0.780 & 0.056 & 0.726 & 0.100 & 0.602 \\
 \textbf{Trace-1$\times$} (2-sc) & 0.709 & 0.033 & 0.689 & 0.065 & \textbf{0.705}$^\star$ \\
 \midrule
-\multicolumn{6}{@{}l}{\textit{Low-compute checks ($2\times$--$3\times$ decode, zero hidden states)}} \\
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textit{Low-compute checks ($2\times$--$3\times$ decode, zero hidden states)}}} \\
 \cmidrule(lr){1-6}
 1-Check (2-sc) & 0.742 & 0.045 & 0.707 & 0.038 & 0.686$^\star$ \\
 \textbf{Trace+1} (0-train) & \textbf{0.834} & 0.387 & \textbf{0.789} & 0.295 & \textbf{0.778}$^\star$ \\
 \textbf{Trace+1} (3-sc) & 0.809 & \textbf{0.021} & 0.777 & \textbf{0.021} & 0.761$^\star$ \\
 \textbf{Trace+2} (3-sc) & \textbf{0.840} & 0.051 & \textbf{0.811} & \textbf{0.019} & \textbf{0.847}$^\star$ \\
 \midrule
-\multicolumn{6}{@{}l}{\textit{Multi-sample upper bound ($17\times$ decode)}} \\
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textit{Multi-sample upper bound ($17\times$ decode)}}} \\
 \cmidrule(lr){1-6}
 Con@16 (Raw) & 0.915 & 0.195 & 0.879 & 0.139 & 0.869$^\star$ \\
 Con@16 (Platt) & 0.895 & 0.049 & 0.870 & 0.032 & 0.851$^\star$ \\
