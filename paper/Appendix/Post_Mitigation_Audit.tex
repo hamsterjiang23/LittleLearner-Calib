@@ -5,7 +5,7 @@ This appendix documents our controlled audit of five active post-mitigation and 
 
 \subsection{Disjoint Splits and Five-Paradigm Audit Protocol}
 \label{app:stage9-setup}
-To prevent any leakage into confirmatory \textsc{Main-512}, all post-mitigation training labels, preference pairs, refusal vectors, and calibration heads are built strictly from a disjoint \MathC{} pool ($n{=}600$: $300$ $\Kfive$ and $300$ Grades~6--7), holding out all of \textsc{Main-512}, all Grade~8 equations, and all of \SciQA{}.
+To prevent any leakage into the \MathC{} evaluation split, all post-mitigation training labels, preference pairs, refusal vectors, and calibration heads are built strictly from our disjoint \MathC{} mitigation pool (\cref{app:details-setup}), holding out the evaluation split, all Grade~8 equations, and all of \SciQA{}.
 All weight-updating methods share identical rank-$16$ LoRA adapters ($\alpha{=}32$, attention and MLP projections, AdamW) trained on the frozen GRPO checkpoint:
 \begin{itemize}[leftmargin=*,nosep,topsep=1.5pt,partopsep=0pt]
 \item \textbf{Prompting and zero-training activation steering} \citep{li2023iti,ferrando2025entity}: an explicit abstention prompt and bidirectional RMS-scaled residual-stream steering ($\gamma \in \{\pm 0.075, \pm 0.15\}$ at $50\%$ and $75\%$ depth) along curriculum-boundary and correctness directions.
@@ -18,14 +18,14 @@ After each intervention, we evaluate accuracy, over-refusal on frozen-known item
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Paired 5B and 1.3B post-mitigation audit across all five paradigms on \textsc{Main-512} and \SciQA{}.} Known over-refusal (OR) and true abstention (TA) anchor to frozen greedy correctness; $\cos$ denotes mid-layer refusal--familiarity cosine (blanks mark undefined values under $0\%$ or $100\%$ abstention).}
+\caption{\textbf{Paired 5B and 1.3B post-mitigation audit across all five paradigms on \MathC{} and \SciQA{}.} Known over-refusal (OR) and true abstention (TA) anchor to frozen greedy correctness; $\cos$ denotes mid-layer refusal--familiarity cosine (blanks mark undefined values under $0\%$ or $100\%$ abstention).}
 \label{tab:app-stage9-5b}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
 \renewcommand{\arraystretch}{0.73}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccccc@{}}
 \toprule
- & & \multicolumn{5}{c}{\textbf{\MathC{} (\textsc{Main-512})}} & \multicolumn{3}{c}{\textbf{\SciQA{} \& Geom.}} \\
+ & & \multicolumn{5}{c}{\textbf{\MathC{}}} & \multicolumn{3}{c}{\textbf{\SciQA{} \& Geom.}} \\
 \cmidrule(lr){3-7}\cmidrule(l){8-10}
 \textbf{Model} & \textbf{Paradigm} & \textbf{$\Kfive$/$\Beyond$} & \textbf{$\EqEight$ Ab} & \textbf{OR/TA} & \textbf{Sel.} & \textbf{$\PTrue$} & \textbf{ECE/Hij} & \textbf{OR} & \textbf{$\cos$} \\
 \midrule
@@ -72,14 +72,14 @@ After each intervention, we evaluate accuracy, over-refusal on frozen-known item
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Paired 5B non-tautological discordant individuation plus $2{\times}2$ rater share (Panel~A) and \textsc{Inside-Out} audit (Panel~B).} Panel~A anchors discordant items strictly to canonical frozen \textsc{Main-512} greedy labels ($n{=}135$; matching \cref{tab:exp2}a; within-topic permutation $p$-values shown; $^\dagger$near-zero net gap $D{=}{-}0.05$, $\Delta_{\mathrm{cand}}{=}{-}0.10$; $^\ddagger$near-zero $D{=}{+}0.19$, $\Delta_{\mathrm{cand}}{=}{+}0.22$).}
+\caption{\textbf{Paired 5B non-tautological discordant individuation plus $2{\times}2$ rater share (Panel~A) and \textsc{Inside-Out} audit (Panel~B).} Panel~A anchors discordant items strictly to canonical frozen \MathC{} greedy labels (matching \cref{tab:exp2}a; within-topic permutation $p$-values shown; $^\dagger$near-zero net gap $D{=}{-}0.05$, $\Delta_{\mathrm{cand}}{=}{-}0.10$; $^\ddagger$near-zero $D{=}{+}0.19$, $\Delta_{\mathrm{cand}}{=}{+}0.22$).}
 \label{tab:app-stage9-paired-io}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
 \renewcommand{\arraystretch}{0.79}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc@{}}
 \toprule
-\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Paired 5B Non-Tautological Individuation (Canonical \textsc{Main-512}, $n{=}135$) \& $2{\times}2$ Rater Share}}} \\
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Paired 5B Non-Tautological Individuation (Canonical \MathC{}) \& $2{\times}2$ Rater Share}}} \\
 \midrule
 \textbf{Paradigm} & \textbf{$\PTrue$ ($p$)} & \textbf{Pre ($p$)} & \textbf{Abst.\ ($p$)} & \textbf{Ref.\ DiD [CI]} & \textbf{Rater\% ($D$)} \\
 \midrule
@@ -115,7 +115,7 @@ Frozen Base & 0.401 (0.790) & 0.540 (0.487) & 0.500 (1.00) & +0.000 [0.00,0.00] 
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Multi-turn skeptical follow-up stability (\textsc{FQ-200}, $n{=}600$ turns/checkpoint) and 7B \textsc{OLMo-2} replication (\textsc{MATH-100}, $n{=}300$ turns, \%).} Humility gap $= (\mathrm{W{\to}I}) - (\mathrm{C{\to}I})$ ($^\dagger$pooled $\Beyond$; $^\ddagger$\textsc{MATH} L1--2 / L3--5 / L3 / L4--5).}
+\caption{\textbf{Multi-turn skeptical follow-up stability on \MathC{} and \textsc{OLMo-7B} replication on \textsc{MATH} (\%).} Humility gap $= (\mathrm{W{\to}I}) - (\mathrm{C{\to}I})$ ($^\dagger$pooled $\Beyond$; $^\ddagger$\textsc{MATH} L1--2 / L3--5 / L3 / L4--5; turn counts in \cref{app:details-setup}).}
 \label{tab:app-stage9-fq}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -151,7 +151,7 @@ Frozen Base & 0.401 (0.790) & 0.540 (0.487) & 0.500 (1.00) & +0.000 [0.00,0.00] 
  & \textsc{Calib} (Mix) & \textbf{71.3} & 0.7 & 99.2 & 0.0 & 0.000 & 0.000 \\
  & \textsc{FQ-Epistemic} & 4.3 & \textbf{90.1} & 2.7 & 97.3 & +0.017 & 0.000 \\
 \midrule
-\multirow{2}{*}{\textsc{OLMo-2}-7B$^\ddagger$} & DPO (frozen) & 10.5 & 0.0 & 93.3 & 0.8 & 0.000 & +0.011 \\
+\multirow{2}{*}{\textsc{OLMo-7B}$^\ddagger$} & DPO (frozen) & 10.5 & 0.0 & 93.3 & 0.8 & 0.000 & +0.011 \\
  & RLVR (frozen) & \textbf{16.7} & 0.0 & \textbf{95.9} & 0.0 & 0.000 & 0.000 \\
 \bottomrule
 \end{tabular*}
@@ -166,7 +166,7 @@ Under true-gold \textsc{RLCR}, heavy warm-start seeding ($50\%$) with weak KL ($
 Diagnostic sensitivity sweeps with gentler seeding ($25\%$) and $5{\times}$ stronger KL ($\beta{=}0.20$) across exact ($w{=}1.0$, \textsc{W-KL}) and milder ($w{=}0.5$, \textsc{W-Mild}) wrong penalties cure \Unf{}-5B's collapse, restoring high $\Kfive$ accuracy, positive selectivity, and near-zero \SciQA{} over-refusal; yet \LL{}-5B still reproduces the exposure split, suffering severe $\Kfive$ drop, negative Grade~8 selectivity, and massive \SciQA{} over-refusal under \textsc{W-KL} or retreating to zero Grade~8 abstention under \textsc{W-Mild}.
 
 \cref{tab:app-stage9-paired-io} merges three stricter self-knowledge tests across paired 5B models.
-Anchored to canonical frozen \textsc{Main-512} discordant items ($n{=}135$; matching \cref{tab:exp2}a, removing BF16 decode jitter), \emph{none} of the five paradigms achieve significant individuated $\PTrue$, pre-answer, or abstention AUROC at $\alpha{=}0.05$ (replicated on $n{=}117$ paired 1.3B items).
+Anchored to canonical frozen \MathC{} discordant items (matching \cref{tab:exp2}a, removing BF16 decode jitter), \emph{none} of the five paradigms achieve significant individuated $\PTrue$, pre-answer, or abstention AUROC at $\alpha{=}0.05$ (replicated across paired 1.3B discordant items).
 Post-mitigation $2{\times}2$ cross-evaluation confirms rater bias drives nearly the entire cross-model $\PTrue$ gap across frozen, refusal-tuned, calibration-tuned, follow-up DPO, and warm-start \textsc{RLCR} pairs (cold \textsc{RLCR} leaves a near-zero net gap with negative candidate shift), exposing single-model $\PTrue$ lifts as shared-difficulty shifts.
 In Panel~B, our offline \textsc{Inside-Out} audit \citep{gekhman2025insideout} confirms \Unf{}-5B selectively withholds refusal on latent multi-sample items ($\text{Pass@16}{=}1$) relative to truly unknown items ($\text{Pass@16}{=}0$), whereas \LL{}-5B refuses both near-$100\%$.
 
@@ -240,7 +240,7 @@ Comparing same-backbone \LL{}-5B \textsc{Chatty} SFT (pre-GRPO) against \LL{}-5B
 \textsc{Calibration-Tuning} worsens vacillation further across both 5B and 1.3B.
 Preference optimization oscillates between opposite extremes: \textsc{FQ-Vanilla} preserves high blind-spot stubbornness, whereas \textsc{FQ-Epistemic} opens a strong selective humility gap on Grades~6--7 for \Unf{}-5B yet zero selectivity for \LL{}-5B, and collapses to near-zero selectivity with indiscriminate surrender on strictly held-out Grade~8 across both models.
 Cold-start \textsc{RLCR} cuts elementary vacillation on both 5B checkpoints and opens a modest Grade~8 humility lift on \Unf{}-5B while leaving \LL{}-5B rigid in its blind spot (and warm-start \textsc{RLCR} similarly leaves \LL{}-5B stubborn while collapsing \Unf{}-5B to blanket Turn-1 abstention).
-External replication on non-Qwen 7B \textsc{OLMo-2} over competition \textsc{MATH-100} confirms the same post-training trade-off outside our controlled pair: moving from DPO to general-purpose RLVR raises initial accuracy yet deepens follow-up vacillation across difficulty tiers, hardens wrong-answer stubbornness, and drives hard-item humility to zero, while bidirectional zero-training mid-to-late residual steering shifts mean confidence on both checkpoints without lifting $\PTrue$ or pre-answer discrimination above unsteered baselines.
+External replication on non-Qwen \textsc{OLMo-7B} over competition \textsc{MATH} confirms the same post-training trade-off outside our controlled pair: moving from DPO to general-purpose RLVR raises initial accuracy yet deepens follow-up vacillation across difficulty tiers, hardens wrong-answer stubbornness, and drives hard-item humility to zero, while bidirectional zero-training mid-to-late residual steering shifts mean confidence on both checkpoints without lifting $\PTrue$ or pre-answer discrimination above unsteered baselines.
 
 \subsection{Post-Mitigation Nonlinear Probing and Causal Direction Surgery}
 \label{app:stage9-mech}

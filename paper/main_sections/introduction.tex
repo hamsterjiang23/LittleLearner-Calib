@@ -14,7 +14,7 @@ Meanwhile, hidden-state probes often exploit surface cues such as answer length 
 
 We untangle these factors by combining controlled pretraining exposure with cross-family replication (\cref{tab:intro-comparison,fig:overview}).
 First, we audit frozen, architecture-matched \LL{} (elementary pretraining only) and \Unf{} pairs \citep{li2026littlelearner} across pure Base, dialogue SFT, and math GRPO on grade-labeled math (\MathC{}; \citealp{mishra2025mathcamps}) and science (\SciQA{}; \citealp{lu2022scienceqa}).
-Second, we replicate every transferable readout and repair finding on non-Qwen 7B \textsc{OLMo-2-1124-7B} \citep{olmo2025two} across Base, SFT, DPO, and RLVR, alongside \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
+Second, we replicate every transferable readout and repair finding on non-Qwen \textsc{OLMo-7B} \citep{olmo2025two} across Base, SFT, DPO, and RLVR, alongside \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
 
 Our study answers four questions in sequence (\cref{fig:overview}): whether explicit confidence tracks pretraining boundaries (RQ1), whether models individuate competence or verify answers beyond pretraining (RQ2), whether missing signal reflects an internal blind spot or post-training distortion (RQ3), and how far active mitigations versus lightweight confidence can go (RQ4).
 Our main contributions are threefold:

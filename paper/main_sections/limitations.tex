@@ -2,10 +2,10 @@
 
 Five boundaries scope our findings.
 First, multi-scale comparisons use official \textsc{GRPO-Math-Expert} pairs trained on identical elementary math data whose preceding SFT mixtures and RL temperatures differ (dialogue SFT exists only for \LL{}); we anchor these results with zero-GRPO 5B pure-Base CoT, three-scale pure-Base MCQ, and three-way same-backbone controls.
-Second, controlled boundary claims rest on the only public exposure-controlled family (\LL{}/\Unf{}) and one Grade~8 standard (\texttt{8.EE.C.7}), while external 7B \textsc{OLMo-2} and \textsc{Qwen2.5-1.5B} validate transferable post-training mechanisms rather than controlled pretraining boundaries.
+Second, controlled boundary claims rest on the only public exposure-controlled family (\LL{}/\Unf{}) and one Grade~8 standard (\texttt{8.EE.C.7}), while external \textsc{OLMo-7B} and \textsc{Qwen2.5-1.5B} validate transferable post-training mechanisms rather than controlled pretraining boundaries.
 Third, grade labels approximate corpus exposure rather than item-level inclusion, and \SciQA{} option-rotation tests show position sensitivity in letter-based accuracy.
 Fourth, high-dimensional grade residualization shrinks raw cosines toward zero, and temperature scaling on near-chance GRPO \SciQA{} flattens probabilities toward the uniform choice floor.
-Fifth, active mitigations operate under a lightweight rank-16 LoRA budget on our disjoint $600$-item math pool ($400$ items per training split); scaling to larger multi-domain calibration corpora or full-parameter RLCR remains open for future work.
+Fifth, active mitigations operate under a lightweight rank-16 LoRA budget on our disjoint math training pool (\cref{app:details-setup}); scaling to larger multi-domain calibration corpora or full-parameter RLCR remains open for future work.
 
 \section*{Ethics Statement}
 

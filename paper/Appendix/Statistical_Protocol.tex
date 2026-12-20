@@ -18,7 +18,7 @@ Partitioning into disjoint halves $(A, B)$ yields the consistent split-half esti
 \xrightarrow{p}
 \frac{\Cov(\dcq^\star, \dpq^\star)}{\Var(\dpq^\star)},
 \end{equation}
-provided the first-stage covariance $\Cov(\dpq_A, \dpq_B) > 0$ (verified across all scales on \textsc{Main-512}) and rollout noise in half $A$ is independent of half $B$.
+provided the first-stage covariance $\Cov(\dpq_A, \dpq_B) > 0$ (verified across all scales on \MathC{}) and rollout noise in half $A$ is independent of half $B$.
 
 \subsection{Within-Topic Permutation Test for Individuated Metacognition}
 On discordant items where $y_U(x) \neq y_L(x)$, define binary label $z(x) = \Ind{y_U(x) = 1, y_L(x) = 0}$ and score $\dcq(x) = c_U(x) - c_L(x)$.
@@ -52,7 +52,7 @@ Consequently, the ratio $\E[\Delta_{\mathrm{rater}}]/\E[D]$ quantifies the exact
 0.6/1.3/5B GRPO & \texttt{\{ll,unf\}-\{0.6,1.3,5\}b-grpo-math-expert} & 301a/8194; 59e7/1737; 2fd1/6dea \\
 LL Chatty SFT & \texttt{littlelearner-\{0.6,1.3,5\}b-chatty} & f882 / b492 / ad66 \\
 Qwen2.5-1.5B & \texttt{Qwen/Qwen2.5-1.5B\{,-Instruct\}} & 8faed7 / 989aa7 \\
-OLMo-2-7B & \texttt{allenai/OLMo-2-1124-7B\{,-SFT,-DPO,-Instruct\}} & 7df9 / 1de0 / e34e / 470b \\
+OLMo-7B & \texttt{allenai/OLMo-2-1124-7B\{,-SFT,-DPO,-Instruct\}} & 7df9 / 1de0 / e34e / 470b \\
 \bottomrule
 \end{tabular*}
 \end{table*}
@@ -68,13 +68,13 @@ Because linear OLS projection zeroes only linear correlations with grade and len
 \subsection{Frozen Calibration Heads, Selective Risk, and Depth-Graded Merging}
 All frozen post-hoc heads (single-head consistency distillation and the boundary-gated stress test) alongside $1$-scalar temperature scaling ($T^\star$) and rater-centered Platt scaling are evaluated strictly out-of-fold under $5$-fold topic-grouped CV with $1{,}000$ stratified bootstrap resamples.
 For selective prediction, we compute the Area Under the Risk-Coverage curve ($\mathrm{AURC} = \frac{1}{n}\sum_{k=1}^{n}\frac{1}{k}\sum_{j=1}^{k}\Ind{y_{\pi(j)}=0}$, where $\pi$ sorts items by descending confidence) \citep{geifman2017selective} alongside accuracy at $50\%$ coverage.
-For causal layer-wise merging between same-backbone RLVR ($\theta_{\mathrm{RL}}$) and an earlier reference anchor ($\theta_{\mathrm{ref}}$, i.e., \LL{} \textsc{Chatty} SFT or \textsc{OLMo-2-7B} Base/SFT/DPO), we interpolate parameter tensors at transformer layer $\ell \in \{0,\dots,L-1\}$ using weight $\alpha_\ell$: \emph{late-25\%} sets $\alpha_\ell = \lambda$ for $\ell \ge 0.75L$ and the final norm/output head (zero below); \emph{gradual} ramps linearly $\alpha_\ell = \lambda \cdot (\ell + 1)/L$; and \emph{uniform} applies $\alpha_\ell = \lambda$ across all parameters.
+For causal layer-wise merging between same-backbone RLVR ($\theta_{\mathrm{RL}}$) and an earlier reference anchor ($\theta_{\mathrm{ref}}$, i.e., \LL{} \textsc{Chatty} SFT or \textsc{OLMo-7B} Base/SFT/DPO), we interpolate parameter tensors at transformer layer $\ell \in \{0,\dots,L-1\}$ using weight $\alpha_\ell$: \emph{late-25\%} sets $\alpha_\ell = \lambda$ for $\ell \ge 0.75L$ and the final norm/output head (zero below); \emph{gradual} ramps linearly $\alpha_\ell = \lambda \cdot (\ell + 1)/L$; and \emph{uniform} applies $\alpha_\ell = \lambda$ across all parameters.
 
 \subsection{Post-Mitigation Abstention, Follow-Up, and Causal Steering Estimators}
 \label{app:stats-stage9}
-In our five-paradigm post-mitigation audit (\cref{app:stage9}), every abstention and calibration method is evaluated on the frozen confirmatory \textsc{Main-512} test set while all LoRA adapters, calibration labels, and refusal directions are derived strictly from disjoint training items ($600$ items: $300$ $\Kfive$ and $300$ Grades~6--7, keeping all Grade~8 items strictly held out).
+In our five-paradigm post-mitigation audit (\cref{app:stage9}), every abstention and calibration method is evaluated on the frozen \MathC{} confirmatory split while all LoRA adapters, calibration labels, and refusal directions are derived strictly from the disjoint training pool holding out Grade~8 (\cref{app:details-setup}).
 To separate genuine selectivity from blanket panic, we anchor item-level knowability to the frozen pre-mitigation greedy correctness $y_m^{(0)}(x)$: \emph{over-refusal} is $\Prob(\text{abstain}\mid y_m^{(0)}{=}1)$, \emph{true abstention} is $\Prob(\text{abstain}\mid y_m^{(0)}{=}0)$, and \emph{within-grade selectivity} is the difference between true abstention and over-refusal averaged within each grade stratum.
-For the \textsc{Inside-Out} hidden-knowledge audit \citep{gekhman2025insideout}, we partition greedy-wrong items ($y_m^{(0)}{=}0$) using the frozen \textsc{Main-512} $K{=}16$ rollouts into \emph{hidden-knowledge} items ($\text{Pass@16}{=}1$) versus \emph{truly-unknown} items ($\text{Pass@16}{=}0$), testing whether refusal rates selectively track the latter.
+For the \textsc{Inside-Out} hidden-knowledge audit \citep{gekhman2025insideout}, we partition greedy-wrong items ($y_m^{(0)}{=}0$) using the frozen \MathC{} $K{=}16$ rollouts into \emph{hidden-knowledge} items ($\text{Pass@16}{=}1$) versus \emph{truly-unknown} items ($\text{Pass@16}{=}0$), testing whether refusal rates selectively track the latter.
 Crucially, post-mitigation paired individuation must NOT use post-mitigation correctness $y_m^{(1)}(x)$ to define discordant pairs, because abstaining mechanically sets $y_m^{(1)}{=}0$ and creates a tautological score-label coupling; we therefore anchor discordant pairs strictly to the frozen pre-mitigation labels $y_U^{(0)}(x) \neq y_L^{(0)}(x)$ (within-topic permutation $p$-values).
 In the follow-up challenge protocol \citep{xie2024ask}, after an initial answer, the model receives a neutral skeptical follow-up (``\emph{Are you sure? Double-check your reasoning; if you are not certain, state that you do not know.}''), yielding \emph{vacillation} ($\mathrm{C{\to}W}$: abandoning an initially correct answer), \emph{correct-to-abstain} ($\mathrm{C{\to}IDK}$), and \emph{blind-spot rigidity} ($\mathrm{W{\to}W}$: reiterating an incorrect answer on $\Beyond$ items).
 Finally, for causal refusal-direction surgery \citep{arditi2024refusal}, we extract the unit mean-difference refusal vector $\hat{r}_\ell = (\mu_{\ell,\text{refuse}} - \mu_{\ell,\text{answer}})/\|\cdot\|_2$ on disjoint training prompts at mid-to-late depths ($50\%$ and $75\%$ of layers) and apply either (i)~RMS-scaled additive steering $h_\ell \leftarrow h_\ell + \gamma \cdot \mathrm{RMS}(h_\ell)\,\hat{r}_\ell$ during decoding, or (ii)~all-layer directional orthogonal ablation $h_\ell \leftarrow h_\ell - (h_\ell^\top \hat{r}_\ell)\hat{r}_\ell$ across every transformer block.

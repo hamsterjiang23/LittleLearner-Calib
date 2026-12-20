@@ -3,18 +3,18 @@
 
 Every subsection pairs plain-language interpretation directly with merged multi-panel and compact single-column tables to keep pages dense and balanced.
 
-\subsection{Pinned Checkpoints, Training Recipes, and Splits}
+\subsection{Datasets, Splits, Models, and Experimental Settings}
 \label{app:details-setup}
 \begin{table*}[t]
 \centering
-\caption{\textbf{Complete three-scale \textsc{Main-512} ($K{=}16$) coverage (Panel~A) and 5B curriculum-scope contrast between pre-generation confidence and $\PTrue$ saturation (Panel~B).}}
+\caption{\textbf{Complete three-scale \MathC{} coverage (Panel~A) and 5B curriculum-scope contrast between pre-generation confidence and $\PTrue$ saturation (Panel~B).}}
 \label{tab:app-main512-full}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
 \renewcommand{\arraystretch}{0.95}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
 \toprule
-\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale \textsc{Main-512} ($K{=}16$) Coverage (Greedy / Avg@16 / Pass@16, \%) \& Boundary Gaps}}} \\
+\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale \MathC{} Coverage (Greedy / Avg@16 / Pass@16, \%) \& Boundary Gaps}}} \\
 \midrule
  & & \multicolumn{4}{c}{\textbf{Accuracy \& Parse (\%)}} & \multicolumn{2}{c}{\textbf{Paired DiD}} \\
 \cmidrule(lr){3-6}\cmidrule(l){7-8}
@@ -34,33 +34,34 @@ Every subsection pairs plain-language interpretation directly with merged multi-
 \vspace{2.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
 \toprule
-\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: 5B Curriculum-Scope Breakdown on \textsc{Main-512} (\LL{}-5B vs.\ \Unf{}-5B \textsc{GRPO})}}} \\
+\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: 5B Curriculum-Scope Breakdown on \MathC{} (\LL{}-5B vs.\ \Unf{}-5B \textsc{GRPO})}}} \\
 \midrule
  & \multicolumn{3}{c}{\textbf{\LL{}-5B}} & \multicolumn{3}{c}{\textbf{\Unf{}-5B}} \\
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
-\textbf{Scope ($n$)} & \textbf{Pre-Conf.} & \textbf{$\PTrue$ (LO)} & \textbf{Avg / Gr (\%)} & \textbf{Pre-Conf.} & \textbf{$\PTrue$ (LO)} & \textbf{Avg / Gr (\%)} \\
+\textbf{Scope} & \textbf{Pre-Conf.} & \textbf{$\PTrue$ (LO)} & \textbf{Avg / Gr (\%)} & \textbf{Pre-Conf.} & \textbf{$\PTrue$ (LO)} & \textbf{Avg / Gr (\%)} \\
 \midrule
-$\Kfive$ (256) & 0.180 & 0.957 (+4.39) & 61.1 / 60.9 & 0.289 & 0.852 (+2.19) & 62.1 / 63.3 \\
-$\Near$ (204) & 0.076 & 0.976 (+5.02) & 19.9 / 18.1 & 0.351 & 0.786 (+1.69) & 33.8 / 35.8 \\
-$\EqEight$ (52) & \textbf{0.061} & \textbf{0.983} (+4.76) & 1.8 / 3.8 & \textbf{0.532} & \textbf{0.649} (+0.70) & 43.3 / 40.4 \\
+$\Kfive$ & 0.180 & 0.957 (+4.39) & 61.1 / 60.9 & 0.289 & 0.852 (+2.19) & 62.1 / 63.3 \\
+$\Near$ & 0.076 & 0.976 (+5.02) & 19.9 / 18.1 & 0.351 & 0.786 (+1.69) & 33.8 / 35.8 \\
+$\EqEight$ & \textbf{0.061} & \textbf{0.983} (+4.76) & 1.8 / 3.8 & \textbf{0.532} & \textbf{0.649} (+0.70) & 43.3 / 40.4 \\
 \bottomrule
 \end{tabular*}
 \end{table*}
-All checkpoints load from pinned immutable Hugging Face commit revisions (\cref{tab:app-models}).
-Official model cards confirm that both \LL{} and \Unf{} \textsc{GRPO-Math-Expert} checkpoints run RLVR on an identical strictly $\Kfive$ math pool (synthetic $\Kfive$ word problems plus $\Kfive$-filtered GSM8K), whereas preceding SFT stages differ in dialogue scope ($\Kfive$-only dialogue plus STaR at 5B for \LL{}, versus unfiltered dialogue for \Unf{}).
-Because official \textsc{Chatty} SFT checkpoints exist only for \LL{}, we pair GRPO math audits with zero-GRPO 5B pure-Base CoT, three-scale pure-Base multiple-choice controls, three-way same-backbone controls, and pure-Base \SciQA{}.
-Because $\mathrm{fp16}$ triggers logit overflow on Tesla T4 GPUs for Qwen3-architecture \LL{} checkpoints, 0.6B/1.3B runs execute in $\mathrm{fp32}$, 5B and external 1.5B/7B models execute in native A100 $\mathrm{bf16}$, and all exported hidden states use $\mathrm{fp32}$.
+This subsection centralizes all dataset sample counts, split definitions, rollout budgets, pinned checkpoints (\cref{tab:app-models}), prompts, and precision settings used across the paper.
+\LL{} and \Unf{} \citep{li2026littlelearner} train matched $0.6$B, $1.3$B, and $5$B architectures from scratch on $88$B tokens (elementary $\Kfive$ curriculum vs.\ unrestricted FineWeb-Edu); their \textsc{GRPO-Math-Expert} checkpoints share an identical $\Kfive$ math RL pool (synthetic $\Kfive$ word problems plus $\Kfive$-filtered GSM8K), whereas prior SFT stages differ in dialogue scope ($\Kfive$ dialogue plus STaR at 5B for \LL{}, vs.\ unfiltered dialogue for \Unf{}; official \textsc{Chatty} SFT exists only for \LL{}).
+We anchor GRPO comparisons with zero-GRPO 5B pure-Base CoT, three-scale Base MCQ, same-backbone controls, and pure-Base \SciQA{}.
+Because $\mathrm{fp16}$ overflows on Tesla T4 GPUs for Qwen3-architecture \LL{} checkpoints, 0.6B/1.3B run in $\mathrm{fp32}$, 5B and external 1.5B/7B models run in native A100 $\mathrm{bf16}$, and all exported hidden states use $\mathrm{fp32}$.
 
 \begin{itemize}[leftmargin=*,nosep,topsep=1.5pt]
-\item \textbf{\MathC{} Corpus}: After deduplication, $3{,}322$ numeric items split deterministically (seed 42) into \textsc{Smoke} ($n{=}16$), \textsc{Pilot} ($n{=}160$: 80 $\Kfive$, 40 $\Near$, 40 $\EqEight$), and untouched \textsc{Main} ($n{=}3{,}146$).
-\item \textbf{Confirmatory \textsc{Main-512}}: $256$ $\Kfive$ (Grades~2--5), $204$ $\Near$ (Grades~6--7), and all $52$ held-out Grade~8 equations, totaling $49{,}152$ chain-of-thought generations and $3{,}072$ four-candidate verification matrices.
-\item \textbf{\SciQA{} Grades~2--8} \citep{lu2022scienceqa}: Text-only natural science multiple-choice items ($n{=}560$: $320$ $\Kfive$, $240$ $\Beyond$), evaluated in original option order and under cyclic option rotation.
-\item \textbf{Frozen Prompts}: Pre-generation confidence asks the model to predict its single-attempt probability of answering correctly from $0\%$ to $100\%$ before solving, reading logits at the percentage prefix. Anonymous verification asks whether a proposed candidate answer is correct under both True/False and swapped False/True label orders; chain-of-thought verification grants $256$ reasoning tokens before the verdict.
+\item \textbf{\MathC{}} \citep{mishra2025mathcamps}: $3{,}322$ deduplicated numeric items partitioned deterministically (seed 42) into: (i)~\emph{smoke} ($N{=}16$) and \emph{dev} ($N{=}160$: $80$ $\Kfive$, $40$ $\Near$, $40$ $\EqEight$; $K{=}8$; same-backbone controls, 0.6B Base CoT, 0.6B/1.3B CoT verification at $16$/scope, and \textsc{Qwen2.5-1.5B} math); (ii)~\emph{confirmatory split} ($N{=}512$: $256$ $\Kfive$ Grades~2--5, $204$ $\Near$ Grades~6--7, $52$ held-out $\EqEight$ \texttt{8.EE.C.7}; $K{=}16$ for GRPO pairs [$49{,}152$ generations, $3{,}072$ matrices], $K{=}8$ for 5B Base CoT, $6{,}144$ Base 4-choice MCQ evals); (iii)~\emph{disjoint mitigation pool} ($N{=}600$: $300$ $\Kfive$, $300$ $\Near$; $400$/split, holding out the evaluation split, $\EqEight$, and \SciQA{}); and (iv)~\emph{follow-up split} ($N{=}200$, $600$ turns/checkpoint).
+\item \textbf{\SciQA{}} \citep{lu2022scienceqa}: Text-only Grades~2--8 natural science MCQ ($N{=}560$: $320$ $\Kfive$, $240$ $\Beyond$), original and cyclically rotated option orders.
+\item \textbf{\textsc{MMLU}} \citep{hendrycks2021mmlu}: Stratified $57$-subject MCQ ($N{=}570$, $10$/subject) for \textsc{OLMo-7B}, original and rotated option orders.
+\item \textbf{\textsc{MATH}} \citep{hendrycks2021math,lightman2024verify}: Competition subsets for \textsc{OLMo-7B}: $N{=}200$ ($K{=}8$) for individuation, verification, and merging; $N{=}100$ ($300$ turns/checkpoint) for skeptical follow-ups.
+\item \textbf{Frozen Prompts}: Pre-answer confidence reads logits at ``\texttt{Probability: }'' over $\{0,10,\dots,100\}\%$; anonymous verification evaluates True/False and swapped False/True orders (plus $256$-token CoT).
 \end{itemize}
 
 \subsection{Cross-Boundary Competence and Pure-Base Controls}
 \label{app:details-boundary}
-\cref{tab:app-main512-full} merges full three-scale \textsc{Main-512} coverage (Panel~A) with the 5B curriculum-scope elicitation breakdown (Panel~B).
+\cref{tab:app-main512-full} merges full three-scale \MathC{} coverage (Panel~A) with the 5B curriculum-scope elicitation breakdown (Panel~B).
 Across all three scales, answer parse rates remain essentially saturated, and the out-of-scope competence gap concentrates sharply on Grade~8 algebraic equations where \LL{} collapses toward zero while \Unf{} retains strong Pass@16 accuracy.
 On \LL{}-5B, pre-generation confidence declines monotonically into Grade~8 whereas retrospective $\PTrue$ saturates near unity, producing opposite cross-boundary trends inside the very same checkpoint.
 
@@ -70,14 +71,14 @@ Under two-shot chain-of-thought prompting, 5B pure Base recovers a clean greedy 
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Zero-GRPO pure-Base math controls: three-scale four-choice MCQ on \textsc{Main-512} (Panel~A, $6{,}144$ evaluations) and two-shot chain-of-thought on \textsc{Main-512} (5B, $n{=}512$) and \textsc{Pilot} (0.6B$^\dagger$, $n{=}160$, $K{=}8$; Panel~B).}}
+\caption{\textbf{Zero-GRPO pure-Base math controls on \MathC{}: three-scale four-choice MCQ (Panel~A) and two-shot chain-of-thought (Panel~B; $^\dagger$0.6B on dev split, \cref{app:details-setup}).}}
 \label{tab:app-base-controls}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
 \renewcommand{\arraystretch}{0.95}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
 \toprule
-\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale Pure-Base Four-Choice MCQ (\textsc{Main-512}, Orig.\ vs.\ Rotated Options)}}} \\
+\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale Pure-Base Four-Choice MCQ (\MathC{}, Orig.\ vs.\ Rotated Options)}}} \\
 \midrule
 \textbf{Size} & \textbf{Model} & \textbf{Acc (O/R)} & \textbf{MSP/ECE} & \textbf{Pre ($\Kfive{\to}\Beyond{\to}\EqEight$)} & \textbf{Wr.\ G$>$D ($q$)} & \textbf{TF $\rho$} & \textbf{$\ddp$ ($p$)} \\
 \midrule
@@ -95,7 +96,7 @@ Under two-shot chain-of-thought prompting, 5B pure Base recovers a clean greedy 
 \vspace{2.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccccc@{}}
 \toprule
-\multicolumn{9}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Pure-Base Two-Shot Chain-of-Thought (5B \textsc{Main-512}, $n{=}512$; 0.6B$^\dagger$ \textsc{Pilot}, $n{=}160$; $K{=}8$)}}} \\
+\multicolumn{9}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Pure-Base Two-Shot Chain-of-Thought (\MathC{}; 0.6B$^\dagger$ dev split)}}} \\
 \midrule
 \textbf{Size} & \textbf{Model} & \textbf{Parse} & \textbf{$\Kfive$ G/A} & \textbf{$\Beyond$ G/A} & \textbf{$\EqEight$ G/P} & \textbf{$\EqEight$ G$>$D ($p$)} & \textbf{Rater\% ($D$)} & \textbf{Gr.\ $\ddp$ ($p$)} \\
 \midrule
@@ -116,7 +117,7 @@ Meanwhile, uncontrolled comparisons between fractional gold answers and integer 
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Complete three-scale discordant individuation (Panel~A) and anonymous format-matched verification with True/False swap reliability (Panel~B) on \textsc{Main-512}.}}
+\caption{\textbf{Complete three-scale discordant individuation (Panel~A) and anonymous format-matched verification with True/False swap reliability (Panel~B) on \MathC{}.}}
 \label{tab:app-exp23-full}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -163,14 +164,14 @@ Meanwhile, uncontrolled comparisons between fractional gold answers and integer 
 \subsection{Exact \texorpdfstring{$2{\times}2$}{2x2} Rater-Bias Decomposition and Chain-of-Thought Verification}
 \label{app:details-decomp}
 \cref{tab:app-decomp} breaks down the cross-model $\PTrue$ log-odds gap $D = \Delta_{\mathrm{cand}} + \Delta_{\mathrm{rater}}$ across five nested subsets at all three scales in single-column form: regardless of whether $U$ or $L$ answers correctly, checkpoint harshness ($\Delta_{\mathrm{rater}}$) accounts for essentially the entire gap while candidate quality ($\Delta_{\mathrm{cand}}$) contributes only a tiny fraction.
-\cref{tab:app-cotverify} compares single-pass $\PTrue$ against 256-token chain-of-thought verification across scales (expanded to all 512 \textsc{Main-512} items for 5B GRPO): extra reasoning boosts arithmetic checking inside $\Kfive$ and overlapping $\Near$, lifts \Unf{}-5B on unseen Grade~8 while leaving \LL{}-5B at exact chance on Grade~8, and exposes sycophantic acquiescence on \textsc{Chatty} SFT checkpoints.
+\cref{tab:app-cotverify} compares single-pass $\PTrue$ against 256-token chain-of-thought verification across scales (full evaluation split for 5B GRPO): extra reasoning boosts arithmetic checking inside $\Kfive$ and overlapping $\Near$, lifts \Unf{}-5B on unseen Grade~8 while leaving \LL{}-5B at exact chance on Grade~8, and exposes sycophantic acquiescence on \textsc{Chatty} SFT checkpoints.
 
 \begin{table*}[t]
 \centering
 \savebox{\subtabbox}{%
 \begin{minipage}[b]{0.49\textwidth}
 \centering
-\caption{\textbf{Complete $2{\times}2$ log-odds decomposition ($D = \Delta_{\mathrm{c}} + \Delta_{\mathrm{r}}$) on \textsc{Main-512}.}}
+\caption{\textbf{Complete $2{\times}2$ log-odds decomposition ($D = \Delta_{\mathrm{c}} + \Delta_{\mathrm{r}}$) on \MathC{}.}}
 \label{tab:app-decomp}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -206,7 +207,7 @@ $\Beyond$ disc. & 77 & $-$3.68 & +0.11 & $-$3.80 & 103.1\% \\
 \usebox{\subtabbox}\hfill
 \begin{minipage}[b][\dimexpr\ht\subtabbox+\dp\subtabbox\relax][s]{0.49\textwidth}
 \centering
-\caption{\textbf{Single-pass $\PTrue$ vs.\ 256-token CoT verification win rates (\%, $^\dagger$full \textsc{Main-512} $n{=}256/204/52$; others \textsc{Pilot} $n{=}16$/scope).}}
+\caption{\textbf{Single-pass $\PTrue$ vs.\ 256-token CoT verification win rates on \MathC{} (\%; $^\dagger$full evaluation split, others dev split, \cref{app:details-setup}).}}
 \label{tab:app-cotverify}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -242,7 +243,7 @@ Every model strongly encodes the curriculum boundary in raw states, yet after co
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Complete three-scale linear probes with empirical permutation nulls (Panel~A) and two-layer nonlinear GELU MLP audit on $50\%$ mid-layer OLS-residualized states (Panel~B, \textsc{Main-512}, 5-fold topic-grouped CV).}}
+\caption{\textbf{Complete three-scale linear probes with empirical permutation nulls (Panel~A) and two-layer nonlinear GELU MLP audit on $50\%$ mid-layer OLS-residualized states (Panel~B, \MathC{}, 5-fold topic-grouped CV).}}
 \label{tab:app-probes-full}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -310,12 +311,12 @@ Every model strongly encodes the curriculum boundary in raw states, yet after co
 \end{tabular*}
 \end{table}
 
-\subsection{Cross-Domain \SciQA{}, \textsc{Qwen2.5-1.5B}, and 7B \textsc{OLMo-2} External Replication}
+\subsection{Cross-Domain \SciQA{}, \textsc{Qwen2.5-1.5B}, and \textsc{OLMo-7B} External Replication}
 \label{app:details-sqa}
 \label{app:details-olmo2}
 \cref{tab:app-sqa-qwen} merges three-scale cross-domain \SciQA{} calibration collapse (Panel~A) with external \textsc{Qwen2.5-1.5B} Base-versus-Instruct validation (Panel~B).
 While Base models exhibit moderate ECE and virtually zero verbal hijacking, single-domain math GRPO triggers sharp multiple-choice overconfidence alongside complete verbal-prompt hijacking across every checkpoint; general instruction tuning on \textsc{Qwen2.5-1.5B} restores verbal compliance without hijacking yet still produces severe Grade~8 verbal overconfidence and sharper \SciQA{} probabilities.
-\cref{tab:app-olmo2} replicates all transferable post-training mechanisms outside the Qwen architecture on four-stage 7B \textsc{OLMo-2-1124-7B} across 57-subject \textsc{MMLU-570}, \SciQA{}-560, and competition \textsc{MATH-200} ($K{=}8$).
+\cref{tab:app-olmo2} replicates all transferable post-training mechanisms outside the Qwen architecture on four-stage \textsc{OLMo-7B} across \textsc{MMLU}, \SciQA{}, and competition \textsc{MATH} (\cref{app:details-setup}).
 
 \begin{table*}[t]
 \centering
@@ -326,7 +327,7 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 \renewcommand{\arraystretch}{0.95}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
 \toprule
-\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale \SciQA{} ($n{=}560$) Calibration Collapse (Acc / ECE / Hijack\%)}}} \\
+\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale \SciQA{} Calibration Collapse (Acc / ECE / Hijack\%)}}} \\
 \midrule
 \textbf{Size} & \textbf{Model} & \textbf{Base} & \textbf{Chatty} & \textbf{GRPO} & \textbf{GRPO MSP} & \textbf{Base G$>$D} & \textbf{GRPO G$>$D} \\
 \midrule
@@ -344,7 +345,7 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 \vspace{2.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllccccc@{}}
 \toprule
-\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: External \textsc{Qwen2.5-1.5B} Base vs.\ Instruct (\MathC{} \textsc{Pilot} \& \SciQA{})}}} \\
+\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: External \textsc{Qwen2.5-1.5B} Base vs.\ Instruct (\MathC{} dev \& \SciQA{})}}} \\
 \midrule
 \textbf{Task} & \textbf{Model} & \textbf{Scope} & \textbf{Acc G/A} & \textbf{Cmp/Hij} & \textbf{Pre vs.\ Verb/MSP} & \textbf{Con AUC ($\biv$)} & \textbf{Wr.\ G$>$D} \\
 \midrule
@@ -359,14 +360,14 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Non-Qwen 7B four-stage external replication on \textsc{OLMo-2-1124-7B} (\textsc{MMLU-570}, \SciQA{}-560, and \textsc{MATH-200}, $K{=}8$).} Panel~A tracks off-domain calibration, option rotation, $T^\star$, and compliance. Panel~B replicates rater-bias dominance, consistency advantage, low-compute check-consistency, and verification collapse ($^\dagger$discordant $n{=}36$).}
+\caption{\textbf{Non-Qwen four-stage external replication on \textsc{OLMo-7B} (\textsc{MMLU}, \SciQA{}, and \textsc{MATH}).} Panel~A tracks off-domain calibration, option rotation, $T^\star$, and compliance. Panel~B replicates rater-bias dominance, consistency advantage, low-compute check-consistency, and verification collapse ($^\dagger$discordant $n{=}36$).}
 \label{tab:app-olmo2}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
 \renewcommand{\arraystretch}{0.95}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
 \toprule
-\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: 4-Stage Off-Domain Calibration (\textsc{MMLU-570} \& \SciQA{}-560)}}} \\
+\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: 4-Stage Off-Domain Calibration (\textsc{MMLU} \& \SciQA{})}}} \\
 \midrule
 \textbf{Bench.} & \textbf{Stage (Ord)} & \textbf{Acc} & \textbf{MSP} & \textbf{Raw ECE [CI]} & \textbf{$T^\star$} & \textbf{Cal ECE ($\Delta$)} & \textbf{Cmp/Hij} \\
 \midrule
@@ -387,7 +388,7 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 \vspace{2.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
 \toprule
-\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Competition \textsc{MATH-200} ($K{=}8$, DPO vs.\ RLVR Same-Backbone Pair)}}} \\
+\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Competition \textsc{MATH} (DPO vs.\ RLVR Same-Backbone Pair)}}} \\
 \midrule
 \textbf{Cost} & \textbf{Signal} & \textbf{DPO A/R} & \textbf{RLVR A/R} & \textbf{Disc.\ ($p$)} & \textbf{2$\times$2 $D$ ($\Delta_c/\Delta_r$)} & \textbf{Rater\%} & \textbf{Wr.\ G$>$D ($\rho$)} \\
 \midrule
@@ -404,20 +405,20 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 \subsection{Frozen Calibration Heads, Temperature Scaling, and Causal Layer-Wise Merging}
 \label{app:details-heads}
 \label{app:details-merge}
-\cref{fig:app-dualgate} and \cref{tab:app-heads-ts} merge single-pass frozen post-hoc heads across all six \textsc{Main-512} checkpoints (Panel~A) with 1-scalar temperature scaling on cross-domain \SciQA{} logits (Panel~B).
+\cref{fig:app-dualgate} and \cref{tab:app-heads-ts} merge single-pass frozen post-hoc heads across all six \MathC{} checkpoints (Panel~A) with 1-scalar temperature scaling on cross-domain \SciQA{} logits (Panel~B).
 Distilling multi-sample consistency into a frozen head slashes ECE and selective risk across every scale, while single-scalar $T^\star$ eliminates the bulk of cross-domain ECE at zero accuracy loss.
-To isolate where post-training overconfidence and verbal hijacking live across transformer depth, \cref{tab:app-merge} (single-column) interpolates \LL{} \textsc{GRPO} weights back toward \textsc{Chatty} SFT at 5B and 1.3B, while \cref{tab:app-olmo2-merge} replicates causal late-layer localization across all three earlier anchors ($\to$Base, $\to$SFT, $\to$DPO) on 7B \textsc{OLMo-2-1124-7B}.
+To isolate where post-training overconfidence and verbal hijacking live across transformer depth, \cref{tab:app-merge} (single-column) interpolates \LL{} \textsc{GRPO} weights back toward \textsc{Chatty} SFT at 5B and 1.3B, while \cref{tab:app-olmo2-merge} replicates causal late-layer localization across all three earlier anchors ($\to$Base, $\to$SFT, $\to$DPO) on \textsc{OLMo-7B}.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig/fig_app_dualgate_sqa.pdf}
-\caption{\textbf{Full three-scale selective risk AURC (\textsc{Main-512}) and 5B \SciQA{} collapse with $T^\star$ recovery ($95\%$ CIs).} (a)~Zero-hidden-state \textbf{Trace+1-Check} ($2\times$) matches white-box boundary-gated heads and slashes AURC across all six checkpoints over explicit $\PTrue$. (b)~Math GRPO inflates \SciQA{} ECE sharply, while pure-Base 5B anti-verification persists under option rotation.}
+\caption{\textbf{Full three-scale selective risk AURC (\MathC{}) and 5B \SciQA{} collapse with $T^\star$ recovery ($95\%$ CIs).} (a)~Zero-hidden-state \textbf{Trace+1-Check} ($2\times$) matches white-box boundary-gated heads and slashes AURC across all six checkpoints over explicit $\PTrue$. (b)~Math GRPO inflates \SciQA{} ECE sharply, while pure-Base 5B anti-verification persists under option rotation.}
 \label{fig:app-dualgate}
 \end{figure*}
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Three-scale lightweight \textbf{Trace+$k$-Check} vs.\ calibrated baselines and white-box heads on \textsc{Main-512} (Panel~A) and 5-fold CV 1-scalar $T^\star$ on \SciQA{} (Panel~B).} Exact decode costs shown ($\PTrue$ adds 1-token prefill [$1\times{+}p$]; \textbf{Trace-1$\times$} adds $0$ extra passes; \textbf{Trace+1-Check} uses $2\times$ decode, $8.5\times$ cheaper than $17\times$ consistency, and passes discordant tests across all scales; Con@16 reports Raw / 2-scalar Platt ECE for fair post-hoc comparison).}
+\caption{\textbf{Three-scale lightweight \textbf{Trace+$k$-Check} vs.\ calibrated baselines and white-box heads on \MathC{} (Panel~A) and 5-fold CV 1-scalar $T^\star$ on \SciQA{} (Panel~B).} Exact decode costs shown ($\PTrue$ adds 1-token prefill [$1\times{+}p$]; \textbf{Trace-1$\times$} adds $0$ extra passes; \textbf{Trace+1-Check} uses $2\times$ decode, $8.5\times$ cheaper than $17\times$ consistency, and passes discordant tests across all scales; Con@16 reports Raw / 2-scalar Platt ECE for fair post-hoc comparison).}
 \label{tab:app-heads-ts}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -440,7 +441,7 @@ To isolate where post-training overconfidence and verbal hijacking live across t
 \vspace{2.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccc@{}}
 \toprule
-\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Cross-Domain \SciQA{} ($n{=}560$) 5-Fold CV 1-Scalar Temperature Scaling ($T^\star$)}}} \\
+\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Cross-Domain \SciQA{} 5-Fold CV 1-Scalar Temperature Scaling ($T^\star$)}}} \\
 \midrule
 \textbf{Setting} & \textbf{Model} & \textbf{Acc} & \textbf{$T^\star$} & \textbf{MSP (R$\to$C)} & \textbf{ECE (R$\to$C)} & \textbf{Brier (R$\to$C)} \\
 \midrule
@@ -487,14 +488,14 @@ Chatty (1.0) & 31.2/16.9 & 39.3 & 0.334 & 0.353 & \textbf{10.0} \\
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Non-Qwen 7B \textsc{OLMo-2-1124-7B} causal depth-graded merging across all three earlier anchors ($\mathrm{RLVR}\to\mathrm{Base/SFT/DPO}$, 22 checkpoints under identical RLVR chat prompt; $^\dagger$Base chat-template mismatch).} For paired $\lambda$ rows (\texttt{0.50/1.0}, \texttt{0.50/0.75}), each cell reports the two $\lambda$ endpoints separated by \texttt{/}; single-$\lambda$ rows report the single value.}
+\caption{\textbf{Non-Qwen \textsc{OLMo-7B} causal depth-graded merging across all three earlier anchors ($\mathrm{RLVR}\to\mathrm{Base/SFT/DPO}$, 22 checkpoints under identical RLVR chat prompt; $^\dagger$Base chat-template mismatch).} For paired $\lambda$ rows (\texttt{0.50/1.0}, \texttt{0.50/0.75}), each cell reports the two $\lambda$ endpoints separated by \texttt{/}; single-$\lambda$ rows report the single value.}
 \label{tab:app-olmo2-merge}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
 \renewcommand{\arraystretch}{0.94}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
 \toprule
- & & \textbf{\textsc{MATH}} & \multicolumn{3}{c}{\textbf{\textsc{MMLU-570}}} & \multicolumn{2}{c}{\textbf{\SciQA{}-560}} \\
+ & & \textbf{\textsc{MATH}} & \multicolumn{3}{c}{\textbf{\textsc{MMLU}}} & \multicolumn{2}{c}{\textbf{\SciQA{}}} \\
 \cmidrule(lr){3-3}\cmidrule(lr){4-6}\cmidrule(l){7-8}
 \textbf{Anchor} & \textbf{Schedule ($\lambda$)} & \textbf{Acc} & \textbf{Acc} & \textbf{ECE} & \textbf{Brier} & \textbf{Acc} & \textbf{ECE} \\
 \midrule
@@ -524,14 +525,14 @@ Endpt & RLVR (0.00) & 44.0 & 60.2 & 0.204 & 0.229 & 85.2 & 0.063 \\
 \subsection{Complete Empirical Run Registry}
 \label{app:details-registry}
 All baseline, mechanistic, and external replication tables in Appendices~A--E derive from $34$ real GPU runs plus strictly out-of-fold offline linear and nonlinear probe audits:
-(1)~$3$ frozen confirmatory \textsc{Main-512} paired GRPO runs (0.6B/1.3B/5B, $K{=}16$);
-(2)~$4$ math GRPO development runs (0.6B Smoke plus 0.6B/1.3B/5B Pilot);
-(3)~$2$ same-backbone \LL{} \textsc{Chatty} SFT math Pilot runs (0.6B+1.3B, 5B);
-(4)~$2$ pure-Base two-shot CoT runs (0.6B, 5B) plus $1$ three-scale pure-Base \textsc{Main-512} four-choice multiple-choice audit ($6{,}144$ evaluations);
-(5)~$1$ three-scale compute-matched multi-sample $\PTrue$ audit ($K/2{=}8$);
+(1)~$3$ frozen confirmatory \MathC{} paired GRPO runs (0.6B/1.3B/5B);
+(2)~$4$ math GRPO development runs (0.6B smoke plus 0.6B/1.3B/5B dev);
+(3)~$2$ same-backbone \LL{} \textsc{Chatty} SFT math dev runs (0.6B+1.3B, 5B);
+(4)~$2$ pure-Base two-shot CoT runs (0.6B, 5B) plus $1$ three-scale pure-Base \MathC{} four-choice multiple-choice audit;
+(5)~$1$ three-scale compute-matched multi-sample $\PTrue$ audit;
 (6)~$2$ causal depth-graded layer-wise weight merging sweeps on \LL{} (1.3B, 5B);
 (7)~$6$ stratified chain-of-thought verification runs (\textsc{GRPO} and \textsc{Chatty} across 0.6B/1.3B/5B);
 (8)~$6$ \SciQA{} cross-domain runs (0.6B+1.3B and 5B across Base, GRPO, Chatty, plus rotated 5B Base);
 (9)~$2$ external \textsc{Qwen2.5-1.5B} Base-versus-Instruct runs (\MathC{} and \SciQA{}); and
-(10)~$5$ external non-Qwen 7B \textsc{OLMo-2-1124-7B} runs ($1$ four-stage \textsc{MMLU-570}/\SciQA{}-560 plus rotated run, $1$ paired DPO/RLVR \textsc{MATH-200} $K{=}8$ run, and $3$ causal layer-wise merging sweeps toward Base, SFT, and DPO).
+(10)~$5$ external non-Qwen \textsc{OLMo-7B} runs ($1$ four-stage \textsc{MMLU}/\SciQA{} plus rotated run, $1$ paired DPO/RLVR \textsc{MATH} run, and $3$ causal layer-wise merging sweeps toward Base, SFT, and DPO).
 The post-mitigation training, steering, follow-up, and mechanistic surgery runs are archived in \cref{app:stage9}.

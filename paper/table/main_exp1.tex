@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Controlled pretraining creates a sharp competence chasm while explicit confidence stays inversely calibrated (RQ1).} (a)~\textsc{Main-512} Avg@16 accuracy (\%) for GRPO and two-shot CoT greedy accuracy for zero-GRPO 5B Base ($^\star p{\le}0.001$, $^\dagger p{\le}0.030$, \cref{app:details-boundary}). (b)~5B scope readout. (c)~5B same-backbone Pre-Conf.\ (\textsc{Pilot}).}
+\caption{\textbf{Controlled pretraining creates a sharp competence chasm while explicit confidence stays inversely calibrated (RQ1).} (a)~\MathC{} Avg@16 accuracy (\%) for GRPO and two-shot CoT greedy accuracy for zero-GRPO 5B Base ($^\star p{\le}0.001$, $^\dagger p{\le}0.030$, \cref{app:details-boundary}). (b)~5B scope readout. (c)~5B same-backbone Pre-Conf.\ (dev split).}
 \label{tab:exp1}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -31,7 +31,7 @@
 }%
 \usebox{\subtabbox}\hfill
 \begin{minipage}[b][\dimexpr\ht\subtabbox+\dp\subtabbox\relax][s]{0.42\textwidth}
-\noindent\textbf{(b) 5B \textsc{GRPO} scope readout (\textsc{Main-512})}\\[2pt]
+\noindent\textbf{(b) 5B \textsc{GRPO} scope readout (\MathC{})}\\[2pt]
 \renewcommand{\arraystretch}{0.92}
 \begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
 \toprule
@@ -43,7 +43,7 @@ Unf-5B Pre-Conf. & 0.289 & 0.351 & \textbf{0.532} \\
 Unf-5B $\PTrue$ & 0.852 & 0.786 & 0.649 \\
 \bottomrule
 \end{tabular*}
-\par\vfill\noindent\textbf{(c) 5B same-backbone Pre-Conf.\ (\textsc{Pilot})}\\[2pt]
+\par\vfill\noindent\textbf{(c) 5B same-backbone Pre-Conf.\ (dev split)}\\[2pt]
 \begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
 \toprule
 \textbf{Checkpoint} & \textbf{K--5} & \textbf{G6--7} & \textbf{G8} \\

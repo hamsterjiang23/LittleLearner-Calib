@@ -5,16 +5,15 @@ Our framework separates \emph{pretraining exposure} from \emph{post-training rea
 To keep notation light, this section defines only the shared models, benchmarks, and primary metrics; each specialized diagnostic is introduced directly inside the subsection that uses it (full preliminaries, notation, and statistical protocol appear in \cref{app:prelim,app:notation,app:stats}).
 
 \paragraph{Controlled pairs and cross-family models.}
-We audit frozen, architecture-matched \LL{} (elementary $\Kfive$ pretraining only) and \Unf{} pairs \citep{li2026littlelearner} at 0.6B, 1.3B, and 5B across pure Base, math GRPO, and dialogue SFT (\LL{} \textsc{Chatty}), anchored by zero-GRPO 5B pure-Base two-shot CoT and three-scale Base MCQ controls (\cref{app:details}).
-To verify that post-training readout and repair findings transfer outside Qwen, we replicate them on four-stage 7B \textsc{OLMo-2-1124-7B} \citep{olmo2025two} (Base, SFT, DPO, RLVR) alongside \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
+Our controlled sandbox builds on the \LL{} suite \citep{li2026littlelearner}, which trains matched language-model pairs from scratch under identical architecture, parameter count ($0.6$B, $1.3$B, and $5$B), and $88$B-token pretraining budget while varying only corpus exposure: \LL{} is pretrained strictly on an elementary-school curriculum (Grades~K--5, excluding middle-school concepts), whereas \Unf{} is trained on unrestricted educational web text (FineWeb-Edu) without grade filtering.
+We audit frozen checkpoints of both families across pure Base, math GRPO, and dialogue SFT (\LL{} \textsc{Chatty}), anchored by zero-GRPO 5B pure-Base CoT and three-scale Base MCQ controls.
+To verify that post-training readout and repair findings transfer outside this family, we replicate them on four-stage \textsc{OLMo-7B} \citep{olmo2025two} (Base, SFT, DPO, RLVR) and \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
 \input{table/main_exp1}
 \input{fig/fig1_inverse_boundary}
 
 \paragraph{Benchmarks and leakage-free splits.}
-On grade-labeled math (\MathC{}; \citealp{mishra2025mathcamps}), our confirmatory \textsc{Main-512} split ($K{=}16$ stochastic rollouts plus greedy decoding) partitions items into elementary ($\Kfive$, Grades~2--5) and middle-school ($\Beyond$, Grades~6--8, isolating Grade~8 linear equations).
-Off-domain and external evaluations cover text-only \SciQA{} \citep{lu2022scienceqa}, competition \textsc{MATH-200} ($K{=}8$; \citealp{hendrycks2021math,lightman2024verify}), and \textsc{MMLU-570} \citep{hendrycks2021mmlu}.
-All active weight-updating mitigations train strictly on a disjoint $600$-item \MathC{} pool ($400$ items per split) holding out \textsc{Main-512}, Grade~8, and \SciQA{} (\cref{app:stage9}).
-All checkpoints load from pinned immutable commits with prompts frozen prior to confirmatory runs; hardware and numeric-precision protocols are detailed in \cref{app:details-setup}.
+We evaluate grade-labeled math on \MathC{} \citep{mishra2025mathcamps}, partitioning items into elementary ($\Kfive$, Grades~2--5) and middle-school ($\Beyond$, Grades~6--8, isolating Grade~8 linear equations), alongside off-domain \SciQA{} \citep{lu2022scienceqa}, competition \textsc{MATH} \citep{hendrycks2021math,lightman2024verify}, and \textsc{MMLU} \citep{hendrycks2021mmlu}.
+All active weight-updating mitigations train on a strictly disjoint \MathC{} pool holding out our math evaluation split, Grade~8, and \SciQA{}; all dataset sizes, split breakdowns, rollout budgets, pinned commits, and precision settings are centralized in \cref{app:details-setup}.
 
 \paragraph{Primary metrics.}
 Throughout the main text we anchor on two orthogonal axes: \textbf{competence} (greedy and empirical $K$-sample accuracy $p_m(x)$) and \textbf{confidence quality} (calibration error \textbf{ECE} $\downarrow$ and correctness discrimination \textbf{AUROC} $\uparrow$).

@@ -3073,7 +3073,7 @@ def plot_v5_fig_overview(out_path: Path) -> bool:
     ax.text(
         83.6,
         16.7,
-        "5 Active Fixes (600-item LoRA)",
+        "5 Active Fixes (LoRA)",
         color="#8c3b00",
         fontsize=6.1,
         fontweight="bold",
@@ -3154,7 +3154,7 @@ def plot_v5_fig_overview(out_path: Path) -> bool:
     ax.text(
         55.8,
         5.1,
-        "OLMo-2-1124-7B (Non-Qwen)",
+        "OLMo-7B (Non-Qwen)",
         color="#0c4a78",
         fontsize=6.7,
         fontweight="bold",

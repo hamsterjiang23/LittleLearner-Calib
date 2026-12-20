@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Lightweight confidence (a; 5B \textsc{Main-512}) and causal merging vs.\ $T^\star$ (b--c).} (a)~5-fold topic CV AUROC, ECE, and paired discordant AUROC ($^\star p{\le}0.004$; AURC in \cref{app:details-heads}). (b)--(c)~Rollback on \LL{}-5B ($\to$\textsc{Chatty}) and \textsc{OLMo-2-7B} ($\to$Base; $^\dagger$chance floor).}
+\caption{\textbf{Lightweight confidence (a; 5B \MathC{}) and causal merging vs.\ $T^\star$ (b--c).} (a)~5-fold topic CV AUROC, ECE, and paired discordant AUROC ($^\star p{\le}0.004$; AURC in \cref{app:details-heads}). (b)--(c)~Rollback on \LL{}-5B ($\to$\textsc{Chatty}) and \textsc{OLMo-7B} ($\to$Base; $^\dagger$chance floor).}
 \label{tab:exp6}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -54,7 +54,7 @@ Uniform ($\lambda{=}0.75$) & 47.5 & 0.283 & \textbf{11.7} \\
 1-Scalar $T^\star$ & \textbf{58.8} & 0.017$^\dagger$ & 100.0 \\
 \bottomrule
 \end{tabular*}
-\par\vfill\noindent\textbf{(c) \textsc{OLMo-2-7B} ($\to$Base)}\\[2pt]
+\par\vfill\noindent\textbf{(c) \textsc{OLMo-7B} ($\to$Base)}\\[2pt]
 \begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
 \toprule
 \textbf{Checkpoint / Fix} & \textbf{MATH} & \textbf{MMLU} & \textbf{SciQA} \\
