@@ -7,6 +7,8 @@ To keep notation light, this section defines only the shared models, benchmarks,
 \paragraph{Controlled pairs and cross-family models.}
 We audit frozen, architecture-matched \LL{} (elementary $\Kfive$ pretraining only) and \Unf{} pairs \citep{li2026littlelearner} at 0.6B, 1.3B, and 5B across pure Base, math GRPO, and dialogue SFT (\LL{} \textsc{Chatty}), anchored by zero-GRPO 5B pure-Base two-shot CoT and three-scale Base MCQ controls (\cref{app:details}).
 To verify that post-training readout and repair findings transfer outside Qwen, we replicate them on four-stage 7B \textsc{OLMo-2-1124-7B} \citep{olmo2025two} (Base, SFT, DPO, RLVR) alongside \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
+\input{table/main_exp1}
+\input{fig/fig1_inverse_boundary}
 
 \paragraph{Benchmarks and leakage-free splits.}
 On grade-labeled math (\MathC{}; \citealp{mishra2025mathcamps}), our confirmatory \textsc{Main-512} split ($K{=}16$ stochastic rollouts plus greedy decoding) partitions items into elementary ($\Kfive$, Grades~2--5) and middle-school ($\Beyond$, Grades~6--8, isolating Grade~8 linear equations).

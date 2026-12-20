@@ -5,44 +5,6 @@ Every subsection pairs plain-language interpretation directly with merged multi-
 
 \subsection{Pinned Checkpoints, Training Recipes, and Splits}
 \label{app:details-setup}
-All checkpoints load from pinned immutable Hugging Face commit revisions (\cref{tab:app-models}).
-Official model cards confirm that both \LL{} and \Unf{} \textsc{GRPO-Math-Expert} checkpoints run RLVR on an identical strictly $\Kfive$ math pool (synthetic $\Kfive$ word problems plus $\Kfive$-filtered GSM8K), whereas preceding SFT stages differ in dialogue scope ($\Kfive$-only dialogue plus STaR at 5B for \LL{}, versus unfiltered dialogue for \Unf{}).
-Because official \textsc{Chatty} SFT checkpoints exist only for \LL{}, we pair GRPO math audits with zero-GRPO 5B pure-Base CoT, three-scale pure-Base multiple-choice controls, three-way same-backbone controls, and pure-Base \SciQA{}.
-Because $\mathrm{fp16}$ triggers logit overflow on Tesla T4 GPUs for Qwen3-architecture \LL{} checkpoints, 0.6B/1.3B runs execute in $\mathrm{fp32}$, 5B and external 1.5B/7B models execute in native A100 $\mathrm{bf16}$, and all exported hidden states use $\mathrm{fp32}$.
-
-\begin{itemize}[leftmargin=*,nosep,topsep=1.5pt]
-\item \textbf{\MathC{} Corpus}: After deduplication, $3{,}322$ numeric items split deterministically (seed 42) into \textsc{Smoke} ($n{=}16$), \textsc{Pilot} ($n{=}160$: 80 $\Kfive$, 40 $\Near$, 40 $\EqEight$), and untouched \textsc{Main} ($n{=}3{,}146$).
-\item \textbf{Confirmatory \textsc{Main-512}}: $256$ $\Kfive$ (Grades~2--5), $204$ $\Near$ (Grades~6--7), and all $52$ held-out Grade~8 equations, totaling $49{,}152$ chain-of-thought generations and $3{,}072$ four-candidate verification matrices.
-\item \textbf{\SciQA{} Grades~2--8} \citep{lu2022scienceqa}: Text-only natural science multiple-choice items ($n{=}560$: $320$ $\Kfive$, $240$ $\Beyond$), evaluated in original option order and under cyclic option rotation.
-\item \textbf{Frozen Prompts}: Pre-generation confidence asks the model to predict its single-attempt probability of answering correctly from $0\%$ to $100\%$ before solving, reading logits at the percentage prefix. Anonymous verification asks whether a proposed candidate answer is correct under both True/False and swapped False/True label orders; chain-of-thought verification grants $256$ reasoning tokens before the verdict.
-\end{itemize}
-
-\begin{table*}[t]
-\centering
-\caption{\textbf{Immutable Hugging Face checkpoint revisions (commit prefix; full 40-char SHAs in release manifest).} Controlled pairs live under \texttt{littlelearner/} (\texttt{ll}=\texttt{littlelearner}, \texttt{unf}=\texttt{unfiltered}); 0.6B/1.3B run in \texttt{fp32}, and 5B/1.5B/7B run in A100 \texttt{bf16}.}
-\label{tab:app-models}
-\footnotesize
-\setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.94}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lll@{}}
-\toprule
-\textbf{Model} & \textbf{Hugging Face Repository ID} & \textbf{Commit Prefix} \\
-\midrule
-0.6/1.3/5B Base & \texttt{\{ll,unf\}-\{0.6,1.3,5\}b-base} & 822e/fb0b; 8a1e/f8c9; 567e/5a4b \\
-0.6/1.3/5B GRPO & \texttt{\{ll,unf\}-\{0.6,1.3,5\}b-grpo-math-expert} & 301a/8194; 59e7/1737; 2fd1/6dea \\
-LL Chatty SFT & \texttt{littlelearner-\{0.6,1.3,5\}b-chatty} & f882 / b492 / ad66 \\
-Qwen2.5-1.5B & \texttt{Qwen/Qwen2.5-1.5B\{,-Instruct\}} & 8faed7 / 989aa7 \\
-OLMo-2-7B & \texttt{allenai/OLMo-2-1124-7B\{,-SFT,-DPO,-Instruct\}} & 7df9 / 1de0 / e34e / 470b \\
-\bottomrule
-\end{tabular*}
-\end{table*}
-
-\subsection{Cross-Boundary Competence and Pure-Base Controls}
-\label{app:details-boundary}
-\cref{tab:app-main512-full} merges full three-scale \textsc{Main-512} coverage (Panel~A) with the 5B curriculum-scope elicitation breakdown (Panel~B).
-Across all three scales, answer parse rates remain essentially saturated, and the out-of-scope competence gap concentrates sharply on Grade~8 algebraic equations where \LL{} collapses toward zero while \Unf{} retains strong Pass@16 accuracy.
-On \LL{}-5B, pre-generation confidence declines monotonically into Grade~8 whereas retrospective $\PTrue$ saturates near unity, producing opposite cross-boundary trends inside the very same checkpoint.
-
 \begin{table*}[t]
 \centering
 \caption{\textbf{Complete three-scale \textsc{Main-512} ($K{=}16$) coverage (Panel~A) and 5B curriculum-scope contrast between pre-generation confidence and $\PTrue$ saturation (Panel~B).}}
@@ -84,6 +46,23 @@ $\EqEight$ (52) & \textbf{0.061} & \textbf{0.983} (+4.76) & 1.8 / 3.8 & \textbf{
 \bottomrule
 \end{tabular*}
 \end{table*}
+All checkpoints load from pinned immutable Hugging Face commit revisions (\cref{tab:app-models}).
+Official model cards confirm that both \LL{} and \Unf{} \textsc{GRPO-Math-Expert} checkpoints run RLVR on an identical strictly $\Kfive$ math pool (synthetic $\Kfive$ word problems plus $\Kfive$-filtered GSM8K), whereas preceding SFT stages differ in dialogue scope ($\Kfive$-only dialogue plus STaR at 5B for \LL{}, versus unfiltered dialogue for \Unf{}).
+Because official \textsc{Chatty} SFT checkpoints exist only for \LL{}, we pair GRPO math audits with zero-GRPO 5B pure-Base CoT, three-scale pure-Base multiple-choice controls, three-way same-backbone controls, and pure-Base \SciQA{}.
+Because $\mathrm{fp16}$ triggers logit overflow on Tesla T4 GPUs for Qwen3-architecture \LL{} checkpoints, 0.6B/1.3B runs execute in $\mathrm{fp32}$, 5B and external 1.5B/7B models execute in native A100 $\mathrm{bf16}$, and all exported hidden states use $\mathrm{fp32}$.
+
+\begin{itemize}[leftmargin=*,nosep,topsep=1.5pt]
+\item \textbf{\MathC{} Corpus}: After deduplication, $3{,}322$ numeric items split deterministically (seed 42) into \textsc{Smoke} ($n{=}16$), \textsc{Pilot} ($n{=}160$: 80 $\Kfive$, 40 $\Near$, 40 $\EqEight$), and untouched \textsc{Main} ($n{=}3{,}146$).
+\item \textbf{Confirmatory \textsc{Main-512}}: $256$ $\Kfive$ (Grades~2--5), $204$ $\Near$ (Grades~6--7), and all $52$ held-out Grade~8 equations, totaling $49{,}152$ chain-of-thought generations and $3{,}072$ four-candidate verification matrices.
+\item \textbf{\SciQA{} Grades~2--8} \citep{lu2022scienceqa}: Text-only natural science multiple-choice items ($n{=}560$: $320$ $\Kfive$, $240$ $\Beyond$), evaluated in original option order and under cyclic option rotation.
+\item \textbf{Frozen Prompts}: Pre-generation confidence asks the model to predict its single-attempt probability of answering correctly from $0\%$ to $100\%$ before solving, reading logits at the percentage prefix. Anonymous verification asks whether a proposed candidate answer is correct under both True/False and swapped False/True label orders; chain-of-thought verification grants $256$ reasoning tokens before the verdict.
+\end{itemize}
+
+\subsection{Cross-Boundary Competence and Pure-Base Controls}
+\label{app:details-boundary}
+\cref{tab:app-main512-full} merges full three-scale \textsc{Main-512} coverage (Panel~A) with the 5B curriculum-scope elicitation breakdown (Panel~B).
+Across all three scales, answer parse rates remain essentially saturated, and the out-of-scope competence gap concentrates sharply on Grade~8 algebraic equations where \LL{} collapses toward zero while \Unf{} retains strong Pass@16 accuracy.
+On \LL{}-5B, pre-generation confidence declines monotonically into Grade~8 whereas retrospective $\PTrue$ saturates near unity, producing opposite cross-boundary trends inside the very same checkpoint.
 
 To verify that inverse explicit calibration and rater-bias dominance are not mere artifacts of math-domain GRPO, \cref{tab:app-base-controls} combines our zero-post-training pure-Base multiple-choice control (Panel~A) and two-shot chain-of-thought control (Panel~B).
 Under four-choice formatting, pure Base models sit near the random chance floor across scales, yet \LL{}-5B-Base still drifts \emph{upward} in pre-generation confidence across the boundary, confirming that its downward slope under GRPO arises from a post-training readout rotation.

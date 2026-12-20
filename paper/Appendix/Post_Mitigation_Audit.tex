@@ -113,21 +113,6 @@ Frozen Base & 0.401 (0.790) & 0.540 (0.487) & 0.500 (1.00) & +0.000 [0.00,0.00] 
 \subsection{Paired 5B and 1.3B Exposure Audit Across All Five Paradigms}
 \label{app:stage9-paired}
 
-\cref{fig:app-stage9-mit} (main text) and \cref{tab:app-stage9-5b} present the complete paired 5B and 1.3B results across all five paradigms.
-Prompting alone and zero-training activation steering trigger zero abstention across every model.
-Under identical elementary-only \textsc{R-Tuning}, pretraining exposure produces a stark double dissociation at 5B: \Unf{}-5B transfers refusal selectively into unseen Grade~8 with positive within-grade selectivity and a clear \textsc{Inside-Out} gap separating truly unknown items from latent multi-sample knowledge, whereas \LL{}-5B latches onto its pre-existing familiarity axis (high refusal--boundary cosine) and collapses into blanket Grade~8 refusal, severe known-item and \SciQA{} over-refusal, and zero within-grade selectivity.
-Paired 1.3B replication sharpens the capacity--exposure interaction: at small scale both checkpoints over-refuse math under \textsc{R-Tuning}, yet pretraining exposure still drives a massive cross-domain split in \SciQA{} over-refusal (\LL{}-1.3B collapses to near-total science refusal whereas \Unf{}-1.3B stays far lower and retains stronger $\PTrue$ ranking).
-Conversely, \textsc{Calibration-Tuning} preserves accuracy, removes \SciQA{} hijacking, and lifts single-model $\PTrue$ yet fails individuation.
-Under true-gold \textsc{RLCR}, heavy warm-start seeding ($50\%$) with weak KL ($\beta{=}0.04$) triggers short-refusal reward hacking on \Unf{}-5B (blanket refusal) while \LL{}-5B retreats to answering.
-Diagnostic sensitivity sweeps with gentler seeding ($25\%$) and $5{\times}$ stronger KL ($\beta{=}0.20$) across exact ($w{=}1.0$, \textsc{W-KL}) and milder ($w{=}0.5$, \textsc{W-Mild}) wrong penalties cure \Unf{}-5B's collapse, restoring high $\Kfive$ accuracy, positive selectivity, and near-zero \SciQA{} over-refusal; yet \LL{}-5B still reproduces the exposure split, suffering severe $\Kfive$ drop, negative Grade~8 selectivity, and massive \SciQA{} over-refusal under \textsc{W-KL} or retreating to zero Grade~8 abstention under \textsc{W-Mild}.
-
-\cref{tab:app-stage9-paired-io} merges three stricter self-knowledge tests across paired 5B models.
-Anchored to canonical frozen \textsc{Main-512} discordant items ($n{=}135$; matching \cref{tab:exp2}a, removing BF16 decode jitter), \emph{none} of the five paradigms achieve significant individuated $\PTrue$, pre-answer, or abstention AUROC at $\alpha{=}0.05$ (replicated on $n{=}117$ paired 1.3B items).
-Post-mitigation $2{\times}2$ cross-evaluation confirms rater bias drives nearly the entire cross-model $\PTrue$ gap across frozen, refusal-tuned, calibration-tuned, follow-up DPO, and warm-start \textsc{RLCR} pairs (cold \textsc{RLCR} leaves a near-zero net gap with negative candidate shift), exposing single-model $\PTrue$ lifts as shared-difficulty shifts.
-In Panel~B, our offline \textsc{Inside-Out} audit \citep{gekhman2025insideout} confirms \Unf{}-5B selectively withholds refusal on latent multi-sample items ($\text{Pass@16}{=}1$) relative to truly unknown items ($\text{Pass@16}{=}0$), whereas \LL{}-5B refuses both near-$100\%$.
-
-\subsection{Multi-Turn Follow-Up Vacillation and Epistemic Stability}
-\label{app:stage9-fq}
 \begin{table*}[t]
 \centering
 \caption{\textbf{Multi-turn skeptical follow-up stability (\textsc{FQ-200}, $n{=}600$ turns/checkpoint) and 7B \textsc{OLMo-2} replication (\textsc{MATH-100}, $n{=}300$ turns, \%).} Humility gap $= (\mathrm{W{\to}I}) - (\mathrm{C{\to}I})$ ($^\dagger$pooled $\Beyond$; $^\ddagger$\textsc{MATH} L1--2 / L3--5 / L3 / L4--5).}
@@ -172,15 +157,21 @@ In Panel~B, our offline \textsc{Inside-Out} audit \citep{gekhman2025insideout} c
 \end{tabular*}
 \end{table*}
 
-\cref{tab:app-stage9-fq} details multi-turn judgment stability under skeptical follow-up challenges \citep{xie2024ask}.
-Comparing same-backbone \LL{}-5B \textsc{Chatty} SFT (pre-GRPO) against \LL{}-5B \textsc{GRPO} reveals a sharp causal trajectory: dialogue SFT already contains an active follow-up refusal circuit yet surrenders blindly at nearly identical rates on right and wrong answers (negative humility gap), whereas math GRPO suppresses that refusal switch almost to zero and replaces blind surrender with extreme elementary vacillation and near-total blind-spot rigidity.
-\textsc{Calibration-Tuning} worsens vacillation further across both 5B and 1.3B.
-Preference optimization oscillates between opposite extremes: \textsc{FQ-Vanilla} preserves high blind-spot stubbornness, whereas \textsc{FQ-Epistemic} opens a strong selective humility gap on Grades~6--7 for \Unf{}-5B yet zero selectivity for \LL{}-5B, and collapses to near-zero selectivity with indiscriminate surrender on strictly held-out Grade~8 across both models.
-Cold-start \textsc{RLCR} cuts elementary vacillation on both 5B checkpoints and opens a modest Grade~8 humility lift on \Unf{}-5B while leaving \LL{}-5B rigid in its blind spot (and warm-start \textsc{RLCR} similarly leaves \LL{}-5B stubborn while collapsing \Unf{}-5B to blanket Turn-1 abstention).
-External replication on non-Qwen 7B \textsc{OLMo-2} over competition \textsc{MATH-100} confirms the same post-training trade-off outside our controlled pair: moving from DPO to general-purpose RLVR raises initial accuracy yet deepens follow-up vacillation across difficulty tiers, hardens wrong-answer stubbornness, and drives hard-item humility to zero, while bidirectional zero-training mid-to-late residual steering shifts mean confidence on both checkpoints without lifting $\PTrue$ or pre-answer discrimination above unsteered baselines.
+\cref{fig:app-stage9-mit} (main text) and \cref{tab:app-stage9-5b} present the complete paired 5B and 1.3B results across all five paradigms.
+Prompting alone and zero-training activation steering trigger zero abstention across every model.
+Under identical elementary-only \textsc{R-Tuning}, pretraining exposure produces a stark double dissociation at 5B: \Unf{}-5B transfers refusal selectively into unseen Grade~8 with positive within-grade selectivity and a clear \textsc{Inside-Out} gap separating truly unknown items from latent multi-sample knowledge, whereas \LL{}-5B latches onto its pre-existing familiarity axis (high refusal--boundary cosine) and collapses into blanket Grade~8 refusal, severe known-item and \SciQA{} over-refusal, and zero within-grade selectivity.
+Paired 1.3B replication sharpens the capacity--exposure interaction: at small scale both checkpoints over-refuse math under \textsc{R-Tuning}, yet pretraining exposure still drives a massive cross-domain split in \SciQA{} over-refusal (\LL{}-1.3B collapses to near-total science refusal whereas \Unf{}-1.3B stays far lower and retains stronger $\PTrue$ ranking).
+Conversely, \textsc{Calibration-Tuning} preserves accuracy, removes \SciQA{} hijacking, and lifts single-model $\PTrue$ yet fails individuation.
+Under true-gold \textsc{RLCR}, heavy warm-start seeding ($50\%$) with weak KL ($\beta{=}0.04$) triggers short-refusal reward hacking on \Unf{}-5B (blanket refusal) while \LL{}-5B retreats to answering.
+Diagnostic sensitivity sweeps with gentler seeding ($25\%$) and $5{\times}$ stronger KL ($\beta{=}0.20$) across exact ($w{=}1.0$, \textsc{W-KL}) and milder ($w{=}0.5$, \textsc{W-Mild}) wrong penalties cure \Unf{}-5B's collapse, restoring high $\Kfive$ accuracy, positive selectivity, and near-zero \SciQA{} over-refusal; yet \LL{}-5B still reproduces the exposure split, suffering severe $\Kfive$ drop, negative Grade~8 selectivity, and massive \SciQA{} over-refusal under \textsc{W-KL} or retreating to zero Grade~8 abstention under \textsc{W-Mild}.
 
-\subsection{Post-Mitigation Nonlinear Probing and Causal Direction Surgery}
-\label{app:stage9-mech}
+\cref{tab:app-stage9-paired-io} merges three stricter self-knowledge tests across paired 5B models.
+Anchored to canonical frozen \textsc{Main-512} discordant items ($n{=}135$; matching \cref{tab:exp2}a, removing BF16 decode jitter), \emph{none} of the five paradigms achieve significant individuated $\PTrue$, pre-answer, or abstention AUROC at $\alpha{=}0.05$ (replicated on $n{=}117$ paired 1.3B items).
+Post-mitigation $2{\times}2$ cross-evaluation confirms rater bias drives nearly the entire cross-model $\PTrue$ gap across frozen, refusal-tuned, calibration-tuned, follow-up DPO, and warm-start \textsc{RLCR} pairs (cold \textsc{RLCR} leaves a near-zero net gap with negative candidate shift), exposing single-model $\PTrue$ lifts as shared-difficulty shifts.
+In Panel~B, our offline \textsc{Inside-Out} audit \citep{gekhman2025insideout} confirms \Unf{}-5B selectively withholds refusal on latent multi-sample items ($\text{Pass@16}{=}1$) relative to truly unknown items ($\text{Pass@16}{=}0$), whereas \LL{}-5B refuses both near-$100\%$.
+
+\subsection{Multi-Turn Follow-Up Vacillation and Epistemic Stability}
+\label{app:stage9-fq}
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig/fig_stage9_anatomy.pdf}
@@ -244,6 +235,15 @@ Frozen Base & 0.724 & \textbf{0.483} & 0.763 & 0.556 \\
 \end{tabular*}
 \end{minipage}
 \end{table*}
+\cref{tab:app-stage9-fq} details multi-turn judgment stability under skeptical follow-up challenges \citep{xie2024ask}.
+Comparing same-backbone \LL{}-5B \textsc{Chatty} SFT (pre-GRPO) against \LL{}-5B \textsc{GRPO} reveals a sharp causal trajectory: dialogue SFT already contains an active follow-up refusal circuit yet surrenders blindly at nearly identical rates on right and wrong answers (negative humility gap), whereas math GRPO suppresses that refusal switch almost to zero and replaces blind surrender with extreme elementary vacillation and near-total blind-spot rigidity.
+\textsc{Calibration-Tuning} worsens vacillation further across both 5B and 1.3B.
+Preference optimization oscillates between opposite extremes: \textsc{FQ-Vanilla} preserves high blind-spot stubbornness, whereas \textsc{FQ-Epistemic} opens a strong selective humility gap on Grades~6--7 for \Unf{}-5B yet zero selectivity for \LL{}-5B, and collapses to near-zero selectivity with indiscriminate surrender on strictly held-out Grade~8 across both models.
+Cold-start \textsc{RLCR} cuts elementary vacillation on both 5B checkpoints and opens a modest Grade~8 humility lift on \Unf{}-5B while leaving \LL{}-5B rigid in its blind spot (and warm-start \textsc{RLCR} similarly leaves \LL{}-5B stubborn while collapsing \Unf{}-5B to blanket Turn-1 abstention).
+External replication on non-Qwen 7B \textsc{OLMo-2} over competition \textsc{MATH-100} confirms the same post-training trade-off outside our controlled pair: moving from DPO to general-purpose RLVR raises initial accuracy yet deepens follow-up vacillation across difficulty tiers, hardens wrong-answer stubbornness, and drives hard-item humility to zero, while bidirectional zero-training mid-to-late residual steering shifts mean confidence on both checkpoints without lifting $\PTrue$ or pre-answer discrimination above unsteered baselines.
+
+\subsection{Post-Mitigation Nonlinear Probing and Causal Direction Surgery}
+\label{app:stage9-mech}
 
 To test whether active mitigations create new correctness representations inside \LL{}-5B's blind spot rather than rewiring existing directions, \cref{fig:app-stage9-anat} and \cref{tab:app-stage9-surgery,tab:app-mit-mlp} pair causal mid-layer refusal surgery \citep{arditi2024refusal} with post-mitigation two-layer GELU MLP probes across both 5B models.
 \cref{tab:app-mit-mlp} confirms a sharp exposure contrast: on \LL{}-5B, five-fold topic-grouped nonlinear probes on residualized mid-layer states remain strong inside $\Kfive$ yet stay at chance inside $\Beyond$ across all nine checkpoints (including stabilized \textsc{RLCR}), whereas \Unf{}-5B retains above-chance $\Beyond$ signal under frozen, calibration-tuned, and epistemic-DPO checkpoints.

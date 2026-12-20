@@ -1,10 +1,8 @@
 \section{Experiments}
 \label{sec:experiments}
-\input{table/main_exp1}
 
 \subsection{RQ1: Explicit Confidence Across Boundaries}
 \label{sec:rq1}
-\input{fig/fig1_inverse_boundary}
 
 \begin{figure*}[t]
 \centering
@@ -12,6 +10,7 @@
 \caption{\textbf{5B accuracy decays sharply beyond $\Kfive$ while format matching collapses Grade~8 verification.} (a)~\LL{}-5B (red) drops toward zero by Grade~8 while \Unf{}-5B (blue) holds beyond $\Kfive$ ($95\%$ CIs). (b)~Matching distractor format removes the integer-versus-fraction shortcut.}
 \label{fig:app-gen-vs-verify}
 \end{figure*}
+\input{fig/fig2_individuated_probes}
 
 \rqfinding{RQ1}{Explicit confidence fails to track pretraining boundaries: $\PTrue$ grows more overconfident beyond $\Kfive$ in both GRPO and pure Base models, while downward 5B pre-answer confidence is a GRPO readout rotation.}
 
@@ -37,8 +36,13 @@ Moreover, because paired GRPO models share identical $\Kfive$ math RL data yet d
 
 \subsection{RQ2: Individuation and Verification Limits}
 \label{sec:rq2}
-\input{fig/fig2_individuated_probes}
 \input{table/exp2_individuated}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/fig_app_probes.pdf}
+\caption{\textbf{Mid-layer probes collapse on \LL{}-5B after confound removal, and correctness stays orthogonal to familiarity.} (a)~Boundary probing (orange) stays strong across scales while residualized correctness (blue) hits chance on \LL{}-5B. (b)~$|\cos_{\mathrm{resid}}|$ (blue) lies strictly inside the $95$th-pct null (red).}
+\label{fig:app-probes}
+\end{figure*}
 
 \rqfinding{RQ2}{Multi-sample self-consistency individuates competence at matched compute, whereas $\PTrue$ gaps reflect checkpoint rater bias and style-matched verification remains exposure-bounded.}
 
@@ -62,13 +66,6 @@ Granting 256-token chain-of-thought verification across all 512 \textsc{Main-512
 
 \subsection{RQ3: Internal Blind Spots and Post-Training Shifts}
 \label{sec:rq3}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{fig/fig_app_probes.pdf}
-\caption{\textbf{Mid-layer probes collapse on \LL{}-5B after confound removal, and correctness stays orthogonal to familiarity.} (a)~Boundary probing (orange) stays strong across scales while residualized correctness (blue) hits chance on \LL{}-5B. (b)~$|\cos_{\mathrm{resid}}|$ (blue) lies strictly inside the $95$th-pct null (red).}
-\label{fig:app-probes}
-\end{figure*}
 
 \input{fig/fig4_posttraining_cot}
 
@@ -144,13 +141,6 @@ Off-domain on \SciQA{}, math GRPO inflates ECE with total \emph{verbal hijacking
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig/fig5_lightweight_stage9.pdf}
-\caption{\textbf{Lightweight Trace+$k$-Check and causal refusal surgery (5B).} (a)~\textbf{Trace-1$\times$} beats $\PTrue$/log-prob and restores individuation; \textbf{Trace+1-Check} ($2\times$) beats 1-check. (b)~Negative steering ($-0.15$ RMS) restores \textsc{R-Tune} accuracy; injection fails.}
-\label{fig:lightweight-stage9}
-\end{figure*}
-
-\begin{figure*}[t]
-\centering
 \includegraphics[width=\textwidth]{fig/fig_stage9_mitigations.pdf}
 \caption{\textbf{Controlled exposure double dissociation under \textsc{R-Tuning} and follow-up modes.} (a)~Under identical $\Kfive$ \textsc{R-Tuning}, \Unf{}-5B (blue) transfers selective Grade~8 refusal with positive \textsc{Inside-Out} gap while \LL{}-5B (red) collapses to blanket refusal. (b)~\LL{}-5B skeptical follow-ups expose vacillation, surrender, or blind-spot rigidity.}
 \label{fig:app-stage9-mit}
@@ -223,6 +213,12 @@ Splitting frozen errors into \emph{hidden knowledge} ($\text{Pass@16}{=}1$) vs.\
 \textsc{Calib}-Tuning lifts $\PTrue$ without individuation; follow-up DPO trades rigidity for surrender (\textsc{OLMo-2} RLVR, \cref{tab:app-stage9-fq}); and warm \textsc{RLCR} needs stronger KL ($\beta{=}0.20$) and gentler seeding to stabilize \Unf{}-5B while \LL{}-5B oscillates between severe \SciQA{} over-refusal and zero Grade~8 abstention (\cref{tab:app-stage9-5b}).
 Across paradigms, rater bias dominates $2{\times}2$ gaps, L22 MLPs stay at chance in \LL{}-5B's blind spot, and mid-layer surgery (\cref{fig:lightweight-stage9}b) shows \textsc{R-Tuning} builds a steerable refusal axis absent in frozen GRPO.
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/fig5_lightweight_stage9.pdf}
+\caption{\textbf{Lightweight Trace+$k$-Check and causal refusal surgery (5B).} (a)~\textbf{Trace-1$\times$} beats $\PTrue$/log-prob and restores individuation; \textbf{Trace+1-Check} ($2\times$) beats 1-check. (b)~Negative steering ($-0.15$ RMS) restores \textsc{R-Tune} accuracy; injection fails.}
+\label{fig:lightweight-stage9}
+\end{figure*}
 \input{table/exp6_remedies}
 
 \paragraph{Zero-edit Trace+$k$-Check confidence and off-domain repair.}
