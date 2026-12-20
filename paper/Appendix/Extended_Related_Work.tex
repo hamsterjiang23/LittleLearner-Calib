@@ -36,44 +36,36 @@ In parallel, mechanistic interpretability studies probe internal truthfulness, h
 \label{tab:app-related}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{1.04}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{3.45cm}>{\raggedright\arraybackslash}p{2.70cm}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}p{5.50cm}@{}}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llll@{}}
 \toprule
-\textbf{Work} & \textbf{Controlled Variable} & \textbf{Analysis Scope} & \textbf{Key Distinction in This Work} \\
+\textbf{Work} & \textbf{Variable} & \textbf{Scope} & \textbf{Key Distinction in This Work} \\
 \midrule
-\multicolumn{4}{@{}l}{\textit{Confidence elicitation and protocol sensitivity}} \\
+\multicolumn{4}{@{}l@{}}{\makebox[0pt][l]{\textit{Confidence elicitation and protocol sensitivity}}} \\
 \cmidrule(lr){1-4}
-\citet{kadavath2022know} & Scale \& prompting & $\PTrue$, MCQ calibration & Controlled exposure pairs; $\PTrue$ fails across boundary \\
-\addlinespace[2.5pt]
-\citet{tian2023just} & RLHF verbal prompts & Verbal \% vs.\ logit prob. & Isolates RLVR hijacking vs.\ pre-generation confidence grid \\
-\addlinespace[2.5pt]
-\citet{farquhar2024semantic} & Multi-sample spread & Semantic entropy & Disjoint rollout consistency for individuated self-knowledge \\
-\addlinespace[2.5pt]
-\citet{kim2026protocol} & Confidence protocol & Cross-protocol sensitivity & Ties elicitation dissociation to controlled pretraining \\
+\citet{kadavath2022know} & Scale/prompting & $\PTrue$, MCQ calib. & Controlled pairs; $\PTrue$ fails across boundary \\
+\citet{tian2023just} & RLHF prompts & Verbal \% vs.\ logits & Isolates RLVR hijacking vs.\ pre-gen grid \\
+\citet{farquhar2024semantic} & Sample spread & Semantic entropy & Disjoint consistency for individuation \\
+\citet{kim2026protocol} & Conf.\ protocol & Protocol sensitivity & Ties elicitation split to pretraining scope \\
 \midrule
-\multicolumn{4}{@{}l}{\textit{Individuated metacognition and anonymous verification}} \\
+\multicolumn{4}{@{}l@{}}{\makebox[0pt][l]{\textit{Individuated metacognition and anonymous verification}}} \\
 \cmidrule(lr){1-4}
-\citet{moran2026individuated} & Cross-model pairs & CoT verbalized confidence & Pretraining-matched pairs; split-half IV slope estimation \\
-\addlinespace[2.5pt]
-\citet{sanzguerrero2026own} & Own vs.\ other & Retrospective confidence & Anonymous 4-candidate pool; exact $2{\times}2$ rater decomposition \\
+\citet{moran2026individuated} & Frontier pairs & CoT verbal conf. & Exposure-matched pairs; split-half IV \\
+\citet{sanzguerrero2026own} & Own vs.\ other & Self-verification & Anonymous 4-cand.; exact $2{\times}2$ rater split \\
 \midrule
-\multicolumn{4}{@{}l}{\textit{Post-training distortion and internal probing}} \\
+\multicolumn{4}{@{}l@{}}{\makebox[0pt][l]{\textit{Post-training distortion and internal probing}}} \\
 \cmidrule(lr){1-4}
-\citet{bereket2025grpo} & Math GRPO & Outcome overconfidence & Cross-domain \SciQA{} collapse + causal depth merging \\
-\addlinespace[2.5pt]
-\citet{sahoo2026format} & Hidden-state probes & Raw vs.\ format confounds & Fold-safe OLS residualization + empirical permutation null \\
+\citet{bereket2025grpo} & Math GRPO & Outcome overconf. & Cross-domain collapse + causal depth merge \\
+\citet{sahoo2026format} & Linear probes & Format confounds & Fold-safe OLS resid.\ + empirical null \\
 \midrule
-\multicolumn{4}{@{}l}{\textit{Active mitigations and mechanistic interpretability interventions}} \\
+\multicolumn{4}{@{}l@{}}{\makebox[0pt][l]{\textit{Active mitigations and mechanistic interpretability interventions}}} \\
 \cmidrule(lr){1-4}
-\citet{zhang2024rtuning,wen2025limits} & Abstention SFT & Self-assessed refusal & Paired exposure audit separates selectivity vs.\ familiarity panic \\
-\addlinespace[2.5pt]
-\citet{xie2024ask} & Follow-up prompts & Multi-turn vacillation / DPO & Separates knowledge-bound vacillation vs.\ blind-spot rigidity \\
-\addlinespace[2.5pt]
-\citet{kapoor2024taught,damani2025rlcr} & Calib.\ LoRA / RLCR & $\PTrue$ tuning \& Brier RL & Audits $2{\times}2$ rater bias, cross-domain ECE, blind-spot ceiling \\
-\addlinespace[2.5pt]
-\citet{arditi2024refusal,ferrando2025entity} & Latent directions & Steering \& familiarity axes & Post-mitigation refusal geometry \& causal mid-layer surgery \\
-\addlinespace[2.5pt]
-\citet{orgad2025know,gekhman2025insideout} & Latent knowledge & Hidden facts vs.\ unknowns & Paired \textsc{Inside-Out} over-refusal audit across exposure \\
+\citet{zhang2024rtuning} & Abstention SFT & Refusal tuning & Paired audit: selectivity vs.\ familiarity panic \\
+\citet{xie2024ask} & Follow-up DPO & Multi-turn vacill. & Separates vacillation vs.\ blind rigidity \\
+\citet{kapoor2024taught} & Calib.\ LoRA & $\PTrue$ tuning & Exposes difficulty gain, $2{\times}2$ bias, ceiling \\
+\citet{damani2025rlcr} & Calib.\ RLVR & Brier + refusal RL & Cold, warm, and KL audit across exposure \\
+\citet{arditi2024refusal} & Refusal axis & Residual steering & Post-mitigation refusal geometry \& surgery \\
+\citet{gekhman2025insideout} & Latent facts & Hidden vs.\ unk. & Paired \textsc{Inside-Out} over-refusal audit \\
 \bottomrule
 \end{tabular*}
 \end{table*}

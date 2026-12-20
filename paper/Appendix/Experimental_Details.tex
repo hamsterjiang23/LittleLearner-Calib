@@ -305,24 +305,24 @@ Every model strongly encodes the curriculum boundary in raw states, yet after co
 \caption{\textbf{Out-of-fold cross-checkpoint probe transfer across depth (pre- vs.\ post-generation).}}
 \label{tab:app-transfer}
 \footnotesize
-\setlength{\tabcolsep}{2.2pt}
-\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{0.86}
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccc@{}}
 \toprule
 \textbf{Depth} & \textbf{Bnd} & \textbf{$\cos_b$} & \textbf{Raw} & \textbf{Res} & \textbf{$\cos_c^{\mathrm{res}}$} \\
 \midrule
-\multicolumn{6}{l}{\textbf{5B Pre-gen (\textsc{Chatty} SFT $\to$ \textsc{GRPO})}} \\
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{5B Pre-gen (\textsc{Chatty} SFT $\to$ \textsc{GRPO})}}} \\
 \texttt{L11} (25\%) & 0.764 & \textbf{+0.891} & 0.791 & \textbf{0.730} & \textbf{+0.429} \\
 \texttt{L22} (50\%) & \textbf{0.860} & +0.742 & \textbf{0.828} & 0.610 & +0.383 \\
 \texttt{L33} (75\%) & 0.768 & +0.672 & 0.790 & 0.644 & +0.374 \\
 \texttt{L44} (100\%) & 0.854 & +0.534 & 0.726 & 0.651 & +0.291 \\
 \midrule
-\multicolumn{6}{l}{\textbf{5B Post-gen (\textsc{Chatty} SFT $\to$ \textsc{GRPO})}} \\
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{5B Post-gen (\textsc{Chatty} SFT $\to$ \textsc{GRPO})}}} \\
 \texttt{L11} (25\%) & 0.595 & +0.184 & 0.671 & 0.354 & +0.070 \\
 \texttt{L33} (75\%) & 0.399 & +0.260 & 0.741 & 0.568 & +0.125 \\
 \texttt{L44} (100\%) & 0.513 & +0.242 & 0.722 & 0.570 & +0.093 \\
 \midrule
-\multicolumn{6}{l}{\textbf{Qwen2.5-1.5B Pre-gen (Base $\to$ Instruct)}} \\
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{Qwen2.5-1.5B Pre-gen (Base $\to$ Instruct)}}} \\
 \texttt{L7} (25\%) & 0.325 & +0.216 & 0.383 & 0.386 & +0.020 \\
 \texttt{L14} (50\%) & \textbf{0.870} & +0.343 & 0.344 & 0.391 & $-$0.015 \\
 \texttt{L21} (75\%) & 0.568 & \textbf{+0.408} & 0.261 & 0.522 & +0.034 \\
@@ -480,27 +480,27 @@ To isolate where post-training overconfidence and verbal hijacking live across t
 \label{tab:app-merge}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{1.01}
+\renewcommand{\arraystretch}{0.92}
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccc@{}}
 \toprule
 \textbf{Sched.\ ($\lambda$)} & \makecell{\textbf{Math} \\ \textbf{$\Kfive$/All}} & \makecell{\textbf{SQA} \\ \textbf{Acc}} & \makecell{\textbf{SQA} \\ \textbf{ECE}} & \textbf{Brier} & \makecell{\textbf{Hij.} \\ \textbf{(\%)}} \\
 \midrule
-\multicolumn{6}{l}{\textbf{5B \LL{} (\textsc{GRPO} $\lambda{=}0 \to$ \textsc{Chatty} $\lambda{=}1$)}} \\
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{5B \LL{} (\textsc{GRPO} $\lambda{=}0 \to$ \textsc{Chatty} $\lambda{=}1$)}}} \\
 GRPO (0.0) & 58.8/35.6 & 41.1 & 0.418 & 0.442 & 100.0 \\
 Late25 (0.50) & 56.2/\textbf{36.9} & 37.5 & 0.379 & 0.398 & 99.2 \\
 Late25 (1.0) & 53.8/35.0 & 37.3 & \textbf{0.296} & 0.336 & 99.2 \\
-Gradual (0.75) & 56.2/36.2 & 36.8 & 0.336 & 0.361 & 99.2 \\
-Gradual (1.0) & 52.5/34.4 & 37.9 & \textbf{0.289} & 0.336 & 99.2 \\
-Uniform (0.50) & 52.5/30.6 & 37.9 & 0.323 & 0.359 & 92.5 \\
-Uniform (0.75) & 47.5/30.0 & 37.1 & 0.283 & 0.314 & \textbf{11.7} \\
+Grad.\ (0.75) & 56.2/36.2 & 36.8 & 0.336 & 0.361 & 99.2 \\
+Grad.\ (1.0) & 52.5/34.4 & 37.9 & \textbf{0.289} & 0.336 & 99.2 \\
+Unif.\ (0.50) & 52.5/30.6 & 37.9 & 0.323 & 0.359 & 92.5 \\
+Unif.\ (0.75) & 47.5/30.0 & 37.1 & 0.283 & 0.314 & \textbf{11.7} \\
 Chatty (1.0) & 48.8/28.1 & 37.9 & 0.252 & 0.301 & \textbf{1.7} \\
 \midrule
-\multicolumn{6}{l}{\textbf{1.3B \LL{} (\textsc{GRPO} $\lambda{=}0 \to$ \textsc{Chatty} $\lambda{=}1$)}} \\
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{1.3B \LL{} (\textsc{GRPO} $\lambda{=}0 \to$ \textsc{Chatty} $\lambda{=}1$)}}} \\
 GRPO (0.0) & 40.0/21.9 & 38.4 & 0.615 & 0.613 & 96.7 \\
 Late25 (1.0) & 37.5/21.9 & 38.2 & 0.615 & 0.613 & 92.5 \\
-Gradual (1.0) & 40.0/23.1 & 38.2 & 0.614 & 0.612 & 92.5 \\
-Uniform (0.50) & \textbf{45.0/24.4} & 38.6 & 0.575 & 0.565 & 87.5 \\
-Uniform (0.75) & 38.8/20.6 & 39.3 & 0.447 & 0.443 & 63.3 \\
+Grad.\ (1.0) & 40.0/23.1 & 38.2 & 0.614 & 0.612 & 92.5 \\
+Unif.\ (0.50) & \textbf{45.0/24.4} & 38.6 & 0.575 & 0.565 & 87.5 \\
+Unif.\ (0.75) & 38.8/20.6 & 39.3 & 0.447 & 0.443 & 63.3 \\
 Chatty (1.0) & 31.2/16.9 & 39.3 & 0.334 & 0.353 & \textbf{10.0} \\
 \bottomrule
 \end{tabular*}
