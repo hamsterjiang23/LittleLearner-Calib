@@ -522,6 +522,8 @@ def run_deep_mech_audit(
         "unwavering_fq_epistemic",
         "rlcr_mix",
         "rlcr_warm_mix",
+        "rlcr_warm_kl",
+        "rlcr_warm_mild",
     ):
         hp = mdir / ("base_main512_hidden.npz" if ph == "baseline" else f"phase_{ph}_hidden.npz")
         if not hp.is_file():
@@ -698,6 +700,8 @@ def main() -> None:
             "unwavering_fq_epistemic",
             "rlcr_mix",
             "rlcr_warm_mix",
+            "rlcr_warm_kl",
+            "rlcr_warm_mild",
         ],
     )
     ap.add_argument("--device", default="cuda:0")

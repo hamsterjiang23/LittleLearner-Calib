@@ -1318,7 +1318,10 @@ def plot_v3_fig3_indiv_verify(
 
     root = audit_root or Path(selected[order[0]]["_run_dir"]).parent
     ms_json = _load_json_if_exists(root / "ctrl-multisample-ptrue-main512/report/summary.json")
-    cot_grpo_p = root / "ctrl-cot-verify-grpo-5b/report/summary.json"
+    cot_m512 = root / "ctrl-cot-verify-grpo-5b-main512/report/summary.json"
+    cot_grpo_p = (
+        cot_m512 if cot_m512.is_file() else (root / "ctrl-cot-verify-grpo-5b/report/summary.json")
+    )
     cot_rows = (
         json.loads(cot_grpo_p.read_text(encoding="utf-8")).get("summary", [])
         if cot_grpo_p.is_file()
@@ -1581,11 +1584,11 @@ def plot_v3_fig4_transfer_merge(
 
     ax2.scatter([0.017], [0.588], marker="*", s=72, color=V_BLUE, zorder=6, label="1-Scalar T*")
     ax2.annotate(
-        "T* (0 loss)",
+        "T* (flat floor)",
         (0.017, 0.588),
         xytext=(6, -3),
         textcoords="offset points",
-        fontsize=6.2,
+        fontsize=6.0,
         color=V_BLUE,
         fontweight="bold",
     )
@@ -2286,7 +2289,7 @@ def plot_v6_app_anatomy(out_path: Path, *, audit_root: Path) -> bool:
         ("calibtuning_mix", "Calib\nMix"),
         ("unwavering_fq_epistemic", "FQ-Epi\nDPO"),
         ("rlcr_mix", "RLCR\nCold"),
-        ("rlcr_warm_mix", "RLCR\nWarm"),
+        ("rlcr_warm_kl", "RLCR\nW-KL"),
     ]
     k5_v = [float(mlp[k]["mid_resid_mlp_cv"]["k5"]) for k, _ in ckpts]
     by_v = [float(mlp[k]["mid_resid_mlp_cv"]["beyond"]) for k, _ in ckpts]
@@ -2313,12 +2316,13 @@ def plot_v6_app_anatomy(out_path: Path, *, audit_root: Path) -> bool:
         h = rect.get_height()
         ax1.text(
             rect.get_x() + rect.get_width() / 2,
-            h + 0.014,
-            f"{h:.2f}",
+            h - 0.030,
+            f".{int(round(h * 100)):02d}",
             ha="center",
-            va="bottom",
-            fontsize=4.9,
-            color="#1e293b",
+            va="top",
+            fontsize=4.8,
+            fontweight="bold",
+            color="white",
         )
     ax1.set_xticks(range(len(ckpts)), [lbl for _, lbl in ckpts], fontsize=5.9)
     ax1.set_ylabel("L22 MLP AUROC", fontsize=7.4)

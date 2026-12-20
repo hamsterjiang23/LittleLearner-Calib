@@ -21,5 +21,5 @@ Our main contributions are threefold:
 \begin{itemize}[leftmargin=*,nosep,topsep=1.5pt]
 \item \textbf{Controlled exposure and cross-family audit.} We isolate pretraining scope, sampling compute, format shortcuts, and post-training shifts across matched pairs and independent 7B models (\cref{sec:method}).
 \item \textbf{Hard limits beyond pretraining.} Explicit confidence fails across boundaries, style-matched verification stays exposure-bounded, and neither probes nor five active LoRA fixes create blind-spot self-knowledge (\cref{sec:rq1,sec:rq2,sec:rq3,sec:rq4}).
-\item \textbf{Lightweight confidence and off-domain repair.} Zero-extra-pass \textbf{Trace-1$\times$} beats $\PTrue$ and recovers 5B individuation, \textbf{Trace+1-Check} ($2\times$) minimizes ECE without hidden states or weight edits, and $T^\star$ or late rollback curb off-domain overconfidence (\cref{sec:rq4}).
+\item \textbf{Lightweight confidence and off-domain repair.} Zero-extra-pass \textbf{Trace-1$\times$} beats $\PTrue$ and recovers 5B individuation, \textbf{Trace+1-Check} ($2\times$) improves training-free ranking and minimizes ECE via 3-scalar Platt fitting, and $T^\star$ or late rollback curb general-purpose off-domain overconfidence (\cref{sec:rq4}).
 \end{itemize}

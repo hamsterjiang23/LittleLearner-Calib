@@ -6,5 +6,5 @@ Style-matched verification remains exposure-bounded even with chain-of-thought r
 Multi-sample consistency outperforms $\PTrue$ at matched compute and cleanly individuates which model knows an item, whereas cross-model $\PTrue$ gaps reflect checkpoint scoring bias.
 Within a lightweight rank-16 LoRA budget ($600$-item pool), five active mitigations (refusal tuning, calibration tuning, follow-up DPO, Brier RL with or without SFT warm-start, and steering) rewire familiarity or difficulty cues without creating new blind-spot self-knowledge.
 Guided by these mechanisms, reading greedy trace entropy alone (\textbf{Trace-1$\times$}, zero extra passes) outperforms $\PTrue$ and recovers 5B individuation.
-Adding one stochastic check (\textbf{Trace+1-Check}, $2\times$ decode, zero hidden states or weight edits) achieves minimal calibration error across scales, while temperature scaling and late-layer rollback curb off-domain overconfidence on general-purpose checkpoints.
+Adding one stochastic check (\textbf{Trace+1-Check}, $2\times$ decode, no hidden states or weight edits) yields strong training-free ranking and minimal calibration error after 3-scalar Platt fitting, while temperature scaling and late rollback curb off-domain overconfidence on general-purpose models.
 \end{abstract}

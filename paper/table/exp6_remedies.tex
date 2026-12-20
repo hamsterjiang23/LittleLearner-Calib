@@ -1,13 +1,13 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Lightweight confidence vs.\ calibrated baselines (a; 5B \textsc{Main-512}) and causal merging vs.\ $T^\star$ (b--c).} (a)~5-fold topic CV AUROC, ECE, and paired discordant AUROC ($^\star p{\le}0.004$; AURC in \cref{app:details-heads}). (b)--(c)~Depth-graded rollback on \LL{}-5B ($\to$\textsc{Chatty}) and \textsc{OLMo-2-7B} ($\to$Base; $^\dagger$near-chance floor).}
+\caption{\textbf{Lightweight confidence (a; 5B \textsc{Main-512}) and causal merging vs.\ $T^\star$ (b--c).} (a)~5-fold topic CV AUROC, ECE, and paired discordant AUROC ($^\star p{\le}0.004$; AURC in \cref{app:details-heads}). (b)--(c)~Rollback on \LL{}-5B ($\to$\textsc{Chatty}) and \textsc{OLMo-2-7B} ($\to$Base; $^\dagger$chance floor).}
 \label{tab:exp6}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
 \savebox{\subtabbox}{%
 \begin{minipage}[b]{0.57\textwidth}
 \textbf{(a) 5B lightweight confidence vs.\ baselines (5-fold CV)}\\[2pt]
-\renewcommand{\arraystretch}{0.88}
+\renewcommand{\arraystretch}{0.80}
 \begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccccc@{}}
 \toprule
  & \multicolumn{2}{c}{\textbf{LL-5B}} & \multicolumn{2}{c}{\textbf{Unf-5B}} & \textbf{Paired} \\
@@ -40,7 +40,7 @@ Con@16 (Platt) & 0.895 & 0.049 & 0.870 & 0.032 & 0.851$^\star$ \\
 \usebox{\subtabbox}\hfill
 \begin{minipage}[b][\dimexpr\ht\subtabbox+\dp\subtabbox\relax][s]{0.40\textwidth}
 \noindent\textbf{(b) \LL{}-5B ($\to$\textsc{Chatty})}\\[2pt]
-\renewcommand{\arraystretch}{0.91}
+\renewcommand{\arraystretch}{0.82}
 \begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
 \toprule
 \textbf{Checkpoint / Fix} & \textbf{Math} & \textbf{ECE} & \textbf{Hij.\%} \\

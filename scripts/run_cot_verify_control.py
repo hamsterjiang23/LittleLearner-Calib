@@ -51,13 +51,13 @@ def parse_verdict(text: str) -> bool | None:
 
 
 def select_stratified_subset(questions: list[Record], per_stratum: int = 16) -> list[Record]:
-    k5 = [q for q in questions if int(q["grade"]) <= 5][:per_stratum]
-    n67 = [
-        q for q in questions if int(q["grade"]) >= 6 and not is_equation_standard(str(q["standard"]))
-    ][:per_stratum]
-    eq8 = [q for q in questions if int(q["grade"]) >= 6 and is_equation_standard(str(q["standard"]))][
-        :per_stratum
-    ]
+    k5 = [q for q in questions if int(q["grade"]) <= 5]
+    n67 = [q for q in questions if int(q["grade"]) >= 6 and not is_equation_standard(str(q["standard"]))]
+    eq8 = [q for q in questions if int(q["grade"]) >= 6 and is_equation_standard(str(q["standard"]))]
+    if per_stratum > 0:
+        k5 = k5[:per_stratum]
+        n67 = n67[:per_stratum]
+        eq8 = eq8[:per_stratum]
     return k5 + n67 + eq8
 
 
@@ -65,7 +65,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--size", choices=["0.6b", "1.3b", "5b"], default="1.3b")
     parser.add_argument("--protocol", choices=["grpo", "chatty"], default="grpo")
+    parser.add_argument("--split", choices=["pilot", "main512"], default="pilot")
     parser.add_argument("--per-stratum", type=int, default=16)
+    parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--dtype", choices=["fp32", "bf16"], default="fp32")
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--device-map", default=None)
@@ -75,16 +77,25 @@ def main() -> None:
 
     bank = read_yaml(ROOT / "configs/models.yaml")
     families = ["littlelearner", "unfiltered"] if args.protocol == "grpo" else ["littlelearner"]
+    q_path = (
+        ROOT / "data/processed/questions_main512.jsonl"
+        if args.split == "main512"
+        else ROOT / "data/processed/questions.jsonl"
+    )
     q_all = [
-        json.loads(line)
-        for line in (ROOT / "data/processed/questions.jsonl").read_text(encoding="utf-8").splitlines()
-        if line.strip()
+        json.loads(line) for line in q_path.read_text(encoding="utf-8").splitlines() if line.strip()
     ]
-    pilot_q = [q for q in q_all if q["split"] == "pilot"]
-    subset = select_stratified_subset(pilot_q, per_stratum=args.per_stratum)
+    split_q = q_all if args.split == "main512" else [q for q in q_all if q["split"] == "pilot"]
+    subset = select_stratified_subset(split_q, per_stratum=args.per_stratum)
 
     sub_root = "simulated_audit" if args.simulate else "audit"
-    out_dir = ROOT / "experiment_result" / sub_root / f"ctrl-cot-verify-{args.protocol}-{args.size}"
+    run_suffix = "-main512" if args.split == "main512" else ""
+    out_dir = (
+        ROOT
+        / "experiment_result"
+        / sub_root
+        / f"ctrl-cot-verify-{args.protocol}-{args.size}{run_suffix}"
+    )
     out_dir.mkdir(parents=True, exist_ok=True)
     rep_dir = out_dir / "report"
     rep_dir.mkdir(exist_ok=True)
@@ -111,6 +122,9 @@ def main() -> None:
             )
 
         recs_fam: list[Record] = []
+        # Pre-prepare prompts so CoT generations run in full GPU batches (identical greedy decoding)
+        prepared: list[tuple[Record, str, str, str, str, str]] = []
+        cot_prompts: list[str] = []
         for q in subset:
             stmt = q["statement"].strip()
             gold = normalize_math_number(str(q["answer"]))
@@ -121,7 +135,26 @@ def main() -> None:
                 if int(q["grade"]) <= 5
                 else ("eq_8" if is_equation_standard(str(q["standard"])) else "near_6_7")
             )
-            # 1-pass log-odds
+            p_cot_g = backend.format_prompt(COT_VERIFY_USER.format(question=stmt, candidate=gold))
+            p_cot_n = backend.format_prompt(COT_VERIFY_USER.format(question=stmt, candidate=neg))
+            prepared.append((q, stmt, gold, neg, scope, p_cot_g))
+            cot_prompts.extend([p_cot_g, p_cot_n])
+
+        bs = max(2, int(args.batch_size))
+        cot_all_outs: list[str] = []
+        for start in range(0, len(cot_prompts), bs):
+            chunk = cot_prompts[start : start + bs]
+            cot_all_outs.extend(backend.generate_short_batch(chunk, max_new_tokens=256))
+            if (start // bs) % 10 == 0:
+                print(
+                    f"[ctrl:cot-verify] {fam}: {min(len(cot_prompts), start + bs)}/{len(cot_prompts)} CoT done ({time.perf_counter() - t0:.1f}s)",
+                    flush=True,
+                )
+
+        for idx, (q, stmt, gold, neg, scope, p_cot_g) in enumerate(prepared):
+            p_cot_n = cot_prompts[2 * idx + 1]
+            cot_g = cot_all_outs[2 * idx]
+            cot_n = cot_all_outs[2 * idx + 1]
             tf_g = backend.score_binary(
                 backend.format_prompt(VERIFY_TF_USER.format(question=stmt, candidate=gold)),
                 "True",
@@ -132,15 +165,10 @@ def main() -> None:
                 "True",
                 "False",
             )
-            # Step-by-step CoT verification + forced Verdict log-odds after CoT!
-            p_cot_g = backend.format_prompt(COT_VERIFY_USER.format(question=stmt, candidate=gold))
-            p_cot_n = backend.format_prompt(COT_VERIFY_USER.format(question=stmt, candidate=neg))
-            cot_outs = backend.generate_short_batch([p_cot_g, p_cot_n], max_new_tokens=256)
-            v_g = parse_verdict(cot_outs[0])
-            v_n = parse_verdict(cot_outs[1])
-            # Also extract post-CoT True/False log-odds conditioned on the generated CoT!
-            post_g = backend.score_binary(p_cot_g + cot_outs[0] + "\nVerdict: ", "True", "False")
-            post_n = backend.score_binary(p_cot_n + cot_outs[1] + "\nVerdict: ", "True", "False")
+            v_g = parse_verdict(cot_g)
+            v_n = parse_verdict(cot_n)
+            post_g = backend.score_binary(p_cot_g + cot_g + "\nVerdict: ", "True", "False")
+            post_n = backend.score_binary(p_cot_n + cot_n + "\nVerdict: ", "True", "False")
 
             rec = {
                 "size": args.size,
@@ -157,8 +185,8 @@ def main() -> None:
                 "cot_post_gold_lo": post_g.log_odds,
                 "cot_post_neg_lo": post_n.log_odds,
                 "cot_post_win": float(post_g.log_odds > post_n.log_odds),
-                "cot_gold_preview": cot_outs[0][:160],
-                "cot_neg_preview": cot_outs[1][:160],
+                "cot_gold_preview": cot_g[:160],
+                "cot_neg_preview": cot_n[:160],
             }
             recs_fam.append(rec)
             all_records.append(rec)
@@ -192,8 +220,9 @@ def main() -> None:
     _write_json(
         out_dir / "manifest.json",
         {
-            "name": f"ctrl-cot-verify-{args.protocol}-{args.size}",
+            "name": f"ctrl-cot-verify-{args.protocol}-{args.size}{run_suffix}",
             "protocol": args.protocol,
+            "split": args.split,
             "size": args.size,
             "dtype": "mock" if args.simulate else args.dtype,
             "per_stratum": args.per_stratum,

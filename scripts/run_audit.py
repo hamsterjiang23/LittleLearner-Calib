@@ -17,13 +17,27 @@ def main() -> None:
     parser.add_argument("--device-map", default=None, help="Optional HF device_map (e.g. auto)")
     parser.add_argument("--local-files-only", action="store_true")
     parser.add_argument("--save-hidden-states", action="store_true")
+    parser.add_argument("--no-hidden-states", action="store_true")
+    parser.add_argument("--name", default=None)
+    parser.add_argument("--split", choices=["smoke", "pilot", "main"], default=None)
+    parser.add_argument("--questions", default=None)
+    parser.add_argument("--no-free-verbal", action="store_true")
+    parser.add_argument("--batch-size-greedy", type=int, default=None)
+    parser.add_argument("--batch-size-sample", type=int, default=None)
     args = parser.parse_args()
 
+    save_hs_ov = True if args.save_hidden_states else (False if args.no_hidden_states else None)
     cfg = load_audit_config(
         args.config,
         simulated=args.simulate,
         dtype_override=args.dtype,
-        save_hidden_states_override=True if args.save_hidden_states else None,
+        save_hidden_states_override=save_hs_ov,
+        name_override=args.name,
+        split_override=args.split,
+        questions_override=args.questions,
+        run_free_verbal_override=False if args.no_free_verbal else None,
+        batch_size_greedy_override=args.batch_size_greedy,
+        batch_size_sample_override=args.batch_size_sample,
     )
     counts = run_audit(
         cfg,

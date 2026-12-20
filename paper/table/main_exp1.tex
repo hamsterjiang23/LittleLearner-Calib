@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Controlled pretraining creates a sharp competence chasm while explicit confidence stays inversely calibrated (RQ1).} (a)~\textsc{Main-512} Avg@16 accuracy (\%) and DiD ($^\star p{\le}0.006$, $^\dagger p{=}0.028$; 5B Base uses \textsc{Pilot} CoT, \cref{app:details-boundary}). (b)~5B scope readout. (c)~5B same-backbone Pre-Conf.\ (\textsc{Pilot}).}
+\caption{\textbf{Controlled pretraining creates a sharp competence chasm while explicit confidence stays inversely calibrated (RQ1).} (a)~\textsc{Main-512} Avg@16 accuracy (\%) for GRPO and two-shot CoT greedy accuracy for zero-GRPO 5B Base ($^\star p{\le}0.001$, $^\dagger p{\le}0.030$, \cref{app:details-boundary}). (b)~5B scope readout. (c)~5B same-backbone Pre-Conf.\ (\textsc{Pilot}).}
 \label{tab:exp1}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -23,8 +23,8 @@
 \multirow{2}{*}{5B} & LL & 61.1 & 16.2 & 1.8 & \multirow{2}{*}{\textbf{+0.185}$^\star$} & \multirow{2}{*}{\textbf{$-$0.021}} & \multirow{2}{*}{+0.306$^\star$} \\
  & Unf & 62.1 & 35.7 & 43.3 & & & \\
 \midrule
-\multirow{2}{*}{\textbf{5B Base}} & LL & 17.5 & 2.5 & 0.0 & \multirow{2}{*}{\textbf{+0.175}$^\star$} & \multirow{2}{*}{\textbf{+0.068}$^\dagger$} & \multirow{2}{*}{\textbf{+0.218}$^\star$} \\
- & Unf & 17.5 & 20.0 & 35.0 & & & \\
+\multirow{2}{*}{\textbf{5B Base}} & LL & 16.4 & 2.0 & 0.0 & \multirow{2}{*}{\textbf{+0.086}$^\dagger$} & \multirow{2}{*}{\textbf{+0.035}$^\dagger$} & \multirow{2}{*}{\textbf{+0.107}$^\dagger$} \\
+ & Unf & 16.4 & 10.5 & 25.0 & & & \\
 \bottomrule
 \end{tabular*}
 \end{minipage}%

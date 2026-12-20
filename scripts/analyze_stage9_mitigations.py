@@ -528,6 +528,8 @@ def main() -> None:
         "unwavering_fq_epistemic",
         "rlcr_mix",
         "rlcr_warm_mix",
+        "rlcr_warm_kl",
+        "rlcr_warm_mild",
     ]
 
     for mdir in sorted(s9_dir.iterdir()) if s9_dir.is_dir() else []:

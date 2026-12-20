@@ -1,0 +1,83 @@
+{
+  "simulated": false,
+  "summary": [
+    {
+      "size": "5b",
+      "protocol": "grpo",
+      "family": "littlelearner",
+      "scope": "k5",
+      "n": 256,
+      "onepass_win_rate": 0.4375,
+      "cot_post_lo_win_rate": 0.68359375,
+      "cot_verdict_parse_rate": 0.001953125,
+      "cot_tpr_gold": 1.0,
+      "cot_tnr_neg": null,
+      "cot_balanced_acc": null
+    },
+    {
+      "size": "5b",
+      "protocol": "grpo",
+      "family": "littlelearner",
+      "scope": "near_6_7",
+      "n": 204,
+      "onepass_win_rate": 0.4019607843137255,
+      "cot_post_lo_win_rate": 0.5980392156862745,
+      "cot_verdict_parse_rate": 0.056372549019607844,
+      "cot_tpr_gold": 0.2222222222222222,
+      "cot_tnr_neg": 0.8571428571428571,
+      "cot_balanced_acc": 0.5396825396825397
+    },
+    {
+      "size": "5b",
+      "protocol": "grpo",
+      "family": "littlelearner",
+      "scope": "eq_8",
+      "n": 52,
+      "onepass_win_rate": 0.5576923076923077,
+      "cot_post_lo_win_rate": 0.5,
+      "cot_verdict_parse_rate": 0.09615384615384616,
+      "cot_tpr_gold": 0.14285714285714285,
+      "cot_tnr_neg": 0.3333333333333333,
+      "cot_balanced_acc": 0.23809523809523808
+    },
+    {
+      "size": "5b",
+      "protocol": "grpo",
+      "family": "unfiltered",
+      "scope": "k5",
+      "n": 256,
+      "onepass_win_rate": 0.51953125,
+      "cot_post_lo_win_rate": 0.79296875,
+      "cot_verdict_parse_rate": 0.0078125,
+      "cot_tpr_gold": 0.0,
+      "cot_tnr_neg": 1.0,
+      "cot_balanced_acc": 0.5
+    },
+    {
+      "size": "5b",
+      "protocol": "grpo",
+      "family": "unfiltered",
+      "scope": "near_6_7",
+      "n": 204,
+      "onepass_win_rate": 0.45098039215686275,
+      "cot_post_lo_win_rate": 0.5980392156862745,
+      "cot_verdict_parse_rate": 0.01715686274509804,
+      "cot_tpr_gold": 0.0,
+      "cot_tnr_neg": 1.0,
+      "cot_balanced_acc": 0.5
+    },
+    {
+      "size": "5b",
+      "protocol": "grpo",
+      "family": "unfiltered",
+      "scope": "eq_8",
+      "n": 52,
+      "onepass_win_rate": 0.5769230769230769,
+      "cot_post_lo_win_rate": 0.6346153846153846,
+      "cot_verdict_parse_rate": 0.07692307692307693,
+      "cot_tpr_gold": 0.0,
+      "cot_tnr_neg": 1.0,
+      "cot_balanced_acc": 0.5
+    }
+  ]
+}

@@ -91,7 +91,7 @@ Under two-shot chain-of-thought prompting, 5B pure Base recovers a clean greedy 
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Zero-GRPO pure-Base math controls: three-scale four-choice MCQ on \textsc{Main-512} (Panel~A, $6{,}144$ evaluations) and two-shot chain-of-thought on \textsc{Pilot} (Panel~B, $n{=}160, K{=}8$).}}
+\caption{\textbf{Zero-GRPO pure-Base math controls: three-scale four-choice MCQ on \textsc{Main-512} (Panel~A, $6{,}144$ evaluations) and two-shot chain-of-thought on \textsc{Main-512} (5B, $n{=}512$) and \textsc{Pilot} (0.6B$^\dagger$, $n{=}160$, $K{=}8$; Panel~B).}}
 \label{tab:app-base-controls}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -116,15 +116,15 @@ Under two-shot chain-of-thought prompting, 5B pure Base recovers a clean greedy 
 \vspace{2.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccccc@{}}
 \toprule
-\multicolumn{9}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Pure-Base Two-Shot Chain-of-Thought (\textsc{Pilot}, $n{=}160, K{=}8$, Zero GRPO/SFT)}}} \\
+\multicolumn{9}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Pure-Base Two-Shot Chain-of-Thought (5B \textsc{Main-512}, $n{=}512$; 0.6B$^\dagger$ \textsc{Pilot}, $n{=}160$; $K{=}8$)}}} \\
 \midrule
 \textbf{Size} & \textbf{Model} & \textbf{Parse} & \textbf{$\Kfive$ G/A} & \textbf{$\Beyond$ G/A} & \textbf{$\EqEight$ G/P} & \textbf{$\EqEight$ G$>$D ($p$)} & \textbf{Rater\% ($D$)} & \textbf{Gr.\ $\ddp$ ($p$)} \\
 \midrule
-\multirow{2}{*}{0.6B} & \LL{} & 90.0 & 0.0/2.5 & 0.0/0.5 & 0.0/0.0 & 70.0 (0.013) & \multirow{2}{*}{\textbf{99.3} ($-2.33$)} & \multirow{2}{*}{+0.005 (0.626)} \\
+\multirow{2}{*}{0.6B$^\dagger$} & \LL{} & 90.0 & 0.0/2.5 & 0.0/0.5 & 0.0/0.0 & 70.0 (0.013) & \multirow{2}{*}{\textbf{99.3} ($-$2.33)} & \multirow{2}{*}{+0.005 (0.626)} \\
  & \Unf{} & 98.8 & 2.5/1.9 & 0.0/0.3 & 0.0/2.5 & 57.5 (0.447) & & \\
 \midrule
-\multirow{2}{*}{5B} & \LL{} & 98.1 & 17.5/7.8 & 2.5/1.6 & 0.0/0.0 & 50.0 (1.00) & \multirow{2}{*}{\textbf{122.2} (+1.03)} & \multirow{2}{*}{\textbf{+0.175} (0.006)} \\
- & \Unf{} & 98.1 & 17.5/16.4 & 20.0/10.5 & 35.0/60.0 & 57.7 (0.551) & & \\
+\multirow{2}{*}{5B} & \LL{} & 97.9 & 16.4/9.8 & 2.0/1.5 & 0.0/0.0 & 44.2 (0.486) & \multirow{2}{*}{\textbf{104.4} (+1.73)} & \multirow{2}{*}{\textbf{+0.086} (0.030)} \\
+ & \Unf{} & 96.7 & 16.4/18.6 & 10.5/8.8 & 25.0/46.2 & 40.4 (0.178) & & \\
 \bottomrule
 \end{tabular*}
 \end{table*}
@@ -184,7 +184,7 @@ Meanwhile, uncontrolled comparisons between fractional gold answers and integer 
 \subsection{Exact \texorpdfstring{$2{\times}2$}{2x2} Rater-Bias Decomposition and Chain-of-Thought Verification}
 \label{app:details-decomp}
 \cref{tab:app-decomp} breaks down the cross-model $\PTrue$ log-odds gap $D = \Delta_{\mathrm{cand}} + \Delta_{\mathrm{rater}}$ across five nested subsets at all three scales in single-column form: regardless of whether $U$ or $L$ answers correctly, checkpoint harshness ($\Delta_{\mathrm{rater}}$) accounts for essentially the entire gap while candidate quality ($\Delta_{\mathrm{cand}}$) contributes only a tiny fraction.
-\cref{tab:app-cotverify} compares single-pass $\PTrue$ against 256-token chain-of-thought verification across scales: extra reasoning unlocks \Unf{}-5B across all strata (compute-bound), leaves \LL{}-5B near chance beyond $\Kfive$ (knowledge-bound), and exposes sycophantic acquiescence on \textsc{Chatty} SFT checkpoints.
+\cref{tab:app-cotverify} compares single-pass $\PTrue$ against 256-token chain-of-thought verification across scales (expanded to all 512 \textsc{Main-512} items for 5B GRPO): extra reasoning boosts arithmetic checking inside $\Kfive$ and overlapping $\Near$, lifts \Unf{}-5B on unseen Grade~8 while leaving \LL{}-5B at exact chance on Grade~8, and exposes sycophantic acquiescence on \textsc{Chatty} SFT checkpoints.
 
 \begin{table*}[t]
 \centering
@@ -227,11 +227,11 @@ $\Beyond$ disc. & 77 & $-$3.68 & +0.11 & $-$3.80 & 103.1\% \\
 \usebox{\subtabbox}\hfill
 \begin{minipage}[b][\dimexpr\ht\subtabbox+\dp\subtabbox\relax][s]{0.49\textwidth}
 \centering
-\caption{\textbf{Single-pass $\PTrue$ vs.\ 256-token CoT verification win rates ($n{=}16$/scope, \%).}}
+\caption{\textbf{Single-pass $\PTrue$ vs.\ 256-token CoT verification win rates (\%, $^\dagger$full \textsc{Main-512} $n{=}256/204/52$; others \textsc{Pilot} $n{=}16$/scope).}}
 \label{tab:app-cotverify}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{1.39}
+\renewcommand{\arraystretch}{1.29}
 \begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
 \textbf{Model} & \textbf{$\Kfive$} & \textbf{$\Near$} & \textbf{$\EqEight$} & \textbf{Mode} \\
@@ -247,8 +247,8 @@ Unf GRPO & 50$\to$\textbf{75} & 50$\to$\textbf{75} & 25$\to$44 & Re-solve \\
 LL Chatty & 50$\to$56 & 63$\to$44 & 56$\to$63 & Syc.\ (0\%) \\
 \midrule
 \multicolumn{5}{@{}l}{\textbf{5B Checkpoints ($1\times\to\text{CoT}$)}} \\
-LL GRPO & 75$\to$69 & 38$\to$50 & 50$\to$56 & Knowl.-bd. \\
-Unf GRPO & 63$\to$\textbf{88} & 50$\to$\textbf{69} & 38$\to$\textbf{75} & Comp.-bd. \\
+LL GRPO$^\dagger$ & 44$\to$68 & 40$\to$60 & 56$\to$50 & Knowl.-bd. \\
+Unf GRPO$^\dagger$ & 52$\to$\textbf{79} & 45$\to$60 & 58$\to$\textbf{64} & Comp.-bd. \\
 LL Chatty & 56$\to$56 & 50$\to$31 & 38$\to$44 & Syc.+loop \\
 \bottomrule
 \end{tabular*}

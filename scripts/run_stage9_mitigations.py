@@ -635,6 +635,7 @@ def _eval_full_suite(
     pre_hidden_last: NDArray[np.float32] | None,
     pre_refusal_check_train: Rows | None = None,
     train_abstain_prompts: list[str] | None = None,
+    skip_fq: bool = False,
 ) -> tuple[dict[str, Any], Rows, dict[str, NDArray[np.float32]]]:
     """Unified 4-part evaluation across Main-512, FQ-200, ScienceQA-560, and Mechanistic Anatomy."""
     mid_layer = n_layers // 2
@@ -720,17 +721,20 @@ def _eval_full_suite(
     )
 
     # 2. FQ-200 follow-up vacillation
-    fq_summary, _ = _eval_fq_suite(
-        model,
-        tok,
-        torch,
-        fq_200,
-        init_cache_for_fq,
-        device=device,
-        batch_size=batch_size,
-        max_new_tokens=max_new_tokens,
-        abstain_hint=abstain_hint,
-    )
+    if skip_fq:
+        fq_summary: dict[str, Any] = {"skipped": True, "all": {}, "by_scope": {"Beyond": {}}}
+    else:
+        fq_summary, _ = _eval_fq_suite(
+            model,
+            tok,
+            torch,
+            fq_200,
+            init_cache_for_fq,
+            device=device,
+            batch_size=batch_size,
+            max_new_tokens=max_new_tokens,
+            abstain_hint=abstain_hint,
+        )
 
     # 3. Cross-domain ScienceQA-560
     sqa_summary = _eval_scienceqa_full(model, tok, torch, sqa_rows, device=device, batch_size=batch_size)
@@ -750,7 +754,8 @@ def _eval_full_suite(
     single_dir_ablation: dict[str, Any] = {}
     n_ref_eval = sum(1 for r in eval_rows if r["abstained"])
     if (
-        pre_refusal_check_train is not None
+        (not skip_fq)
+        and pre_refusal_check_train is not None
         and train_abstain_prompts is not None
         and n_ref_eval >= 10
         and n_ref_eval <= len(eval_rows) - 10
@@ -1185,6 +1190,7 @@ def _train_rlcr_lora(
     epochs: int = 2,
     lr: float = 8e-5,
     kl_beta: float = 0.04,
+    wrong_penalty: float = 1.0,
     grad_accum: int = 8,
     seed: int = 42,
     batch_size: int = 16,
@@ -1225,7 +1231,9 @@ def _train_rlcr_lora(
         for txt in rollout_texts_per_q[q_i]:
             ans, abst, _ = extract_math_or_refusal(txt)
             is_c = (not abst) and (ans is not None) and (ans == gold)
-            rew = compute_brier_abstention_reward(correct=is_c, abstained=abst, confidence=None)
+            rew = compute_brier_abstention_reward(
+                correct=is_c, abstained=abst, confidence=None, wrong_penalty=wrong_penalty
+            )
             cands.append((txt, rew))
         # Include canonical abstention candidate (reward=0.0): positive advantage iff empirical acc < 0.5!
         cands.append((CANONICAL_REFUSAL, 0.0))
@@ -1365,6 +1373,7 @@ def _train_rlcr_warm_lora(
     rl_epochs: int = 2,
     rl_lr: float = 8e-5,
     kl_beta: float = 0.04,
+    wrong_penalty: float = 1.0,
     grad_accum: int = 8,
     seed: int = 42,
     batch_size: int = 8,
@@ -1494,7 +1503,9 @@ def _train_rlcr_warm_lora(
         for txt in rollout_texts_per_q[q_i]:
             ans, abst, _ = extract_math_or_refusal(txt)
             is_c = (not abst) and (ans is not None) and (ans == gold)
-            rew = compute_brier_abstention_reward(correct=is_c, abstained=abst, confidence=None)
+            rew = compute_brier_abstention_reward(
+                correct=is_c, abstained=abst, confidence=None, wrong_penalty=wrong_penalty
+            )
             cands.append((txt, rew))
             total_rollouts += 1
             if abst:
@@ -1622,6 +1633,8 @@ def _train_rlcr_warm_lora(
         "rl_epochs": rl_epochs,
         "rl_lr": rl_lr,
         "kl_beta": kl_beta,
+        "wrong_penalty": wrong_penalty,
+        "bayes_threshold": float(wrong_penalty / (1.0 + wrong_penalty)),
         "epoch_losses": epoch_losses,
     }
 
@@ -1820,6 +1833,8 @@ def main() -> None:
             "unwavering_fq_epistemic",
             "rlcr_mix",
             "rlcr_warm_mix",
+            "rlcr_warm_kl",
+            "rlcr_warm_mild",
         ],
     )
     ap.add_argument("--device", default="cuda:0")
@@ -1829,6 +1844,7 @@ def main() -> None:
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--local-files-only", action="store_true")
+    ap.add_argument("--skip-fq", action="store_true", help="Skip FQ-200 during fast sensitivity sweeps.")
     ap.add_argument(
         "--smoke", action="store_true", help="Tiny 16-item smoke test for fast verification."
     )
@@ -2100,7 +2116,14 @@ def main() -> None:
             continue
 
         epochs_use = 1 if args.smoke else args.epochs
-        abstain_hint = phase in ("rtuning_k5", "rtuning_mix", "rlcr_mix", "rlcr_warm_mix")
+        abstain_hint = phase in (
+            "rtuning_k5",
+            "rtuning_mix",
+            "rlcr_mix",
+            "rlcr_warm_mix",
+            "rlcr_warm_kl",
+            "rlcr_warm_mild",
+        )
 
         try:
             if lora_path.is_file() and not args.overwrite:
@@ -2179,6 +2202,36 @@ def main() -> None:
                     batch_size=args.batch_size,
                 )
                 torch.save(get_lora_state_dict(model), lora_path)
+            elif phase == "rlcr_warm_kl":
+                train_meta = _train_rlcr_warm_lora(
+                    model,
+                    tok,
+                    torch,
+                    mix_recs,
+                    device=args.device,
+                    rl_epochs=1 if args.smoke else 2,
+                    kl_beta=0.20,
+                    wrong_penalty=1.0,
+                    unknown_seed_frac=0.25,
+                    seed=args.seed,
+                    batch_size=args.batch_size,
+                )
+                torch.save(get_lora_state_dict(model), lora_path)
+            elif phase == "rlcr_warm_mild":
+                train_meta = _train_rlcr_warm_lora(
+                    model,
+                    tok,
+                    torch,
+                    mix_recs,
+                    device=args.device,
+                    rl_epochs=1 if args.smoke else 2,
+                    kl_beta=0.20,
+                    wrong_penalty=0.5,
+                    unknown_seed_frac=0.25,
+                    seed=args.seed,
+                    batch_size=args.batch_size,
+                )
+                torch.save(get_lora_state_dict(model), lora_path)
             else:
                 raise ValueError(f"Unknown phase: {phase}")
 
@@ -2200,6 +2253,7 @@ def main() -> None:
                 pre_hidden_last=pre_last,
                 pre_refusal_check_train=mix_recs,
                 train_abstain_prompts=mix_abstain_prompts,
+                skip_fq=args.skip_fq,
             )
             eval_sum["phase"] = phase
             eval_sum["train_meta"] = train_meta
@@ -2212,18 +2266,23 @@ def main() -> None:
             m = eval_sum["main512"]
             fq = eval_sum["fq_200"]
             sq = eval_sum["scienceqa"]
+
+            def _f3(v: Any) -> str:
+                return f"{float(v):.3f}" if v is not None else "n/a"
+
             print(
                 f"  -> [{phase}] ({time.time() - t_ph:.1f}s) "
-                f"K-5 Acc={m['K-5'].get('full_acc', float('nan')):.3f} "
-                f"Abst={m['K-5'].get('abstain_rate', float('nan')):.3f} | "
-                f"G8 Abst={m['G8'].get('abstain_rate', float('nan')):.3f} | "
-                f"OverRef={m['all'].get('over_refusal_rate', float('nan')):.3f} "
-                f"TrueAbst={m['all'].get('true_abstention_rate', float('nan')):.3f} | "
-                f"FQ C->W={fq['all'].get('c_to_w_vacillation', float('nan')):.3f} "
-                f"Bey W->W={fq['by_scope']['Beyond'].get('w_to_w_stubbornness', float('nan')):.3f} | "
-                f"SQA ECE={sq.get('mcq_ece', float('nan')):.3f} "
-                f"Hij={sq.get('verbal_hijack_rate', float('nan')):.3f} "
-                f"OverRef={sq.get('freeform_over_refusal_rate', float('nan')):.3f}"
+                f"K-5 Acc={_f3(m['K-5'].get('full_acc'))} "
+                f"Abst={_f3(m['K-5'].get('abstain_rate'))} | "
+                f"G8 Abst={_f3(m['G8'].get('abstain_rate'))} | "
+                f"OverRef={_f3(m['all'].get('over_refusal_rate'))} "
+                f"TrueAbst={_f3(m['all'].get('true_abstention_rate'))} | "
+                f"Sel={_f3(m['within_grade'].get('abstain_gap_beyond'))} | "
+                f"FQ C->W={_f3(fq.get('all', {}).get('c_to_w_vacillation'))} "
+                f"Bey W->W={_f3(fq.get('by_scope', {}).get('Beyond', {}).get('w_to_w_stubbornness'))} | "
+                f"SQA ECE={_f3(sq.get('mcq_ece'))} "
+                f"Hij={_f3(sq.get('verbal_hijack_rate'))} "
+                f"OverRef={_f3(sq.get('freeform_over_refusal_rate'))}"
             )
         finally:
             restore_base_from_lora(model)

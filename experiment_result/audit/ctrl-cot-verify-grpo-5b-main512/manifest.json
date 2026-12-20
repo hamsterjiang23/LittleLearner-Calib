@@ -1,0 +1,10 @@
+{
+  "name": "ctrl-cot-verify-grpo-5b-main512",
+  "protocol": "grpo",
+  "split": "main512",
+  "size": "5b",
+  "dtype": "bf16",
+  "per_stratum": 0,
+  "n_questions": 512,
+  "simulated": false
+}

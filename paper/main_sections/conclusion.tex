@@ -1,6 +1,6 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Controlled pretraining pairs and 7B cross-family replication separate pretraining limits from post-training distortion.
+Controlled pairs and 7B cross-family replication separate pretraining limits from post-training distortion.
 Self-knowledge does not generalize beyond pretraining: explicit confidence fails across boundaries, style-matched verification stays exposure-bounded, and neither probes nor five LoRA fixes create blind-spot signal.
-Because rater bias dominates $\PTrue$ while dispersion tracks competence, zero-edit \textbf{Trace-1$\times$} and $2\times$ \textbf{Trace+1-Check} restore calibrated individuation without hidden states, underscoring the need to decouple boundary detection from output calibration.
+Because rater bias dominates $\PTrue$ while dispersion tracks competence, zero-edit \textbf{Trace-1$\times$} and \textbf{Trace+1-Check} restore individuation, decoupling boundary detection from calibration.

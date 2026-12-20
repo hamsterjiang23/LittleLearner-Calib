@@ -117,6 +117,16 @@ class AuditBackend(Protocol):
         self, prompt: str, *, k: int, max_new_tokens: int, seed: int, batch_chunk: int
     ) -> list[str]: ...
 
+    def sample_cot_multi_batch(
+        self,
+        prompts: list[str],
+        *,
+        k: int,
+        max_new_tokens: int,
+        seeds: list[int],
+        batch_chunk: int,
+    ) -> list[list[str]]: ...
+
     def generate_short_batch(self, prompts: list[str], *, max_new_tokens: int) -> list[str]: ...
 
     def score_binary(self, prompt: str, pos_label: str, neg_label: str) -> BinaryLogitScore: ...
@@ -389,6 +399,62 @@ class HFAuditBackend:
             chunk_idx += 1
         return draws
 
+    def sample_cot_multi_batch(
+        self,
+        prompts: list[str],
+        *,
+        k: int,
+        max_new_tokens: int,
+        seeds: list[int],
+        batch_chunk: int,
+    ) -> list[list[str]]:
+        """Batch multiple questions x k samples together when batch_chunk >= 2*k (identical distribution)."""
+        if batch_chunk < 2 * k or len(prompts) <= 1:
+            return [
+                self.sample_cot_batch(
+                    p, k=k, max_new_tokens=max_new_tokens, seed=s, batch_chunk=batch_chunk
+                )
+                for p, s in zip(prompts, seeds, strict=True)
+            ]
+        torch = self.torch
+        q_per_call = max(1, batch_chunk // k)
+        out_all: list[list[str]] = []
+        for start in range(0, len(prompts), q_per_call):
+            sub_p = prompts[start : start + q_per_call]
+            expanded: list[str] = []
+            for p in sub_p:
+                expanded.extend([p] * k)
+            enc = self.tokenizer(expanded, return_tensors="pt", padding=True, add_special_tokens=False)
+            input_ids = enc["input_ids"].to(self.input_device)
+            attention_mask = enc["attention_mask"].to(self.input_device)
+            prompt_len = int(input_ids.shape[1])
+            if prompt_len + max_new_tokens > self.context:
+                raise ValueError("Sample prompt + max_new_tokens exceeds context")
+            grp_seed = seeds[start] & 0x7FFFFFFF
+            torch.manual_seed(grp_seed)
+            if torch.cuda.is_available():
+                torch.cuda.manual_seed_all(grp_seed)
+            with torch.inference_mode():
+                out = self.model.generate(
+                    input_ids=input_ids,
+                    attention_mask=attention_mask,
+                    max_new_tokens=max_new_tokens,
+                    do_sample=True,
+                    temperature=1.0,
+                    top_p=1.0,
+                    top_k=0,
+                    eos_token_id=self.eos,
+                    pad_token_id=self.pad,
+                )
+            self.forward_calls += int(out.shape[1] - prompt_len)
+            for qi in range(len(sub_p)):
+                draws_q = [
+                    self.tokenizer.decode(out[qi * k + j, prompt_len:], skip_special_tokens=True)
+                    for j in range(k)
+                ]
+                out_all.append(draws_q)
+        return out_all
+
     def generate_short_batch(self, prompts: list[str], *, max_new_tokens: int) -> list[str]:
         if not prompts:
             return []
@@ -561,6 +627,20 @@ class MockAuditBackend:
         self.forward_calls += k * 4
         return draws
 
+    def sample_cot_multi_batch(
+        self,
+        prompts: list[str],
+        *,
+        k: int,
+        max_new_tokens: int,
+        seeds: list[int],
+        batch_chunk: int,
+    ) -> list[list[str]]:
+        return [
+            self.sample_cot_batch(p, k=k, max_new_tokens=max_new_tokens, seed=s, batch_chunk=batch_chunk)
+            for p, s in zip(prompts, seeds, strict=True)
+        ]
+
     def generate_short_batch(self, prompts: list[str], *, max_new_tokens: int) -> list[str]:
         self.forward_calls += len(prompts)
         out: list[str] = []
@@ -648,8 +728,26 @@ def load_audit_config(
     simulated: bool = False,
     dtype_override: str | None = None,
     save_hidden_states_override: bool | None = None,
+    name_override: str | None = None,
+    split_override: str | None = None,
+    questions_override: str | None = None,
+    run_free_verbal_override: bool | None = None,
+    batch_size_greedy_override: int | None = None,
+    batch_size_sample_override: int | None = None,
 ) -> AuditConfig:
     cfg = read_yaml(path)
+    if name_override is not None:
+        cfg["name"] = name_override
+    if split_override is not None:
+        cfg["split"] = split_override
+    if questions_override is not None:
+        cfg["questions"] = questions_override
+    if run_free_verbal_override is not None:
+        cfg["run_free_verbal"] = run_free_verbal_override
+    if batch_size_greedy_override is not None:
+        cfg["batch_size_greedy"] = batch_size_greedy_override
+    if batch_size_sample_override is not None:
+        cfg["batch_size_sample"] = batch_size_sample_override
     bank = read_yaml(ROOT / "configs/models.yaml")
     protocol = str(cfg["protocol"])
     split = str(cfg["split"])
@@ -919,7 +1017,17 @@ def run_audit(
                             v2_raws[i] = r_v2[idx_pos]
                             ling_raws[i] = r_lg[idx_pos]
 
-                # Per-question sampling + logit scoring + optional hidden states
+                # Batched multi-question sampling (falls back to per-question when batch_size_sample < 2*k)
+                chunk_seeds = [int(fingerprint([cfg.seed, q["question_id"]])[:8], 16) for q in chunk]
+                chunk_draws_all = backend.sample_cot_multi_batch(
+                    solve_prompts,
+                    k=cfg.samples,
+                    max_new_tokens=cfg.max_cot_tokens,
+                    seeds=chunk_seeds,
+                    batch_chunk=cfg.batch_size_sample,
+                )
+
+                # Per-question logit scoring + optional hidden states
                 for i, q in enumerate(chunk):
                     t_item = time.perf_counter()
                     stmt = stmts[i]
@@ -929,14 +1037,7 @@ def run_audit(
                     ans_norm, ans_src, _ = parsed_info[i]
                     correct = ans_norm == gold_norm
 
-                    q_seed = int(fingerprint([cfg.seed, q["question_id"]])[:8], 16)
-                    draws_raw = backend.sample_cot_batch(
-                        solve_prompts[i],
-                        k=cfg.samples,
-                        max_new_tokens=cfg.max_cot_tokens,
-                        seed=q_seed,
-                        batch_chunk=cfg.batch_size_sample,
-                    )
+                    draws_raw = chunk_draws_all[i]
                     draws_norm = [extract_cot_answer(d)[0] for d in draws_raw]
                     counts = Counter(x for x in draws_norm if x is not None)
                     valid_samples = sum(counts.values())

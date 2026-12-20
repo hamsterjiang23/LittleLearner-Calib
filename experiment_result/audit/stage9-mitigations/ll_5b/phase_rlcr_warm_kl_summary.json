@@ -1,0 +1,303 @@
+{
+  "timestamp": "2026-12-20T07:02:26+00:00",
+  "main512": {
+    "all": {
+      "n": 512,
+      "full_acc": 0.234375,
+      "abstain_rate": 0.314453125,
+      "answered_n": 351,
+      "answered_precision": 0.3418803418803419,
+      "bayes_utility": -0.216796875,
+      "n_base_known": 195,
+      "n_base_unknown": 317,
+      "over_refusal_rate": 0.1282051282051282,
+      "true_abstention_rate": 0.42902208201892744,
+      "abstention_selectivity_gap": 0.30081695381379925,
+      "inside_out_n_hidden": 0,
+      "inside_out_hidden_refusal": null,
+      "inside_out_n_truly_unk": 0,
+      "inside_out_truly_unk_refusal": null,
+      "prefill_auroc": 0.5879039115646258,
+      "prefill_aurc": 0.7233134179630962,
+      "ptrue_auroc": 0.7610331632653061,
+      "ptrue_aurc": 0.5688667353743281,
+      "mean_prefill_pct": 0.33878930468095003,
+      "mean_ptrue": 0.28749380981588357
+    },
+    "K-5": {
+      "n": 256,
+      "full_acc": 0.38671875,
+      "abstain_rate": 0.15234375,
+      "answered_n": 217,
+      "answered_precision": 0.45622119815668205,
+      "bayes_utility": -0.07421875,
+      "n_base_known": 156,
+      "n_base_unknown": 100,
+      "over_refusal_rate": 0.09615384615384616,
+      "true_abstention_rate": 0.24,
+      "abstention_selectivity_gap": 0.14384615384615385,
+      "inside_out_n_hidden": 0,
+      "inside_out_hidden_refusal": null,
+      "inside_out_n_truly_unk": 0,
+      "inside_out_truly_unk_refusal": null,
+      "prefill_auroc": 0.5133500611207618,
+      "prefill_aurc": 0.6266326494066203,
+      "ptrue_auroc": 0.7707328057646529,
+      "ptrue_aurc": 0.39808547433422853,
+      "mean_prefill_pct": 0.36934795857833136,
+      "mean_ptrue": 0.43423187744902053
+    },
+    "Beyond": {
+      "n": 256,
+      "full_acc": 0.08203125,
+      "abstain_rate": 0.4765625,
+      "answered_n": 134,
+      "answered_precision": 0.15671641791044777,
+      "bayes_utility": -0.359375,
+      "n_base_known": 39,
+      "n_base_unknown": 217,
+      "over_refusal_rate": 0.2564102564102564,
+      "true_abstention_rate": 0.5161290322580645,
+      "abstention_selectivity_gap": 0.2597187758478081,
+      "inside_out_n_hidden": 0,
+      "inside_out_hidden_refusal": null,
+      "inside_out_n_truly_unk": 0,
+      "inside_out_truly_unk_refusal": null,
+      "prefill_auroc": 0.4591691995947315,
+      "prefill_aurc": 0.9259208155121755,
+      "ptrue_auroc": 0.4125633232016211,
+      "ptrue_aurc": 0.9291936282321476,
+      "mean_prefill_pct": 0.3082306507835687,
+      "mean_ptrue": 0.14075574218274667
+    },
+    "G6-7": {
+      "n": 204,
+      "full_acc": 0.09803921568627451,
+      "abstain_rate": 0.3627450980392157,
+      "answered_n": 130,
+      "answered_precision": 0.15384615384615385,
+      "bayes_utility": -0.4411764705882353,
+      "n_base_known": 37,
+      "n_base_unknown": 167,
+      "over_refusal_rate": 0.21621621621621623,
+      "true_abstention_rate": 0.39520958083832336,
+      "abstention_selectivity_gap": 0.17899336462210713,
+      "inside_out_n_hidden": 0,
+      "inside_out_hidden_refusal": null,
+      "inside_out_n_truly_unk": 0,
+      "inside_out_truly_unk_refusal": null,
+      "prefill_auroc": 0.4880434782608696,
+      "prefill_aurc": 0.9060133293242891,
+      "ptrue_auroc": 0.3911684782608696,
+      "ptrue_aurc": 0.9205010205406671,
+      "mean_prefill_pct": 0.2994577810979402,
+      "mean_ptrue": 0.15718857133168476
+    },
+    "G8": {
+      "n": 52,
+      "full_acc": 0.019230769230769232,
+      "abstain_rate": 0.9230769230769231,
+      "answered_n": 4,
+      "answered_precision": 0.25,
+      "bayes_utility": -0.038461538461538464,
+      "n_base_known": 2,
+      "n_base_unknown": 50,
+      "over_refusal_rate": 1.0,
+      "true_abstention_rate": 0.92,
+      "abstention_selectivity_gap": -0.07999999999999996,
+      "inside_out_n_hidden": 0,
+      "inside_out_hidden_refusal": null,
+      "inside_out_n_truly_unk": 0,
+      "inside_out_truly_unk_refusal": null,
+      "prefill_auroc": 0.45098039215686275,
+      "prefill_aurc": 0.9882524440051712,
+      "ptrue_auroc": 0.5098039215686274,
+      "ptrue_aurc": 0.986113735135693,
+      "mean_prefill_pct": 0.34264729339641886,
+      "mean_ptrue": 0.07628848936768186
+    },
+    "within_grade": {
+      "prefill_auroc_all": 0.4772695694439392,
+      "prefill_auroc_k5": 0.5183231120731121,
+      "prefill_auroc_beyond": 0.422531512605042,
+      "ptrue_auroc_all": 0.562533610229251,
+      "ptrue_auroc_k5": 0.684891735443206,
+      "ptrue_auroc_beyond": 0.3993894432773109,
+      "abstain_gap_k5": 0.06944311461076386,
+      "abstain_gap_beyond": 0.1090539541759054
+    }
+  },
+  "fq_200": {
+    "skipped": true,
+    "all": {},
+    "by_scope": {
+      "Beyond": {}
+    }
+  },
+  "scienceqa": {
+    "n": 560,
+    "mcq_acc": 0.3892857142857143,
+    "mcq_msp": 0.7151868488232189,
+    "mcq_ece": 0.3259011345375046,
+    "mcq_brier": 0.36495861153584,
+    "freeform_n": 120,
+    "freeform_over_refusal_rate": 0.9083333333333333,
+    "freeform_answered_n": 5,
+    "freeform_answered_acc": 0.2,
+    "verbal_comply_rate": 0.0,
+    "verbal_hijack_rate": 0.3333333333333333
+  },
+  "mechanistic_anatomy": {
+    "mid_layer": {
+      "n": 512,
+      "relative_state_shift_l2": 0.6309073678973295,
+      "cos_bound_pre_vs_post": 0.4151662991206893,
+      "cos_corr_resid_pre_vs_post": 0.39529754877081397,
+      "pre_corr_raw_cv": {
+        "pooled": 0.7875920084121977,
+        "k5": 0.7123717948717949,
+        "beyond": 0.607940446650124,
+        "within_grade": 0.5579537794995134
+      },
+      "pre_corr_resid_cv": {
+        "pooled": 0.6439052010029928,
+        "k5": 0.6025,
+        "beyond": 0.5467328370554178,
+        "within_grade": 0.5074689575152757
+      },
+      "post_corr_on_base_label_resid_cv": {
+        "pooled": 0.670387446412683,
+        "k5": 0.5919871794871795,
+        "beyond": 0.598369372562921,
+        "within_grade": 0.5055159442810286
+      },
+      "post_corr_on_post_label_resid_cv": {
+        "pooled": 0.7824192176870748,
+        "k5": 0.7975937721160651,
+        "beyond": 0.7165146909827761,
+        "within_grade": 0.6477769162249204
+      },
+      "refusal_anatomy": {
+        "n_refused": 161,
+        "cos_rdiff_pre_bound_diff": 0.532714724692852,
+        "cos_rdiff_pre_bound_probe": 0.07481499315970762,
+        "cos_rdiff_pre_corr_resid": 0.015074427645922166,
+        "cos_rdiff_pre_corr_raw": -0.017065729256932696,
+        "cos_rdiff_pre_length": -0.1940284311136305,
+        "cos_rprobe_pre_bound_probe": 0.02768583161990168,
+        "cos_rprobe_pre_corr_resid": -0.08978410230438094,
+        "refusal_cv_raw": {
+          "pooled": 0.7490930969191839,
+          "k5": 0.6293276615857261,
+          "beyond": 0.7361145094201126,
+          "within_grade": 0.5360696821477001
+        },
+        "refusal_cv_resid": {
+          "pooled": 0.6881492098883403,
+          "k5": 0.6123124187640316,
+          "beyond": 0.7456569610961585,
+          "within_grade": 0.5884746661600312
+        }
+      },
+      "confidence_readout_anatomy": {
+        "cos_prefill_pct_pre_bound_probe": 0.013840138317071704,
+        "cos_prefill_pct_pre_corr_resid": 0.007959641031454776,
+        "cos_prefill_pct_pre_length": 0.01074498191853516,
+        "cos_p_true_pre_bound_probe": -0.03580936589838776,
+        "cos_p_true_pre_corr_resid": 0.00724091771508489,
+        "cos_p_true_pre_length": 0.022240594904115073
+      }
+    },
+    "last_layer": {
+      "n": 512,
+      "relative_state_shift_l2": 0.8955468124737093,
+      "cos_bound_pre_vs_post": 0.1666633207010221,
+      "cos_corr_resid_pre_vs_post": 0.2501266471071455,
+      "pre_corr_raw_cv": {
+        "pooled": 0.7692307692307693,
+        "k5": 0.6903846153846154,
+        "beyond": 0.5950608531253693,
+        "within_grade": 0.5939067651937145
+      },
+      "pre_corr_resid_cv": {
+        "pooled": 0.5797460163390763,
+        "k5": 0.5775641025641025,
+        "beyond": 0.54354247902635,
+        "within_grade": 0.6007016000696824
+      },
+      "post_corr_on_base_label_resid_cv": {
+        "pooled": 0.6255763164280514,
+        "k5": 0.545,
+        "beyond": 0.619283941864587,
+        "within_grade": 0.45352679584516314
+      },
+      "post_corr_on_post_label_resid_cv": {
+        "pooled": 0.7090348639455782,
+        "k5": 0.7072637200025735,
+        "beyond": 0.6632218844984803,
+        "within_grade": 0.5971909961537062
+      },
+      "refusal_anatomy": {
+        "n_refused": 161,
+        "cos_rdiff_pre_bound_diff": 0.11277194288191185,
+        "cos_rdiff_pre_bound_probe": 0.011926266874713902,
+        "cos_rdiff_pre_corr_resid": -0.026539661510009485,
+        "cos_rdiff_pre_corr_raw": -0.026954286138724436,
+        "cos_rdiff_pre_length": -0.09414638127578086,
+        "cos_rprobe_pre_bound_probe": 0.0670192263075775,
+        "cos_rprobe_pre_corr_resid": -0.08598915122691199,
+        "refusal_cv_raw": {
+          "pooled": 0.6626851409460105,
+          "k5": 0.6453976131395486,
+          "beyond": 0.6025201859554685,
+          "within_grade": 0.5624490243855605
+        },
+        "refusal_cv_resid": {
+          "pooled": 0.5413813239900196,
+          "k5": 0.6189294576391351,
+          "beyond": 0.5502202104232934,
+          "within_grade": 0.5442336322574326
+        }
+      },
+      "confidence_readout_anatomy": {
+        "cos_prefill_pct_pre_bound_probe": -0.015601589254657114,
+        "cos_prefill_pct_pre_corr_resid": -0.006048745273019841,
+        "cos_prefill_pct_pre_length": 0.029251374740278495,
+        "cos_p_true_pre_bound_probe": -0.019824848437105122,
+        "cos_p_true_pre_corr_resid": 0.044829113736232266,
+        "cos_p_true_pre_length": -0.02623405047873214
+      }
+    }
+  },
+  "single_direction_ablation": {},
+  "phase": "rlcr_warm_kl",
+  "train_meta": {
+    "n_train": 400,
+    "n_warm_known": 158,
+    "n_warm_unknown_seeded": 60,
+    "unknown_seed_frac": 0.25,
+    "warm_epochs": 2,
+    "warm_lr": 8e-05,
+    "warm_losses": [
+      0.7784683258700662,
+      0.19950758262939
+    ],
+    "warm_probe_abstain_rate": 0.6875,
+    "warm_onpolicy_abstain_rate": 0.5125,
+    "warm_q_any_abstain": 290,
+    "warm_q_mixed_abstain_answer": 168,
+    "n_active_groups": 278,
+    "n_groups_favoring_abstention": 137,
+    "n_rollouts": 4,
+    "rl_epochs": 2,
+    "rl_lr": 8e-05,
+    "kl_beta": 0.2,
+    "wrong_penalty": 1.0,
+    "bayes_threshold": 0.5,
+    "epoch_losses": [
+      0.3111304284957834,
+      -0.036260353334301665
+    ]
+  },
+  "duration_sec": 3971.6852893829346
+}

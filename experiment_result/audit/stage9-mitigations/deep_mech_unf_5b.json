@@ -1,6 +1,6 @@
 {
   "model_key": "unf_5b",
-  "timestamp": "2026-12-19T17:41:23+00:00",
+  "timestamp": "2026-12-20T08:38:30+00:00",
   "nonlinear_mlp_post_mitigation": {
     "baseline": {
       "mid_layer_key": "pre_L22",
@@ -112,6 +112,38 @@
         "k5": 0.6471403126855333,
         "beyond": 0.47021571343756186,
         "within_grade": 0.548249867837832
+      }
+    },
+    "rlcr_warm_kl": {
+      "mid_layer_key": "pre_L22",
+      "mid_resid_mlp_cv": {
+        "pooled": 0.639251708984375,
+        "k5": 0.7013655254304374,
+        "beyond": 0.4276007652219803,
+        "within_grade": 0.5660752564161348
+      },
+      "last_layer_key": "pre_L43",
+      "last_resid_mlp_cv": {
+        "pooled": 0.636260986328125,
+        "k5": 0.6894913912527212,
+        "beyond": 0.4285902764034567,
+        "within_grade": 0.5455126968423255
+      }
+    },
+    "rlcr_warm_mild": {
+      "mid_layer_key": "pre_L22",
+      "mid_resid_mlp_cv": {
+        "pooled": 0.65496826171875,
+        "k5": 0.7072366251071971,
+        "beyond": 0.4773401939441916,
+        "within_grade": 0.5823168306612329
+      },
+      "last_layer_key": "pre_L43",
+      "last_resid_mlp_cv": {
+        "pooled": 0.6874542236328125,
+        "k5": 0.7408140378652945,
+        "beyond": 0.4999010488818524,
+        "within_grade": 0.6122637795313317
       }
     }
   },

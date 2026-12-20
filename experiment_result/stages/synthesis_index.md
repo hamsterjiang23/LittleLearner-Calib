@@ -22,6 +22,7 @@
 |`ctrl-cot-verify-grpo-0.6b`|mathcamps/|test|||0|[report.md](../audit/ctrl-cot-verify-grpo-0.6b/report/report.md)|
 |`ctrl-cot-verify-grpo-1.3b`|mathcamps/|test|||0|[report.md](../audit/ctrl-cot-verify-grpo-1.3b/report/report.md)|
 |`ctrl-cot-verify-grpo-5b`|mathcamps/|test|||0|[report.md](../audit/ctrl-cot-verify-grpo-5b/report/report.md)|
+|`ctrl-cot-verify-grpo-5b-main512`|mathcamps/|test|||0|[report.md](../audit/ctrl-cot-verify-grpo-5b-main512/report/report.md)|
 |`ctrl-layerwise-merge-1.3b`|mathcamps/|test|||0|[report.md](../audit/ctrl-layerwise-merge-1.3b/report/report.md)|
 |`ctrl-layerwise-merge-5b`|mathcamps/|test|||0|[report.md](../audit/ctrl-layerwise-merge-5b/report/report.md)|
 |`ctrl-multisample-ptrue-main512`|mathcamps/|test|||0|[report.md](../audit/ctrl-multisample-ptrue-main512/report/report.md)|
