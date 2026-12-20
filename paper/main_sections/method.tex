@@ -14,7 +14,7 @@ To verify that post-training readout and repair findings transfer outside Qwen, 
 On grade-labeled math (\MathC{}; \citealp{mishra2025mathcamps}), our confirmatory \textsc{Main-512} split ($K{=}16$ stochastic rollouts plus greedy decoding) partitions items into elementary ($\Kfive$, Grades~2--5) and middle-school ($\Beyond$, Grades~6--8, isolating Grade~8 linear equations).
 Off-domain and external evaluations cover text-only \SciQA{} \citep{lu2022scienceqa}, competition \textsc{MATH-200} ($K{=}8$; \citealp{hendrycks2021math,lightman2024verify}), and \textsc{MMLU-570} \citep{hendrycks2021mmlu}.
 All active weight-updating mitigations train strictly on a disjoint $600$-item \MathC{} pool ($400$ items per split) holding out \textsc{Main-512}, Grade~8, and \SciQA{} (\cref{app:stage9}).
-All checkpoints load from pinned immutable commits with prompts frozen prior to confirmatory runs; smaller pairs execute in $\mathrm{fp32}$ to prevent $\mathrm{fp16}$ logit overflow, larger models in native $\mathrm{bf16}$, and exported hidden states in $\mathrm{fp32}$ (\cref{app:details-setup}).
+All checkpoints load from pinned immutable commits with prompts frozen prior to confirmatory runs; hardware and numeric-precision protocols are detailed in \cref{app:details-setup}.
 
 \paragraph{Primary metrics.}
 Throughout the main text we anchor on two orthogonal axes: \textbf{competence} (greedy and empirical $K$-sample accuracy $p_m(x)$) and \textbf{confidence quality} (calibration error \textbf{ECE} $\downarrow$ and correctness discrimination \textbf{AUROC} $\uparrow$).

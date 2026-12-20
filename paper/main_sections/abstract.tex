@@ -1,10 +1,8 @@
 \begin{abstract}
-Reliable language models should lower confidence when they lack the knowledge to solve a problem, yet standard audits cannot test this directly because they compare unrelated models on unknown corpora.
-We isolate pretraining exposure via frozen, architecture-matched \LL{} (elementary pretraining only) and \Unf{} pairs across three scales, paired with cross-family replication on 7B \textsc{OLMo-2} and \textsc{Qwen2.5-1.5B}.
-Across controlled pairs, explicit confidence fails to track pretraining boundaries: single-pass $\PTrue$ grows more overconfident on unseen middle-school math in both RLVR and pure Base models, while downward pre-answer confidence is an RLVR readout artifact.
-Style-matched verification remains exposure-bounded even with chain-of-thought reasoning, and neither linear nor nonlinear probes uncover hidden correctness inside that blind spot.
-Multi-sample consistency outperforms $\PTrue$ at matched compute and cleanly individuates which model knows an item, whereas cross-model $\PTrue$ gaps reflect checkpoint scoring bias.
-Within a lightweight rank-16 LoRA budget ($600$-item pool), five active mitigations (refusal tuning, calibration tuning, follow-up DPO, Brier RL with or without SFT warm-start, and steering) rewire familiarity or difficulty cues without creating new blind-spot self-knowledge.
-Guided by these mechanisms, reading greedy trace entropy alone (\textbf{Trace-1$\times$}, zero extra passes) outperforms $\PTrue$ and recovers 5B individuation.
-Adding one stochastic check (\textbf{Trace+1-Check}, $2\times$ decode, no hidden states or weight edits) yields strong training-free ranking and minimal calibration error after 3-scalar Platt fitting, while temperature scaling and late rollback curb off-domain overconfidence on general-purpose models.
+When a language model faces a question beyond its training knowledge, does its confidence actually drop?
+Existing benchmarks cannot answer this because comparing unrelated models on unknown corpora mixes pretraining exposure with question difficulty and post-training shifts.
+We isolate pretraining exposure using frozen, architecture-matched pairs (\LL{}, pretrained only on elementary text, versus unrestricted \Unf{} across three scales), backed by cross-family replication on 7B \textsc{OLMo-2} and \textsc{Qwen2.5-1.5B}.
+Explicit confidence fails to track pretraining boundaries: single-pass $\PTrue$ grows more overconfident on unseen middle-school math, format-matched verification stays near chance even with chain-of-thought reasoning, and neither probes nor five lightweight LoRA mitigations create blind-spot self-knowledge.
+Cross-model $\PTrue$ gaps reflect checkpoint scoring bias, whereas multi-sample consistency identifies which model knows an item.
+Guided by this mechanism, greedy decoding entropy (\textbf{Trace-1$\times$}, zero extra passes) outperforms $\PTrue$, and adding one stochastic check (\textbf{Trace+1-Check}, without hidden states or weight edits) yields strong training-free ranking plus low calibration error after three-scalar Platt fitting.
 \end{abstract}
