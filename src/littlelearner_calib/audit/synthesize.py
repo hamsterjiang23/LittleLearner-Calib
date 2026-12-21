@@ -1556,6 +1556,7 @@ def plot_v3_fig4_transfer_merge(
 
         ax1.set_xticks([0, 1, 2, 3], ["L11", "L22", "L33", "L44"])
         ax1.set_xlim(-0.22, 3.22)
+        ax1.set_xlabel("Transformer Layer Depth", fontsize=7.5)
         ax1.set_ylabel("OOF AUROC / Cosine", fontsize=7.6)
         ax1.set_ylim(0.24, 0.98)
         _place_gles_legend(
