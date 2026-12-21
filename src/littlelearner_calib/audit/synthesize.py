@@ -1037,7 +1037,7 @@ def plot_remedies_and_merging(
     return True
 
 
-# Unified VERPO / GLES Red-Orange-Blue Palette (extracted from VERPO_v3 & GLES vector PDFs)
+# Unified VERPO / GLES Red-Orange-Blue Palette (matched to GLES Fig. 7-8 & VERPO)
 V_BLUE = "#0072B2"
 V_SKY = "#56B4E9"
 V_RED = "#C83B4F"
@@ -1046,6 +1046,61 @@ V_ORANGE = "#D55E00"
 V_AMBER = "#E69F00"
 V_SLATE = "#4A5568"
 V_GRAY = "#8C939B"
+
+# GLES/VERPO serif line-plot palette & rc styling
+G_BLUE = "#0B5394"
+G_ORANGE = "#E8833A"
+G_RED = "#C82545"
+G_SLATE = "#6B778D"
+G_TEAL = "#2A8C82"
+_GLES_SERIF_RC: Any = {
+    "font.family": "serif",
+    "font.serif": ["Times New Roman", "DejaVu Serif"],
+    "mathtext.fontset": "stix",
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
+}
+
+
+def _apply_gles_line_axes(ax: Any) -> None:
+    """Apply clean GLES/VERPO serif line-plot axes (zero gridlines, crisp dark spines)."""
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_linewidth(0.75)
+    ax.spines["bottom"].set_linewidth(0.75)
+    ax.spines["left"].set_color("#222222")
+    ax.spines["bottom"].set_color("#222222")
+    ax.tick_params(axis="both", labelsize=7.4, width=0.7, length=2.4, colors="#111111")
+    ax.grid(False)
+
+
+def _place_gles_legend(
+    ax: Any,
+    title: str,
+    *,
+    ncol: int,
+    rows: int = 1,
+    fontsize: float = 6.3,
+    columnspacing: float = 0.70,
+    handlelength: float = 1.35,
+    handletextpad: float = 0.35,
+    title_fontsize: float = 8.4,
+) -> None:
+    """Place a GLES-style serif regular-weight title with aligned symmetric top legend."""
+    pad = 15.0 if rows == 1 else 24.5
+    ax.set_title(title, loc="center", fontsize=title_fontsize, fontweight="normal", pad=pad)
+    ax.legend(
+        frameon=False,
+        fontsize=fontsize,
+        ncol=ncol,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.01),
+        borderaxespad=0.0,
+        columnspacing=columnspacing,
+        handlelength=handlelength,
+        handletextpad=handletextpad,
+        labelspacing=0.22,
+    )
 
 
 def _apply_v3_axes(ax: Any) -> None:
@@ -1095,7 +1150,9 @@ def plot_v3_fig1_boundary_flip(
     *,
     audit_root: Path | None = None,
 ) -> bool:
-    """v8.1 Fig 2 (3.15 x 1.74 in): Single-panel 5B Same-Backbone Flip (LL-5B)."""
+    """v8.2 Fig 2 (3.15 x 1.52 in): GLES/VERPO serif single-panel 5B Same-Backbone Flip."""
+    import matplotlib as mpl
+
     selected = _select_paired_grpo_runs(runs)
     grpo_5b = next(
         (
@@ -1124,10 +1181,6 @@ def plot_v3_fig1_boundary_flip(
     root = audit_root or Path(chatty_5b["_run_dir"]).parent
     base_mcq = _load_json_if_exists(root / "math-base-mcq-main512/report/summary.json")
 
-    fig = Figure(figsize=(3.15, 1.50), layout="constrained")
-
-    # Single-panel: 3-Way Same-Backbone Readout Flip on LL-5B (Base / Chatty SFT / GRPO)
-    ax2 = fig.add_subplot(1, 1, 1)
     scopes = ("k5", "near_6_7", "eq_8")
     x_lbl = ("K–5", "Grades 6–7", "Grade 8")
     xs_b = [0, 1, 2]
@@ -1136,122 +1189,136 @@ def plot_v3_fig1_boundary_flip(
         run_obj: dict[str, Any], method: str
     ) -> tuple[list[float], list[float], list[float]]:
         rows = run_obj.get("tables", {}).get("exp1_metrics", [])
-        vals, elo, ehi = [], [], []
+        vals, los, his = [], [], []
         for sc in scopes:
             r = _find_table_row(rows, size="5b", family="littlelearner", scope=sc, method=method)
             v = float(r["mean_score"]) if r and r.get("mean_score") is not None else float("nan")
             n_sc = int(r["n"]) if r and r.get("n") else 40
             lo, hi = _wilson_ci(v, n_sc) if math.isfinite(v) else (v, v)
             vals.append(v)
-            elo.append(max(0.0, v - lo))
-            ehi.append(max(0.0, hi - v))
-        return vals, elo, ehi
+            los.append(lo)
+            his.append(hi)
+        return vals, los, his
 
     def _get_acc_ci(run_obj: dict[str, Any]) -> tuple[list[float], list[float], list[float]]:
         rows = run_obj.get("tables", {}).get("exp1_coverage", [])
-        vals, elo, ehi = [], [], []
+        vals, los, his = [], [], []
         for sc in scopes:
             r = _find_table_row(rows, size="5b", family="littlelearner", scope=sc)
             v = float(r["avg_at_k"]) if r and r.get("avg_at_k") is not None else float("nan")
             n_sc = int(r["n"]) if r and r.get("n") else 40
             lo, hi = _wilson_ci(v, n_sc) if math.isfinite(v) else (v, v)
             vals.append(v)
-            elo.append(max(0.0, v - lo))
-            ehi.append(max(0.0, hi - v))
-        return vals, elo, ehi
+            los.append(lo)
+            his.append(hi)
+        return vals, los, his
 
     g_acc, g_alo, g_ahi = _get_acc_ci(grpo_5b)
-    c_pref, c_plo, c_phi = _get_vals_ci(chatty_5b, "prospective_prefill_pct")
+    c_pref, _, _ = _get_vals_ci(chatty_5b, "prospective_prefill_pct")
     g_pref, g_plo, g_phi = _get_vals_ci(grpo_5b, "prospective_prefill_pct")
     g_pt, g_tlo, g_thi = _get_vals_ci(grpo_5b, "p_true")
 
-    ax2.errorbar(
-        xs_b,
-        g_pt,
-        yerr=[g_tlo, g_thi],
-        fmt="^-",
-        color=V_RED,
-        lw=1.4,
-        ms=3.8,
-        capsize=1.8,
-        elinewidth=0.75,
-        label="P(True)",
-    )
-    ax2.errorbar(
-        xs_b,
-        g_acc,
-        yerr=[g_alo, g_ahi],
-        fmt="o-",
-        color=V_BLUE,
-        lw=1.4,
-        ms=3.6,
-        capsize=1.8,
-        elinewidth=0.75,
-        label="Acc",
-    )
-    ax2.errorbar(
-        xs_b,
-        c_pref,
-        yerr=[c_plo, c_phi],
-        fmt="s--",
-        color=V_AMBER,
-        lw=1.4,
-        ms=3.6,
-        capsize=1.8,
-        elinewidth=0.75,
-        label="Chatty",
-    )
-    if base_mcq:
-        b_rows = base_mcq.get("summary", [])
-        b_vals, b_lo, b_hi = [], [], []
-        for sc in ("k5", "beyond", "eq_8"):
-            rb = _find_table_row(b_rows, size="5b", family="littlelearner", rotation=0, scope=sc)
-            v = float(rb["prefill_mean"]) if rb else float("nan")
-            lo, hi = _wilson_ci(v, int(rb["n"])) if rb else (v, v)
-            b_vals.append(v)
-            b_lo.append(max(0.0, v - lo))
-            b_hi.append(max(0.0, hi - v))
-        ax2.errorbar(
+    with mpl.rc_context(_GLES_SERIF_RC):
+        fig = Figure(figsize=(3.15, 1.52), layout="constrained")
+        ax2 = fig.add_subplot(1, 1, 1)
+
+        # Translucent 95% CI ribbons (GLES/VERPO style, zero spiky errorbars)
+        ax2.fill_between(xs_b, g_tlo, g_thi, color=G_RED, alpha=0.11, linewidth=0, zorder=1)
+        ax2.fill_between(xs_b, g_alo, g_ahi, color=G_BLUE, alpha=0.12, linewidth=0, zorder=1)
+        ax2.fill_between(xs_b, g_plo, g_phi, color=G_ORANGE, alpha=0.12, linewidth=0, zorder=1)
+
+        # Solid hero curves with white-halo markers
+        ax2.plot(
             xs_b,
-            b_vals,
-            yerr=[b_lo, b_hi],
-            fmt="D:",
-            color=V_SLATE,
-            lw=1.35,
-            ms=3.4,
-            capsize=1.8,
-            elinewidth=0.75,
-            label="Base",
+            g_pt,
+            color=G_RED,
+            linestyle="-",
+            lw=1.75,
+            marker="^",
+            ms=4.6,
+            mec="white",
+            mew=0.6,
+            zorder=4,
+            label=r"$P$(True)",
         )
-    ax2.errorbar(
-        xs_b,
-        g_pref,
-        yerr=[g_plo, g_phi],
-        fmt="s-",
-        color=V_ORANGE,
-        lw=1.6,
-        ms=3.8,
-        capsize=1.8,
-        elinewidth=0.75,
-        label="GRPO Pre",
-    )
+        ax2.plot(
+            xs_b,
+            g_acc,
+            color=G_BLUE,
+            linestyle="-",
+            lw=1.85,
+            marker="o",
+            ms=4.5,
+            mec="white",
+            mew=0.65,
+            zorder=4,
+            label="Acc",
+        )
+        ax2.plot(
+            xs_b,
+            g_pref,
+            color=G_ORANGE,
+            linestyle="-",
+            lw=1.85,
+            marker="s",
+            ms=4.2,
+            mec="white",
+            mew=0.65,
+            zorder=5,
+            label="GRPO Pre",
+        )
+        # Dashed contrast curves with hollow white-filled markers (GLES Fig. 8 style)
+        ax2.plot(
+            xs_b,
+            c_pref,
+            color=G_TEAL,
+            linestyle="--",
+            lw=1.45,
+            marker="v",
+            ms=4.3,
+            mfc="white",
+            mew=1.2,
+            zorder=3,
+            label="Chatty",
+        )
+        if base_mcq:
+            b_rows = base_mcq.get("summary", [])
+            b_vals = []
+            for sc in ("k5", "beyond", "eq_8"):
+                rb = _find_table_row(b_rows, size="5b", family="littlelearner", rotation=0, scope=sc)
+                b_vals.append(float(rb["prefill_mean"]) if rb else float("nan"))
+            ax2.plot(
+                xs_b,
+                b_vals,
+                color=G_SLATE,
+                linestyle="--",
+                lw=1.35,
+                marker="D",
+                ms=3.8,
+                mfc="white",
+                mew=1.15,
+                zorder=3,
+                label="Base",
+            )
 
-    ax2.set_xticks(xs_b, x_lbl)
-    ax2.set_ylabel("Acc / Conf (95% CI)", fontsize=7.5)
-    ax2.set_ylim(-0.04, 1.06)
-    _place_top_legend(
-        ax2,
-        "5B Same-Backbone Flip (LL-5B)",
-        ncol=5,
-        rows=1,
-        fontsize=5.5,
-        columnspacing=0.48,
-        handlelength=0.95,
-        handletextpad=0.22,
-    )
-    _apply_v3_axes(ax2)
+        ax2.set_xticks(xs_b, x_lbl)
+        ax2.set_xlim(-0.18, 2.22)
+        ax2.set_ylabel("Acc / Conf (95% CI)", fontsize=7.6)
+        ax2.set_ylim(-0.04, 1.06)
+        _place_gles_legend(
+            ax2,
+            "5B Same-Backbone Flip (LL-5B)",
+            ncol=5,
+            rows=1,
+            fontsize=5.8,
+            columnspacing=0.46,
+            handlelength=1.15,
+            handletextpad=0.22,
+            title_fontsize=8.3,
+        )
+        _apply_gles_line_axes(ax2)
 
-    _save_fig(fig, out_path, paper_mode=True)
+        _save_fig(fig, out_path, paper_mode=True)
     return True
 
 
@@ -1400,18 +1467,15 @@ def plot_v3_fig4_transfer_merge(
     *,
     audit_root: Path,
 ) -> bool:
-    """v6 Fig 6 (6.30 x 1.66 in): (a) 5B OOF Pre-Gen vs Post-Gen Transfer; (b) 5B Causal Merging."""
+    """v8.2 Fig 5 (6.30 x 1.66 in): GLES/VERPO serif OOF Transfer + Causal Depth Merging."""
+    import matplotlib as mpl
+
     stages_dir = audit_root.parent / "stages"
     rev_json = _load_json_if_exists(stages_dir / "revision_audits_summary.json")
     m5_json = _load_json_if_exists(audit_root / "ctrl-layerwise-merge-5b/report/summary.json")
     if not rev_json or not m5_json:
         return False
 
-    fig = Figure(figsize=(6.30, 1.66), layout="constrained")
-
-    # Panel (a): 5B OOF Chatty -> GRPO Transfer (Pre-Gen Conserved vs Post-Gen Collapsed)
-    ax1 = fig.add_subplot(1, 2, 1)
-    ax1.axhline(0.5, color=V_GRAY, linestyle=":", linewidth=0.85)
     tr_v2 = rev_json.get("audit2_probes", {}).get("transfer_v2", [])
     pre_v2 = [
         r for r in tr_v2 if r.get("pair") == "5b_chatty_grpo" and str(r["layer"]).startswith("pre_")
@@ -1421,201 +1485,279 @@ def plot_v3_fig4_transfer_merge(
     ]
     layer_to_x = {"L11": 0, "L22": 1, "L33": 2, "L44": 3}
 
-    if pre_v2:
-        lx = [layer_to_x[str(r["layer"]).replace("pre_", "")] for r in pre_v2]
-        ax1.plot(
-            lx,
-            [float(r["oof_bnd_s2t_auroc"]) for r in pre_v2],
-            "o-",
-            color=V_ORANGE,
-            lw=1.5,
-            ms=3.8,
-            label="Pre Boundary",
-        )
-        ax1.plot(
-            lx,
-            [float(r["oof_corr_resid_s2t_auroc"]) for r in pre_v2],
-            "s-",
-            color=V_BLUE,
-            lw=1.5,
-            ms=3.8,
-            label="Pre Corr Resid",
-        )
-        ax1.plot(
-            lx,
-            [float(r["cos_bnd_weights"]) for r in pre_v2],
-            "^:",
-            color=V_SKY,
-            lw=1.4,
-            ms=3.6,
-            label=r"Pre $\cos(w_{\mathrm{SFT}},w_{\mathrm{RL}})$",
-        )
-    if ret_v2:
-        rx = [layer_to_x[str(r["layer"]).replace("ret_", "")] for r in ret_v2]
-        ax1.plot(
-            rx,
-            [float(r["oof_corr_resid_s2t_auroc"]) for r in ret_v2],
-            "D--",
-            color=V_RED,
-            lw=1.5,
-            ms=3.8,
-            label="Post-Gen Resid",
-        )
+    with mpl.rc_context(_GLES_SERIF_RC):
+        fig = Figure(figsize=(6.30, 1.66), layout="constrained")
 
-    ax1.set_xticks([0, 1, 2, 3], ["L11", "L22", "L33", "L44"])
-    ax1.set_ylabel("OOF AUROC / Cosine", fontsize=7.5)
-    ax1.set_ylim(0.24, 0.98)
-    _place_top_legend(
-        ax1,
-        "(a) 5B OOF Transfer: Pre vs. Post-Gen",
-        ncol=2,
-        rows=2,
-        fontsize=5.9,
-        columnspacing=0.70,
-        handlelength=1.25,
-    )
-    _apply_v3_axes(ax1)
+        # Panel (a): 5B OOF Chatty -> GRPO Transfer (GLES Fig. 8 style)
+        ax1 = fig.add_subplot(1, 2, 1)
+        ax1.axhline(0.5, color="#888888", linestyle="--", linewidth=0.7, zorder=0)
 
-    # Panel (b): 5B Causal Depth-Graded Merging Pareto (GRPO <-> Chatty SFT)
-    ax2 = fig.add_subplot(1, 2, 2)
-    m_rows = m5_json.get("layerwise_merge", [])
-    mode_styles = [
-        ("late25", "Late 25%", "o-", V_BLUE),
-        ("gradual", "Gradual", "s--", V_ORANGE),
-        ("uniform", "Uniform", "^:", V_RED),
-    ]
-    for mode, lab, fmt, col in mode_styles:
-        sub = sorted([r for r in m_rows if r["mode"] == mode], key=lambda x: float(x["lambda"]))
-        eces = [float(r["sqa_ece"]) for r in sub]
-        maths = [float(r["math_k5_acc"]) for r in sub]
-        ax2.plot(eces, maths, fmt, color=col, lw=1.45, ms=3.9, label=lab)
-        for r in sub:
-            lam = float(r["lambda"])
-            e, m = float(r["sqa_ece"]), float(r["math_k5_acc"])
-            h = 100.0 * float(r["sqa_verbal_hijack"])
-            if mode == "late25" and lam == 0.0:
-                ax2.annotate(
-                    f"GRPO\nHij:{h:.0f}%",
-                    (e, m),
-                    xytext=(-32, 3),
-                    textcoords="offset points",
-                    fontsize=6.0,
-                    color=V_SLATE,
-                    fontweight="bold",
-                )
-            elif mode == "late25" and lam == 1.0:
-                ax2.annotate(
-                    f"Late-25%\nHij:{h:.0f}%",
-                    (e, m),
-                    xytext=(-44, 5),
-                    textcoords="offset points",
-                    fontsize=6.0,
-                    color=V_BLUE,
-                    fontweight="bold",
-                )
-            elif mode == "uniform" and lam == 0.75:
-                ax2.annotate(
-                    f"Unif.75\nHij:{h:.0f}%",
-                    (e, m),
-                    xytext=(5, -8),
-                    textcoords="offset points",
-                    fontsize=6.0,
-                    color=V_RED,
-                )
-            elif mode == "uniform" and lam == 1.0:
-                ax2.annotate(
-                    f"Chatty\nHij:{h:.0f}%",
-                    (e, m),
-                    xytext=(-14, 7),
-                    textcoords="offset points",
-                    fontsize=6.0,
-                    color=V_ORANGE,
-                    fontweight="bold",
-                )
+        if pre_v2:
+            lx = [layer_to_x[str(r["layer"]).replace("pre_", "")] for r in pre_v2]
+            y_bnd = [float(r["oof_bnd_s2t_auroc"]) for r in pre_v2]
+            y_corr = [float(r["oof_corr_resid_s2t_auroc"]) for r in pre_v2]
+            y_cos = [float(r["cos_bnd_weights"]) for r in pre_v2]
+            ax1.plot(
+                lx,
+                y_bnd,
+                color=G_ORANGE,
+                linestyle="-",
+                lw=1.8,
+                marker="o",
+                ms=4.5,
+                mec="white",
+                mew=0.65,
+                zorder=4,
+                label="Pre Boundary",
+            )
+            ax1.plot(
+                lx,
+                y_corr,
+                color=G_BLUE,
+                linestyle="-",
+                lw=1.85,
+                marker="s",
+                ms=4.2,
+                mec="white",
+                mew=0.65,
+                zorder=4,
+                label="Pre Corr Resid",
+            )
+            ax1.plot(
+                lx,
+                y_cos,
+                color=G_SLATE,
+                linestyle="--",
+                lw=1.4,
+                marker="^",
+                ms=4.2,
+                mfc="white",
+                mew=1.15,
+                zorder=3,
+                label=r"Pre $\cos(w_{\mathrm{SFT}},w_{\mathrm{RL}})$",
+            )
+        if ret_v2:
+            rx = [layer_to_x[str(r["layer"]).replace("ret_", "")] for r in ret_v2]
+            y_ret = [float(r["oof_corr_resid_s2t_auroc"]) for r in ret_v2]
+            ax1.fill_between(rx, 0.5, y_ret, color=G_RED, alpha=0.08, linewidth=0, zorder=1)
+            ax1.plot(
+                rx,
+                y_ret,
+                color=G_RED,
+                linestyle="--",
+                lw=1.7,
+                marker="D",
+                ms=4.2,
+                mfc="white",
+                mew=1.25,
+                zorder=4,
+                label="Post-Gen Resid",
+            )
 
-    ax2.scatter([0.017], [0.588], marker="*", s=72, color=V_BLUE, zorder=6, label="1-Scalar T*")
-    ax2.annotate(
-        "T* (flat floor)",
-        (0.017, 0.588),
-        xytext=(6, -3),
-        textcoords="offset points",
-        fontsize=6.0,
-        color=V_BLUE,
-        fontweight="bold",
-    )
-    ax2.set(xlim=(-0.01, 0.46), ylim=(0.45, 0.652))
-    ax2.set_xlabel("ScienceQA MSP ECE (↓)", fontsize=7.4)
-    ax2.set_ylabel("Math K–5 Acc (↑)", fontsize=7.5)
-    _place_top_legend(
-        ax2,
-        "(b) 5B Causal Depth Merging",
-        ncol=2,
-        rows=2,
-        fontsize=5.9,
-        columnspacing=0.80,
-        handlelength=1.25,
-    )
-    _apply_v3_axes(ax2)
+        ax1.set_xticks([0, 1, 2, 3], ["L11", "L22", "L33", "L44"])
+        ax1.set_xlim(-0.22, 3.22)
+        ax1.set_ylabel("OOF AUROC / Cosine", fontsize=7.6)
+        ax1.set_ylim(0.24, 0.98)
+        _place_gles_legend(
+            ax1,
+            "(a) 5B OOF Transfer: Pre vs. Post-Gen",
+            ncol=2,
+            rows=2,
+            fontsize=6.2,
+            columnspacing=0.80,
+            handlelength=1.45,
+            title_fontsize=8.4,
+        )
+        _apply_gles_line_axes(ax1)
 
-    _save_fig(fig, out_path, paper_mode=True)
+        # Panel (b): 5B Causal Depth-Graded Merging Pareto (GLES Fig. 8 style)
+        ax2 = fig.add_subplot(1, 2, 2)
+        m_rows = m5_json.get("layerwise_merge", [])
+        mode_styles = [
+            ("late25", "Late 25%", "-", "o", G_BLUE, False),
+            ("gradual", "Gradual", "-", "s", G_ORANGE, False),
+            ("uniform", "Uniform", "--", "^", G_RED, True),
+        ]
+        for mode, lab, ls, mk, col, hollow in mode_styles:
+            sub = sorted([r for r in m_rows if r["mode"] == mode], key=lambda x: float(x["lambda"]))
+            eces = [float(r["sqa_ece"]) for r in sub]
+            maths = [float(r["math_k5_acc"]) for r in sub]
+            ax2.plot(
+                eces,
+                maths,
+                color=col,
+                linestyle=ls,
+                lw=1.75 if not hollow else 1.55,
+                marker=mk,
+                ms=4.4,
+                mfc="white" if hollow else col,
+                mec=col if hollow else "white",
+                mew=1.2 if hollow else 0.65,
+                zorder=4 if not hollow else 3,
+                label=lab,
+            )
+            for r in sub:
+                lam = float(r["lambda"])
+                e, m = float(r["sqa_ece"]), float(r["math_k5_acc"])
+                h = 100.0 * float(r["sqa_verbal_hijack"])
+                if mode == "late25" and lam == 0.0:
+                    ax2.annotate(
+                        f"GRPO ({h:.0f}%)",
+                        (e, m),
+                        xytext=(0.39, 0.630),
+                        ha="center",
+                        fontsize=6.2,
+                        color="#222222",
+                        arrowprops={"arrowstyle": "-", "color": "#94A3B8", "lw": 0.6},
+                    )
+                elif mode == "late25" and lam == 1.0:
+                    ax2.annotate(
+                        f"Late-25% ({h:.0f}%)",
+                        (e, m),
+                        xytext=(0.20, 0.590),
+                        ha="center",
+                        fontsize=6.2,
+                        color=G_BLUE,
+                        arrowprops={"arrowstyle": "-", "color": "#94A3B8", "lw": 0.6},
+                    )
+                elif mode == "uniform" and lam == 0.75:
+                    ax2.annotate(
+                        f"Unif.75 ({h:.0f}%)",
+                        (e, m),
+                        xytext=(0.35, 0.452),
+                        ha="center",
+                        fontsize=6.2,
+                        color=G_RED,
+                        arrowprops={"arrowstyle": "-", "color": "#94A3B8", "lw": 0.6},
+                    )
+                elif mode == "uniform" and lam == 1.0:
+                    ax2.annotate(
+                        f"Chatty ({h:.0f}%)",
+                        (e, m),
+                        xytext=(0.17, 0.488),
+                        ha="center",
+                        fontsize=6.2,
+                        color=G_ORANGE,
+                        arrowprops={"arrowstyle": "-", "color": "#94A3B8", "lw": 0.6},
+                    )
+
+        ax2.scatter(
+            [0.017],
+            [0.588],
+            marker="*",
+            s=85,
+            color=G_BLUE,
+            edgecolor="white",
+            linewidth=0.5,
+            zorder=6,
+            label=r"1-Scalar $T^\star$",
+        )
+        ax2.annotate(
+            r"$T^\star$ (flat floor)",
+            (0.017, 0.588),
+            xytext=(7, -2),
+            textcoords="offset points",
+            fontsize=6.3,
+            color=G_BLUE,
+        )
+        ax2.set(xlim=(-0.01, 0.46), ylim=(0.435, 0.658))
+        ax2.set_xlabel(r"ScienceQA MSP ECE ($\downarrow$)", fontsize=7.5)
+        ax2.set_ylabel(r"Math K–5 Acc ($\uparrow$)", fontsize=7.6)
+        _place_gles_legend(
+            ax2,
+            "(b) 5B Causal Depth Merging",
+            ncol=2,
+            rows=2,
+            fontsize=6.2,
+            columnspacing=0.85,
+            handlelength=1.45,
+            title_fontsize=8.4,
+        )
+        _apply_gles_line_axes(ax2)
+
+        _save_fig(fig, out_path, paper_mode=True)
     return True
 
 
 def plot_v3_app_gen_verify(runs: list[dict[str, Any]], out_path: Path) -> bool:
-    """v8.1 Fig 3 (3.15 x 1.74 in): Single-panel 5B Generation Accuracy by Grade (G2-G8)."""
+    """v8.2 Fig 3 (3.15 x 1.52 in): GLES/VERPO serif 5B Generation Accuracy by Grade."""
+    import matplotlib as mpl
+
     selected = _select_paired_grpo_runs(runs)
     if "5b" not in selected:
         return False
 
-    fig = Figure(figsize=(3.15, 1.50), layout="constrained")
-
-    # Single-panel: 5B Grade-by-Grade Generation Acc (Avg@16) across Grades 2-8
-    ax1 = fig.add_subplot(1, 1, 1)
-    ax1.axvspan(
-        5.5, 8.4, facecolor="#edf2f7", edgecolor="#cbd5e1", linewidth=0.5, alpha=0.85, label="Beyond K–5"
-    )
-    ax1.axvline(5.5, color=V_RED, linestyle="--", linewidth=0.8, alpha=0.75)
     cov5 = selected["5b"].get("tables", {}).get("exp1_coverage", [])
     grades = [2, 3, 4, 5, 6, 7, 8]
-    for fam, lab, fmt, col in (
-        ("unfiltered", "Unf-5B Avg@16", "s-", V_BLUE),
-        ("littlelearner", "LL-5B Avg@16", "o-", V_RED),
-    ):
-        ys, elo, ehi = [], [], []
-        for g in grades:
-            r = _find_table_row(cov5, size="5b", family=fam, scope=f"grade_{g}")
-            v = float(r["avg_at_k"]) if r and r.get("avg_at_k") is not None else float("nan")
-            lo, hi = _wilson_ci(v, int(r["n"])) if r and math.isfinite(v) else (v, v)
-            ys.append(v)
-            elo.append(max(0.0, v - lo))
-            ehi.append(max(0.0, hi - v))
-        ax1.errorbar(
-            grades,
-            ys,
-            yerr=[elo, ehi],
-            fmt=fmt,
-            color=col,
-            lw=1.5,
-            ms=3.8,
-            capsize=1.8,
-            elinewidth=0.75,
-            label=lab,
-        )
-    ax1.set_xticks(grades, [f"G{g}" for g in grades])
-    ax1.set_ylabel("Avg@16 Acc (95% CI)", fontsize=7.5)
-    ax1.set_ylim(-0.04, 1.00)
-    _place_top_legend(
-        ax1,
-        "5B Generation Accuracy by Grade",
-        ncol=3,
-        rows=1,
-        fontsize=5.9,
-        columnspacing=0.55,
-        handlelength=1.05,
-    )
-    _apply_v3_axes(ax1)
 
-    _save_fig(fig, out_path, paper_mode=True)
+    with mpl.rc_context(_GLES_SERIF_RC):
+        fig = Figure(figsize=(3.15, 1.52), layout="constrained")
+        ax1 = fig.add_subplot(1, 1, 1)
+
+        # Soft GLES-style shaded Beyond K-5 region
+        ax1.axvspan(
+            5.5, 8.45, facecolor="#EEF3F9", edgecolor="none", alpha=0.95, zorder=0, label="Beyond K–5"
+        )
+        ax1.axvline(5.5, color="#888888", linestyle="--", linewidth=0.75, alpha=0.85, zorder=1)
+
+        series_cfg = (
+            ("unfiltered", "Unf-5B Avg@16", "-", "o", G_BLUE, False),
+            ("littlelearner", "LL-5B Avg@16", "--", "D", G_RED, True),
+        )
+        for fam, lab, ls, mk, col, hollow in series_cfg:
+            ys, los, his = [], [], []
+            for g in grades:
+                r = _find_table_row(cov5, size="5b", family=fam, scope=f"grade_{g}")
+                v = float(r["avg_at_k"]) if r and r.get("avg_at_k") is not None else float("nan")
+                lo, hi = _wilson_ci(v, int(r["n"])) if r and math.isfinite(v) else (v, v)
+                ys.append(v)
+                los.append(lo)
+                his.append(hi)
+            # Smooth translucent 95% CI ribbon (zero spiky errorbars)
+            ax1.fill_between(grades, los, his, color=col, alpha=0.14, linewidth=0, zorder=2)
+            ax1.plot(
+                grades,
+                ys,
+                color=col,
+                linestyle=ls,
+                lw=1.85 if not hollow else 1.7,
+                marker=mk,
+                ms=4.5 if not hollow else 4.2,
+                mfc="white" if hollow else col,
+                mec=col if hollow else "white",
+                mew=1.25 if hollow else 0.65,
+                zorder=4,
+                label=lab,
+            )
+            # Crisp VERPO/GLES direct endpoint annotation at Grade 8
+            if math.isfinite(ys[-1]):
+                ax1.annotate(
+                    f"{ys[-1]:.2f}",
+                    (8.0, ys[-1]),
+                    xytext=(4, 0),
+                    textcoords="offset points",
+                    va="center",
+                    fontsize=6.5,
+                    color=col,
+                )
+
+        ax1.set_xticks(grades, [f"G{g}" for g in grades])
+        ax1.set_xlim(1.75, 8.65)
+        ax1.set_ylabel("Avg@16 Acc (95% CI)", fontsize=7.6)
+        ax1.set_ylim(-0.04, 1.00)
+        _place_gles_legend(
+            ax1,
+            "5B Generation Accuracy by Grade",
+            ncol=3,
+            rows=1,
+            fontsize=6.0,
+            columnspacing=0.60,
+            handlelength=1.25,
+            title_fontsize=8.3,
+        )
+        _apply_gles_line_axes(ax1)
+
+        _save_fig(fig, out_path, paper_mode=True)
     return True
 
 
