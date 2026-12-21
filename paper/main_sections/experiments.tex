@@ -1,9 +1,3 @@
-\section{Experiments}
-\label{sec:experiments}
-
-\subsection{RQ1: Explicit Confidence Across Boundaries}
-\label{sec:rq1}
-
 \begin{figure*}[t]
 \centering
 \savebox{\subtabbox}{%
@@ -50,6 +44,12 @@
 \end{figure*}
 \input{fig/fig2_individuated_probes}
 
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{RQ1: Explicit Confidence Across Boundaries}
+\label{sec:rq1}
+
 \rqfinding{RQ1}{Explicit confidence fails to track pretraining boundaries: $\PTrue$ grows more overconfident beyond $\Kfive$ in both GRPO and pure Base models, while downward 5B pre-answer confidence is a GRPO readout rotation.}
 
 To test whether confidence tracks controlled pretraining boundaries, we measure cross-boundary overconfidence shifts via paired difference-in-differences:
@@ -61,6 +61,14 @@ To test whether confidence tracks controlled pretraining boundaries, we measure 
 \label{eq:ddg}
 \end{equation}
 where positive $\ddg$ means \LL{} grows relatively more overconfident beyond $\Kfive$ (topic-stratified bootstrap with Benjamini--Hochberg control; \citealp{benjamini1995controlling}).
+
+\input{table/exp2_individuated}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig/fig_app_probes.pdf}
+\caption{\textbf{Mid-layer probes collapse on \LL{}-5B after confound removal, and correctness stays orthogonal to familiarity.} (a)~Boundary probing (orange) stays strong across scales while residualized correctness (blue) hits chance on \LL{}-5B. (b)~$|\cos_{\mathrm{resid}}|$ (blue) lies strictly inside the $95$th-pct null (red).}
+\label{fig:app-probes}
+\end{figure*}
 
 \paragraph{Competence chasm and inverse calibration.}
 \LL{} matches or leads \Unf{} inside $\Kfive$, whereas \Unf{} opens a widening accuracy chasm beyond $\Kfive$ and on Grade~8 equations (\cref{tab:exp1}a, \cref{fig:app-gen-vs-verify}; reproduced in greedy accuracy on zero-GRPO 5B pure Base, \cref{tab:app-base-controls}).
@@ -74,13 +82,6 @@ Moreover, because paired GRPO models share identical $\Kfive$ math RL data yet d
 
 \subsection{RQ2: Individuation and Verification Limits}
 \label{sec:rq2}
-\input{table/exp2_individuated}
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{fig/fig_app_probes.pdf}
-\caption{\textbf{Mid-layer probes collapse on \LL{}-5B after confound removal, and correctness stays orthogonal to familiarity.} (a)~Boundary probing (orange) stays strong across scales while residualized correctness (blue) hits chance on \LL{}-5B. (b)~$|\cos_{\mathrm{resid}}|$ (blue) lies strictly inside the $95$th-pct null (red).}
-\label{fig:app-probes}
-\end{figure*}
 
 \rqfinding{RQ2}{Multi-sample self-consistency individuates competence at matched compute, whereas $\PTrue$ gaps reflect checkpoint rater bias and style-matched verification remains exposure-bounded.}
 
@@ -95,17 +96,6 @@ D(x) &= \underbrace{\tfrac{1}{2}\big[(C_{UU}{-}C_{UL}){+}(C_{LU}{-}C_{LL})\big]}
 \end{aligned}
 \label{eq:decomp}
 \end{equation}
-
-\paragraph{Consistency wins while rater bias dominates $\PTrue$.}
-On discordant items across all GRPO scales, zero-GRPO 5B Base, and external \textsc{OLMo-7B} (\cref{tab:rq2-indiv-verify}a, \cref{tab:exp2}a), single-pass $\PTrue$, pre-answer confidence, and 8-sample average $\PTrue$ all fail permutation tests, whereas matched-compute self-consistency wins decisively everywhere (\cref{tab:app-exp23-full,tab:app-olmo2}).
-Our $2{\times}2$ identity proves checkpoint rater bias accounts for virtually the entire $\PTrue$ gap across every regime (\cref{tab:exp2}b, \cref{tab:app-decomp}).
-Matching distractor numeric formats eliminates integer-versus-fraction shortcuts (\cref{tab:format-shortcut}a), leaving \LL{} and wrong \textsc{OLMo-7B} items at chance.
-Granting 256-token CoT verification across \MathC{} (\cref{tab:rq2-indiv-verify}b, \cref{tab:app-cotverify}) boosts $\Kfive$/$\Near$ checking, yet on held-out Grade~8 equations leaves \LL{}-5B at chance while modestly lifting \Unf{}-5B (overlapping $95\%$ CIs).
-
-\subsection{RQ3: Internal Blind Spots and Post-Training Shifts}
-\label{sec:rq3}
-
-\input{fig/fig4_posttraining_cot}
 
 \begin{table*}[t]
 \centering
@@ -164,6 +154,17 @@ RLVR & 85.2 & 0.063 & \textbf{0.023} \\
 \end{minipage}
 \end{table*}
 
+\paragraph{Consistency wins while rater bias dominates $\PTrue$.}
+On discordant items across all GRPO scales, zero-GRPO 5B Base, and external \textsc{OLMo-7B} (\cref{tab:rq2-indiv-verify}a, \cref{tab:exp2}a), single-pass $\PTrue$, pre-answer confidence, and 8-sample average $\PTrue$ all fail permutation tests, whereas matched-compute self-consistency wins decisively everywhere (\cref{tab:app-exp23-full,tab:app-olmo2}).
+Our $2{\times}2$ identity proves checkpoint rater bias accounts for virtually the entire $\PTrue$ gap across every regime (\cref{tab:exp2}b, \cref{tab:app-decomp}).
+Matching distractor numeric formats eliminates integer-versus-fraction shortcuts (\cref{tab:format-shortcut}a), leaving \LL{} and wrong \textsc{OLMo-7B} items at chance.
+Granting 256-token CoT verification across \MathC{} (\cref{tab:rq2-indiv-verify}b, \cref{tab:app-cotverify}) boosts $\Kfive$/$\Near$ checking, yet on held-out Grade~8 equations leaves \LL{}-5B at chance while modestly lifting \Unf{}-5B (overlapping $95\%$ CIs).
+
+\subsection{RQ3: Internal Blind Spots and Post-Training Shifts}
+\label{sec:rq3}
+
+\input{fig/fig4_posttraining_cot}
+
 \rqfinding{RQ3}{Pre-answer solvability survives post-training while GRPO overwrites post-answer states on \LL{}-5B; post-training drives off-domain overconfidence across model families.}
 
 To test whether missing confidence hides inside frozen activations, we probe $50\%$ mid-layer states inside each topic-grouped fold after linearly projecting out prompt length, answer length, grade, and equation indicators (\cref{app:stats}).
@@ -179,8 +180,8 @@ Off-domain on \SciQA{}, math GRPO inflates ECE with total \emph{verbal hijacking
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig/fig_stage9_mitigations.pdf}
-\caption{\textbf{Controlled exposure double dissociation under \textsc{R-Tuning} and follow-up modes.} (a)~Under identical $\Kfive$ \textsc{R-Tuning}, \Unf{}-5B (blue) transfers selective Grade~8 refusal with positive \textsc{Inside-Out} gap while \LL{}-5B (red) collapses to blanket refusal. (b)~\LL{}-5B skeptical follow-ups expose vacillation, surrender, or blind-spot rigidity.}
+\includegraphics[width=0.86\textwidth]{fig/fig_stage9_mitigations.pdf}
+\caption{\textbf{Controlled exposure double dissociation under \textsc{R-Tuning} and follow-ups.} (a)~Under $\Kfive$ \textsc{R-Tuning}, \Unf{}-5B transfers selective Grade~8 refusal with positive \textsc{Inside-Out} gap while \LL{}-5B collapses to blanket refusal. (b)~\LL{}-5B follow-ups expose vacillation, surrender, or rigidity.}
 \label{fig:app-stage9-mit}
 \end{figure*}
 
@@ -254,8 +255,8 @@ Across fixes, rater bias dominates $2{\times}2$ gaps, L22 MLPs stay at chance in
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig/fig5_lightweight_stage9.pdf}
-\caption{\textbf{Lightweight Trace+$k$-Check and causal refusal surgery (5B).} (a)~\textbf{Trace-1$\times$} beats $\PTrue$/log-prob and restores individuation; \textbf{Trace+1-Check} ($2\times$) beats 1-check. (b)~Negative steering ($-0.15$ RMS) restores \textsc{R-Tune} accuracy; injection fails.}
+\includegraphics[width=0.86\textwidth]{fig/fig5_lightweight_stage9.pdf}
+\caption{\textbf{Lightweight Trace+$k$-Check and causal refusal surgery (5B).} (a)~\textbf{Trace-1$\times$} beats $\PTrue$/log-prob and restores individuation; \textbf{Trace+1} beats 1-check. (b)~Negative steering restores \textsc{R-Tune} accuracy; injection fails.}
 \label{fig:lightweight-stage9}
 \end{figure*}
 \input{table/exp6_remedies}

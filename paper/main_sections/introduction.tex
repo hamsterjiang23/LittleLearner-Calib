@@ -2,17 +2,24 @@
 \label{sec:intro}
 
 Reliable language models should lower confidence when they lack the knowledge to solve a problem, enabling safe abstention and routing \citep{kadavath2022know,tian2023just,xiong2024uncertainty}.
-High aggregate calibration or self-consistency \citep{farquhar2024semantic} is not enough to show that a model knows its own limits.
+Yet even when accuracy collapses outside pretraining, explicit confidence can rise toward ceiling (\cref{fig:motivation}), and high aggregate calibration or self-consistency \citep{farquhar2024semantic} is not enough to show that a model knows its own limits.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\columnwidth]{fig/fig_motivation.pdf}
+\caption{\textbf{Explicit confidence fails to track pretraining boundaries.} On \MathC{}, \LL{}-5B ($\Kfive$ pretraining only) drops from $61.1\%$ to $1.8\%$ accuracy on unseen Grade~8 equations while $\PTrue$ rises from $95.7\%$ to $98.3\%$.}
+\label{fig:motivation}
+\end{figure}
+\input{fig/fig_overview}
+
 For instance, a model pretrained only on elementary math often guesses an integer on a Grade~8 equation with a fractional answer, allowing an uncontrolled verifier to score well simply by rejecting integers without understanding algebra.
 
 Standard evaluations confound genuine self-knowledge with three separate artifacts.
 Comparing unrelated models mixes unknown pretraining corpora with shared problem difficulty \citep{moran2026individuated}, while reinforcement learning with verifiable rewards (RLVR), such as GRPO \citep{shao2024deepseekmath}, sharpens output logits into severe overconfidence \citep{bereket2025grpo,wang2026capo}.
 Meanwhile, hidden-state probes often exploit surface cues such as answer length or grade format rather than internal correctness \citep{sahoo2026format}.
 
-\input{table/intro_comparison}
-\input{fig/fig_overview}
-
 We untangle these factors by combining controlled pretraining exposure with cross-family replication (\cref{tab:intro-comparison,fig:overview}).
+\input{table/intro_comparison}
 First, we audit frozen, architecture-matched \LL{} (elementary pretraining only) and \Unf{} pairs \citep{li2026littlelearner} across pure Base, dialogue SFT, and math GRPO on grade-labeled math (\MathC{}; \citealp{mishra2025mathcamps}) and science (\SciQA{}; \citealp{lu2022scienceqa}).
 Second, we replicate every transferable readout and repair finding on non-Qwen \textsc{OLMo-7B} \citep{olmo2025two} across Base, SFT, DPO, and RLVR, alongside \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
 
