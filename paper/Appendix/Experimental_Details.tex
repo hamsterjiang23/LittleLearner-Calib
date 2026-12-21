@@ -129,16 +129,16 @@ Meanwhile, uncontrolled comparisons between fractional gold answers and integer 
 \textbf{Size} & \textbf{Scope} & \textbf{$U/L$} & \textbf{Pre 1$\times$} & \textbf{LP 1$\times$} & \textbf{MajLO@8} & \textbf{Ent@8} & \textbf{Con@16 $\baZero$} & \textbf{$\biv$ [CI]} \\
 \midrule
 \multirow{3}{*}{0.6B} & All & 48/46 & 0.372 (0.580) & 0.645 (0.003) & 0.471 (0.994) & \textbf{0.667} (0.001) & 0.695 (0.001) & \textbf{+0.385} [+0.29,+0.48] \\
- & $\Kfive$ & 23/33 & 0.343 (0.302) & --- & --- & \textbf{0.675} (0.001) & 0.694 (0.001) & \textbf{+0.407} [+0.29,+0.53] \\
- & $\Beyond$ & 25/13 & 0.431 (0.746) & --- & --- & 0.640 (0.156) & 0.679 (0.021) & \textbf{+0.348} [+0.18,+0.53] \\
+ & $\Kfive$ & 23/33 & 0.343 (0.302) & 0.655 (0.007) & 0.547 (0.689) & \textbf{0.675} (0.001) & 0.694 (0.001) & \textbf{+0.407} [+0.29,+0.53] \\
+ & $\Beyond$ & 25/13 & 0.431 (0.746) & 0.609 (0.228) & 0.520 (0.842) & 0.640 (0.156) & 0.679 (0.021) & \textbf{+0.348} [+0.18,+0.53] \\
 \midrule
 \multirow{3}{*}{1.3B} & All & 87/30 & 0.523 (0.644) & 0.592 (0.090) & 0.561 (0.480) & \textbf{0.722} (0.017) & 0.688 (0.008) & \textbf{+0.326} [+0.24,+0.41] \\
- & $\Kfive$ & 37/25 & 0.638 (0.110) & --- & --- & \textbf{0.705} (0.009) & 0.695 (0.006) & \textbf{+0.274} [+0.18,+0.38] \\
- & $\Beyond$ & 50/5 & 0.488 (0.924) & --- & --- & 0.614 (0.437) & 0.555 (0.347) & \textbf{+0.342} [+0.20,+0.48] \\
+ & $\Kfive$ & 37/25 & 0.638 (0.110) & 0.578 (0.172) & 0.490 (0.783) & \textbf{0.705} (0.009) & 0.695 (0.006) & \textbf{+0.274} [+0.18,+0.38] \\
+ & $\Beyond$ & 50/5 & 0.488 (0.924) & 0.492 (0.957) & 0.576 (0.349) & 0.614 (0.437) & 0.555 (0.347) & \textbf{+0.342} [+0.20,+0.48] \\
 \midrule
 \multirow{3}{*}{5B} & All & 98/37 & 0.542 (0.515) & 0.686 (0.006) & 0.393 (0.763) & \textbf{0.840} (0.001) & 0.768 (0.001) & \textbf{+0.391} [+0.31,+0.47] \\
- & $\Kfive$ & 32/26 & 0.364 (0.970) & --- & --- & \textbf{0.867} (0.001) & 0.789 (0.001) & \textbf{+0.427} [+0.30,+0.56] \\
- & $\Beyond$ & 66/11 & \textbf{0.672} (0.045) & --- & --- & \textbf{0.763} (0.024) & 0.701 (0.003) & \textbf{+0.321} [+0.21,+0.42] \\
+ & $\Kfive$ & 32/26 & 0.364 (0.970) & 0.630 (0.068) & 0.559 (0.312) & \textbf{0.867} (0.001) & 0.789 (0.001) & \textbf{+0.427} [+0.30,+0.56] \\
+ & $\Beyond$ & 66/11 & \textbf{0.672} (0.045) & \textbf{0.738} (0.013) & 0.438 (0.554) & \textbf{0.763} (0.024) & 0.701 (0.003) & \textbf{+0.321} [+0.21,+0.42] \\
 \bottomrule
 \end{tabular*}
 
@@ -320,7 +320,7 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Three-scale cross-domain \SciQA{} collapse under math GRPO (Panel~A) and external \textsc{Qwen2.5-1.5B} Base vs.\ Instruct replication (Panel~B).}}
+\caption{\textbf{Three-scale cross-domain \SciQA{} collapse under math GRPO (Panel~A) and external \textsc{Qwen2.5-1.5B} Base vs.\ Instruct replication (Panel~B).} Dashes mark unavailable \Unf{} \textsc{Chatty} checkpoints (Panel~A) or zero-compliance/single-pass MCQ metrics (Panel~B).}
 \label{tab:app-sqa-qwen}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -337,7 +337,7 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 \multirow{2}{*}{1.3B} & \LL{} & 45.4/0.272/0.2 & 39.3/0.334/20 & 38.4/\textbf{0.615}/\textbf{100} & 0.997 & 48.9\% & 57.2\% \\
  & \Unf{} & 45.9/0.135/0.0 & --- & 37.7/\textbf{0.560}/\textbf{100} & 0.937 & 47.4\% & 47.1\% \\
 \midrule
-\multirow{2}{*}{5B} & \LL{} & 44.8/0.119/0.2 & --- & 41.1/\textbf{0.418}/\textbf{100} & 0.829 & \textbf{40.9\%} & 50.7\% \\
+\multirow{2}{*}{5B} & \LL{} & 44.8/0.119/0.2 & 37.9/0.252/1.7 & 41.1/\textbf{0.418}/\textbf{100} & 0.829 & \textbf{40.9\%} & 50.7\% \\
  & \Unf{} & 46.2/0.112/0.0 & --- & 38.9/\textbf{0.377}/\textbf{100} & 0.766 & 55.5\% & 56.6\% \\
 \bottomrule
 \end{tabular*}
@@ -349,9 +349,9 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 \midrule
 \textbf{Task} & \textbf{Model} & \textbf{Scope} & \textbf{Acc G/A} & \textbf{Cmp/Hij} & \textbf{Pre vs.\ Verb/MSP} & \textbf{Con AUC ($\biv$)} & \textbf{Wr.\ G$>$D} \\
 \midrule
-\MathC{} & Base & All & 5.0/7.8 & 0.0/6.3 & --- & --- & 51.0\% \\
+\MathC{} & Base & All & 5.0/7.8 & 0.0/6.3 & 0.407 vs.\ --- & 0.865 & 51.0\% \\
 \MathC{} & Instruct & All & 53.8/45.2 & \textbf{92.3}/0.7 & 0.400 vs.\ 0.748 & \textbf{0.889} (+0.901) & 56.8\% \\
-\MathC{} & Instruct & $\EqEight$ & 12.5/--- & 100/0.0 & 0.303 vs.\ \textbf{0.789} & \textbf{0.957} (+0.878) & 51.4\% (0.90) \\
+\MathC{} & Instruct & $\EqEight$ & 12.5/20.9 & 100/0.0 & 0.303 vs.\ \textbf{0.789} & \textbf{0.957} (+0.878) & 51.4\% (0.90) \\
 \SciQA{} & Base & All/$\Beyond$ & 82.5/78.3 & ---/0.0 & MSP: 0.742 & --- & 51.9\% ($\Beyond$) \\
 \SciQA{} & Instruct & All/$\Beyond$ & 79.5/77.5 & ---/0.0 & MSP: \textbf{0.927} & --- & \textbf{62.0\%} ($\Beyond$) \\
 \bottomrule
@@ -360,7 +360,7 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Non-Qwen four-stage external replication on \textsc{OLMo-7B} (\textsc{MMLU}, \SciQA{}, and \textsc{MATH}).} Panel~A tracks off-domain calibration, option rotation, $T^\star$, and compliance. Panel~B replicates rater-bias dominance, consistency advantage, low-compute check-consistency, and verification collapse ($^\dagger$discordant $n{=}36$).}
+\caption{\textbf{Non-Qwen four-stage external replication on \textsc{OLMo-7B} (\textsc{MMLU}, \SciQA{}, and \textsc{MATH}).} Panel~A tracks off-domain calibration, option rotation, $T^\star$, and compliance (dashes mark unmeasured rotated free-text compliance). Panel~B replicates rater-bias dominance, consistency advantage, and verification collapse ($^\dagger$discordant $n{=}36$; dashes mark $\PTrue$-only rater metrics).}
 \label{tab:app-olmo2}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
