@@ -1,14 +1,18 @@
 \enableappendixtoc
-\label{app:menu}
+\twocolumn[{%
 \noindent{\large\bfseries Appendix Directory}
 \par\vspace{0.2em}
-\noindent\rule{\columnwidth}{0.6pt}
-\vspace{0.15em}
+\noindent\rule{\textwidth}{0.6pt}
+\par\vspace{0.15em}
 \begingroup
 \footnotesize
+\renewcommand{\baselinestretch}{0.92}\selectfont
+\setlength{\parskip}{0pt}
 \hypersetup{linkcolor=AppRed,linktoc=all}
 \printappendixtoc
 \endgroup
-\vspace{0.15em}
-\noindent\rule{\columnwidth}{0.6pt}
-\vspace{0.5em}
+\par\vspace{0.2em}
+\noindent\rule{\textwidth}{0.6pt}
+\par\vspace{0.55em}
+}]
+\label{app:menu}
