@@ -1,32 +1,46 @@
-\begin{figure*}[t]
+\begin{table*}[t]
 \centering
-\begin{minipage}[t]{0.485\textwidth}
-\vspace{0pt}
-\centering
-\includegraphics[width=0.80\linewidth]{fig/fig1_rq1_boundary_flip.pdf}
-\captionof{figure}{\textbf{Downward 5B pre-answer confidence flips only after GRPO.} Pure Base (gray) and \textsc{Chatty} SFT (teal) drift upward beyond $\Kfive$, isolating the downward \LL{}-5B slope (orange) as GRPO rotation.}
-\label{fig:inverse-boundary}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.485\textwidth}
-\vspace{0pt}
-\centering
-\captionof{table}{\textbf{Cross-boundary DiD with 95\% bootstrap CIs (\MathC{}).} Positive $\ddg$ marks stronger \LL{} overconfidence beyond $\Kfive$ ($^\star p{\le}0.001$, $^\dagger p{\le}0.030$).}
+\caption{\textbf{Cross-boundary DiD (a) and \LL{}-5B same-backbone flip across scopes (b; 95\% CIs).} (a)~Positive $\ddg$ marks stronger \LL{} overconfidence beyond $\Kfive$ on \MathC{} ($^\star p{\le}0.001$, $^\dagger p{\le}0.030$). (b)~On the same 5B backbone (dev split), pure Base and \textsc{Chatty} SFT pre-answer confidence drift upward into Grade~8, flipping downward only after GRPO rotation while $\PTrue$ stays near ceiling.}
 \label{tab:did-ci}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.88}
-\begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}lccc@{}}
+\savebox{\subtabbox}{%
+\begin{minipage}[b]{0.485\textwidth}
+\noindent\textbf{(b) LL-5B same-backbone flip (dev, 95\% CI)}\\[2pt]
+\renewcommand{\arraystretch}{0.82}
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{Stage / Signal} & \textbf{K--5} & \textbf{G6--7} & \textbf{G8} \\
+\midrule
+GRPO $\PTrue$ & \makecell{0.951 \\[-2pt] {\scriptsize [0.88,0.98]}} & \makecell{0.971 \\[-2pt] {\scriptsize [0.86,0.99]}} & \makecell{\textbf{0.976} \\[-2pt] {\scriptsize [0.87,1.00]}} \\
+\addlinespace[1pt]
+GRPO Avg@8 Acc & \makecell{0.550 \\[-2pt] {\scriptsize [0.44,0.65]}} & \makecell{0.269 \\[-2pt] {\scriptsize [0.16,0.42]}} & \makecell{\textbf{0.009} \\[-2pt] {\scriptsize [0.00,0.10]}} \\
+\addlinespace[1pt]
+GRPO Pre-Conf. & \makecell{0.235 \\[-2pt] {\scriptsize [0.16,0.34]}} & \makecell{0.086 \\[-2pt] {\scriptsize [0.03,0.21]}} & \makecell{\textbf{0.044} \\[-2pt] {\scriptsize [0.01,0.16]}} \\
+\addlinespace[1pt]
+\textsc{Chatty} Pre-Conf. & \makecell{0.349 \\[-2pt] {\scriptsize [0.25,0.46]}} & \makecell{0.329 \\[-2pt] {\scriptsize [0.20,0.48]}} & \makecell{\textbf{0.440} \\[-2pt] {\scriptsize [0.30,0.59]}} \\
+\addlinespace[1pt]
+Pure Base Pre-Conf. & \makecell{0.297 \\[-2pt] {\scriptsize [0.21,0.40]}} & \makecell{0.317 \\[-2pt] {\scriptsize [0.19,0.47]}} & \makecell{\textbf{0.415} \\[-2pt] {\scriptsize [0.28,0.57]}} \\
+\bottomrule
+\end{tabular*}
+\end{minipage}%
+}%
+\begin{minipage}[b][\dimexpr\ht\subtabbox+\dp\subtabbox\relax][s]{0.485\textwidth}
+\noindent\textbf{(a) Cross-boundary DiD (\MathC{}, 95\% CI)}\\[2pt]
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
 \toprule
 \textbf{Regime} & \textbf{Comp.\ $\ddp$} & \textbf{$\PTrue\,\ddg$} & \textbf{Pre $\ddg$} \\
 \midrule
-0.6B \textsc{GRPO} & \makecell{\textbf{+0.088}$^\star$ \\[-2pt] {\scriptsize [+0.04,+0.14]}} & \makecell{+0.204$^\star$ \\[-2pt] {\scriptsize [+0.13,+0.29]}} & \makecell{+0.129$^\star$ \\[-2pt] {\scriptsize [+0.08,+0.19]}} \\
-\addlinespace[1.5pt]
-1.3B \textsc{GRPO} & \makecell{\textbf{+0.113}$^\star$ \\[-2pt] {\scriptsize [+0.06,+0.16]}} & \makecell{+0.065 \\[-2pt] {\scriptsize [$-$0.03,+0.15]}} & \makecell{+0.325$^\star$ \\[-2pt] {\scriptsize [+0.25,+0.40]}} \\
-\addlinespace[1.5pt]
-5B \textsc{GRPO} & \makecell{\textbf{+0.185}$^\star$ \\[-2pt] {\scriptsize [+0.12,+0.25]}} & \makecell{+0.306$^\star$ \\[-2pt] {\scriptsize [+0.22,+0.39]}} & \makecell{\textbf{$-$0.021} \\[-2pt] {\scriptsize [$-$0.10,+0.06]}} \\
-\addlinespace[1.5pt]
-\textbf{5B Base} & \makecell{\textbf{+0.086}$^\dagger$ \\[-2pt] {\scriptsize [+0.02,+0.16]}} & \makecell{\textbf{+0.107}$^\dagger$ \\[-2pt] {\scriptsize [+0.02,+0.19]}} & \makecell{\textbf{+0.035}$^\dagger$ \\[-2pt] {\scriptsize [+0.00,+0.07]}} \\
+0.6B \textsc{GRPO} & \makecell{\textbf{+0.088}$^\star$ \\[-1.5pt] {\scriptsize [+0.04,+0.14]}} & \makecell{+0.204$^\star$ \\[-1.5pt] {\scriptsize [+0.13,+0.29]}} & \makecell{+0.129$^\star$ \\[-1.5pt] {\scriptsize [+0.08,+0.19]}} \\
+\addlinespace[5.8pt]
+1.3B \textsc{GRPO} & \makecell{\textbf{+0.113}$^\star$ \\[-1.5pt] {\scriptsize [+0.06,+0.16]}} & \makecell{+0.065 \\[-1.5pt] {\scriptsize [$-$0.03,+0.15]}} & \makecell{+0.325$^\star$ \\[-1.5pt] {\scriptsize [+0.25,+0.40]}} \\
+\addlinespace[5.8pt]
+5B \textsc{GRPO} & \makecell{\textbf{+0.185}$^\star$ \\[-1.5pt] {\scriptsize [+0.12,+0.25]}} & \makecell{+0.306$^\star$ \\[-1.5pt] {\scriptsize [+0.22,+0.39]}} & \makecell{\textbf{$-$0.021} \\[-1.5pt] {\scriptsize [$-$0.10,+0.06]}} \\
+\addlinespace[5.8pt]
+\textbf{5B Base} & \makecell{\textbf{+0.086}$^\dagger$ \\[-1.5pt] {\scriptsize [+0.02,+0.16]}} & \makecell{\textbf{+0.107}$^\dagger$ \\[-1.5pt] {\scriptsize [+0.02,+0.19]}} & \makecell{\textbf{+0.035}$^\dagger$ \\[-1.5pt] {\scriptsize [+0.00,+0.07]}} \\
 \bottomrule
 \end{tabular*}
-\end{minipage}
-\end{figure*}
+\end{minipage}\hfill
+\usebox{\subtabbox}
+\end{table*}

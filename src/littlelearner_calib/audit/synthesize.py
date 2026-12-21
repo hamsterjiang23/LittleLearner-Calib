@@ -1703,9 +1703,8 @@ def plot_v3_app_gen_verify(runs: list[dict[str, Any]], out_path: Path) -> bool:
     grades = [2, 3, 4, 5, 6, 7, 8]
 
     with mpl.rc_context(_GLES_SERIF_RC):
-        fig = Figure(figsize=(2.55, 2.05), layout="constrained")
+        fig = Figure(figsize=(3.05, 2.34), layout="constrained")
         ax1 = fig.add_subplot(1, 1, 1)
-        ax1.set_box_aspect(1.0)
 
         # Soft GLES-style shaded Beyond K-5 region
         ax1.axvspan(
