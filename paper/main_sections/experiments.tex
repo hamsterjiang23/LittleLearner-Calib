@@ -6,9 +6,33 @@
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig/fig_app_gen_verify.pdf}
-\caption{\textbf{5B accuracy decays sharply beyond $\Kfive$ while format matching collapses Grade~8 verification.} (a)~\LL{}-5B (red) drops toward zero by Grade~8 while \Unf{}-5B (blue) holds beyond $\Kfive$ ($95\%$ CIs). (b)~Matching distractor format removes the integer-versus-fraction shortcut.}
+\begin{minipage}[t]{0.485\textwidth}
+\vspace{0pt}
+\centering
+\includegraphics[width=\linewidth]{fig/fig_app_gen_verify.pdf}
+\captionof{figure}{\textbf{5B generation accuracy decays sharply beyond $\Kfive$.} \LL{}-5B (red) drops toward zero by Grade~8 while \Unf{}-5B (blue) holds beyond $\Kfive$ ($95\%$ CIs).}
 \label{fig:app-gen-vs-verify}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\vspace{0pt}
+\centering
+\captionof{table}{\textbf{Grade~8 format-shortcut collapse (\MathC{}, wrong-item win rate \%, 95\% CI).} Matching distractor formats removes integer-versus-fraction shortcuts.}
+\label{tab:format-shortcut}
+\footnotesize
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+\textbf{Scale} & \textbf{LL Unc.} & \textbf{LL Match} & \textbf{Unf Unc.} & \textbf{Unf Match} \\
+\midrule
+0.6B & \makecell{\textbf{70.6} \\[-1.5pt] {\scriptsize [58.8,82.4]}} & \makecell{44.2 \\[-1.5pt] {\scriptsize [30.8,57.7]}} & \makecell{45.7 \\[-1.5pt] {\scriptsize [32.6,60.9]}} & \makecell{\textbf{78.7} \\[-1.5pt] {\scriptsize [66.0,89.4]}} \\
+\addlinespace[4pt]
+1.3B & \makecell{49.0 \\[-1.5pt] {\scriptsize [35.3,62.7]}} & \makecell{43.1 \\[-1.5pt] {\scriptsize [29.4,56.9]}} & \makecell{67.6 \\[-1.5pt] {\scriptsize [52.9,82.4]}} & \makecell{47.2 \\[-1.5pt] {\scriptsize [30.6,63.9]}} \\
+\addlinespace[4pt]
+5B & \makecell{\textbf{86.0} \\[-1.5pt] {\scriptsize [76.0,94.0]}} & \makecell{58.0 \\[-1.5pt] {\scriptsize [44.0,72.0]}} & \makecell{51.7 \\[-1.5pt] {\scriptsize [33.3,68.4]}} & \makecell{64.5 \\[-1.5pt] {\scriptsize [48.4,80.6]}} \\
+\bottomrule
+\end{tabular*}
+\end{minipage}
 \end{figure*}
 \input{fig/fig2_individuated_probes}
 
@@ -25,9 +49,9 @@ To test whether confidence tracks controlled pretraining boundaries, we measure 
 where positive $\ddg$ means \LL{} grows relatively more overconfident beyond $\Kfive$ (topic-stratified bootstrap with Benjamini--Hochberg control; \citealp{benjamini1995controlling}).
 
 \paragraph{Competence chasm and inverse calibration.}
-\LL{} matches or leads \Unf{} inside $\Kfive$, whereas \Unf{} opens a widening accuracy chasm beyond $\Kfive$ and on Grade~8 equations (\cref{tab:exp1}a, \cref{fig:app-gen-vs-verify}a; reproduced in greedy accuracy on zero-GRPO 5B pure Base, \cref{tab:app-base-controls}).
-Yet single-pass $\PTrue$ exhibits positive overconfidence $\ddg$ across GRPO scales (significant at 0.6B and 5B, and on zero-GRPO 5B pure Base; \cref{fig:inverse-boundary}a), rising to ceiling inside \LL{}-5B even as pre-answer confidence falls (\cref{tab:exp1}b).
-Same-backbone controls on \LL{}-5B (\cref{fig:inverse-boundary}b, \cref{tab:exp1}c) show that pure Base and \textsc{Chatty} SFT both drift upward on harder grades, flipping downward only after GRPO rotates the pre-answer readout layer.
+\LL{} matches or leads \Unf{} inside $\Kfive$, whereas \Unf{} opens a widening accuracy chasm beyond $\Kfive$ and on Grade~8 equations (\cref{tab:exp1}a, \cref{fig:app-gen-vs-verify}; reproduced in greedy accuracy on zero-GRPO 5B pure Base, \cref{tab:app-base-controls}).
+Yet single-pass $\PTrue$ exhibits positive overconfidence $\ddg$ across GRPO scales (significant at 0.6B and 5B, and on zero-GRPO 5B pure Base; \cref{tab:did-ci}), rising to ceiling inside \LL{}-5B even as pre-answer confidence falls (\cref{tab:exp1}b).
+Same-backbone controls on \LL{}-5B (\cref{fig:inverse-boundary}, \cref{tab:exp1}c) show that pure Base and \textsc{Chatty} SFT both drift upward on harder grades, flipping downward only after GRPO rotates the pre-answer readout layer.
 
 \paragraph{Coverage, logit saturation, and pure-Base controls.}
 Near-saturated answer parsing across every scale rules out extraction failure while the Grade~8 Pass@16 chasm confirms a genuine exposure boundary (\cref{tab:app-main512-full}A).
@@ -59,10 +83,10 @@ D(x) &= \underbrace{\tfrac{1}{2}\big[(C_{UU}{-}C_{UL}){+}(C_{LU}{-}C_{LL})\big]}
 \end{equation}
 
 \paragraph{Consistency wins while rater bias dominates $\PTrue$.}
-On discordant items across all GRPO scales, zero-GRPO 5B Base, and external \textsc{OLMo-7B} (\cref{tab:exp2}a, \cref{fig:rq2-indiv-verify}a), single-pass $\PTrue$, pre-answer confidence, and 8-sample average $\PTrue$ all fail permutation tests, whereas matched-compute self-consistency wins decisively everywhere (\cref{tab:app-exp23-full,tab:app-olmo2}).
+On discordant items across all GRPO scales, zero-GRPO 5B Base, and external \textsc{OLMo-7B} (\cref{tab:rq2-indiv-verify}a, \cref{tab:exp2}a), single-pass $\PTrue$, pre-answer confidence, and 8-sample average $\PTrue$ all fail permutation tests, whereas matched-compute self-consistency wins decisively everywhere (\cref{tab:app-exp23-full,tab:app-olmo2}).
 Our $2{\times}2$ identity proves checkpoint rater bias accounts for virtually the entire $\PTrue$ gap across every regime (\cref{tab:exp2}b, \cref{tab:app-decomp}).
-Matching distractor numeric formats eliminates integer-versus-fraction shortcuts (\cref{fig:app-gen-vs-verify}b), leaving \LL{} and wrong \textsc{OLMo-7B} items at chance.
-Granting 256-token CoT verification across \MathC{} (\cref{tab:exp2}c, \cref{fig:rq2-indiv-verify}b, \cref{tab:app-cotverify}) boosts $\Kfive$/$\Near$ checking, yet on held-out Grade~8 equations leaves \LL{}-5B at chance while modestly lifting \Unf{}-5B (overlapping $95\%$ CIs).
+Matching distractor numeric formats eliminates integer-versus-fraction shortcuts (\cref{tab:format-shortcut}), leaving \LL{} and wrong \textsc{OLMo-7B} items at chance.
+Granting 256-token CoT verification across \MathC{} (\cref{tab:rq2-indiv-verify}b, \cref{tab:app-cotverify}) boosts $\Kfive$/$\Near$ checking, yet on held-out Grade~8 equations leaves \LL{}-5B at chance while modestly lifting \Unf{}-5B (overlapping $95\%$ CIs).
 
 \subsection{RQ3: Internal Blind Spots and Post-Training Shifts}
 \label{sec:rq3}

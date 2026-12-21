@@ -1095,7 +1095,7 @@ def plot_v3_fig1_boundary_flip(
     *,
     audit_root: Path | None = None,
 ) -> bool:
-    """v6 Fig 1 (6.30 x 1.68 in): (a) MathCAMPS Boundary DiD; (b) 5B Same-Backbone Flip."""
+    """v8.1 Fig 2 (3.15 x 1.74 in): Single-panel 5B Same-Backbone Flip (LL-5B)."""
     selected = _select_paired_grpo_runs(runs)
     grpo_5b = next(
         (
@@ -1124,59 +1124,10 @@ def plot_v3_fig1_boundary_flip(
     root = audit_root or Path(chatty_5b["_run_dir"]).parent
     base_mcq = _load_json_if_exists(root / "math-base-mcq-main512/report/summary.json")
 
-    fig = Figure(figsize=(6.30, 1.62), layout="constrained")
+    fig = Figure(figsize=(3.15, 1.50), layout="constrained")
 
-    # Panel (a): 3-Scale MathCAMPS Competence DiD vs Explicit Overconfidence (95% CI)
-    ax1 = fig.add_subplot(1, 2, 1)
-    ax1.axhline(0.0, color=V_GRAY, linestyle=":", linewidth=0.85)
-    order = [sz for sz in ("0.6b", "1.3b", "5b") if sz in selected]
-    metrics = [
-        ("COMPETENCE:avg_at_k", "dd_p", "dd_p", "Competence ΔΔp", V_BLUE),
-        ("p_true", "delta_delta_gap", "ddg", "P(True) ΔΔG", V_RED),
-        ("prospective_prefill_pct", "delta_delta_gap", "ddg", "Pre-Conf. ΔΔG", V_ORANGE),
-    ]
-    w = 0.25
-    for mi, (mname, col_k, ci_pref, label, color) in enumerate(metrics):
-        xs, ys, elo, ehi = [], [], [], []
-        for si, sz in enumerate(order):
-            paired = selected[sz].get("tables", {}).get("exp1_paired", [])
-            r = _find_table_row(paired, size=sz, method=mname)
-            if r and r.get(col_k) is not None:
-                v = float(r[col_k])
-                lo = float(r.get(f"{ci_pref}_ci_low") or v)
-                hi = float(r.get(f"{ci_pref}_ci_high") or v)
-                xs.append(si + (mi - 1) * w)
-                ys.append(v)
-                elo.append(max(0.0, v - lo))
-                ehi.append(max(0.0, hi - v))
-        if xs:
-            ax1.bar(
-                xs,
-                ys,
-                width=w * 0.86,
-                yerr=[elo, ehi],
-                capsize=1.8,
-                error_kw={"elinewidth": 0.75, "ecolor": "#334155"},
-                color=color,
-                alpha=0.93,
-                label=label,
-            )
-    ax1.set_xticks(range(len(order)), [s.upper() for s in order])
-    ax1.set_ylabel("Diff.-in-Diff. (95% CI)", fontsize=7.5)
-    ax1.set_ylim(-0.11, 0.44)
-    _place_top_legend(
-        ax1,
-        "(a) MathCAMPS Boundary DiD (GRPO)",
-        ncol=3,
-        rows=1,
-        fontsize=5.9,
-        columnspacing=0.55,
-        handlelength=0.95,
-    )
-    _apply_v3_axes(ax1)
-
-    # Panel (b): 3-Way Same-Backbone Readout Flip on LL-5B (Base / Chatty SFT / GRPO)
-    ax2 = fig.add_subplot(1, 2, 2)
+    # Single-panel: 3-Way Same-Backbone Readout Flip on LL-5B (Base / Chatty SFT / GRPO)
+    ax2 = fig.add_subplot(1, 1, 1)
     scopes = ("k5", "near_6_7", "eq_8")
     x_lbl = ("K–5", "Grades 6–7", "Grade 8")
     xs_b = [0, 1, 2]
@@ -1290,13 +1241,13 @@ def plot_v3_fig1_boundary_flip(
     ax2.set_ylim(-0.04, 1.06)
     _place_top_legend(
         ax2,
-        "(b) 5B Same-Backbone Flip (LL-5B)",
+        "5B Same-Backbone Flip (LL-5B)",
         ncol=5,
         rows=1,
-        fontsize=5.55,
-        columnspacing=0.55,
-        handlelength=1.0,
-        handletextpad=0.25,
+        fontsize=5.5,
+        columnspacing=0.48,
+        handlelength=0.95,
+        handletextpad=0.22,
     )
     _apply_v3_axes(ax2)
 
@@ -1611,16 +1562,15 @@ def plot_v3_fig4_transfer_merge(
 
 
 def plot_v3_app_gen_verify(runs: list[dict[str, Any]], out_path: Path) -> bool:
-    """v6 Fig 3 (6.30 x 1.62 in): (a) 5B Acc by Grade; (b) Grade 8 Format Shortcut Collapse."""
+    """v8.1 Fig 3 (3.15 x 1.74 in): Single-panel 5B Generation Accuracy by Grade (G2-G8)."""
     selected = _select_paired_grpo_runs(runs)
     if "5b" not in selected:
         return False
-    order = [sz for sz in ("0.6b", "1.3b", "5b") if sz in selected]
 
-    fig = Figure(figsize=(6.30, 1.58), layout="constrained")
+    fig = Figure(figsize=(3.15, 1.50), layout="constrained")
 
-    # Panel (a): 5B Grade-by-Grade Generation Acc (Avg@16) across Grades 2-8
-    ax1 = fig.add_subplot(1, 2, 1)
+    # Single-panel: 5B Grade-by-Grade Generation Acc (Avg@16) across Grades 2-8
+    ax1 = fig.add_subplot(1, 1, 1)
     ax1.axvspan(
         5.5, 8.4, facecolor="#edf2f7", edgecolor="#cbd5e1", linewidth=0.5, alpha=0.85, label="Beyond K–5"
     )
@@ -1656,7 +1606,7 @@ def plot_v3_app_gen_verify(runs: list[dict[str, Any]], out_path: Path) -> bool:
     ax1.set_ylim(-0.04, 1.00)
     _place_top_legend(
         ax1,
-        "(a) 5B Generation Accuracy by Grade",
+        "5B Generation Accuracy by Grade",
         ncol=3,
         rows=1,
         fontsize=5.9,
@@ -1664,66 +1614,6 @@ def plot_v3_app_gen_verify(runs: list[dict[str, Any]], out_path: Path) -> bool:
         handlelength=1.05,
     )
     _apply_v3_axes(ax1)
-
-    # Panel (b): Grade 8 Wrong-Item Format Shortcut Collapse
-    ax2 = fig.add_subplot(1, 2, 2)
-    ax2.axhline(0.5, color=V_GRAY, linestyle=":", linewidth=0.85)
-    specs = [
-        ("littlelearner", "gold_vs_own_wrong", "wrong_parsed", "LL Unctrl", V_CORAL),
-        ("littlelearner", "gold_vs_neg", "wrong_gen", "LL Match", V_RED),
-        ("unfiltered", "gold_vs_own_wrong", "wrong_parsed", "Unf Unctrl", V_SKY),
-        ("unfiltered", "gold_vs_neg", "wrong_gen", "Unf Match", V_BLUE),
-    ]
-    w = 0.20
-    for si_m, (fam, comp, cond, lab, col) in enumerate(specs):
-        xs, ys, elo, ehi = [], [], [], []
-        for si, sz in enumerate(order):
-            ver = selected[sz].get("tables", {}).get("exp3_verification", [])
-            r = _find_table_row(
-                ver,
-                size=sz,
-                rater_family=fam,
-                scope="eq_8",
-                comparison=comp,
-                condition=cond,
-                score_kind="p_true_logodds",
-            )
-            if r and r.get("win_rate") is not None:
-                v = float(r["win_rate"])
-                lo_raw = r.get("win_ci_low")
-                hi_raw = r.get("win_ci_high")
-                lo = float(lo_raw) if lo_raw is not None else v
-                hi = float(hi_raw) if hi_raw is not None else v
-                xs.append(si + (si_m - 1.5) * w)
-                ys.append(v)
-                elo.append(max(0.0, v - lo))
-                ehi.append(max(0.0, hi - v))
-        if xs:
-            ax2.bar(
-                xs,
-                ys,
-                width=w * 0.86,
-                yerr=[elo, ehi],
-                capsize=1.7,
-                error_kw={"elinewidth": 0.75, "ecolor": "#334155"},
-                color=col,
-                alpha=0.93,
-                label=lab,
-            )
-    ax2.set_xticks(range(len(order)), [s.upper() for s in order])
-    ax2.set_ylabel("Wrong-Item Win Rate", fontsize=7.5)
-    ax2.set_ylim(0.0, 1.04)
-    _place_top_legend(
-        ax2,
-        "(b) Grade 8 Format Shortcut Collapse",
-        ncol=4,
-        rows=1,
-        fontsize=5.6,
-        columnspacing=0.42,
-        handlelength=0.85,
-        handletextpad=0.25,
-    )
-    _apply_v3_axes(ax2)
 
     _save_fig(fig, out_path, paper_mode=True)
     return True

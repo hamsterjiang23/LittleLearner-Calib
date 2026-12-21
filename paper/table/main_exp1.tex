@@ -1,30 +1,30 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Controlled pretraining creates a sharp competence chasm while explicit confidence stays inversely calibrated (RQ1).} (a)~\MathC{} Avg@16 accuracy (\%) for GRPO and two-shot CoT greedy accuracy for zero-GRPO 5B Base ($^\star p{\le}0.001$, $^\dagger p{\le}0.030$, \cref{app:details-boundary}). (b)~5B scope readout. (c)~5B same-backbone Pre-Conf.\ (dev split).}
+\caption{\textbf{Controlled pretraining creates a sharp competence chasm while explicit confidence diverges from ability (RQ1).} (a)~\MathC{} Avg@16, G8 Pass@16, and parse (\%) for GRPO; two-shot CoT greedy and Pass@8 for zero-GRPO 5B Base (\cref{app:details-boundary}). (b)~5B scope readout. (c)~5B Pre-Conf.\ (dev).}
 \label{tab:exp1}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
 \savebox{\subtabbox}{%
 \begin{minipage}[b]{0.55\textwidth}
-\noindent\textbf{(a) Math accuracy (\%) \& boundary DiD (\textsc{GRPO} / Base)}\\[2pt]
+\noindent\textbf{(a) Math accuracy \& coverage (\%; GRPO / Base)}\\[2pt]
 \renewcommand{\arraystretch}{1.11}
-\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}llcccccc@{}}
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}llccccc@{}}
 \toprule
- & & \multicolumn{3}{c}{\textbf{Accuracy (\%)}} & \multicolumn{3}{c}{\textbf{Boundary DiD}} \\
-\cmidrule(lr){3-5}\cmidrule(l){6-8}
-\textbf{Regime} & \textbf{Mod.} & \textbf{K--5} & \textbf{Bey.} & \textbf{G8} & \textbf{$\ddp$} & \textbf{Pre $\ddg$} & \textbf{$\PTrue\,\ddg$} \\
+ & & \multicolumn{3}{c}{\textbf{Accuracy (\%)}} & \multicolumn{2}{c}{\textbf{Coverage (\%)}} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-7}
+\textbf{Regime} & \textbf{Mod.} & \textbf{K--5} & \textbf{Bey.} & \textbf{G8} & \textbf{G8 Pass} & \textbf{Parse} \\
 \midrule
-\multirow{2}{*}{0.6B} & LL & 40.2 & 6.5 & 0.6 & \multirow{2}{*}{\textbf{+0.088}$^\star$} & \multirow{2}{*}{+0.129$^\star$} & \multirow{2}{*}{+0.204$^\star$} \\
- & Unf & 36.3 & 11.3 & 9.6 & & & \\
+\multirow{2}{*}{0.6B} & LL & 40.2 & 6.5 & 0.6 & 1.9 & 99.8 \\
+ & Unf & 36.3 & 11.3 & 9.6 & \textbf{40.4} & 99.8 \\
 \midrule
-\multirow{2}{*}{1.3B} & LL & 46.6 & 6.3 & 0.6 & \multirow{2}{*}{\textbf{+0.113}$^\star$} & \multirow{2}{*}{+0.325$^\star$} & \multirow{2}{*}{+0.065} \\
- & Unf & 50.5 & 21.5 & 24.4 & & & \\
+\multirow{2}{*}{1.3B} & LL & 46.6 & 6.3 & 0.6 & 1.9 & 100.0 \\
+ & Unf & 50.5 & 21.5 & 24.4 & \textbf{80.8} & 99.6 \\
 \midrule
-\multirow{2}{*}{5B} & LL & 61.1 & 16.2 & 1.8 & \multirow{2}{*}{\textbf{+0.185}$^\star$} & \multirow{2}{*}{\textbf{$-$0.021}} & \multirow{2}{*}{+0.306$^\star$} \\
- & Unf & 62.1 & 35.7 & 43.3 & & & \\
+\multirow{2}{*}{5B} & LL & 61.1 & 16.2 & 1.8 & 7.7 & 100.0 \\
+ & Unf & 62.1 & 35.7 & 43.3 & \textbf{80.8} & 99.8 \\
 \midrule
-\multirow{2}{*}{\textbf{5B Base}} & LL & 16.4 & 2.0 & 0.0 & \multirow{2}{*}{\textbf{+0.086}$^\dagger$} & \multirow{2}{*}{\textbf{+0.035}$^\dagger$} & \multirow{2}{*}{\textbf{+0.107}$^\dagger$} \\
- & Unf & 16.4 & 10.5 & 25.0 & & & \\
+\multirow{2}{*}{\textbf{5B Base}} & LL & 16.4 & 2.0 & 0.0 & 0.0 & 97.9 \\
+ & Unf & 16.4 & 10.5 & 25.0 & \textbf{46.2} & 96.7 \\
 \bottomrule
 \end{tabular*}
 \end{minipage}%

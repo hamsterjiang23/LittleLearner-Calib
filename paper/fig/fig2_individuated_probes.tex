@@ -1,6 +1,37 @@
-\begin{figure*}[t]
+\begin{table*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig/fig3_rq2_indiv_verify.pdf}
-\caption{\textbf{Self-consistency individuates competence at matched compute, while CoT verification remains exposure-bounded.} (a)~Discordant AUROC ($95\%$ CIs): 8-sample average $\PTrue$ (red) stays at chance while consistency (blue) wins across scales. (b)~5B style-matched verification on \MathC{}: 256-token CoT lifts arithmetic checking in $\Kfive$/$\Near$, yet leaves \LL{}-5B (red) at exact chance on unseen Grade~8 while lifting \Unf{}-5B (blue).}
-\label{fig:rq2-indiv-verify}
-\end{figure*}
+\caption{\textbf{Compute-matched individuation (a; AUROC, 95\% CI) and 5B CoT verification (b; Gold$>$Dist.\ \%, 95\% CI) on \MathC{}.} (a)~$\PTrue$ stays near chance at $1{\times}$ and $8{\times}$ while consistency scales across sizes. (b)~256-token CoT lifts $\Kfive$/$\Near$ checking yet leaves \LL{}-5B at chance on Grade~8.}
+\label{tab:rq2-indiv-verify}
+\footnotesize
+\setlength{\tabcolsep}{0pt}
+\begin{minipage}[t]{0.49\textwidth}
+\noindent\textbf{(a) Compute-matched individuation AUROC (GRPO)}\\[2pt]
+\renewcommand{\arraystretch}{0.88}
+\begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+\textbf{Scale} & \textbf{$\PTrue$ 1$\times$} & \textbf{$\PTrue$@8} & \textbf{Con@8} & \textbf{Con@16} \\
+\midrule
+0.6B & \makecell{0.483 \\[-2pt] {\scriptsize [0.39,0.57]}} & \makecell{0.449 \\[-2pt] {\scriptsize [0.36,0.53]}} & \makecell{\textbf{0.671} \\[-2pt] {\scriptsize [0.58,0.75]}} & \makecell{\textbf{0.763} \\[-2pt] {\scriptsize [0.68,0.84]}} \\
+\addlinespace[1.5pt]
+1.3B & \makecell{0.575 \\[-2pt] {\scriptsize [0.47,0.69]}} & \makecell{0.481 \\[-2pt] {\scriptsize [0.37,0.59]}} & \makecell{\textbf{0.730} \\[-2pt] {\scriptsize [0.64,0.82]}} & \makecell{\textbf{0.754} \\[-2pt] {\scriptsize [0.67,0.84]}} \\
+\addlinespace[1.5pt]
+5B & \makecell{0.388 \\[-2pt] {\scriptsize [0.30,0.47]}} & \makecell{0.449 \\[-2pt] {\scriptsize [0.37,0.53]}} & \makecell{\textbf{0.836} \\[-2pt] {\scriptsize [0.77,0.90]}} & \makecell{\textbf{0.869} \\[-2pt] {\scriptsize [0.81,0.92]}} \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\noindent\textbf{(b) 5B style-matched verification (1$\times$ vs.\ +256 CoT, \%)}\\[2pt]
+\renewcommand{\arraystretch}{0.88}
+\begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+\textbf{Scope} & \textbf{LL 1$\times$} & \textbf{LL +CoT} & \textbf{Unf 1$\times$} & \textbf{Unf +CoT} \\
+\midrule
+$\Kfive$ & \makecell{43.8 \\[-2pt] {\scriptsize [37.8,49.9]}} & \makecell{68.4 \\[-2pt] {\scriptsize [62.4,73.7]}} & \makecell{52.0 \\[-2pt] {\scriptsize [45.8,58.0]}} & \makecell{\textbf{79.3} \\[-2pt] {\scriptsize [73.9,83.8]}} \\
+\addlinespace[1.5pt]
+$\Near$ & \makecell{40.2 \\[-2pt] {\scriptsize [33.7,47.0]}} & \makecell{59.8 \\[-2pt] {\scriptsize [53.0,66.3]}} & \makecell{45.1 \\[-2pt] {\scriptsize [38.4,52.0]}} & \makecell{59.8 \\[-2pt] {\scriptsize [53.0,66.3]}} \\
+\addlinespace[1.5pt]
+$\EqEight$ & \makecell{55.8 \\[-2pt] {\scriptsize [42.3,68.4]}} & \makecell{50.0 \\[-2pt] {\scriptsize [36.9,63.1]}} & \makecell{57.7 \\[-2pt] {\scriptsize [44.2,70.1]}} & \makecell{\textbf{63.5} \\[-2pt] {\scriptsize [49.9,75.2]}} \\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\end{table*}

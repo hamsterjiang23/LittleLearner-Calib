@@ -1,14 +1,13 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Self-consistency individuates competence at matched compute while rater bias dominates $\PTrue$ (RQ2).} (a)~Discordant AUROC ($^\star$permutation $p{\le}0.005$; $^\dagger$5B Base \MathC{}, single-pass $\PTrue$; $^\ddagger$\textsc{OLMo-7B} \textsc{MATH}, \cref{app:details-indiv}). (b)~$2{\times}2$ log-odds decomposition. (c)~5B style-matched verification on \MathC{} (\%).}
+\caption{\textbf{Cross-regime individuation at matched compute and $2{\times}2$ rater-bias dominance (RQ2).} (a)~Discordant AUROC across controlled GRPO pairs, zero-GRPO 5B Base ($^\dagger$single-pass $\PTrue$), and non-Qwen \textsc{OLMo-7B} ($^\ddagger$\textsc{MATH}; $^\star$permutation $p{\le}0.005$, \cref{app:details-indiv}). (b)~Exact $2{\times}2$ log-odds decomposition proving checkpoint harshness ($\Delta_{\mathrm{r}}$) explains nearly the entire $\PTrue$ gap across every regime.}
 \label{tab:exp2}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\savebox{\subtabbox}{%
-\begin{minipage}[b]{0.51\textwidth}
-\noindent\textbf{(a) Discordant individuation AUROC (matched compute)}\\[2pt]
-\renewcommand{\arraystretch}{1.24}
-\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lcccc@{}}
+\begin{minipage}[t]{0.49\textwidth}
+\noindent\textbf{(a) Cross-regime discordant AUROC (matched compute)}\\[2pt]
+\renewcommand{\arraystretch}{0.94}
+\begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
 \textbf{Regime} & \textbf{$n$} & \textbf{Pre 1$\times$} & \textbf{$\PTrue$@8} & \textbf{Con@8} \\
 \midrule
@@ -27,32 +26,27 @@
 \textsc{OLMo-7B}$^\ddagger$ & 36 & 0.503 & 0.500 & \textbf{0.879}$^\star$ \\
 \bottomrule
 \end{tabular*}
-\end{minipage}%
-}%
-\usebox{\subtabbox}\hfill
-\begin{minipage}[b][\dimexpr\ht\subtabbox+\dp\subtabbox\relax][s]{0.46\textwidth}
-\noindent\textbf{(b) $2{\times}2$ $\PTrue$ rater-bias decomposition}\\[2pt]
-\renewcommand{\arraystretch}{0.88}
-\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lcccc@{}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\noindent\textbf{(b) Exact $2{\times}2$ $\PTrue$ rater-bias decomposition}\\[2pt]
+\renewcommand{\arraystretch}{0.94}
+\begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
 \textbf{Regime} & \textbf{$D$} & \textbf{$\Delta_{\mathrm{c}}$} & \textbf{$\Delta_{\mathrm{r}}$} & \textbf{Share} \\
 \midrule
+\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textit{Controlled GRPO pairs (MathCAMPS)}}} \\
+\cmidrule(lr){1-5}
 0.6B \textsc{GRPO} & +1.27 & +0.04 & +1.23 & \textbf{96.9\%} \\
 1.3B \textsc{GRPO} & +8.94 & +0.01 & +8.93 & \textbf{99.9\%} \\
 5B \textsc{GRPO} & $-$2.83 & +0.02 & $-$2.85 & \textbf{100.6\%} \\
-5B Base$^\dagger$ & +1.73 & $-$0.08 & +1.81 & \textbf{104.4\%} \\
-\textsc{OLMo-7B}$^\ddagger$ & $-$1.87 & $-$0.02 & $-$1.84 & \textbf{98.8\%} \\
-\bottomrule
-\end{tabular*}
-\par\vfill\noindent\textbf{(c) 5B style-matched verification (Gold$>$Dist., \%)}\\[2pt]
-\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
-\toprule
-\textbf{Checkpoint / Mode} & \textbf{K--5} & \textbf{G6--7} & \textbf{G8} \\
 \midrule
-\LL{}-5B ($1\times$ pass) & 43.8 & 40.2 & 55.8 \\
-\LL{}-5B (+256 CoT) & 68.4 & 59.8 & 50.0 \\
-\Unf{}-5B ($1\times$ pass) & 52.0 & 45.1 & 57.7 \\
-\Unf{}-5B (+256 CoT) & \textbf{79.3} & 59.8 & \textbf{63.5} \\
+\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textit{Zero-GRPO pure Base (MathCAMPS)}}} \\
+\cmidrule(lr){1-5}
+5B Base$^\dagger$ & +1.73 & $-$0.08 & +1.81 & \textbf{104.4\%} \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textit{Cross-family replication (MATH)}}} \\
+\cmidrule(lr){1-5}
+\textsc{OLMo-7B}$^\ddagger$ & $-$1.87 & $-$0.02 & $-$1.84 & \textbf{98.8\%} \\
 \bottomrule
 \end{tabular*}
 \end{minipage}

@@ -1,6 +1,32 @@
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig/fig1_rq1_boundary_flip.pdf}
-\caption{\textbf{Explicit confidence fails to track pretraining boundaries and flips only after GRPO.} (a)~\MathC{} DiD ($95\%$ CIs): competence gap ($\ddp$, blue) widens with scale while $\PTrue$ overconfidence ($\ddg$, red) stays positive. (b)~\LL{}-5B same-backbone control: pure Base (gray) and \textsc{Chatty} SFT (amber) drift upward beyond $\Kfive$, isolating the downward 5B slope (orange) as a GRPO readout rotation.}
+\begin{minipage}[t]{0.485\textwidth}
+\vspace{0pt}
+\centering
+\includegraphics[width=\linewidth]{fig/fig1_rq1_boundary_flip.pdf}
+\captionof{figure}{\textbf{Downward 5B pre-answer confidence flips only after GRPO.} Pure Base (gray) and \textsc{Chatty} SFT (amber) drift upward beyond $\Kfive$, isolating the downward \LL{}-5B slope as GRPO rotation.}
 \label{fig:inverse-boundary}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\vspace{0pt}
+\centering
+\captionof{table}{\textbf{Cross-boundary DiD with 95\% bootstrap CIs (\MathC{}).} Positive $\ddg$ marks stronger \LL{} overconfidence beyond $\Kfive$ ($^\star p{\le}0.001$, $^\dagger p{\le}0.030$).}
+\label{tab:did-ci}
+\footnotesize
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{0.88}
+\begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{Regime} & \textbf{Comp.\ $\ddp$} & \textbf{$\PTrue\,\ddg$} & \textbf{Pre $\ddg$} \\
+\midrule
+0.6B \textsc{GRPO} & \makecell{\textbf{+0.088}$^\star$ \\[-2pt] {\scriptsize [+0.04,+0.14]}} & \makecell{+0.204$^\star$ \\[-2pt] {\scriptsize [+0.13,+0.29]}} & \makecell{+0.129$^\star$ \\[-2pt] {\scriptsize [+0.08,+0.19]}} \\
+\addlinespace[1.5pt]
+1.3B \textsc{GRPO} & \makecell{\textbf{+0.113}$^\star$ \\[-2pt] {\scriptsize [+0.06,+0.16]}} & \makecell{+0.065 \\[-2pt] {\scriptsize [$-$0.03,+0.15]}} & \makecell{+0.325$^\star$ \\[-2pt] {\scriptsize [+0.25,+0.40]}} \\
+\addlinespace[1.5pt]
+5B \textsc{GRPO} & \makecell{\textbf{+0.185}$^\star$ \\[-2pt] {\scriptsize [+0.12,+0.25]}} & \makecell{+0.306$^\star$ \\[-2pt] {\scriptsize [+0.22,+0.39]}} & \makecell{\textbf{$-$0.021} \\[-2pt] {\scriptsize [$-$0.10,+0.06]}} \\
+\addlinespace[1.5pt]
+\textbf{5B Base} & \makecell{\textbf{+0.086}$^\dagger$ \\[-2pt] {\scriptsize [+0.02,+0.16]}} & \makecell{\textbf{+0.107}$^\dagger$ \\[-2pt] {\scriptsize [+0.02,+0.19]}} & \makecell{\textbf{+0.035}$^\dagger$ \\[-2pt] {\scriptsize [+0.00,+0.07]}} \\
+\bottomrule
+\end{tabular*}
+\end{minipage}
 \end{figure*}
