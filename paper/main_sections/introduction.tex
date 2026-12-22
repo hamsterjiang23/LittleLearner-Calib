@@ -7,7 +7,7 @@ Yet even when accuracy collapses outside pretraining, explicit confidence can ri
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig/fig_motivation.pdf}
-\caption{\textbf{Explicit confidence fails to track pretraining boundaries.} On \MathC{}, \LL{}-5B ($\Kfive$ pretraining only) drops from $61.1\%$ to $1.8\%$ accuracy on unseen Grade~8 while $\PTrue$ rises to $98.3\%$, widening overconfidence to $+96.5$ pp.}
+\caption{\textbf{Explicit confidence fails to track pretraining boundaries.} On \MathC{}, \LL{}-5B ($\Kfive$ pretraining only) drops from $60.9\%$ to $3.8\%$ greedy accuracy on unseen Grade~8 while $\PTrue$ on the same greedy answers rises from $95.7\%$ to $98.3\%$, widening overconfidence from $+34.8$ to $+94.5$ pp.}
 \label{fig:motivation}
 \end{figure}
 \input{fig/fig_overview}
@@ -27,6 +27,6 @@ Our study answers four questions in sequence (\cref{fig:overview}): whether expl
 Our main contributions are threefold:
 \begin{itemize}[leftmargin=*,nosep,topsep=1.5pt]
 \item \textbf{Controlled exposure and cross-family audit.} We isolate pretraining scope, sampling compute, format shortcuts, and post-training shifts across matched pairs and independent 7B models (\cref{sec:method}).
-\item \textbf{Hard limits beyond pretraining.} Explicit confidence fails across boundaries, style-matched verification stays exposure-bounded, and neither probes nor five active LoRA fixes create blind-spot self-knowledge (\cref{sec:rq1,sec:rq2,sec:rq3,sec:rq4}).
-\item \textbf{Lightweight confidence and off-domain repair.} Zero-extra-pass \textbf{Trace-1$\times$} beats $\PTrue$ and recovers 5B individuation, \textbf{Trace+1-Check} ($2\times$) improves training-free ranking and minimizes ECE via 3-scalar Platt fitting, and $T^\star$ or late rollback curb general-purpose off-domain overconfidence (\cref{sec:rq4}).
+\item \textbf{Behavioral uncertainty vs.\ explicit self-evaluation.} Behavioral consistency tracks individual competence even as explicit $\PTrue$ fails---dominated in mean and item-level variation by checkpoint scoring differences---while format-matched verification, probes, and five LoRA fixes yield no reliable blind-spot signal (\cref{sec:rq1,sec:rq2,sec:rq3,sec:rq4}).
+\item \textbf{Practical behavioral corollary and off-domain repair.} Derived from behavioral dispersion, zero-extra-pass \textbf{Trace-1$\times$} beats $\PTrue$ and restores 5B individuation, \textbf{Trace+1-Check} ($2\times$) lifts training-free ranking and minimizes ECE after 3-scalar Platt fitting, and $T^\star$ or late rollback curb general off-domain overconfidence (\cref{sec:rq4}).
 \end{itemize}

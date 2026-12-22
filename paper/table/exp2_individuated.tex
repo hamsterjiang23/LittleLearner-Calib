@@ -1,10 +1,10 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Cross-regime individuation at matched compute and $2{\times}2$ rater-bias dominance (RQ2).} (a)~Discordant AUROC across controlled GRPO pairs, zero-GRPO 5B Base ($^\dagger$single-pass $\PTrue$), and non-Qwen \textsc{OLMo-7B} ($^\ddagger$\textsc{MATH}; $^\star$permutation $p{\le}0.005$, \cref{app:details-indiv}). (b)~Exact $2{\times}2$ log-odds decomposition proving checkpoint harshness ($\Delta_{\mathrm{r}}$) explains nearly the entire $\PTrue$ gap across every regime.}
+\caption{\textbf{Matched-compute individuation (a) and item-level $2{\times}2$ decomposition (b, RQ2).} (a)~Discordant AUROC ($^\dagger$1$\times$ $\PTrue$; $^\ddagger$\textsc{MATH}; $^\star$perm.\ $p{\le}0.005$, \cref{app:details-indiv}). (b)~$D{=}\Delta_{\mathrm{c}}{+}\Delta_{\mathrm{r}}$ rater share ($\E[\Delta_{\mathrm{r}}]/\E[D]$), variance ratio $r{=}\Var(\Delta_{\mathrm{r}})/\Var(\Delta_{\mathrm{c}})$, bound $\rho_{\mathrm{LB}}{=}\sqrt{1{-}1/r}$ (\cref{prop:corr-lb}; --- if $r{<}1$), pooled $\mathrm{AUC}(\Delta_{\mathrm{c}})$ ($^\circ p{<}0.05$), and format-matched $\Delta_{\mathrm{c}}$ (all $p{\ge}0.072$; --- on open-form \textsc{MATH}; \cref{tab:app-decomp}).}
 \label{tab:exp2}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\begin{minipage}[t]{0.49\textwidth}
+\begin{minipage}[t]{0.47\textwidth}
 \noindent\textbf{(a) Cross-regime discordant AUROC (matched compute)}\\[2pt]
 \renewcommand{\arraystretch}{0.94}
 \begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}lcccc@{}}
@@ -27,26 +27,26 @@
 \bottomrule
 \end{tabular*}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.48\textwidth}
-\noindent\textbf{(b) Exact $2{\times}2$ $\PTrue$ rater-bias decomposition}\\[2pt]
+\begin{minipage}[t]{0.50\textwidth}
+\noindent\textbf{(b) Item-level $2{\times}2$ $\PTrue$ decomposition ($D{=}\Delta_{\mathrm{c}}{+}\Delta_{\mathrm{r}}$)}\\[2pt]
 \renewcommand{\arraystretch}{0.94}
-\begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}lcccc@{}}
+\begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}lccccc@{}}
 \toprule
-\textbf{Regime} & \textbf{$D$} & \textbf{$\Delta_{\mathrm{c}}$} & \textbf{$\Delta_{\mathrm{r}}$} & \textbf{Share} \\
+\textbf{Regime} & \textbf{Share} & \textbf{$r$} & \textbf{$\rho_{\mathrm{LB}}$} & \textbf{AUC($\Delta_{\mathrm{c}}$)} & \textbf{Same} \\
 \midrule
-\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textit{Controlled GRPO pairs (MathCAMPS)}}} \\
-\cmidrule(lr){1-5}
-0.6B \textsc{GRPO} & +1.27 & +0.04 & +1.23 & \textbf{96.9\%} \\
-1.3B \textsc{GRPO} & +8.94 & +0.01 & +8.93 & \textbf{99.9\%} \\
-5B \textsc{GRPO} & $-$2.83 & +0.02 & $-$2.85 & \textbf{100.6\%} \\
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textit{Controlled GRPO pairs (MathCAMPS)}}} \\
+\cmidrule(lr){1-6}
+0.6B \textsc{GRPO} & 96.9\% & \textbf{46.3$\times$} & \textbf{0.989} & 0.695$^\circ$ & 0.642 \\
+1.3B \textsc{GRPO} & 99.9\% & \textbf{41.4$\times$} & \textbf{0.988} & 0.619 & 0.544 \\
+5B \textsc{GRPO} & 100.6\% & \textbf{16.2$\times$} & \textbf{0.969} & 0.613$^\circ$ & 0.529 \\
 \midrule
-\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textit{Zero-GRPO pure Base (MathCAMPS)}}} \\
-\cmidrule(lr){1-5}
-5B Base$^\dagger$ & +1.73 & $-$0.08 & +1.81 & \textbf{104.4\%} \\
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textit{Zero-GRPO pure Base (MathCAMPS)}}} \\
+\cmidrule(lr){1-6}
+5B Base$^\dagger$ & 104.4\% & 1.8$\times$ & 0.655 & 0.423 & 0.470 \\
 \midrule
-\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textit{Cross-family replication (MATH)}}} \\
-\cmidrule(lr){1-5}
-\textsc{OLMo-7B}$^\ddagger$ & $-$1.87 & $-$0.02 & $-$1.84 & \textbf{98.8\%} \\
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textit{Cross-family replication (MATH)}}} \\
+\cmidrule(lr){1-6}
+\textsc{OLMo-7B}$^\ddagger$ & 98.8\% & 0.2$\times$ & --- & 0.532 & --- \\
 \bottomrule
 \end{tabular*}
 \end{minipage}

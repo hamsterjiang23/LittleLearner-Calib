@@ -1,8 +1,9 @@
 \begin{abstract}
-When a language model faces a question beyond its training knowledge, does its confidence actually drop?
-Existing benchmarks cannot answer this because comparing unrelated models on unknown corpora mixes pretraining exposure with question difficulty and post-training shifts.
-We isolate pretraining exposure using frozen, architecture-matched pairs (\LL{}, pretrained only on elementary text, versus unrestricted \Unf{} across three scales), backed by cross-family replication on \textsc{OLMo-7B} and \textsc{Qwen2.5-1.5B}.
-Explicit confidence fails to track pretraining boundaries: single-pass $\PTrue$ grows more overconfident on unseen middle-school math, format-matched verification stays near chance even with chain-of-thought reasoning, and neither probes nor five lightweight LoRA mitigations create blind-spot self-knowledge.
-Cross-model $\PTrue$ gaps reflect checkpoint scoring bias, whereas multi-sample consistency identifies which model knows an item.
-Guided by this mechanism, greedy decoding entropy (\textbf{Trace-1$\times$}, zero extra passes) outperforms $\PTrue$, and adding one stochastic check (\textbf{Trace+1-Check}, without hidden states or weight edits) yields strong training-free ranking plus low calibration error after three-scalar Platt fitting.
+When a language model faces a question beyond its pretraining knowledge, does its confidence track what it knows?
+Comparing unrelated models on unknown corpora mixes pretraining exposure with item difficulty and post-training shifts.
+We isolate pretraining exposure via frozen, architecture-matched pairs (\LL{}, pretrained strictly on elementary text, versus unrestricted \Unf{} across three scales), backed by \textsc{OLMo-7B} and \textsc{Qwen2.5-1.5B} replication.
+Our central finding is that a model's behavioral uncertainty can track its individual competence even when its explicit self-evaluation fails.
+Explicit $\PTrue$ grows more overconfident beyond pretraining, format-matched verification stays near chance on unseen equations even with chain-of-thought reasoning, and neither residualized probes nor five lightweight LoRA mitigations yield detectable blind-spot self-knowledge.
+An exact $2{\times}2$ decomposition proves checkpoint scoring differences dominate both the mean and item-level variation of cross-model $\PTrue$ gaps, whereas multi-sample consistency identifies which model knows an item.
+As a practical behavioral corollary, greedy decoding entropy (\textbf{Trace-1$\times$}, zero extra passes) outperforms $\PTrue$, and adding one stochastic check (\textbf{Trace+1-Check}, zero hidden states or weight edits) gives strong training-free ranking plus low calibration error after three-scalar Platt fitting.
 \end{abstract}

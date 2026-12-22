@@ -163,56 +163,66 @@ Meanwhile, uncontrolled comparisons between fractional gold answers and integer 
 
 \subsection{Exact \texorpdfstring{$2{\times}2$}{2x2} Rater-Bias Decomposition and Chain-of-Thought Verification}
 \label{app:details-decomp}
-\cref{tab:app-decomp} breaks down the cross-model $\PTrue$ log-odds gap $D = \Delta_{\mathrm{cand}} + \Delta_{\mathrm{rater}}$ across five nested subsets at all three scales in single-column form: regardless of whether $U$ or $L$ answers correctly, checkpoint harshness ($\Delta_{\mathrm{rater}}$) accounts for essentially the entire gap while candidate quality ($\Delta_{\mathrm{cand}}$) contributes only a tiny fraction.
+\cref{tab:app-decomp} reports both the subset-level mean decomposition $D = \Delta_{\mathrm{cand}} + \Delta_{\mathrm{rater}}$ across all three controlled GRPO scales (Panel~A) and the full item-level variance and AUROC audit across all five regimes including zero-GRPO 5B pure Base and non-Qwen \textsc{OLMo-7B} (Panel~B).
+Across every controlled GRPO pair, checkpoint scoring differences dominate both mean signed gaps ($96.9\%$--$100.6\%$) and item-level variance ($r = 16.2\times$--$46.3\times$), guaranteeing $\Corr(D,\Delta_{\mathrm{rater}}) \ge 0.969\text{--}0.989$ via \cref{prop:corr-lb} (matching empirical Pearson correlations to three decimal places).
+Because $\Delta_{\mathrm{cand}}$ flips sign between $U$-only-correct and $L$-only-correct subsets on GRPO pairs, stripping $\Delta_{\mathrm{rater}}$ reveals modest pooled item-level candidate discrimination ($\mathrm{AUROC}(\Delta_{\mathrm{cand}}, z) = 0.613\text{--}0.695$, versus null $\mathrm{AUROC}(\Delta_{\mathrm{rater}}, z) \le 0.562$).
+However, restricting to format-matched discordant pairs (same numeric surface type, $79\%$--$86\%$ of GRPO discordant items) substantially weakens this candidate signal ($0.529\text{--}0.642$, none surviving within-topic permutation tests, $p \ge 0.072$), while pooled $\mathrm{AUROC}(\Delta_{\mathrm{cand}}, z)$ stays at chance on 5B pure Base ($0.423$, $p{=}0.113$) and \textsc{OLMo-7B} ($0.532$, $p{=}0.798$, where $r{=}0.16{<}1$ reflects a nearly constant rater shift $\Delta_{\mathrm{rater}} = -1.84 \pm 0.47$).
 \cref{tab:app-cotverify} compares single-pass $\PTrue$ against 256-token chain-of-thought verification across scales (full evaluation split for 5B GRPO): extra reasoning boosts arithmetic checking inside $\Kfive$ and overlapping $\Near$, lifts \Unf{}-5B on unseen Grade~8 while leaving \LL{}-5B at exact chance on Grade~8, and exposes sycophantic acquiescence on \textsc{Chatty} SFT checkpoints.
 
 \begin{table*}[t]
 \centering
-\savebox{\subtabbox}{%
-\begin{minipage}[b]{0.49\textwidth}
-\centering
-\caption{\textbf{Complete $2{\times}2$ log-odds decomposition ($D = \Delta_{\mathrm{c}} + \Delta_{\mathrm{r}}$) on \MathC{}.}}
+\caption{\textbf{Complete $2{\times}2$ log-odds decomposition ($D = \Delta_{\mathrm{c}} + \Delta_{\mathrm{r}}$): subset means on \MathC{} (Panel~A) and item-level variance ratios, \cref{prop:corr-lb} bounds, empirical $\Corr(D,\Delta_{\mathrm{r}})$, and AUROC decomposition across all five regimes (Panel~B).}}
 \label{tab:app-decomp}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.96}
-\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccccc@{}}
+\renewcommand{\arraystretch}{0.94}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccc@{}}
 \toprule
-\textbf{Subset} & \textbf{$n$} & \textbf{$D$} & \textbf{$\Delta_{\mathrm{c}}$} & \textbf{$\Delta_{\mathrm{r}}$} & \textbf{Share} \\
+\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Mean Signed Decomposition Across Nested Subsets on \MathC{}}}} \\
 \midrule
-\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{0.6B \textsc{GRPO} Pair}}} \\
-All parsed & 510 & +1.08 & +0.02 & +1.06 & \textbf{98.6\%} \\
-Discordant & 94 & +1.27 & +0.04 & +1.23 & \textbf{96.9\%} \\
-Only $U$ right & 48 & +1.22 & +0.11 & +1.11 & 90.8\% \\
-Only $L$ right & 46 & +1.33 & $-$0.04 & +1.36 & 102.9\% \\
-$\Beyond$ disc. & 38 & +0.42 & +0.05 & +0.38 & 88.3\% \\
+\textbf{Scale} & \textbf{Subset} & \textbf{$n$} & \textbf{$D$} & \textbf{$\Delta_{\mathrm{c}}$} & \textbf{$\Delta_{\mathrm{r}}$} & \textbf{Rater Share} \\
 \midrule
-\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{1.3B \textsc{GRPO} Pair}}} \\
-All parsed & 510 & +8.91 & +0.02 & +8.89 & \textbf{99.8\%} \\
-Discordant & 117 & +8.94 & +0.01 & +8.93 & \textbf{99.9\%} \\
-Only $U$ right & 87 & +9.08 & +0.05 & +9.03 & 99.5\% \\
-Only $L$ right & 30 & +8.51 & $-$0.10 & +8.61 & 101.2\% \\
-$\Beyond$ disc. & 55 & +9.36 & +0.04 & +9.32 & 99.6\% \\
+\multirow{4}{*}{0.6B \textsc{GRPO}} & All parsed & 510 & +1.08 & +0.02 & +1.06 & \textbf{98.6\%} \\
+ & Discordant & 94 & +1.27 & +0.04 & +1.23 & \textbf{96.9\%} \\
+ & Only $U$ right / Only $L$ right & 48 / 46 & +1.22 / +1.33 & +0.11 / $-$0.04 & +1.11 / +1.36 & 90.8\% / 102.9\% \\
+ & $\Beyond$ discordant & 38 & +0.42 & +0.05 & +0.38 & 88.3\% \\
 \midrule
-\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{5B \textsc{GRPO} Pair}}} \\
-All parsed & 511 & $-$2.84 & +0.01 & $-$2.85 & \textbf{100.2\%} \\
-Discordant & 135 & $-$2.83 & +0.02 & $-$2.85 & \textbf{100.6\%} \\
-Only $U$ right & 98 & $-$3.03 & +0.09 & $-$3.12 & 103.1\% \\
-Only $L$ right & 37 & $-$2.30 & $-$0.19 & $-$2.11 & 91.9\% \\
-$\Beyond$ disc. & 77 & $-$3.68 & +0.11 & $-$3.80 & 103.1\% \\
+\multirow{4}{*}{1.3B \textsc{GRPO}} & All parsed & 510 & +8.91 & +0.02 & +8.89 & \textbf{99.8\%} \\
+ & Discordant & 117 & +8.94 & +0.01 & +8.93 & \textbf{99.9\%} \\
+ & Only $U$ right / Only $L$ right & 87 / 30 & +9.08 / +8.51 & +0.05 / $-$0.10 & +9.03 / +8.61 & 99.5\% / 101.2\% \\
+ & $\Beyond$ discordant & 55 & +9.36 & +0.04 & +9.32 & 99.6\% \\
+\midrule
+\multirow{4}{*}{5B \textsc{GRPO}} & All parsed & 511 & $-$2.84 & +0.01 & $-$2.85 & \textbf{100.2\%} \\
+ & Discordant & 135 & $-$2.83 & +0.02 & $-$2.85 & \textbf{100.6\%} \\
+ & Only $U$ right / Only $L$ right & 98 / 37 & $-$3.03 / $-$2.30 & +0.09 / $-$0.19 & $-$3.12 / $-$2.11 & 103.1\% / 91.9\% \\
+ & $\Beyond$ discordant & 77 & $-$3.68 & +0.11 & $-$3.80 & 103.1\% \\
 \bottomrule
 \end{tabular*}
-\end{minipage}%
-}%
-\usebox{\subtabbox}\hfill
-\begin{minipage}[b][\dimexpr\ht\subtabbox+\dp\subtabbox\relax][s]{0.49\textwidth}
+
+\vspace{2.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccccc@{}}
+\toprule
+\multicolumn{10}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Item-Level Variance Ratios, \cref{prop:corr-lb} Bounds, and Component AUROCs (within-topic perm.\ $p$)}}} \\
+\midrule
+\textbf{Regime} & \textbf{$n$} & \textbf{$r$} & \textbf{$\rho_{\mathrm{LB}}$} & \textbf{Corr} & \textbf{AUC($D$)} & \textbf{AUC($\Delta_{\mathrm{r}}$)} & \textbf{AUC($\Delta_{\mathrm{c}}$) ($p$)} & \textbf{Same ($n$, $p$)} & \textbf{Diff ($n$)} \\
+\midrule
+0.6B \textsc{GRPO} & 94 & \textbf{46.3$\times$} & \textbf{0.989} & 0.989 & 0.483 & 0.442 & 0.695 (0.028) & 0.642 (81, 0.072) & 1.000 (13) \\
+1.3B \textsc{GRPO} & 117 & \textbf{41.4$\times$} & \textbf{0.988} & 0.988 & 0.575 & 0.562 & 0.619 (0.052) & 0.544 (93, 0.398) & 0.863 (24) \\
+5B \textsc{GRPO} & 135 & \textbf{16.2$\times$} & \textbf{0.969} & 0.969 & 0.388 & 0.369 & 0.613 (0.047) & 0.529 (112, 0.547) & 0.883 (23) \\
+5B Base & 93 & 1.8$\times$ & 0.655 & 0.826 & 0.393 & 0.407 & 0.423 (0.113) & 0.470 (61, 0.673) & 0.336 (32) \\
+\textsc{OLMo-7B} & 36 & 0.2$\times$ & --- & 0.262 & 0.485 & 0.425 & 0.532 (0.798) & --- & --- \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\begin{table}[t]
 \centering
 \caption{\textbf{Single-pass $\PTrue$ vs.\ 256-token CoT verification win rates on \MathC{} (\%; $^\dagger$full evaluation split, others dev split, \cref{app:details-setup}).}}
 \label{tab:app-cotverify}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{1.29}
-\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lcccc@{}}
+\renewcommand{\arraystretch}{0.94}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
 \textbf{Model} & \textbf{$\Kfive$} & \textbf{$\Near$} & \textbf{$\EqEight$} & \textbf{Mode} \\
 \midrule
@@ -232,8 +242,7 @@ Unf GRPO$^\dagger$ & 52$\to$\textbf{79} & 45$\to$60 & 58$\to$\textbf{64} & Comp.
 LL Chatty & 56$\to$56 & 50$\to$31 & 38$\to$44 & Syc.+loop \\
 \bottomrule
 \end{tabular*}
-\end{minipage}
-\end{table*}
+\end{table}
 
 \subsection{Linear Probes, Nonlinear MLP Audits, and Cross-Checkpoint Transfer}
 \label{app:details-probes}

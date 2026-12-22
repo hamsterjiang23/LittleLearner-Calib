@@ -34,7 +34,21 @@ For any question $x$ with anonymous cross-verification matrix $C_{rm}(x) = \logo
 &\quad = C_{UU}(x) - C_{LL}(x) = D(x).
 \end{align}
 Here $\Delta_{\mathrm{cand}}(x)$ averages the preference for $a_U$ over $a_L$ across both raters (holding rater fixed), while $\Delta_{\mathrm{rater}}(x)$ averages the harshness difference between rater $U$ and rater $L$ across both candidates (holding candidate fixed).
-Consequently, the ratio $\E[\Delta_{\mathrm{rater}}]/\E[D]$ quantifies the exact share of the observed cross-model $\PTrue$ gap attributable to checkpoint threshold shifts; values slightly exceeding $100\%$ occur whenever $\E[\Delta_{\mathrm{cand}}]$ and $\E[\Delta_{\mathrm{rater}}]$ have opposite signs.
+Consequently, the ratio $\E[\Delta_{\mathrm{rater}}]/\E[D]$ quantifies the exact share of the mean cross-model $\PTrue$ gap attributable to checkpoint threshold shifts; values slightly exceeding $100\%$ occur whenever $\E[\Delta_{\mathrm{cand}}]$ and $\E[\Delta_{\mathrm{rater}}]$ have opposite signs.
+
+Because mean cancellation can mask item-level candidate variation, we also analyze item-level variance dominance directly via the following distribution-free bound.
+\begin{proposition}[Distribution-free item-level rater dominance]
+\label{prop:corr-lb}
+For any random decomposition $D = C + R$ with finite positive variances ($\Var(C),\Var(R) > 0$) and variance ratio $r = \Var(R)/\Var(C) > 1$, without assuming independence between $C$ and $R$,
+\begin{equation}
+\Corr(D, R) \;\ge\; \sqrt{1 - \frac{1}{r}}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+By the least-squares projection identity, $\Var(R)(1 - \rho_{D,R}^2) = \min_{b \in \R} \Var(R - bD) \le \Var(R - D) = \Var(C)$, so $\rho_{D,R}^2 \ge 1 - 1/r$.
+Moreover, Cauchy--Schwarz gives $\Cov(D, R) = \Var(R) + \Cov(C, R) \ge \Var(R) - \sqrt{\Var(C)\Var(R)} = \Var(R)(1 - r^{-1/2}) > 0$ whenever $r > 1$, confirming $\Corr(D, R) = +\sqrt{\rho_{D,R}^2} \ge \sqrt{1 - 1/r}$.
+\end{proof}
+Note that while \cref{prop:corr-lb} proves that high variance ratios ($r \in [16.2, 46.3]$ across GRPO scales) force item-level $D(x)$ to track $\Delta_{\mathrm{rater}}(x)$ almost linearly ($\Corr(D,\Delta_{\mathrm{rater}}) \ge 0.969\text{--}0.989$), linear correlation alone does not mechanically determine rank discrimination (AUROC). We therefore report item-level $\mathrm{AUROC}(\Delta_{\mathrm{cand}}, z)$, $\mathrm{AUROC}(\Delta_{\mathrm{rater}}, z)$, and format-matched $\Delta_{\mathrm{cand}}$ discrimination separately in \cref{tab:exp2}b and \cref{tab:app-decomp}.
 
 \subsection{Fold-Safe Confound Residualization for Linear and Nonlinear Probes}
 \begin{table*}[t]

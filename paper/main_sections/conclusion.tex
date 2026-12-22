@@ -1,6 +1,6 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Controlled pairs and 7B cross-family replication separate pretraining limits from post-training distortion.
-Self-knowledge does not generalize beyond pretraining: explicit confidence fails across boundaries, style-matched verification stays exposure-bounded, and neither probes nor five LoRA fixes create blind-spot signal.
-Because rater bias dominates $\PTrue$ while dispersion tracks competence, zero-edit \textbf{Trace-1$\times$} and \textbf{Trace+1-Check} restore individuation, decoupling boundary detection from calibration.
+A model's behavioral uncertainty can track its individual competence even when its explicit self-evaluation fails.
+Across controlled pairs and 7B replication, explicit confidence fails across boundaries, checkpoint scoring differences dominate both mean and item-level variation of $\PTrue$ gaps, format-matched verification stays limited on unseen algebra, and neither probes nor five LoRA fixes yield detectable blind-spot signal under our protocols.
+Derived from behavioral dispersion, zero-edit \textbf{Trace-1$\times$} and \textbf{Trace+1-Check} recover individuation and decouple boundary detection from calibration repair.

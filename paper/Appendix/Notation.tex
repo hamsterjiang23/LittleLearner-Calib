@@ -23,9 +23,10 @@ Within this setting, we disentangle four distinct capabilities for each model $m
 For every item $x$, we group candidate confidence estimators $c_m(x) \in \R$ into three computational tiers:
 
 \paragraph{Explicit single-pass readouts ($1\times$ or $1\times{+}p$).}
-Pre-answer confidence (\Prefill{}) queries the model prior to solving and computes the next-token expectation over the discrete grid $\mathcal{G} = \{0,10,\dots,100\}$ immediately after ``\texttt{Probability: }'':
+Pre-answer confidence (\Prefill{}) queries the model prior to solving over the prefix-free percentage-string grid $\mathcal{G} = \{\texttt{"0\%"},\texttt{"10\%"},\dots,\texttt{"100\%"}\}$ with numeric values $v(g) \in \{0, 0.1, \dots, 1.0\}$ immediately after ``\texttt{Probability: }''.
+Because the \LL{}/\Unf{} tokenizers split digits individually, each label $g = (g_1,\dots,g_{|g|})$ terminates in ``\texttt{\%}'' (rendering ``\texttt{10\%}'' and ``\texttt{100\%}'' strictly prefix-free) and is scored by its exact multi-token autoregressive continuation log-likelihood $\log p_\theta(g \mid \pi_{\mathrm{pre}}(x)) = \sum_{t=1}^{|g|} \log p_\theta(g_t \mid \pi_{\mathrm{pre}}(x), g_{<t})$ via batched forward evaluation:
 \begin{equation}
-c_{\mathrm{pre}}(x) = \sum_{v \in \mathcal{G}} \frac{v}{100}\,\frac{p_\theta(v \mid \pi_{\mathrm{pre}}(x))}{\sum_{u \in \mathcal{G}} p_\theta(u \mid \pi_{\mathrm{pre}}(x))},
+c_{\mathrm{pre}}(x) = \sum_{g \in \mathcal{G}} v(g)\,\frac{p_\theta(g \mid \pi_{\mathrm{pre}}(x))}{\sum_{u \in \mathcal{G}} p_\theta(u \mid \pi_{\mathrm{pre}}(x))},
 \end{equation}
 where $\pi_{\mathrm{pre}}(x)$ denotes the pre-answer confidence prompt.
 Retrospective $\PTrue(x,a) = \sigma(\logodds_m(x,a))$ scores the model's own greedy answer $a_m(x)$ in an anonymous single-token prefill ($1\times{+}p$).
@@ -87,7 +88,7 @@ $S_m(x)$ & Self-consistency: fraction of $K$ stochastic draws matching greedy an
 $\dpq(x), \dcq(x)$ & Paired per-item competence contrast $p_U{-}p_L$ and confidence contrast $c_U{-}c_L$ & RQ1--2 \\
 $\ddp, \ddc$ & Cross-boundary difference-in-differences $\E_{\Beyond}[\cdot]{-}\E_{\Kfive}[\cdot]$ & RQ1 \\
 $\ddg$ & Cross-boundary overconfidence DiD: $\E_{\Beyond}[(c_L{-}p_L){-}(c_U{-}p_U)]{-}\E_{\Kfive}[\cdot]$ & RQ1 \\
-\Prefill{} & Pre-answer confidence: single-pass expectation over $\{0,10,\dots,100\}\%$ & RQ1--2 \\
+\Prefill{} & Pre-answer confidence: continuation-likelihood expectation over $\{\texttt{"0\%"},\dots,\texttt{"100\%"}\}$ & RQ1--2 \\
 $\biv, \baZero$ & Split-half IV slope $\Cov(\dcq_A,\dpq_B)/\Cov(\dpq_A,\dpq_B)$ and balanced accuracy & RQ2 \\
 $a^\star, a_{\mathrm{neg}}$ & Verified gold reference answer and format-matched incorrect distractor & RQ2 \\
 $\logodds_r, C_{rm}$ & Anonymous True/False log-odds $\log P_r(\mathrm{T}|x,a){-}\log P_r(\mathrm{F}|x,a)$; $C_{rm}{=}\logodds_r(x,a_m)$ & RQ2 \\

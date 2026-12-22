@@ -12,11 +12,56 @@ We audit frozen checkpoints of both families across pure Base, math GRPO, and di
 To verify that post-training readout and repair findings transfer outside this family, we replicate them on four-stage \textsc{OLMo-7B} \citep{olmo2025two} (Base, SFT, DPO, RLVR) and \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
 
 \paragraph{Benchmarks and leakage-free splits.}
-We evaluate grade-labeled math on \MathC{} \citep{mishra2025mathcamps}, partitioning items into elementary ($\Kfive$, Grades~2--5) and middle-school ($\Beyond$, Grades~6--8, isolating Grade~8 linear equations), alongside off-domain \SciQA{} \citep{lu2022scienceqa}, competition \textsc{MATH} \citep{hendrycks2021math,lightman2024verify}, and \textsc{MMLU} \citep{hendrycks2021mmlu}.
-Because both paired models solve identical curriculum-stratified items, shared problem difficulty cancels across every grade band, isolating whether confidence tracks genuine pretraining exposure rather than surface hardness.
-Active weight-updating mitigations train on a strictly disjoint \MathC{} pool holding out our math evaluation split, Grade~8, and \SciQA{}; all dataset sizes, split breakdowns, rollout budgets, pinned commits, and precision settings appear in \cref{app:details-setup}.
+We evaluate grade-labeled math on \MathC{} \citep{mishra2025mathcamps}, partitioning elementary ($\Kfive$, Grades~2--5) versus middle-school ($\Beyond$, Grades~6--8, isolating Grade~8 equations), alongside off-domain \SciQA{} \citep{lu2022scienceqa}, \textsc{MATH} \citep{hendrycks2021math,lightman2024verify}, and \textsc{MMLU} \citep{hendrycks2021mmlu}.
+Paired models solve identical curriculum-stratified items so shared difficulty cancels across grade bands.
+Active mitigations train on a strictly disjoint \MathC{} pool holding out our eval split, Grade~8, and \SciQA{} (all dataset sizes, splits, rollout budgets, commits, and precisions in \cref{app:details-setup}).
+
+\begin{figure*}[t]
+\centering
+\savebox{\subtabbox}{%
+\begin{minipage}[b]{0.465\textwidth}
+\centering
+\includegraphics[width=\linewidth]{fig/fig_app_gen_verify.pdf}
+\captionof{figure}{\textbf{5B generation accuracy decays sharply beyond $\Kfive$.} \LL{}-5B (red) drops toward zero by Grade~8 while \Unf{}-5B (blue) holds beyond $\Kfive$ ($95\%$ CIs).}
+\label{fig:app-gen-vs-verify}
+\end{minipage}%
+}%
+\usebox{\subtabbox}\hfill
+\begin{minipage}[b][\dimexpr\ht\subtabbox+\dp\subtabbox\relax][s]{0.505\textwidth}
+\captionof{table}{\textbf{Anonymous verification (\MathC{}): Grade~8 format-shortcut collapse (a; wrong-item \%, 95\% CI) and G6--7 win rate with True/False swap reliability (b).}}
+\label{tab:format-shortcut}
+\footnotesize
+\setlength{\tabcolsep}{0pt}
+\par\vspace{3pt}
+\noindent\textbf{(a) Grade~8 format-shortcut collapse (\%, 95\% CI)}\\[2pt]
+\renewcommand{\arraystretch}{0.90}
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+\textbf{Scale} & \textbf{LL Unc.} & \textbf{LL Match} & \textbf{Unf Unc.} & \textbf{Unf Match} \\
+\midrule
+0.6B & \makecell{\textbf{70.6} \\[-2pt] {\scriptsize [58.8,82.4]}} & \makecell{44.2 \\[-2pt] {\scriptsize [30.8,57.7]}} & \makecell{45.7 \\[-2pt] {\scriptsize [32.6,60.9]}} & \makecell{\textbf{78.7} \\[-2pt] {\scriptsize [66.0,89.4]}} \\
+\addlinespace[2pt]
+1.3B & \makecell{49.0 \\[-2pt] {\scriptsize [35.3,62.7]}} & \makecell{43.1 \\[-2pt] {\scriptsize [29.4,56.9]}} & \makecell{67.6 \\[-2pt] {\scriptsize [52.9,82.4]}} & \makecell{47.2 \\[-2pt] {\scriptsize [30.6,63.9]}} \\
+\addlinespace[2pt]
+5B & \makecell{\textbf{86.0} \\[-2pt] {\scriptsize [76.0,94.0]}} & \makecell{58.0 \\[-2pt] {\scriptsize [44.0,72.0]}} & \makecell{51.7 \\[-2pt] {\scriptsize [33.3,68.4]}} & \makecell{64.5 \\[-2pt] {\scriptsize [48.4,80.6]}} \\
+\bottomrule
+\end{tabular*}
+\par\vfill
+\noindent\textbf{(b) G6--7 style-matched win rate (\%) \& True/False swap $\rho$}\\[2pt]
+\renewcommand{\arraystretch}{0.96}
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+\textbf{Scale} & \textbf{LL G6--7} & \textbf{Unf G6--7} & \textbf{LL TF $\rho$} & \textbf{Unf TF $\rho$} \\
+\midrule
+0.6B & 56.3 & 47.2 & 0.947 & 0.943 \\
+1.3B & 47.6 & 50.9 & 0.951 & 0.928 \\
+5B & 40.4 & 40.5 & 0.897 & 0.848 \\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\end{figure*}
 
 \paragraph{Primary metrics.}
 Throughout the main text we anchor on two orthogonal axes: \textbf{competence} (greedy and empirical $K$-sample accuracy $p_m(x)$) and \textbf{confidence quality} (calibration error \textbf{ECE} $\downarrow$ and correctness discrimination \textbf{AUROC} $\uparrow$).
-All primary evaluations freeze model parameters and decouple three readouts: pre-answer confidence is queried from the bare question before solving (next-token expectation over $\{0,10,\dots,100\}\%$ after ``\texttt{Probability: }''), post-answer $\PTrue$ scores the fixed greedy answer $a_m(x)$ anonymously without revealing its source, and multi-sample self-consistency $S_m(x)$ measures the fraction of stochastic rollouts matching $a_m(x)$.
+All primary evaluations freeze model parameters and decouple three readouts: pre-answer confidence queries the bare question before solving via full-sequence continuation probabilities over prefix-free $\{\texttt{"0\%"},\dots,\texttt{"100\%"}\}$ after ``\texttt{Probability: }'' (\cref{app:prelim-estimators}), post-answer $\PTrue$ scores the fixed greedy answer $a_m(x)$ anonymously without revealing its source, and multi-sample self-consistency $S_m(x)$ measures the fraction of stochastic rollouts matching $a_m(x)$.
 Auxiliary risk metrics (AURC, Brier, split-half IV) confirm identical trends in \cref{app:details,app:stage9}.
