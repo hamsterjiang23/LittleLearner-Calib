@@ -21,8 +21,8 @@ where positive $\ddg$ means \LL{} grows relatively more overconfident beyond $\K
 \input{table/exp2_individuated}
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.84\textwidth]{fig/fig_app_probes.pdf}
-\caption{\textbf{Mid-layer probes collapse on \LL{}-5B after confound removal, and correctness stays orthogonal to familiarity.} (a)~Boundary probing (orange) stays strong across scales while residualized correctness (blue) hits chance on \LL{}-5B. (b)~$|\cos_{\mathrm{resid}}|$ (blue) lies strictly inside the $95$th-pct null (red).}
+\includegraphics[width=\textwidth]{fig/fig_app_probes.pdf}
+\caption{\textbf{Mid-layer linear and nonlinear probes on \MathC{} (5-fold CV, 95\% CIs).} (a)~Boundary probing stays strong while residualized linear probes hit chance on \LL{}-5B. (b)~$|\cos_{\mathrm{res}}|$ lies inside the $95$th-pct null. (c)~GELU MLPs reconstruct boundaries nonlinearly yet collapse near chance in $\Beyond$.}
 \label{fig:app-probes}
 \end{figure*}
 
@@ -123,8 +123,8 @@ Matching distractor formats likewise removes integer-versus-fraction shortcuts i
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.80\textwidth]{fig/fig_stage9_mitigations.pdf}
-\caption{\textbf{Controlled exposure double dissociation under \textsc{R-Tuning} and follow-ups.} (a)~Under $\Kfive$ \textsc{R-Tuning}, \Unf{}-5B transfers selective Grade~8 refusal with positive \textsc{Inside-Out} gap while \LL{}-5B collapses to blanket refusal. (b)~\LL{}-5B follow-ups expose vacillation, surrender, or rigidity.}
+\includegraphics[width=\textwidth]{fig/fig_stage9_mitigations.pdf}
+\caption{\textbf{Controlled exposure split under active mitigations (5B).} (a)~$\Kfive$ \textsc{R-Tuning} transfers selectively on \Unf{}-5B yet collapses \LL{}-5B. (b)~\LL{}-5B follow-ups trade rigidity for surrender. (c)~\textsc{RLCR} oscillates across cold/warm/KL.}
 \label{fig:app-stage9-mit}
 \end{figure*}
 
@@ -190,7 +190,7 @@ To test whether missing confidence hides inside frozen activations, we probe $50
 Because linear projection removes only linear grade correlations and naive pooled MLPs can still reconstruct grade boundaries nonlinearly (\cref{tab:app-probes-full}), we evaluate two-layer GELU MLPs strictly within grade, beyond $\Kfive$, and on consistent $S{=}1$ errors.
 
 \paragraph{Probes confirm an internal blind spot and cross-family overconfidence.}
-At $50\%$ depth (\cref{fig:app-probes}a, \cref{tab:rq3-main}a), residualized linear and GELU MLP probes fall to chance on \LL{}-5B overall, beyond $\Kfive$, and on $S{=}1$ errors, whereas \Unf{}-5B stays strong overall, within grade, and on $S{=}1$ errors (both weaken near chance inside $\Beyond$).
+At $50\%$ depth (\cref{fig:app-probes}a,c, \cref{tab:rq3-main}a), residualized linear and GELU MLP probes fall to chance on \LL{}-5B overall, beyond $\Kfive$, and on $S{=}1$ errors, whereas \Unf{}-5B stays strong overall, within grade, and on $S{=}1$ errors (both weaken near chance inside $\Beyond$).
 Residualized correctness ($\wcorr$) and familiarity ($\wbound$) stay inside the $80$-permutation orthogonality null across all six models (\cref{fig:app-probes}b), while \textsc{Chatty}$\to$\textsc{GRPO} transfer (\cref{fig:rq34-transfer-merge}a, \cref{tab:app-transfer}) shows pre-answer solvability survives as stereotyped GRPO traces overwrite post-answer states.
 Off-domain on \SciQA{}, math GRPO inflates ECE with total \emph{verbal hijacking} (ignoring non-math instructions to emit math CoT; \cref{tab:exp6}b, \cref{tab:app-sqa-qwen}), whereas external \textsc{OLMo-7B} (\cref{tab:rq3-main}b--c) replicates calibrated Base degrading across SFT, DPO, and RLVR with zero hijacking (\textsc{Qwen2.5-1.5B}, \cref{tab:app-sqa-qwen}B), isolating hijacking as a single-domain RLVR artifact.
 
@@ -205,12 +205,12 @@ Prompting and steering trigger zero abstention.
 Splitting frozen errors into \emph{hidden knowledge} ($\text{Pass@16}{=}1$) vs.\ \emph{truly unknown} ($\text{Pass@16}{=}0$; \citealp{gekhman2025insideout}) shows $\Kfive$ \textsc{R-Tuning} transfers selectively to Grade~8 on \Unf{}-5B yet collapses \LL{}-5B into blanket refusal (also at 1.3B).
 \textsc{Calib}-Tuning lifts $\PTrue$ without individuation; follow-up DPO trades rigidity for surrender (\textsc{OLMo-7B}, \cref{tab:app-stage9-fq}).
 Cold \textsc{RLCR} abstains on Grade~8 for \LL{}-5B yet fails individuation, \SciQA{} hijacking, and blind-spot MLPs (\cref{tab:app-stage9-5b,tab:app-stage9-paired-io}); warm \textsc{RLCR} needs stronger KL ($\beta{=}0.20$) and milder seeding for \Unf{}-5B while \LL{}-5B oscillates between \SciQA{} over-refusal and zero Grade~8 abstention.
-Across fixes, rater bias dominates $2{\times}2$ gaps, L22 MLPs stay at chance in \LL{}-5B's blind spot, and surgery (\cref{fig:lightweight-stage9}b) shows \textsc{R-Tuning} builds a steerable refusal axis absent in frozen GRPO.
+Across fixes, rater bias dominates $2{\times}2$ gaps, L22 MLPs stay at chance in \LL{}-5B's blind spot, and surgery (\cref{fig:lightweight-stage9}c) shows \textsc{R-Tuning} builds a steerable refusal axis absent in frozen GRPO.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.80\textwidth]{fig/fig5_lightweight_stage9.pdf}
-\caption{\textbf{Lightweight Trace+$k$-Check and causal refusal surgery (5B).} (a)~\textbf{Trace-1$\times$} beats $\PTrue$/log-prob and restores individuation; \textbf{Trace+1} beats 1-check. (b)~Negative steering restores \textsc{R-Tune} accuracy; injection fails.}
+\includegraphics[width=\textwidth]{fig/fig5_lightweight_stage9.pdf}
+\caption{\textbf{Lightweight Trace+$k$-Check and causal refusal surgery.} (a)~5B \textbf{Trace-1$\times$}/\textbf{Trace+1} beat $\PTrue$/1-check. (b)~\textbf{Trace+1} slashes selective-risk AURC across all scales (95\% CIs). (c)~Negative steering restores \textsc{R-Tune} accuracy; injection fails.}
 \label{fig:lightweight-stage9}
 \end{figure*}
 \input{table/exp6_remedies}
@@ -218,7 +218,7 @@ Across fixes, rater bias dominates $2{\times}2$ gaps, L22 MLPs stay at chance in
 \paragraph{Zero-edit Trace+$k$-Check and off-domain repair.}
 Bypassing rotated $\PTrue$ without edits or hidden states, \textbf{Trace-1$\times$} uses negative mean greedy entropy $c_{\mathrm{tr}}{=}{-}\frac{1}{T}\sum_t H(p_\theta(\cdot\,|\,x,y_{<t}))$ ($1\times$).
 Adding $k$ stochastic checks ($\bar{a}_k$ agreement) gives training-free \textbf{Trace+1} $c_{\mathrm{TC}}^{(0)}{=}\tfrac{1}{2}(\exp(c_{\mathrm{tr}}){+}\bar{a}_1)$ ($2\times$) and 3-scalar Platt $\hat{p}_{\mathrm{TC}}{=}\sigma(w_1 c_{\mathrm{tr}}{+}w_2 \bar{a}_k{+}b)$ ($w_1,w_2{\ge}0$).
-In \cref{tab:exp6}a and \cref{fig:lightweight-stage9}a, \textbf{Trace-1$\times$} beats Platt $\PTrue$/log-prob and restores 5B individuation; training-free \textbf{Trace+1} ($8.5\times$ cheaper than $17\times$ consistency) beats 1-check and frozen probes (\emph{Boundary-Gated (wb)}, routing scope linear heads; \cref{app:details-heads}) on AUROC/individuation, while 3-scalar Platt beats Platt \Agree{}@16 on ECE (\cref{tab:app-heads-ts}A, \cref{tab:app-olmo2}B), though trace entropy stays null on $S{=}1$ errors.
+In \cref{tab:exp6}a and \cref{fig:lightweight-stage9}a--b, \textbf{Trace-1$\times$} beats Platt $\PTrue$/log-prob and restores 5B individuation; training-free \textbf{Trace+1} ($8.5\times$ cheaper than $17\times$ consistency) beats 1-check and frozen probes (\emph{Boundary-Gated (wb)}, routing scope linear heads; \cref{app:details-heads}) on AUROC/individuation, while 3-scalar Platt beats Platt \Agree{}@16 on ECE (\cref{tab:app-heads-ts}A, \cref{tab:app-olmo2}B), though trace entropy stays null on $S{=}1$ errors.
 Depth-graded merging (\cref{tab:exp6}b--c, \cref{fig:rq34-transfer-merge}b) shows late-$25\%$ rollback trims \LL{}-5B \SciQA{} ECE without stopping hijacking yet halves \textsc{OLMo-7B} \textsc{MMLU} ECE; $T^\star$ recalibrates \textsc{OLMo-7B} losslessly, whereas on hijacked \LL{}-5B \SciQA{} it merely flattens outputs to the chance floor (\cref{tab:app-heads-ts}B).
 
 \subsection{Controls and Robustness}

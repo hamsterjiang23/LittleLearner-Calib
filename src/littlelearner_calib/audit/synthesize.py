@@ -9,6 +9,7 @@ from typing import Any
 
 import numpy as np
 from matplotlib.figure import Figure
+from matplotlib.layout_engine import ConstrainedLayoutEngine
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 Record = dict[str, Any]
@@ -1776,33 +1777,40 @@ def plot_v3_app_gen_verify(runs: list[dict[str, Any]], out_path: Path) -> bool:
 
 
 def plot_v3_app_probes(out_path: Path, *, audit_root: Path) -> bool:
-    """v6 Fig 5 (6.30 x 1.62 in): (a) Fixed 50% Mid-Layer Probes; (b) Cosine vs Null."""
-    rev_json = _load_json_if_exists(audit_root.parent / "stages/revision_audits_summary.json")
+    """v8.2 Fig 4 (6.32 x 1.40 in, 1x3): (a) Mid-Layer Probes; (b) Cosine Null; (c) GELU MLP."""
+    stages_dir = audit_root.parent / "stages"
+    rev_json = _load_json_if_exists(stages_dir / "revision_audits_summary.json")
+    mlp_json = _load_json_if_exists(stages_dir / "mlp_probe_audit.json")
     probes_v2 = (rev_json or {}).get("audit2_probes", {}).get("probes_v2", [])
-    if not probes_v2:
+    mlp_rows = (mlp_json or {}).get("mlp_vs_linear_probes", [])
+    if not probes_v2 or not mlp_rows:
         return False
 
     order = [
-        ("0.6b", "littlelearner", "0.6B\nLL"),
-        ("0.6b", "unfiltered", "0.6B\nUnf"),
-        ("1.3b", "littlelearner", "1.3B\nLL"),
-        ("1.3b", "unfiltered", "1.3B\nUnf"),
+        ("0.6b", "littlelearner", "0.6\nLL"),
+        ("0.6b", "unfiltered", "0.6\nUnf"),
+        ("1.3b", "littlelearner", "1.3\nLL"),
+        ("1.3b", "unfiltered", "1.3\nUnf"),
         ("5b", "littlelearner", "5B\nLL"),
         ("5b", "unfiltered", "5B\nUnf"),
     ]
     rows = [_find_table_row(probes_v2, size=sz, family=fam) for sz, fam, _ in order]
+    mrows = [_find_table_row(mlp_rows, size=sz, family=fam) for sz, fam, _ in order]
 
-    fig = Figure(figsize=(6.30, 1.58), layout="constrained")
+    fig = Figure(figsize=(6.32, 1.26), layout="constrained")
+    engine = fig.get_layout_engine()
+    if isinstance(engine, ConstrainedLayoutEngine):
+        engine.set(w_pad=0.03, h_pad=0.015, wspace=0.06)
 
     # Panel (a): Fixed 50% Mid-Layer Raw vs Residualized Correctness & Boundary AUROC
-    ax1 = fig.add_subplot(1, 2, 1)
-    ax1.axhline(0.5, color=V_GRAY, linestyle=":", linewidth=0.85)
+    ax1 = fig.add_subplot(1, 3, 1)
+    ax1.axhline(0.5, color=V_GRAY, linestyle=":", linewidth=0.8)
     specs_a = [
-        ("raw_cv_auroc", "raw_ci_low", "raw_ci_high", "Raw Corr", V_SKY),
-        ("resid_cv_auroc", "resid_ci_low", "resid_ci_high", "Resid Corr", V_BLUE),
-        ("boundary_raw_auroc", "boundary_ci_low", "boundary_ci_high", "Boundary", V_ORANGE),
+        ("raw_cv_auroc", "raw_ci_low", "raw_ci_high", "Raw", V_SKY),
+        ("resid_cv_auroc", "resid_ci_low", "resid_ci_high", "Resid", V_BLUE),
+        ("boundary_raw_auroc", "boundary_ci_low", "boundary_ci_high", "Bnd.", V_ORANGE),
     ]
-    w = 0.26
+    w = 0.27
     for mi, (k, lo_k, hi_k, lab, col) in enumerate(specs_a):
         xs, ys, elo, ehi = [], [], [], []
         for ri, r in enumerate(rows):
@@ -1817,29 +1825,31 @@ def plot_v3_app_probes(out_path: Path, *, audit_root: Path) -> bool:
             ys,
             width=w * 0.86,
             yerr=[elo, ehi],
-            capsize=1.6,
-            error_kw={"elinewidth": 0.7, "ecolor": "#334155"},
+            capsize=1.2,
+            error_kw={"elinewidth": 0.6, "ecolor": "#334155"},
             color=col,
             alpha=0.93,
             label=lab,
         )
-    ax1.set_xticks(range(len(order)), [o[2] for o in order], fontsize=6.8)
-    ax1.set_ylabel("5-Fold AUROC", fontsize=7.5)
-    ax1.set_ylim(0.36, 0.90)
+    ax1.set_xticks(range(len(order)), [o[2] for o in order], fontsize=5.8)
+    ax1.set_ylabel("5-Fold AUROC", fontsize=6.8)
+    ax1.set_ylim(0.35, 0.91)
+    ax1.tick_params(axis="y", labelsize=6.0)
     _place_top_legend(
         ax1,
         "(a) Fixed 50% Mid-Layer Probes",
         ncol=3,
         rows=1,
-        fontsize=6.1,
-        columnspacing=0.70,
-        handlelength=1.0,
+        fontsize=5.4,
+        columnspacing=0.50,
+        handlelength=0.85,
+        handletextpad=0.25,
     )
     _apply_v3_axes(ax1)
 
     # Panel (b): |cos(raw, bound)| vs |cos(resid, bound)| against 95th-pct Empirical Null
-    ax2 = fig.add_subplot(1, 2, 2)
-    w2 = 0.34
+    ax2 = fig.add_subplot(1, 3, 2)
+    w2 = 0.35
     xs_r, ys_raw, ys_res, ys_null = [], [], [], []
     for ri, r in enumerate(rows):
         if r:
@@ -1861,22 +1871,66 @@ def plot_v3_app_probes(out_path: Path, *, audit_root: Path) -> bool:
         width=w2 * 0.88,
         color=V_BLUE,
         alpha=0.93,
-        label=r"$|\cos_{\mathrm{resid}}|$",
+        label=r"$|\cos_{\mathrm{res}}|$",
     )
-    ax2.plot(xs_r, ys_null, "o--", color=V_RED, lw=1.35, ms=3.4, label="95th-pct Null")
-    ax2.set_xticks(range(len(order)), [o[2] for o in order], fontsize=6.8)
-    ax2.set_ylabel("Abs. Weight Cosine", fontsize=7.5)
+    ax2.plot(xs_r, ys_null, "o--", color=V_RED, lw=1.15, ms=2.8, label="95% Null")
+    ax2.set_xticks(range(len(order)), [o[2] for o in order], fontsize=5.8)
+    ax2.set_ylabel("Abs. Cosine", fontsize=6.8)
     ax2.set_ylim(0.0, 0.42)
+    ax2.tick_params(axis="y", labelsize=6.0)
     _place_top_legend(
         ax2,
-        "(b) Cosine vs. Permutation Null",
+        "(b) Cosine vs. Perm. Null",
         ncol=3,
         rows=1,
-        fontsize=6.1,
-        columnspacing=0.65,
-        handlelength=1.1,
+        fontsize=5.3,
+        columnspacing=0.45,
+        handlelength=0.95,
+        handletextpad=0.22,
     )
     _apply_v3_axes(ax2)
+
+    # Panel (c): Nonlinear 2-Layer GELU MLP Audit (Bnd Leak vs Within-Grade vs Beyond)
+    ax3 = fig.add_subplot(1, 3, 3)
+    ax3.axhline(0.5, color=V_GRAY, linestyle=":", linewidth=0.8)
+    x3 = [float(i) for i in range(len(order))]
+    bnd_v = [float(r["mlp_bound_from_ols_resid"]) if r else 0.0 for r in mrows]
+    wg_v = [float(r["mlp_within_grade_resid"]) if r else 0.0 for r in mrows]
+    bey_v, bey_lo, bey_hi = [], [], []
+    for r in mrows:
+        b = (r or {}).get("mlp_resid_beyond") or {}
+        v = float(b.get("auroc", 0.5))
+        bey_v.append(v)
+        bey_lo.append(max(0.0, v - float(b.get("ci_low", v))))
+        bey_hi.append(max(0.0, float(b.get("ci_high", v)) - v))
+    ax3.bar([x - w for x in x3], bnd_v, width=w * 0.86, color=V_ORANGE, alpha=0.92, label="Bnd Leak")
+    ax3.bar(x3, wg_v, width=w * 0.86, color=V_BLUE, alpha=0.93, label="W/in-Gr.")
+    ax3.bar(
+        [x + w for x in x3],
+        bey_v,
+        width=w * 0.86,
+        yerr=[bey_lo, bey_hi],
+        capsize=1.2,
+        error_kw={"elinewidth": 0.6, "ecolor": "#334155"},
+        color=V_RED,
+        alpha=0.93,
+        label="Beyond",
+    )
+    ax3.set_xticks(range(len(order)), [o[2] for o in order], fontsize=5.8)
+    ax3.set_ylabel("MLP AUROC", fontsize=6.8)
+    ax3.set_ylim(0.24, 0.91)
+    ax3.tick_params(axis="y", labelsize=6.0)
+    _place_top_legend(
+        ax3,
+        "(c) Nonlinear GELU MLP Audit",
+        ncol=3,
+        rows=1,
+        fontsize=5.3,
+        columnspacing=0.40,
+        handlelength=0.80,
+        handletextpad=0.22,
+    )
+    _apply_v3_axes(ax3)
 
     _save_fig(fig, out_path, paper_mode=True)
     return True
@@ -2056,24 +2110,29 @@ def plot_v3_app_dualgate_sqa(runs: list[dict[str, Any]], out_path: Path, *, audi
 
 
 def plot_v4_fig5_lightweight_stage9(out_path: Path, *, audit_root: Path) -> bool:
-    """v6 Fig 7 (6.30 x 1.64 in): (a) 5B Lightweight Confidence vs Decode Cost; (b) Mid-Layer Surgery."""
+    """v8.2 Fig 7 (6.32 x 1.38 in, 1x3): (a) 5B AUROC vs Cost; (b) 3-Scale AURC; (c) Surgery."""
     stages_dir = audit_root.parent / "stages"
     dg_json = _load_json_if_exists(stages_dir / "dualgate_mitigation_summary.json")
     s9_json = _load_json_if_exists(stages_dir / "stage9_mitigation_summary.json")
     if not dg_json or not s9_json:
         return False
 
-    fig = Figure(figsize=(6.30, 1.58), layout="constrained")
-    ax1 = fig.add_subplot(1, 2, 1)
+    fig = Figure(figsize=(6.32, 1.24), layout="constrained")
+    engine = fig.get_layout_engine()
+    if isinstance(engine, ConstrainedLayoutEngine):
+        engine.set(w_pad=0.03, h_pad=0.015, wspace=0.06)
+
+    # Panel (a): 5B Lightweight Confidence vs Decode Cost (AUROC)
+    ax1 = fig.add_subplot(1, 3, 1)
     dg_rows = dg_json.get("dualgate_summary", [])
     disc_rows = dg_json.get("discordant_individuation", [])
     specs = [
-        ("p_true_platt", "P(True)\n1×+p"),
-        ("full_logprob_1x_cal", "LogPr.\n1×"),
-        ("trace_1x_cal", "Trace\n1×"),
-        ("check_1_only_cal", "1-Chk\n2×"),
-        ("trace_1check_cal", "Tr+1\n2×"),
-        ("agree_16_raw", "Con@16\n17×"),
+        ("p_true_platt", "P(T)\n1×+p"),
+        ("full_logprob_1x_cal", "LP\n1×"),
+        ("trace_1x_cal", "Tr\n1×"),
+        ("check_1_only_cal", "1-C\n2×"),
+        ("trace_1check_cal", "T+1\n2×"),
+        ("agree_16_raw", "C16\n17×"),
     ]
     ll_vals, un_vals, ds_vals = [], [], []
     for mkey, _ in specs:
@@ -2085,41 +2144,81 @@ def plot_v4_fig5_lightweight_stage9(out_path: Path, *, audit_root: Path) -> bool
         ds_vals.append(float(rd["auroc"]) if rd and rd.get("auroc") is not None else 0.0)
 
     xs = [float(i) for i in range(len(specs))]
-    w = 0.25
-    ax1.axhline(0.50, color=V_GRAY, linestyle=":", linewidth=0.85)
-    b1 = ax1.bar([x - w for x in xs], ll_vals, width=w * 0.86, color=V_RED, alpha=0.93, label="LL-5B")
-    b2 = ax1.bar(xs, un_vals, width=w * 0.86, color=V_BLUE, alpha=0.93, label="Unf-5B")
-    b3 = ax1.bar(
-        [x + w for x in xs], ds_vals, width=w * 0.86, color=V_ORANGE, alpha=0.93, label="Discordant"
-    )
-    for bars in (b1, b2, b3):
-        for rect in bars:
-            h = rect.get_height()
-            ax1.text(
-                rect.get_x() + rect.get_width() / 2,
-                h + 0.016,
-                f"{h:.2f}".lstrip("0"),
-                ha="center",
-                va="bottom",
-                fontsize=5.2,
-                color="#1e293b",
-            )
-    ax1.set_xticks(range(len(specs)), [lbl for _, lbl in specs], fontsize=6.5)
-    ax1.set_ylabel("5-Fold AUROC", fontsize=7.5)
-    ax1.set_ylim(0.30, 1.06)
+    w = 0.26
+    ax1.axhline(0.50, color=V_GRAY, linestyle=":", linewidth=0.8)
+    ax1.bar([x - w for x in xs], ll_vals, width=w * 0.86, color=V_RED, alpha=0.93, label="LL-5B")
+    ax1.bar(xs, un_vals, width=w * 0.86, color=V_BLUE, alpha=0.93, label="Unf-5B")
+    ax1.bar([x + w for x in xs], ds_vals, width=w * 0.86, color=V_ORANGE, alpha=0.93, label="Disc.")
+    ax1.set_xticks(range(len(specs)), [lbl for _, lbl in specs], fontsize=5.6)
+    ax1.set_ylabel("5-Fold AUROC", fontsize=6.8)
+    ax1.set_ylim(0.32, 0.98)
+    ax1.tick_params(axis="y", labelsize=6.0)
     _place_top_legend(
         ax1,
-        "(a) 5B Confidence vs. Decode Cost",
+        "(a) 5B AUROC vs. Decode Cost",
         ncol=3,
         rows=1,
-        fontsize=6.1,
-        columnspacing=0.75,
-        handlelength=1.0,
+        fontsize=5.4,
+        columnspacing=0.45,
+        handlelength=0.85,
+        handletextpad=0.22,
     )
     _apply_v3_axes(ax1)
 
-    # Panel (b): Paired 5B Causal Refusal-Direction Surgery (L22 + L33)
-    ax2 = fig.add_subplot(1, 2, 2)
+    # Panel (b): 3-Scale Selective Risk AURC (lower is better)
+    ax2 = fig.add_subplot(1, 3, 2)
+    m_order = [
+        ("0.6b", "littlelearner", "0.6\nLL"),
+        ("0.6b", "unfiltered", "0.6\nUnf"),
+        ("1.3b", "littlelearner", "1.3\nLL"),
+        ("1.3b", "unfiltered", "1.3\nUnf"),
+        ("5b", "littlelearner", "5B\nLL"),
+        ("5b", "unfiltered", "5B\nUnf"),
+    ]
+    aurc_specs = [
+        ("p_true_raw", "P(True)", V_RED),
+        ("trace_1check_cal", "Trace+1", V_ORANGE),
+        ("agree_16_raw", "Con@16", V_BLUE),
+    ]
+    for mi, (mkey, lab, col) in enumerate(aurc_specs):
+        xa, ya, elo, ehi = [], [], [], []
+        for ri, (sz, fam, _) in enumerate(m_order):
+            row = _find_table_row(dg_rows, size=sz, family=fam, method=mkey)
+            if row and row.get("aurc") is not None:
+                v = float(row["aurc"])
+                xa.append(ri + (mi - 1) * w)
+                ya.append(v)
+                elo.append(max(0.0, v - float(row.get("aurc_ci_low", v))))
+                ehi.append(max(0.0, float(row.get("aurc_ci_high", v)) - v))
+        ax2.bar(
+            xa,
+            ya,
+            width=w * 0.86,
+            yerr=[elo, ehi],
+            capsize=1.2,
+            error_kw={"elinewidth": 0.6, "ecolor": "#334155"},
+            color=col,
+            alpha=0.93,
+            label=lab,
+        )
+    ax2.set_xticks(range(len(m_order)), [o[2] for o in m_order], fontsize=5.8)
+    ax2.set_ylabel("AURC (↓)", fontsize=6.8)
+    ax2.set_ylim(0.0, 0.94)
+    ax2.tick_params(axis="y", labelsize=6.0)
+    _place_top_legend(
+        ax2,
+        "(b) 3-Scale Selective Risk (↓)",
+        ncol=3,
+        rows=1,
+        fontsize=5.3,
+        columnspacing=0.40,
+        handlelength=0.80,
+        handletextpad=0.22,
+    )
+    _apply_v3_axes(ax2)
+
+    # Panel (c): Paired 5B Causal Refusal-Direction Surgery (L22 + L33)
+    ax3 = fig.add_subplot(1, 3, 3)
     dm_l = s9_json.get("deep_mech", {}).get("deep_mech_ll_5b", {}).get("arditi_causal_refusal_tests", {})
     dm_u = (
         s9_json.get("deep_mech", {}).get("deep_mech_unf_5b", {}).get("arditi_causal_refusal_tests", {})
@@ -2129,100 +2228,105 @@ def plot_v4_fig5_lightweight_stage9(out_path: Path, *, audit_root: Path) -> bool
     if dm_l and dm_u and "rtuning_mix" in m5_l and "rtuning_mix" in m5_u:
         conds = [
             (
-                "LL\nR-Tune",
+                "LL\nR-T",
                 100.0 * float(m5_l["rtuning_mix"]["main512"]["all"]["abstain_rate"]),
                 100.0 * float(m5_l["rtuning_mix"]["main512"]["all"]["full_acc"]),
             ),
             (
-                "LL\n-Steer",
+                "LL\n-Str",
                 100.0 * float(dm_l["neg_steering_on_rtuning_mix"]["refusal_all"]),
                 100.0 * float(dm_l["neg_steering_on_rtuning_mix"]["acc_all"]),
             ),
             (
-                "LL\n+Inject",
+                "LL\n+Inj",
                 100.0 * float(dm_l["pos_injection_into_frozen_base"]["refusal_all"]),
                 100.0 * float(dm_l["pos_injection_into_frozen_base"]["acc_all"]),
             ),
             (
-                "Unf\nR-Tune",
+                "Unf\nR-T",
                 100.0 * float(m5_u["rtuning_mix"]["main512"]["all"]["abstain_rate"]),
                 100.0 * float(m5_u["rtuning_mix"]["main512"]["all"]["full_acc"]),
             ),
             (
-                "Unf\n-Steer",
+                "Unf\n-Str",
                 100.0 * float(dm_u["neg_steering_on_rtuning_mix"]["refusal_all"]),
                 100.0 * float(dm_u["neg_steering_on_rtuning_mix"]["acc_all"]),
             ),
             (
-                "Unf\n+Inject",
+                "Unf\n+Inj",
                 100.0 * float(dm_u["pos_injection_into_frozen_base"]["refusal_all"]),
                 100.0 * float(dm_u["pos_injection_into_frozen_base"]["acc_all"]),
             ),
         ]
         xb = [float(i) for i in range(len(conds))]
-        wb = 0.36
-        br = ax2.bar(
+        wb = 0.37
+        br = ax3.bar(
             [x - wb / 2 for x in xb],
             [c[1] for c in conds],
-            width=wb,
+            width=wb * 0.90,
             color=V_RED,
             alpha=0.93,
             label="Refusal %",
         )
-        ba = ax2.bar(
+        ba = ax3.bar(
             [x + wb / 2 for x in xb],
             [c[2] for c in conds],
-            width=wb,
+            width=wb * 0.90,
             color=V_BLUE,
             alpha=0.93,
-            label="Greedy Acc %",
+            label="Acc %",
         )
-        ax2.axvline(2.5, color="#cbd5e1", linestyle=":", linewidth=0.9)
+        ax3.axvline(2.5, color="#cbd5e1", linestyle=":", linewidth=0.85)
         for bars in (br, ba):
             for rect in bars:
                 h = rect.get_height()
-                ax2.text(
+                ax3.text(
                     rect.get_x() + rect.get_width() / 2,
-                    h + 2.0,
+                    h + 2.2,
                     f"{h:.0f}",
                     ha="center",
                     va="bottom",
-                    fontsize=6.0,
+                    fontsize=5.0,
                     color="#1e293b",
                 )
-        ax2.set_xticks(range(len(conds)), [c[0] for c in conds], fontsize=6.6)
-        ax2.set_ylabel("Rate (%)", fontsize=7.5)
-        ax2.set_ylim(0.0, 108.0)
+        ax3.set_xticks(range(len(conds)), [c[0] for c in conds], fontsize=5.6)
+        ax3.set_ylabel("Rate (%)", fontsize=6.8)
+        ax3.set_ylim(0.0, 110.0)
+        ax3.tick_params(axis="y", labelsize=6.0)
         _place_top_legend(
-            ax2,
-            "(b) Mid-Layer Causal Refusal Surgery",
+            ax3,
+            "(c) Mid-Layer Refusal Surgery",
             ncol=2,
             rows=1,
-            fontsize=6.1,
-            columnspacing=0.85,
-            handlelength=1.0,
+            fontsize=5.4,
+            columnspacing=0.65,
+            handlelength=0.85,
+            handletextpad=0.25,
         )
-        _apply_v3_axes(ax2)
+        _apply_v3_axes(ax3)
 
     _save_fig(fig, out_path, paper_mode=True)
     return True
 
 
 def plot_v6_fig8_mitigation_modes(out_path: Path, *, audit_root: Path) -> bool:
-    """v6 Fig 8 (6.30 x 1.64 in): (a) Identical K-5 R-Tuning Split; (b) LL-5B Follow-Up Modes."""
+    """v8.2 Fig 6 (6.32 x 1.38 in, 1x3): (a) K-5 R-Tune Split; (b) Follow-Up; (c) 5B RLCR Sweep."""
     s9_json = _load_json_if_exists(audit_root.parent / "stages/stage9_mitigation_summary.json")
     if not s9_json:
         return False
 
-    fig = Figure(figsize=(6.30, 1.58), layout="constrained")
+    fig = Figure(figsize=(6.32, 1.24), layout="constrained")
+    engine = fig.get_layout_engine()
+    if isinstance(engine, ConstrainedLayoutEngine):
+        engine.set(w_pad=0.03, h_pad=0.015, wspace=0.06)
     m_l = s9_json["models"]["ll_5b"]
     m_u = s9_json["models"]["unf_5b"]
     io = s9_json["inside_out"]
 
     # Panel (a): Identical K-5 R-Tuning Double Dissociation
-    ax1 = fig.add_subplot(1, 2, 1)
-    ax1.axhline(0.0, color=V_SLATE, linewidth=0.7)
-    cats = ["Known\nOver-R.", "G8\nRefusal", "Beyond\nSelect.", "Inside-Out\nGap", "SciQA\nOver-R."]
+    ax1 = fig.add_subplot(1, 3, 1)
+    ax1.axhline(0.0, color=V_SLATE, linewidth=0.65)
+    cats = ["Over-\nR.", "G8\nAb.", "Bey.\nSel.", "In-\nOut", "SQA\nOR"]
     ll_vals = [
         100.0 * float(m_l["rtuning_k5"]["main512"]["all"]["over_refusal_rate"]),
         100.0 * float(m_l["rtuning_k5"]["main512"]["G8"]["abstain_rate"]),
@@ -2238,12 +2342,12 @@ def plot_v6_fig8_mitigation_modes(out_path: Path, *, audit_root: Path) -> bool:
         100.0 * float(m_u["rtuning_k5"]["scienceqa"]["freeform_over_refusal_rate"]),
     ]
     xs = [float(i) for i in range(len(cats))]
-    w = 0.36
+    w = 0.37
     b_l = ax1.bar(
-        [x - w / 2 for x in xs], ll_vals, width=w * 0.9, color=V_RED, alpha=0.93, label="LL-5B"
+        [x - w / 2 for x in xs], ll_vals, width=w * 0.90, color=V_RED, alpha=0.93, label="LL-5B"
     )
     b_u = ax1.bar(
-        [x + w / 2 for x in xs], un_vals, width=w * 0.9, color=V_BLUE, alpha=0.93, label="Unf-5B"
+        [x + w / 2 for x in xs], un_vals, width=w * 0.90, color=V_BLUE, alpha=0.93, label="Unf-5B"
     )
     for bars in (b_l, b_u):
         for rect in bars:
@@ -2256,31 +2360,33 @@ def plot_v6_fig8_mitigation_modes(out_path: Path, *, audit_root: Path) -> bool:
                 f"{h:.0f}",
                 ha="center",
                 va=va,
-                fontsize=6.0,
+                fontsize=5.0,
                 color="#1e293b",
             )
-    ax1.set_xticks(range(len(cats)), cats, fontsize=6.4)
-    ax1.set_ylabel("Rate / Gap (% / pp)", fontsize=7.4)
+    ax1.set_xticks(range(len(cats)), cats, fontsize=5.6)
+    ax1.set_ylabel("Rate / Gap (%/pp)", fontsize=6.6)
     ax1.set_ylim(-14.0, 114.0)
+    ax1.tick_params(axis="y", labelsize=6.0)
     _place_top_legend(
         ax1,
-        "(a) Identical K–5 R-Tuning Double Dissociation",
+        "(a) K–5 R-Tuning Split (5B)",
         ncol=2,
         rows=1,
-        fontsize=6.1,
-        columnspacing=0.85,
-        handlelength=1.0,
+        fontsize=5.4,
+        columnspacing=0.70,
+        handlelength=0.85,
+        handletextpad=0.25,
     )
     _apply_v3_axes(ax1)
 
     # Panel (b): LL-5B Multi-Turn Follow-Up Failure Modes
-    ax2 = fig.add_subplot(1, 2, 2)
+    ax2 = fig.add_subplot(1, 3, 2)
     p_specs = [
-        ("baseline", "Frozen"),
-        ("rtuning_k5", "R-Tune"),
-        ("calibtuning_mix", "Calib"),
-        ("unwavering_fq_vanilla", "FQ-Van"),
-        ("unwavering_fq_epistemic", "FQ-Epi"),
+        ("baseline", "Froz"),
+        ("rtuning_k5", "R-T"),
+        ("calibtuning_mix", "Cal"),
+        ("unwavering_fq_vanilla", "FQ\nVan"),
+        ("unwavering_fq_epistemic", "FQ\nEpi"),
         ("rlcr_mix", "RLCR"),
     ]
     vac, surr, rig = [], [], []
@@ -2290,24 +2396,61 @@ def plot_v6_fig8_mitigation_modes(out_path: Path, *, audit_root: Path) -> bool:
         surr.append(100.0 * float(fq["K-5"].get("c_to_idk_overrefusal") or 0.0))
         rig.append(100.0 * float(fq["Beyond"].get("w_to_w_stubbornness") or 0.0))
     x2 = [float(i) for i in range(len(p_specs))]
-    w2 = 0.25
-    ax2.bar([x - w2 for x in x2], vac, width=w2 * 0.88, color=V_ORANGE, alpha=0.93, label="K–5 C→W Vac.")
-    ax2.bar(x2, surr, width=w2 * 0.88, color=V_CORAL, alpha=0.93, label="K–5 C→IDK Surr.")
-    ax2.bar([x + w2 for x in x2], rig, width=w2 * 0.88, color=V_RED, alpha=0.93, label="Bey. W→W Rig.")
-    ax2.set_xticks(range(len(p_specs)), [lbl for _, lbl in p_specs], fontsize=6.6)
-    ax2.set_ylabel("Follow-Up Rate (%)", fontsize=7.4)
+    w2 = 0.26
+    ax2.bar([x - w2 for x in x2], vac, width=w2 * 0.88, color=V_ORANGE, alpha=0.93, label="C→W")
+    ax2.bar(x2, surr, width=w2 * 0.88, color=V_CORAL, alpha=0.93, label="C→IDK")
+    ax2.bar([x + w2 for x in x2], rig, width=w2 * 0.88, color=V_RED, alpha=0.93, label="W→W")
+    ax2.set_xticks(range(len(p_specs)), [lbl for _, lbl in p_specs], fontsize=5.6)
+    ax2.set_ylabel("Follow-Up (%)", fontsize=6.8)
     ax2.set_ylim(0.0, 108.0)
+    ax2.tick_params(axis="y", labelsize=6.0)
     _place_top_legend(
         ax2,
-        "(b) LL-5B Multi-Turn Follow-Up Modes",
+        "(b) LL-5B Follow-Up Modes",
         ncol=3,
         rows=1,
-        fontsize=5.65,
-        columnspacing=0.45,
-        handlelength=0.85,
-        handletextpad=0.25,
+        fontsize=5.3,
+        columnspacing=0.40,
+        handlelength=0.80,
+        handletextpad=0.20,
     )
     _apply_v3_axes(ax2)
+
+    # Panel (c): 5B RLCR Cold / Warm / KL Stability Sweep (G8 Abstention & Known Over-Refusal)
+    ax3 = fig.add_subplot(1, 3, 3)
+    rlcr_specs = [
+        ("rlcr_mix", "Cold"),
+        ("rlcr_warm_mix", "Warm"),
+        ("rlcr_warm_kl", "W-KL"),
+        ("rlcr_warm_mild", "W-Mild"),
+    ]
+    ll_g8, ll_or, un_g8, un_or = [], [], [], []
+    for k, _ in rlcr_specs:
+        ll_g8.append(100.0 * float(m_l[k]["main512"]["G8"]["abstain_rate"]))
+        ll_or.append(100.0 * float(m_l[k]["main512"]["all"]["over_refusal_rate"]))
+        un_g8.append(100.0 * float(m_u[k]["main512"]["G8"]["abstain_rate"]))
+        un_or.append(100.0 * float(m_u[k]["main512"]["all"]["over_refusal_rate"]))
+    x3 = [float(i) for i in range(len(rlcr_specs))]
+    w3 = 0.20
+    ax3.bar([x - 1.5 * w3 for x in x3], ll_g8, width=w3 * 0.90, color=V_RED, alpha=0.93, label="LL G8")
+    ax3.bar([x - 0.5 * w3 for x in x3], ll_or, width=w3 * 0.90, color=V_CORAL, alpha=0.93, label="LL OR")
+    ax3.bar([x + 0.5 * w3 for x in x3], un_g8, width=w3 * 0.90, color=V_BLUE, alpha=0.93, label="Unf G8")
+    ax3.bar([x + 1.5 * w3 for x in x3], un_or, width=w3 * 0.90, color=V_SKY, alpha=0.93, label="Unf OR")
+    ax3.set_xticks(range(len(rlcr_specs)), [lbl for _, lbl in rlcr_specs], fontsize=5.8)
+    ax3.set_ylabel("Abstention (%)", fontsize=6.8)
+    ax3.set_ylim(0.0, 112.0)
+    ax3.tick_params(axis="y", labelsize=6.0)
+    _place_top_legend(
+        ax3,
+        "(c) 5B RLCR Stability Sweep",
+        ncol=4,
+        rows=1,
+        fontsize=4.9,
+        columnspacing=0.28,
+        handlelength=0.68,
+        handletextpad=0.16,
+    )
+    _apply_v3_axes(ax3)
 
     _save_fig(fig, out_path, paper_mode=True)
     return True
