@@ -13,9 +13,10 @@ To verify that post-training readout and repair findings transfer outside this f
 
 \paragraph{Benchmarks and leakage-free splits.}
 We evaluate grade-labeled math on \MathC{} \citep{mishra2025mathcamps}, partitioning items into elementary ($\Kfive$, Grades~2--5) and middle-school ($\Beyond$, Grades~6--8, isolating Grade~8 linear equations), alongside off-domain \SciQA{} \citep{lu2022scienceqa}, competition \textsc{MATH} \citep{hendrycks2021math,lightman2024verify}, and \textsc{MMLU} \citep{hendrycks2021mmlu}.
-All active weight-updating mitigations train on a strictly disjoint \MathC{} pool holding out our math evaluation split, Grade~8, and \SciQA{}; all dataset sizes, split breakdowns, rollout budgets, pinned commits, and precision settings are centralized in \cref{app:details-setup}.
+Because both paired models solve identical curriculum-stratified items, shared problem difficulty cancels across every grade band, isolating whether confidence tracks genuine pretraining exposure rather than surface hardness.
+Active weight-updating mitigations train on a strictly disjoint \MathC{} pool holding out our math evaluation split, Grade~8, and \SciQA{}; all dataset sizes, split breakdowns, rollout budgets, pinned commits, and precision settings appear in \cref{app:details-setup}.
 
 \paragraph{Primary metrics.}
 Throughout the main text we anchor on two orthogonal axes: \textbf{competence} (greedy and empirical $K$-sample accuracy $p_m(x)$) and \textbf{confidence quality} (calibration error \textbf{ECE} $\downarrow$ and correctness discrimination \textbf{AUROC} $\uparrow$).
-For every item $x$, we elicit pre-answer confidence via the next-token expectation over $\{0,10,\dots,100\}\%$ after ``\texttt{Probability: }'', post-answer confidence via anonymous True/False probability $\PTrue$, and multi-sample self-consistency $S_m(x)$ (fraction of stochastic draws matching the greedy answer $a_m(x)$).
-Auxiliary risk and scoring metrics (AURC, Brier, split-half IV slopes) and robustness checks confirm identical trends and are archived in \cref{app:details,app:stage9}.
+All primary evaluations freeze model parameters and decouple three readouts: pre-answer confidence is queried from the bare question before solving (next-token expectation over $\{0,10,\dots,100\}\%$ after ``\texttt{Probability: }''), post-answer $\PTrue$ scores the fixed greedy answer $a_m(x)$ anonymously without revealing its source, and multi-sample self-consistency $S_m(x)$ measures the fraction of stochastic rollouts matching $a_m(x)$.
+Auxiliary risk metrics (AURC, Brier, split-half IV) confirm identical trends in \cref{app:details,app:stage9}.
