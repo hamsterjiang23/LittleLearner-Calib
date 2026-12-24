@@ -2457,144 +2457,135 @@ def plot_v6_fig8_mitigation_modes(out_path: Path, *, audit_root: Path) -> bool:
 
 
 def plot_v6_app_anatomy(out_path: Path, *, audit_root: Path) -> bool:
-    """v6 App Fig (6.30 x 1.68 in): (a) Post-Mitigation Nonlinear MLP; (b) LL-5B Causal Surgery."""
+    """v8.2 App Fig 9 (6.32 x 1.32 in, 1x3): (a) LL-5B MLP; (b) Unf-5B MLP; (c) LL-5B Surgery."""
     s9_json = _load_json_if_exists(audit_root.parent / "stages/stage9_mitigation_summary.json")
     if not s9_json:
         return False
 
-    fig = Figure(figsize=(6.30, 1.30), layout="constrained")
-    dm = s9_json["deep_mech"]["deep_mech_ll_5b"]
-    mlp = dm["nonlinear_mlp_post_mitigation"]
-    ard = dm["arditi_causal_refusal_tests"]
+    fig = Figure(figsize=(6.32, 1.32), layout="constrained")
+    engine = fig.get_layout_engine()
+    if isinstance(engine, ConstrainedLayoutEngine):
+        engine.set(w_pad=0.03, h_pad=0.015, wspace=0.06)
+
+    dm_l = s9_json["deep_mech"]["deep_mech_ll_5b"]
+    dm_u = s9_json["deep_mech"]["deep_mech_unf_5b"]
+    mlp_l = dm_l["nonlinear_mlp_post_mitigation"]
+    mlp_u = dm_u["nonlinear_mlp_post_mitigation"]
+    ard = dm_l["arditi_causal_refusal_tests"]
     m_l = s9_json["models"]["ll_5b"]
 
-    # Panel (a): LL-5B Post-Mitigation L22 GELU MLP
-    ax1 = fig.add_subplot(1, 2, 1)
-    ax1.axhline(0.50, color=V_GRAY, linestyle="--", linewidth=0.85, label="Chance (0.50)")
     ckpts = [
-        ("baseline", "Frozen\nBase"),
-        ("rtuning_k5", "R-Tune\nK–5"),
-        ("rtuning_mix", "R-Tune\nMix"),
-        ("calibtuning_mix", "Calib\nMix"),
-        ("unwavering_fq_epistemic", "FQ-Epi\nDPO"),
-        ("rlcr_mix", "RLCR\nCold"),
-        ("rlcr_warm_kl", "RLCR\nW-KL"),
+        ("baseline", "Base"),
+        ("rtuning_k5", "R-T\nK–5"),
+        ("rtuning_mix", "R-T\nMix"),
+        ("calibtuning_mix", "Cal"),
+        ("unwavering_fq_epistemic", "FQ\nEpi"),
+        ("rlcr_mix", "RL\nCold"),
+        ("rlcr_warm_kl", "RL\nKL"),
     ]
-    k5_v = [float(mlp[k]["mid_resid_mlp_cv"]["k5"]) for k, _ in ckpts]
-    by_v = [float(mlp[k]["mid_resid_mlp_cv"]["beyond"]) for k, _ in ckpts]
     xs = [float(i) for i in range(len(ckpts))]
-    w = 0.36
-    b1 = ax1.bar(
-        [x - w / 2 for x in xs], k5_v, width=w * 0.9, color=V_BLUE, alpha=0.93, label="In-Scope K–5"
-    )
-    b2 = ax1.bar(
-        [x + w / 2 for x in xs], by_v, width=w * 0.9, color=V_RED, alpha=0.93, label="Blind-Spot Beyond"
-    )
-    for rect in b1:
-        h = rect.get_height()
-        ax1.text(
-            rect.get_x() + rect.get_width() / 2,
-            h + 0.015,
-            f"{h:.2f}",
-            ha="center",
-            va="bottom",
-            fontsize=5.4,
-            color="#1e293b",
-        )
-    for rect in b2:
-        h = rect.get_height()
-        ax1.text(
-            rect.get_x() + rect.get_width() / 2,
-            h - 0.030,
-            f".{int(round(h * 100)):02d}",
-            ha="center",
-            va="top",
-            fontsize=4.8,
-            fontweight="bold",
-            color="white",
-        )
-    ax1.set_xticks(range(len(ckpts)), [lbl for _, lbl in ckpts], fontsize=5.9)
-    ax1.set_ylabel("L22 MLP AUROC", fontsize=7.4)
-    ax1.set_ylim(0.30, 0.84)
-    _place_top_legend(
-        ax1,
-        "(a) LL-5B Post-Mitigation Nonlinear MLP",
-        ncol=3,
-        rows=1,
-        fontsize=5.65,
-        columnspacing=0.45,
-        handlelength=0.90,
-        handletextpad=0.25,
-    )
-    _apply_v3_axes(ax1)
+    w = 0.37
 
-    # Panel (b): LL-5B Causal Mid-Layer Direction Surgery
-    ax2 = fig.add_subplot(1, 2, 2)
+    def _draw_mlp_panel(ax: Any, mlp_d: dict[str, Any], title: str, ylabel: str) -> None:
+        ax.axhline(0.50, color=V_GRAY, linestyle="--", linewidth=0.80, label="Chance")
+        k5_v = [float(mlp_d[k]["mid_resid_mlp_cv"]["k5"]) for k, _ in ckpts]
+        by_v = [float(mlp_d[k]["mid_resid_mlp_cv"]["beyond"]) for k, _ in ckpts]
+        ax.bar([x - w / 2 for x in xs], k5_v, width=w * 0.90, color=V_BLUE, alpha=0.93, label="K–5")
+        ax.bar([x + w / 2 for x in xs], by_v, width=w * 0.90, color=V_RED, alpha=0.93, label="Beyond")
+        ax.set_xticks(range(len(ckpts)), [lbl for _, lbl in ckpts], fontsize=4.9)
+        if ylabel:
+            ax.set_ylabel(ylabel, fontsize=6.6)
+        ax.set_ylim(0.30, 0.84)
+        ax.tick_params(axis="y", labelsize=6.0)
+        _place_top_legend(
+            ax,
+            title,
+            ncol=3,
+            rows=1,
+            fontsize=5.2,
+            columnspacing=0.45,
+            handlelength=0.85,
+            handletextpad=0.22,
+        )
+        _apply_v3_axes(ax)
+
+    # Panel (a): LL-5B Post-Mitigation L22 GELU MLP
+    ax1 = fig.add_subplot(1, 3, 1)
+    _draw_mlp_panel(ax1, mlp_l, "(a) LL-5B Post-Fix L22 MLP", "L22 MLP AUROC")
+
+    # Panel (b): Unf-5B Post-Mitigation L22 GELU MLP
+    ax2 = fig.add_subplot(1, 3, 2)
+    _draw_mlp_panel(ax2, mlp_u, "(b) Unf-5B Post-Fix L22 MLP", "")
+
+    # Panel (c): LL-5B Causal Mid-Layer Direction Surgery
+    ax3 = fig.add_subplot(1, 3, 3)
     s_conds = [
         (
-            "R-Tune\nMix",
+            "R-Mx",
             100.0 * float(m_l["rtuning_mix"]["main512"]["all"]["abstain_rate"]),
             100.0 * float(m_l["rtuning_mix"]["main512"]["all"]["full_acc"]),
         ),
         (
-            "R-Tune\n-Steer",
+            "-Str",
             100.0 * float(ard["neg_steering_on_rtuning_mix"]["refusal_all"]),
             100.0 * float(ard["neg_steering_on_rtuning_mix"]["acc_all"]),
         ),
         (
-            "R-Tune\nAblate",
+            "Abl.",
             100.0 * float(ard["all_layer_ablation_on_rtuning_mix"]["refusal_all"]),
             100.0 * float(ard["all_layer_ablation_on_rtuning_mix"]["acc_all"]),
         ),
-        ("Frozen\nBase", 0.0, 100.0 * float(m_l["baseline"]["main512"]["all"]["full_acc"])),
+        ("Base", 0.0, 100.0 * float(m_l["baseline"]["main512"]["all"]["full_acc"])),
         (
-            "Base\n+Inject",
+            "+Inj",
             100.0 * float(ard["pos_injection_into_frozen_base"]["refusal_all"]),
             100.0 * float(ard["pos_injection_into_frozen_base"]["acc_all"]),
         ),
     ]
-    x2 = [float(i) for i in range(len(s_conds))]
-    br = ax2.bar(
-        [x - w / 2 for x in x2],
+    x3 = [float(i) for i in range(len(s_conds))]
+    br = ax3.bar(
+        [x - w / 2 for x in x3],
         [c[1] for c in s_conds],
-        width=w * 0.9,
+        width=w * 0.90,
         color=V_RED,
         alpha=0.93,
         label="Refusal %",
     )
-    ba = ax2.bar(
-        [x + w / 2 for x in x2],
+    ba = ax3.bar(
+        [x + w / 2 for x in x3],
         [c[2] for c in s_conds],
-        width=w * 0.9,
+        width=w * 0.90,
         color=V_BLUE,
         alpha=0.93,
-        label="Greedy Acc %",
+        label="Acc %",
     )
     for bars in (br, ba):
         for rect in bars:
             h = rect.get_height()
-            ax2.text(
+            ax3.text(
                 rect.get_x() + rect.get_width() / 2,
-                h + 2.0,
+                h + 2.2,
                 f"{h:.0f}",
                 ha="center",
                 va="bottom",
-                fontsize=6.0,
+                fontsize=5.2,
                 color="#1e293b",
             )
-    ax2.set_xticks(range(len(s_conds)), [c[0] for c in s_conds], fontsize=6.5)
-    ax2.set_ylabel("Rate (%)", fontsize=7.4)
-    ax2.set_ylim(0.0, 114.0)
+    ax3.set_xticks(range(len(s_conds)), [c[0] for c in s_conds], fontsize=5.8)
+    ax3.set_ylabel("Rate (%)", fontsize=6.6)
+    ax3.set_ylim(0.0, 114.0)
+    ax3.tick_params(axis="y", labelsize=6.0)
     _place_top_legend(
-        ax2,
-        "(b) LL-5B Mid-Layer Refusal Surgery",
+        ax3,
+        "(c) LL-5B Mid-Layer Surgery",
         ncol=2,
         rows=1,
-        fontsize=6.1,
-        columnspacing=0.85,
-        handlelength=1.0,
+        fontsize=5.4,
+        columnspacing=0.65,
+        handlelength=0.85,
+        handletextpad=0.22,
     )
-    _apply_v3_axes(ax2)
+    _apply_v3_axes(ax3)
 
     _save_fig(fig, out_path, paper_mode=True)
     return True

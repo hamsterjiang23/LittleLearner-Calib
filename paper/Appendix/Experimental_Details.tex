@@ -1,9 +1,9 @@
-\section{Experimental Details and Complete Multi-Scale Tables}
+\section{Experimental Details \& Tables}
 \label{app:details}
 
 Every subsection pairs plain-language interpretation directly with merged multi-panel and compact single-column tables to keep pages dense and balanced.
 
-\subsection{Datasets, Splits, Models, and Experimental Settings}
+\subsection{Datasets, Models \& Setup}
 \label{app:details-setup}
 \begin{table*}[t]
 \centering
@@ -59,7 +59,7 @@ Because $\mathrm{fp16}$ overflows on Tesla T4 GPUs for Qwen3-architecture \LL{} 
 \item \textbf{Frozen Prompts}: Pre-answer confidence reads logits at ``\texttt{Probability: }'' over $\{0,10,\dots,100\}\%$; anonymous verification evaluates True/False and swapped False/True orders (plus $256$-token CoT).
 \end{itemize}
 
-\subsection{Cross-Boundary Competence and Pure-Base Controls}
+\subsection{RQ1: Boundary \& Pure Base}
 \label{app:details-boundary}
 \cref{tab:app-main512-full} merges full three-scale \MathC{} coverage (Panel~A) with the 5B curriculum-scope elicitation breakdown (Panel~B).
 Across all three scales, answer parse rates remain essentially saturated, and the out-of-scope competence gap concentrates sharply on Grade~8 algebraic equations where \LL{} collapses toward zero while \Unf{} retains strong Pass@16 accuracy.
@@ -109,7 +109,7 @@ Under two-shot chain-of-thought prompting, 5B pure Base recovers a clean greedy 
 \end{tabular*}
 \end{table*}
 
-\subsection{Individuated Metacognition and Format-Matched Verification}
+\subsection{RQ2: Individuation \& Verify}
 \label{app:details-indiv}
 \cref{tab:app-exp23-full} combines our full three-scale discordant individuation breakdown (Panel~A) with anonymous format-matched verification and True/False swap reliability (Panel~B), accompanied by \cref{tab:format-shortcut}.
 Across every scale, multi-sample answer dispersion (negative entropy and consistency) strongly individuates which model knows a given item, whereas majority-answer $\PTrue$ remains indistinguishable from chance at identical sampling compute.
@@ -161,7 +161,7 @@ Meanwhile, uncontrolled comparisons between fractional gold answers and integer 
 \end{tabular*}
 \end{table*}
 
-\subsection{Exact \texorpdfstring{$2{\times}2$}{2x2} Rater-Bias Decomposition and Chain-of-Thought Verification}
+\subsection{RQ2: \texorpdfstring{$2{\times}2$}{2x2} Bias \& CoT Verify}
 \label{app:details-decomp}
 \cref{tab:app-decomp} reports both the subset-level mean decomposition $D = \Delta_{\mathrm{cand}} + \Delta_{\mathrm{rater}}$ across all three controlled GRPO scales (Panel~A) and the full item-level variance and AUROC audit across all five regimes including zero-GRPO 5B pure Base and non-Qwen \textsc{OLMo-7B} (Panel~B).
 Across every controlled GRPO pair, checkpoint scoring differences dominate both mean signed gaps ($96.9\%$--$100.6\%$) and item-level variance ($r = 16.2\times$--$46.3\times$), guaranteeing $\Corr(D,\Delta_{\mathrm{rater}}) \ge 0.969\text{--}0.989$ via \cref{prop:corr-lb} (matching empirical Pearson correlations to three decimal places).
@@ -244,7 +244,7 @@ LL Chatty & 56$\to$56 & 50$\to$31 & 38$\to$44 & Syc.+loop \\
 \end{tabular*}
 \end{table}
 
-\subsection{Linear Probes, Nonlinear MLP Audits, and Cross-Checkpoint Transfer}
+\subsection{RQ3: Probes, MLPs \& Transfer}
 \label{app:details-probes}
 \cref{fig:app-probes} and \cref{tab:app-probes-full} merge fixed $50\%$ mid-layer linear probes plus empirical permutation-null cosine tests (Panel~A) with fold-safe two-layer nonlinear GELU MLPs and nonlinear boundary-leakage checks (Panel~B).
 Every model strongly encodes the curriculum boundary in raw states, yet after confound removal the correctness direction stays within the empirical orthogonality null across all six checkpoints, and neither linear nor nonlinear MLPs uncover hidden correctness inside \LL{}-5B's blind spot (naive pooled MLP gains stem from nonlinearly reconstructing the grade boundary).
@@ -320,7 +320,7 @@ Every model strongly encodes the curriculum boundary in raw states, yet after co
 \end{tabular*}
 \end{table}
 
-\subsection{Cross-Domain \SciQA{}, \textsc{Qwen2.5-1.5B}, and \textsc{OLMo-7B} External Replication}
+\subsection{RQ3: Cross-Domain \& 7B}
 \label{app:details-sqa}
 \label{app:details-olmo2}
 \cref{tab:app-sqa-qwen} merges three-scale cross-domain \SciQA{} calibration collapse (Panel~A) with external \textsc{Qwen2.5-1.5B} Base-versus-Instruct validation (Panel~B).
@@ -411,7 +411,7 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 \end{tabular*}
 \end{table*}
 
-\subsection{Frozen Calibration Heads, Temperature Scaling, and Causal Layer-Wise Merging}
+\subsection{RQ4: Trace+1, \texorpdfstring{$T^\star$}{T*} \& Merging}
 \label{app:details-heads}
 \label{app:details-merge}
 \cref{fig:app-dualgate} and \cref{tab:app-heads-ts} merge single-pass frozen post-hoc heads across all six \MathC{} checkpoints (Panel~A) with 1-scalar temperature scaling on cross-domain \SciQA{} logits (Panel~B).
@@ -531,7 +531,7 @@ Endpt & RLVR (0.00) & 44.0 & 60.2 & 0.204 & 0.229 & 85.2 & 0.063 \\
 \end{tabular*}
 \end{table*}
 
-\subsection{Complete Empirical Run Registry}
+\subsection{Empirical Run Registry}
 \label{app:details-registry}
 All baseline, mechanistic, and external replication tables in Appendices~A--E derive from $34$ real GPU runs plus strictly out-of-fold offline linear and nonlinear probe audits:
 (1)~$3$ frozen confirmatory \MathC{} paired GRPO runs (0.6B/1.3B/5B);

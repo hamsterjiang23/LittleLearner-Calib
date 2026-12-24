@@ -3,7 +3,7 @@
 
 This section provides the complete formal problem setup, estimator definitions, and mitigation formulations omitted from the concise main-body overview (\cref{sec:method}).
 
-\subsection{Controlled Pretraining Exposure and Four-Capability Taxonomy}
+\subsection{Setup \& Capability Taxonomy}
 \label{app:prelim-taxonomy}
 Let $(\theta_L, \theta_U)$ denote a frozen, architecture-matched pair of language models trained from scratch under identical architecture, parameter count ($0.6\mathrm{B}$, $1.3\mathrm{B}$, or $5\mathrm{B}$), and $88\mathrm{B}$-token pretraining budget, differing solely in pretraining corpus exposure: $\theta_L$ (\LL{}) is pretrained strictly on an elementary-school ($\Kfive$) curriculum, whereas $\theta_U$ (\Unf{}) is pretrained on unrestricted FineWeb-Edu text without grade filtering \citep{li2026littlelearner}.
 Each evaluation item $x \in \mathcal{X}$ carries a verified reference answer $a^\star(x)$, grade label $g(x) \in \{2,\dots,8\}$, and curriculum topic standard $k(x)$.
@@ -18,7 +18,7 @@ Within this setting, we disentangle four distinct capabilities for each model $m
 \item \textbf{Verbalization.} We test whether models faithfully follow scalar percentage or abstention prompts without collapsing into uncalibrated ceilings or single-domain \emph{verbal-prompt hijacking} (ignoring a probability or multiple-choice prompt to launch into unprompted chain-of-thought math templates).
 \end{enumerate}
 
-\subsection{Confidence Estimators, Calibration, and Selective Risk}
+\subsection{Confidence \& Risk Metrics}
 \label{app:prelim-estimators}
 For every item $x$, we group candidate confidence estimators $c_m(x) \in \R$ into three computational tiers:
 
@@ -51,7 +51,7 @@ Main-text results anchor on two orthogonal axes: correctness discrimination via 
 \end{equation}
 supplemented in Appendices~D--F by the proper \textbf{Brier score} $\frac{1}{n}\sum_{i=1}^{n}(c_i - y_i)^2$ ($\downarrow$) and selective-risk \textbf{AURC} ($\downarrow$; \citealp{geifman2017selective}).
 
-\subsection{Audited Active Mitigations and Frozen Repairs}
+\subsection{Mitigations \& Frozen Repairs}
 \label{app:prelim-mitigations}
 To test whether active post-training can overcome pretraining blind spots, we audit five representative paradigms on our strictly disjoint \MathC{} training pool holding out the evaluation split, Grade~8, and \SciQA{} (exact counts in \cref{app:details-setup}):
 (i)~\textbf{Abstention Prompting \& Activation Steering} \citep{li2023iti}: zero-training prompt instructions and mid-layer mean-difference steering;
@@ -61,7 +61,7 @@ To test whether active post-training can overcome pretraining blind spots, we au
 (v)~\textbf{Brier+Abstention RL (\textsc{RLCR})} \citep{damani2025rlcr}: online group-relative RL combining accuracy, abstention, and proper Brier scoring under both cold-start and light refusal-SFT warm-start initialization.
 Full statistical derivations, bootstrap resampling, and causal surgery estimators follow in \cref{app:stats,app:stage9}.
 
-\section{Summary of Notation}
+\section{Notation Summary}
 \label{app:notation}
 
 \cref{tab:app-notation} collects all mathematical symbols and estimators used across \cref{sec:method,sec:experiments} and \cref{app:stage9}.

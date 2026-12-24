@@ -1,9 +1,9 @@
-\section{Post-Mitigation Self-Knowledge and Mechanistic Audit}
+\section{RQ4: Active Mitigations Audit}
 \label{app:stage9}
 
 This appendix documents our controlled audit of five active post-mitigation and mechanistic interpretability paradigms under matched pretraining exposure.
 
-\subsection{Disjoint Splits and Five-Paradigm Audit Protocol}
+\subsection{Disjoint Splits \& Protocols}
 \label{app:stage9-setup}
 To prevent any leakage into the \MathC{} evaluation split, all post-mitigation training labels, preference pairs, refusal vectors, and calibration heads are built strictly from our disjoint \MathC{} mitigation pool (\cref{app:details-setup}), holding out the evaluation split, all Grade~8 equations, and all of \SciQA{}.
 All weight-updating methods share identical rank-$16$ LoRA adapters ($\alpha{=}32$, attention and MLP projections, AdamW) trained on the frozen GRPO checkpoint:
@@ -110,7 +110,7 @@ Frozen Base & 0.401 (0.790) & 0.540 (0.487) & 0.500 (1.00) & +0.000 [0.00,0.00] 
 \end{tabular*}
 \end{table*}
 
-\subsection{Paired 5B and 1.3B Exposure Audit Across All Five Paradigms}
+\subsection{5B \& 1.3B Five-Fix Audit}
 \label{app:stage9-paired}
 
 \begin{table*}[t]
@@ -170,12 +170,22 @@ Anchored to canonical frozen \MathC{} discordant items (matching \cref{tab:exp2}
 Post-mitigation $2{\times}2$ cross-evaluation confirms rater bias drives nearly the entire cross-model $\PTrue$ gap across frozen, refusal-tuned, calibration-tuned, follow-up DPO, and warm-start \textsc{RLCR} pairs (cold \textsc{RLCR} leaves a near-zero net gap with negative candidate shift), exposing single-model $\PTrue$ lifts as shared-difficulty shifts.
 In Panel~B, our offline \textsc{Inside-Out} audit \citep{gekhman2025insideout} confirms \Unf{}-5B selectively withholds refusal on latent multi-sample items ($\text{Pass@16}{=}1$) relative to truly unknown items ($\text{Pass@16}{=}0$), whereas \LL{}-5B refuses both near-$100\%$.
 
-\subsection{Multi-Turn Follow-Up Vacillation and Epistemic Stability}
+\subsection{Multi-Turn Follow-Up Audit}
 \label{app:stage9-fq}
+\cref{tab:app-stage9-fq} details multi-turn judgment stability under skeptical follow-up challenges \citep{xie2024ask}.
+Comparing same-backbone \LL{}-5B \textsc{Chatty} SFT (pre-GRPO) against \LL{}-5B \textsc{GRPO} reveals a sharp causal trajectory: dialogue SFT already contains an active follow-up refusal circuit yet surrenders blindly at nearly identical rates on right and wrong answers (negative humility gap), whereas math GRPO suppresses that refusal switch almost to zero and replaces blind surrender with extreme elementary vacillation and near-total blind-spot rigidity.
+\textsc{Calibration-Tuning} worsens vacillation further across both 5B and 1.3B.
+Preference optimization oscillates between opposite extremes: \textsc{FQ-Vanilla} preserves high blind-spot stubbornness, whereas \textsc{FQ-Epistemic} opens a strong selective humility gap on Grades~6--7 for \Unf{}-5B yet zero selectivity for \LL{}-5B, and collapses to near-zero selectivity with indiscriminate surrender on strictly held-out Grade~8 across both models.
+Cold-start \textsc{RLCR} cuts elementary vacillation on both 5B checkpoints and opens a modest Grade~8 humility lift on \Unf{}-5B while leaving \LL{}-5B rigid in its blind spot (and warm-start \textsc{RLCR} similarly leaves \LL{}-5B stubborn while collapsing \Unf{}-5B to blanket Turn-1 abstention).
+External replication on non-Qwen \textsc{OLMo-7B} over competition \textsc{MATH} confirms the same post-training trade-off outside our controlled pair: moving from DPO to general-purpose RLVR raises initial accuracy yet deepens follow-up vacillation across difficulty tiers, hardens wrong-answer stubbornness, and drives hard-item humility to zero, while bidirectional zero-training mid-to-late residual steering shifts mean confidence on both checkpoints without lifting $\PTrue$ or pre-answer discrimination above unsteered baselines.
+
+\subsection{Post-Fix Probes \& Surgery}
+\label{app:stage9-mech}
+
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\textwidth]{fig/fig_stage9_anatomy.pdf}
-\caption{\textbf{Post-mitigation nonlinear probes and causal mid-layer direction surgery on \LL{}-5B.} (a)~Topic-grouped two-layer GELU MLPs on residualized states stay at chance inside $\Beyond$ across representative checkpoints (all nine in \cref{tab:app-mit-mlp}). (b)~Mid-to-late causal surgery restores solving accuracy under negative steering, hits total refusal under ablation, and fails to trigger refusal in frozen GRPO.}
+\includegraphics[width=\textwidth]{fig/fig_stage9_anatomy.pdf}
+\caption{\textbf{Paired 5B post-mitigation nonlinear probes and mid-layer causal refusal surgery.} (a)~Topic-grouped L22 GELU MLPs on \LL{}-5B stay at chance inside $\Beyond$ across representative checkpoints (all nine in \cref{tab:app-mit-mlp}). (b)~Matched \Unf{}-5B retains above-chance $\Beyond$ signal under frozen, calibration-tuned, and epistemic-DPO checkpoints. (c)~Mid-layer surgery on \LL{}-5B restores accuracy under negative steering, collapses under ablation, and triggers zero refusal when injected into frozen GRPO.}
 \label{fig:app-stage9-anat}
 \end{figure*}
 
@@ -235,15 +245,6 @@ Frozen Base & 0.724 & \textbf{0.483} & 0.763 & 0.556 \\
 \end{tabular*}
 \end{minipage}
 \end{table*}
-\cref{tab:app-stage9-fq} details multi-turn judgment stability under skeptical follow-up challenges \citep{xie2024ask}.
-Comparing same-backbone \LL{}-5B \textsc{Chatty} SFT (pre-GRPO) against \LL{}-5B \textsc{GRPO} reveals a sharp causal trajectory: dialogue SFT already contains an active follow-up refusal circuit yet surrenders blindly at nearly identical rates on right and wrong answers (negative humility gap), whereas math GRPO suppresses that refusal switch almost to zero and replaces blind surrender with extreme elementary vacillation and near-total blind-spot rigidity.
-\textsc{Calibration-Tuning} worsens vacillation further across both 5B and 1.3B.
-Preference optimization oscillates between opposite extremes: \textsc{FQ-Vanilla} preserves high blind-spot stubbornness, whereas \textsc{FQ-Epistemic} opens a strong selective humility gap on Grades~6--7 for \Unf{}-5B yet zero selectivity for \LL{}-5B, and collapses to near-zero selectivity with indiscriminate surrender on strictly held-out Grade~8 across both models.
-Cold-start \textsc{RLCR} cuts elementary vacillation on both 5B checkpoints and opens a modest Grade~8 humility lift on \Unf{}-5B while leaving \LL{}-5B rigid in its blind spot (and warm-start \textsc{RLCR} similarly leaves \LL{}-5B stubborn while collapsing \Unf{}-5B to blanket Turn-1 abstention).
-External replication on non-Qwen \textsc{OLMo-7B} over competition \textsc{MATH} confirms the same post-training trade-off outside our controlled pair: moving from DPO to general-purpose RLVR raises initial accuracy yet deepens follow-up vacillation across difficulty tiers, hardens wrong-answer stubbornness, and drives hard-item humility to zero, while bidirectional zero-training mid-to-late residual steering shifts mean confidence on both checkpoints without lifting $\PTrue$ or pre-answer discrimination above unsteered baselines.
-
-\subsection{Post-Mitigation Nonlinear Probing and Causal Direction Surgery}
-\label{app:stage9-mech}
 
 To test whether active mitigations create new correctness representations inside \LL{}-5B's blind spot rather than rewiring existing directions, \cref{fig:app-stage9-anat} and \cref{tab:app-stage9-surgery,tab:app-mit-mlp} pair causal mid-layer refusal surgery \citep{arditi2024refusal} with post-mitigation two-layer GELU MLP probes across both 5B models.
 \cref{tab:app-mit-mlp} confirms a sharp exposure contrast: on \LL{}-5B, five-fold topic-grouped nonlinear probes on residualized mid-layer states remain strong inside $\Kfive$ yet stay at chance inside $\Beyond$ across all nine checkpoints (including stabilized \textsc{RLCR}), whereas \Unf{}-5B retains above-chance $\Beyond$ signal under frozen, calibration-tuned, and epistemic-DPO checkpoints.

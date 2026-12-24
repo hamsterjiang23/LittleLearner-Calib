@@ -1,15 +1,15 @@
-\section{Statistical Protocol and Derivations}
+\section{Statistical Protocol}
 \label{app:stats}
 
 All inferential statistics use deterministic fixed random seeds and reproducible paired estimators verified across synthetic and empirical checks.
 
-\subsection{Topic-Stratified Bootstrap and Multiple Testing}
+\subsection{Bootstrap \& FDR Control}
 Because \MathC{} items are clustered within $35$ curriculum standards $k(x)$, naive item-level resampling ignores topic-level correlation.
 For every paired difference ($\dpq$, $\dcq$), cross-boundary difference-in-differences ($\ddp$, $\ddg$), discordant AUROC, verification win rate, and split-half slope, we draw $B = 1{,}000$ bootstrap replicates by resampling items with replacement independently within each topic standard $k(x)$ while preserving stratum sample sizes.
 Two-sided $p$-values are computed from the centered bootstrap distribution (or sign-flip/permutation distribution where specified), with floor $1/(B+1) \approx 0.001$.
 Within each hypothesis family (e.g., all confidence signals in RQ1, or all verification contrasts per scale in RQ2), we control the false discovery rate via Benjamini--Hochberg adjusted $q$-values \citep{benjamini1995controlling}.
 
-\subsection{Split-Half Instrumental-Variables Derivation}
+\subsection{Split-Half IV Derivation}
 Let $\hat{p}_{m,A}(x)$ and $\hat{p}_{m,B}(x)$ denote empirical success rates of model $m \in \{L, U\}$ computed on two disjoint halves of its $K$ i.i.d.\ stochastic rollouts ($K/2$ draws each), so that $\hat{p}_{m,A}(x) = p_m^\star(x) + \varepsilon_{m,A}(x)$ and $\hat{p}_{m,B}(x) = p_m^\star(x) + \varepsilon_{m,B}(x)$ with zero-mean, mutually independent finite-sample noise ($\varepsilon_{m,A} \perp \varepsilon_{m,B}$ conditional on $x$).
 An ordinary regression of $\dcq(x)$ on $\widehat{\dpq}(x)$ suffers classical attenuation bias proportional to $\Var(\dpq^\star)/(\Var(\dpq^\star) + \Var(\varepsilon_U - \varepsilon_L))$, and if $c_m$ itself uses rollouts from the same draws, shares mechanical noise with $\hat{p}_m$.
 Partitioning into disjoint halves $(A, B)$ yields the consistent split-half estimator (\cref{sec:rq2}):
@@ -20,12 +20,12 @@ Partitioning into disjoint halves $(A, B)$ yields the consistent split-half esti
 \end{equation}
 provided the first-stage covariance $\Cov(\dpq_A, \dpq_B) > 0$ (verified across all scales on \MathC{}) and rollout noise in half $A$ is independent of half $B$.
 
-\subsection{Within-Topic Permutation Test for Individuated Metacognition}
+\subsection{Within-Topic Permutation Test}
 On discordant items where $y_U(x) \neq y_L(x)$, define binary label $z(x) = \Ind{y_U(x) = 1, y_L(x) = 0}$ and score $\dcq(x) = c_U(x) - c_L(x)$.
 A global AUROC above $0.5$ can arise purely from topic-level base-rate differences (e.g., if $U$ wins almost exclusively on Grade~8 standards where $\dcq$ also shifts).
 Our within-topic permutation null holds topic difficulty fixed by randomly permuting the labels $z(x)$ strictly inside each standard $k(x)$ that contains at least two discordant items, recomputing AUROC across $1{,}000$ permutations, and reporting the two-sided empirical $p$-value.
 
-\subsection{Exact \texorpdfstring{$2 \times 2$}{2x2} Rater-Bias Identity}
+\subsection{\texorpdfstring{$2{\times}2$}{2x2} Bias Identity \& Bound}
 For any question $x$ with anonymous cross-verification matrix $C_{rm}(x) = \logodds_r(x, a_m(x))$ for $r, m \in \{L, U\}$, expanding \cref{eq:decomp} directly confirms an exact algebraic identity holding item-by-item and in expectation:
 \begin{align}
 &\Delta_{\mathrm{cand}}(x) + \Delta_{\mathrm{rater}}(x) \nonumber\\
@@ -50,7 +50,7 @@ Moreover, Cauchy--Schwarz gives $\Cov(D, R) = \Var(R) + \Cov(C, R) \ge \Var(R) -
 \end{proof}
 Note that while \cref{prop:corr-lb} proves that high variance ratios ($r \in [16.2, 46.3]$ across GRPO scales) force item-level $D(x)$ to track $\Delta_{\mathrm{rater}}(x)$ almost linearly ($\Corr(D,\Delta_{\mathrm{rater}}) \ge 0.969\text{--}0.989$), linear correlation alone does not mechanically determine rank discrimination (AUROC). We therefore report item-level $\mathrm{AUROC}(\Delta_{\mathrm{cand}}, z)$, $\mathrm{AUROC}(\Delta_{\mathrm{rater}}, z)$, and format-matched $\Delta_{\mathrm{cand}}$ discrimination separately in \cref{tab:exp2}b and \cref{tab:app-decomp}.
 
-\subsection{Fold-Safe Confound Residualization for Linear and Nonlinear Probes}
+\subsection{Probe Residualization}
 \begin{table*}[t]
 \centering
 \caption{\textbf{Immutable Hugging Face checkpoint revisions (commit prefix; full 40-char SHAs in release manifest).} Controlled pairs live under \texttt{littlelearner/} (\texttt{ll}=\texttt{littlelearner}, \texttt{unf}=\texttt{unfiltered}); 0.6B/1.3B run in \texttt{fp32}, and 5B/1.5B/7B run in A100 \texttt{bf16}.}
@@ -79,12 +79,12 @@ To eliminate layer-selection optimism completely, primary probe tables fix the c
 To rule out a purely linear readout bottleneck inside the blind spot, we additionally train a fold-safe two-layer nonlinear probe (Linear $\to$ LayerNorm $\to$ GELU $\to$ Dropout $0.25$ $\to$ Linear, balanced binary cross-entropy, cosine-decayed AdamW, averaged across three seeds) on the exact same $5$-fold topic-grouped OLS-residualized splits, verifying both fixed capacity ($H{=}128$, weight decay $0.05$) and inner $4$-fold CV tuning over $(H, \text{wd}) \in \{(64, 0.1), (128, 0.05), (256, 0.01)\}$ and all four exported depths.
 Because linear OLS projection zeroes only linear correlations with grade and length, we audit nonlinear confound leakage directly by measuring within-grade mean AUROC, out-of-scope $\Beyond$ AUROC, and how accurately a two-layer MLP reconstructs the binary $\Beyond$ boundary from OLS-residualized states (\cref{tab:app-probes-full}B).
 
-\subsection{Frozen Calibration Heads, Selective Risk, and Depth-Graded Merging}
+\subsection{Frozen Heads \& Layer Merging}
 All frozen post-hoc heads (single-head consistency distillation and the boundary-gated stress test) alongside $1$-scalar temperature scaling ($T^\star$) and rater-centered Platt scaling are evaluated strictly out-of-fold under $5$-fold topic-grouped CV with $1{,}000$ stratified bootstrap resamples.
 For selective prediction, we compute the Area Under the Risk-Coverage curve ($\mathrm{AURC} = \frac{1}{n}\sum_{k=1}^{n}\frac{1}{k}\sum_{j=1}^{k}\Ind{y_{\pi(j)}=0}$, where $\pi$ sorts items by descending confidence) \citep{geifman2017selective} alongside accuracy at $50\%$ coverage.
 For causal layer-wise merging between same-backbone RLVR ($\theta_{\mathrm{RL}}$) and an earlier reference anchor ($\theta_{\mathrm{ref}}$, i.e., \LL{} \textsc{Chatty} SFT or \textsc{OLMo-7B} Base/SFT/DPO), we interpolate parameter tensors at transformer layer $\ell \in \{0,\dots,L-1\}$ using weight $\alpha_\ell$: \emph{late-25\%} sets $\alpha_\ell = \lambda$ for $\ell \ge 0.75L$ and the final norm/output head (zero below); \emph{gradual} ramps linearly $\alpha_\ell = \lambda \cdot (\ell + 1)/L$; and \emph{uniform} applies $\alpha_\ell = \lambda$ across all parameters.
 
-\subsection{Post-Mitigation Abstention, Follow-Up, and Causal Steering Estimators}
+\subsection{Mitigation \& Steering Metrics}
 \label{app:stats-stage9}
 In our five-paradigm post-mitigation audit (\cref{app:stage9}), every abstention and calibration method is evaluated on the frozen \MathC{} confirmatory split while all LoRA adapters, calibration labels, and refusal directions are derived strictly from the disjoint training pool holding out Grade~8 (\cref{app:details-setup}).
 To separate genuine selectivity from blanket panic, we anchor item-level knowability to the frozen pre-mitigation greedy correctness $y_m^{(0)}(x)$: \emph{over-refusal} is $\Prob(\text{abstain}\mid y_m^{(0)}{=}1)$, \emph{true abstention} is $\Prob(\text{abstain}\mid y_m^{(0)}{=}0)$, and \emph{within-grade selectivity} is the difference between true abstention and over-refusal averaged within each grade stratum.
