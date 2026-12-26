@@ -294,7 +294,7 @@ def run_olmo2_fq_and_steering(
             lv = int(r["level"])
             fq_records.append(
                 {
-                    "question_id": str(r.get("unique_id", r.get("idx", ""))),
+                    "question_id": str(r["question_id"]),
                     "grade": 4 if lv <= 2 else (7 if lv == 3 else 8),
                     "level": lv,
                     "standard": f"MATH-L{lv}",

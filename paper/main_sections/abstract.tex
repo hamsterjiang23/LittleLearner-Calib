@@ -1,9 +1,9 @@
 \begin{abstract}
-When a language model faces a question beyond its pretraining knowledge, does its confidence track what it knows?
-Comparing unrelated models on unknown corpora mixes pretraining exposure with item difficulty and post-training shifts.
-We compare frozen, architecture-matched models trained on elementary (\LL{}) or unrestricted (\Unf{}) text across three scales, and examine post-training effects on OLMo and Qwen.
-Our central finding is that a model's behavioral uncertainty can track its individual competence even when its explicit self-evaluation fails.
-Across GRPO pairs, $\PTrue$ grows relatively more overconfident beyond the elementary curriculum, while \LL{} verification remains near chance on Grade~8 equations even with chain-of-thought reasoning. Our probes and lightweight interventions yield little evidence of reliable self-evaluation beyond the curriculum.
-An exact $2{\times}2$ decomposition shows that checkpoint scoring differences dominate both the mean and item-level variation of cross-model $\PTrue$ gaps on controlled pairs (only the mean on \textsc{OLMo-7B}), whereas agreement between stochastic samples and the greedy answer identifies which model knows an item.
-As a practical behavioral corollary, greedy decoding entropy (\textbf{Trace-1$\times$}, zero extra passes) outperforms $\PTrue$, and adding one stochastic check (\textbf{Trace+1-Check}, zero hidden states or weight edits) gives strong training-free ranking plus low calibration error after three-scalar Platt fitting.
+Can a language model tell when a question exceeds its training curriculum?
+Comparing models trained on unrelated corpora makes it difficult to separate curriculum exposure from problem difficulty.
+At three scales, we compare pairs of models with the same architecture trained on elementary (LittleLearner) or unfiltered (Unfiltered) text. We also examine post-training effects on OLMo and Qwen.
+We measure explicit confidence as the probability a model assigns to the label True when judging its own answer.
+Beyond the elementary curriculum, this score becomes more overconfident for math-trained LittleLearner models relative to their counterparts. Even with chain-of-thought verification, LittleLearner-5B struggles to distinguish correct Grade 8 answers from format-matched distractors.
+When both models score both answers, differences between raters account for most of the mean score gap and its variation across items in the matched pairs. Agreement between stochastic and greedy answers helps identify which model solves a problem.
+With two decodes per question, adding greedy token entropy to a single agreement check improves within-model AUROC by 0.047 to 0.084 across all six math models, but the gain in choosing between models remains uncertain.
 \end{abstract}

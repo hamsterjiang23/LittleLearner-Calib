@@ -7,7 +7,7 @@ We compare models with different pretraining curricula and examine how post-trai
 To keep notation light, we define only shared models, benchmarks, and primary metrics here; each specialized diagnostic is introduced where used (full preliminaries, notation, and statistics in \cref{app:prelim,app:notation,app:stats}).
 
 \paragraph{Controlled pairs and cross-family models.}
-Our sandbox uses the \LL{} suite \citep{li2026littlelearner}, which pretrains matched pairs from scratch under identical architecture, size ($0.6$B, $1.3$B, $5$B), and $88$B-token budget while varying only corpus exposure: \LL{} sees strictly elementary text (Grades~K--5), whereas \Unf{} trains on unrestricted FineWeb-Edu.
+The \LL{} suite \citep{li2026littlelearner} pairs models of the same architecture and size ($0.6$B, $1.3$B or $5$B). \LL{} uses a corpus filtered for elementary grades. \Unf{} uses FineWeb-Edu without the grade filter.
 We audit frozen checkpoints across pure Base, math GRPO, and dialogue SFT (\LL{} \textsc{Chatty}), anchored by Base MCQ and same-backbone controls, and replicate transferable post-training and repair findings on four-stage \textsc{OLMo-7B} \citep{olmo2025two} (Base, SFT, DPO, RLVR) and \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
 
 \paragraph{Benchmarks and leakage-free splits.}
@@ -26,16 +26,16 @@ Paired models solve identical items to control for shared item difficulty, while
 }%
 \usebox{\subtabbox}\hfill
 \begin{minipage}[b][\dimexpr\ht\subtabbox+\dp\subtabbox\relax][s]{0.505\textwidth}
-\captionof{table}{\textbf{Anonymous verification (\MathC{}): Grade~8 format-shortcut collapse (a; wrong-item \%, 95\% CI) and G6--7 win rate with True/False swap reliability (b).}}
+\captionof{table}{\textbf{Anonymous verification on \MathC{}.} Gold vs.\ parsed own errors (Unc.) or same-format distractors on all errors (G$>$D). Panel (b) adds label-swap reliability.}
 \label{tab:format-shortcut}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
 \par\vspace{3pt}
-\noindent\textbf{(a) Grade~8 format-shortcut collapse (\%, 95\% CI)}\\[2pt]
+\noindent\textbf{(a) Grade~8 win rates (\%, 95\% CI)}\\[2pt]
 \renewcommand{\arraystretch}{0.90}
 \begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
-\textbf{Scale} & \textbf{LL Unc.} & \textbf{LL Match} & \textbf{Unf Unc.} & \textbf{Unf Match} \\
+\textbf{Scale} & \textbf{LL Unc.} & \textbf{LL G$>$D} & \textbf{Unf Unc.} & \textbf{Unf G$>$D} \\
 \midrule
 0.6B & \makecell{\textbf{70.6} \\[-2pt] {\scriptsize [58.8,82.4]}} & \makecell{44.2 \\[-2pt] {\scriptsize [30.8,57.7]}} & \makecell{45.7 \\[-2pt] {\scriptsize [32.6,60.9]}} & \makecell{\textbf{78.7} \\[-2pt] {\scriptsize [66.0,89.4]}} \\
 \addlinespace[2pt]
@@ -62,4 +62,4 @@ Paired models solve identical items to control for shared item difficulty, while
 \paragraph{Primary metrics.}
 Throughout the main text we anchor on two orthogonal axes: \textbf{competence} (greedy and empirical $K$-sample accuracy $p_m(x)$) and \textbf{confidence quality} (calibration error \textbf{ECE} $\downarrow$ and correctness discrimination \textbf{AUROC} $\uparrow$).
 All primary evaluations freeze model parameters and decouple three readouts: pre-answer confidence queries the bare question before solving via full-sequence continuation probabilities over prefix-free $\{\texttt{"0\%"},\dots,\texttt{"100\%"}\}$ after ``\texttt{Probability: }'' (\cref{app:prelim-estimators}), post-answer $\PTrue$ scores the fixed greedy answer $a_m(x)$ anonymously without revealing its source, and multi-sample self-consistency $S_m(x)$ (Con@$k$) measures the fraction of $k$ stochastic rollouts matching the greedy answer $a_m(x)$.
-Auxiliary risk metrics (AURC, Brier, split-half IV) confirm identical trends in \cref{app:details,app:stage9}.
+We also report AURC, Brier scores and split-half slopes (\cref{app:details,app:stage9}).

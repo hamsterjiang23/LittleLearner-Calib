@@ -1,4 +1,32 @@
-# v8.3 论文复核与交付（2026-12-26）
+# v8.4 投稿前复核（2026-12-26）
+
+[匿名稿](main.pdf) · [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.4.zip) · [实验记录](../experiment_result/README.md#v84-check) · [统计协议](../experiment_plan/statistical_analysis.md)。署名版本仅保存在本机，未提交 OpenReview。`[verified: 匿名稿第 1 页，paper/main.tex L86–93，交付清单 LittleLearner_Calib_ACL_Overleaf_v8.4.zip]`
+
+## 结论与证据边界
+
+- **同预算比较**　表 9 增补原始 1-Check。5B 的单模型 AUROC 从 0.781、0.742 升至 0.834、0.789。分歧题上增益为 0.033，95% 区间为 [−0.010, 0.073]。摘要与结论只主张单模型排序增益，校准误差单列。三规模比较是事后检验。`[verified: table/exp6_remedies.tex L27–31，main_sections/experiments.tex L219–222，Appendix/Experimental_Details.tex 的 Does entropy add information]`
+- **主表交叉检查**　表 2 使用 GRPO Avg@16 和 Base 贪心正确率。K–5 的领先方向随规模变化。Unf-5B 小学 P(True) 按可用项均值 0.851454 直接取三位为 0.851。表 3a 直接从逐规模 exp1_paired.csv 取整，修正三处区间端点。表 3b 开发集只列可追溯的均值与题数，原 15 个区间没有可核算的统一来源。表 4 将自身错误与同格式干扰项分开，附录另列同格式自身错误的样本数。`[verified: table/main_exp1.tex L17–27、40–43，fig/fig1_inverse_boundary.tex L9–24、36–42，main_sections/method.tex L29–44，Appendix/Statistical_Protocol.tex L125–134，5B Base pilot 的 exp1_metrics.csv L48、176、192]`
+- **干预和追问**　正式贪心标签替换干预日志标签用于拒答分组。原题级记录可用的四组重算合并置信区间，其余 35 组撤下合并区间。附录分开说明科学题的全量与条件拒答率、OLMo 首轮输入、探针目标及分离监督目标的训练公式。Warm 与 W-KL 同时改变多个条件，不能分离单一因素效应。`[verified: ../experiment_result/README.md L27–30，Appendix/Post_Mitigation_Audit.tex L163–167、245–262]`
+- **复现范围**　本轮只在既有记录上做离线分析。60 项测试、Ruff 检查及格式、basedpyright 均通过。完整复现仍依赖主实验原始日志与适配器记录。已核对 45 条参考文献题名，未逐篇核对全文、作者顺序和最新出版状态。`[verified: pytest 输出 60 passed，ruff 输出 117 files already formatted，basedpyright 输出 0 errors，main.bbl 的 45 项 bibitem，../experiment_result/README.md L30]`
+
+## 格式与交付
+
+- **版面**　使用[官方 ACL 样式](https://github.com/acl-org/acl-style-files)，acl.sty 和 acl_natbib.bst 对比上游内容一致。恢复图表及附录标准间距，保留正文表 9，图 7 移至附录。摘要 182 词，两版均为 A4 共 28 页，结论第 8 页，局限、伦理与 AI 致谢第 9 页，附录目录第 12 页。`[verified: main.pdf 第 1、8、9、12、23 页，样式文件 LF 比对为 True，main_sections/limitations.tex L1–16]`
+- **交付验证**　匿名包 36 项，署名包 37 项，后者附 main.bbl。分别独立解压重编，逐页文本与打包前一致，无未解引用、LaTeX Warning、Overfull、Type 3 或未嵌入字体。匿名 PDF 作者元数据为空，未检出已知作者账号、邮箱和本机路径。匿名 ZIP 的 SHA-256 为 `e161c91f4a7c32f0abea13cd51fdf8375a3c1a788b634b2cd3eeb1eeffc0c2e4`，PDF 为 `eb547e64d07ff488608c25d5d16550fc57b5e2ff738bb5087d419d7145a01b9a`。`[verified: release-extracted 两份 main.log、main.blg，pdfinfo 与 pdffonts 输出，独立编译输出 independent text identical]`
+- **剩余提示**　匿名与署名版有 104 和 89 条 Underfull 排版提示。写作检查有 5 条句长提示。图表检查有 1 条首次引用位置提示，图 3 实际在第 3 页已引用，第 4 页展示。两个检查脚本均为 0 错误。建议提交前按 A4 实际尺寸查看密集表格。`[verified: check_draft.py 输出 0 error(s), 5 warning(s)，check_figures.py 输出 0 error(s), 1 warning(s)，main.pdf 第 3–4 页，main.log 的 Underfull 统计]` `[opinion]`
+
+## 作者需核对
+
+- 请在 [ARR 投稿表](https://aclrollingreview.org/cfp)的 Responsible NLP Checklist 如实填写 AI 工具与用途。稿内致谢当前文字见下，作者需根据实际参与情况补全。`[verified: ARR CFP L159–164，ARR authorchecklist L56，main_sections/limitations.tex L15–16]`
+
+> We used OpenAI Codex to develop code, run experiments, check statistics, prepare figures and draft and revise the manuscript.
+
+- 依据[投稿检查表](https://aclrollingreview.org/authorchecklist)确认作者顺序、所有作者 OpenReview 资料、ORCID、预印本状态及是否为重投。不要在匿名附件中附带署名包或实名仓库链接。`[verified: ARR CFP L18、137，ARR authorchecklist L37、54–58]`
+- 自 2026 年 10 月起，保证送审需要合格的服务贡献者，缺少时进入抽签。被提名人须在投稿截止后 48 小时内完成服务注册。各人最多为两篇论文承担这一角色。`[verified: ARR CFP L181–187]`
+
+---
+
+# v8.3 论文复核与交付（历史快照 7b912f7）
 
 - **统计口径**　答前主分析采用 Avg@8，并列出按 greedy 正误计算的敏感性结果。单题与零方差的验答统计不报告区间或显著性。详见[复核记录](../experiment_result/README.md#v83-replay)。`[verified: main_sections/experiments.tex L37，Appendix/Statistical_Protocol.tex L8–10]`
 - **干预结果**　图 6、图 9 和附录使用分离目标的 Cold、W-KL 结果。图 6 空分母以短横线表示。表 27 的 LL Cold 小学答对后改错为 39.1%。跨层结果的描述限于相应层和冻结正确性标签。`[verified: main_sections/experiments.tex L130，Appendix/Post_Mitigation_Audit.tex L135、L224–226、L251]`

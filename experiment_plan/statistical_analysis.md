@@ -79,3 +79,8 @@ $$
 - 主实验按规模分别校正全部有效验答检验，三规模同用 2,000 次重采样和种子 42。少于两题或零方差时保留描述统计，不给区间、p 和 q。两尾分别加一，双侧 p 的最小值为 2/(B+1)。`[verified: metrics_ext.py L152–211、L1279–1281]`
 - 使用 `uv run python -m scripts.rebuild_verification --raw-root <原始审计目录>` 重建三规模验答表与汇总。原始目录包含各次运行的 generations.jsonl 和 cross_eval.jsonl。Base 与 OLMo 使用项目内的对应记录。主实验输入哈希保存在各 report/summary.json 的 verification_protocol。历史版本见提交 95f1ea0。`[verified: scripts/rebuild_verification.py 的 publish、finish、main]`
 - 5B Base 答前主分析和敏感性分析共用同一批题与置信度，仅替换正确率目标。使用 1,000 次重采样和种子 53。仅对主分析报告原检验族的 q。`[verified: scripts/rebuild_verification.py 的 base_sensitivity，metrics_ext.py L495–505、L542–543]`
+
+## v8.4 投稿前补充检验
+
+- **配对排序**　事后探索使用相同第一条采样。1-Check 为与贪心答案一致的指示量，Trace+1 为该指示量与 exp(负的平均词元熵) 的均值。以答对为正类，分歧题以 Unfiltered 答对为正类，分数用 Unfiltered 减 LittleLearner。AUROC 平分记 0.5。每次在同一批抽中的原题上计算两种 AUROC 的差，固定知识点构成，2,000 次，seed 42。六项单模型和三项跨模型比较分别作 BH 校正。`[verified: scripts/recheck_paper.py L23–92、recheck 末尾，paper/Appendix/Experimental_Details.tex 的 Does entropy add information]`
+- **追问与拒答**　每题三次追问共用一个首轮。重采样前先查题号、挑战种类、首轮和分层标签的一致性，按知识点抽原题，末轮取题内均值。首轮与末轮分别用 seed 42 和 43，各 500 次。答对、贪心答错但至少一次采样成功、贪心答错且 16 次全失败为互斥分组。第三组只反映本次采样预算。`[verified: src/littlelearner_calib/audit/mitigation_audit.py L365–414、L515–528，scripts/recheck_paper.py L95–158]`

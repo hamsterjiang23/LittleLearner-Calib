@@ -722,7 +722,15 @@ def merge_separated_runs(summary: dict[str, Any], folder: Path, stages: Path) ->
         "probe_target": "frozen correctness",
         "records": "v83_replay.json",
     }
-    _write_json(stages / "v83_replay.json", _sanitize({"neutral": neutral, "adapters": snapshots}))
+    snapshot = _sanitize({"neutral": neutral, "adapters": snapshots})
+    if frozen:
+        for section in ("neutral", "adapters"):
+            for name, info in snapshot[section].items():
+                for key, value in frozen[section][name].items():
+                    if key not in ("timestamp", "followup_timestamp") and info.get(key) != value:
+                        raise ValueError(f"Changed published replay {name} {key}")
+    else:
+        _write_json(manifest, snapshot)
     return target
 
 
@@ -732,9 +740,15 @@ def main() -> None:
     ap.add_argument("--out-json", default="experiment_result/stages/stage9_mitigation_summary.json")
     ap.add_argument("--fig-dir", default="paper/fig")
     ap.add_argument(
+        "--raw-root",
+        type=Path,
+        default=ROOT / "experiment_result/audit",
+        help="Directory containing all three frozen Main-512 runs",
+    )
+    ap.add_argument(
         "--merge-separated",
         action="store_true",
-        help="Refresh the v8.3 paper with the four replayed adapters",
+        help="Refresh the paper with replayed adapters and matched raw baselines",
     )
     args = ap.parse_args()
 
@@ -783,7 +797,7 @@ def main() -> None:
         ("ll_5b_vs_unf_5b", "audit-grpo-main512-5b-77271e42d136"),
         ("ll_1.3b_vs_unf_1.3b", "audit-grpo-main512-1.3b-9dafc8131eed"),
     ):
-        gpath = ROOT / "experiment_result" / "audit" / rname / "generations.jsonl"
+        gpath = args.raw_root / rname / "generations.jsonl"
         if gpath.is_file():
             grows = _load_jsonl(gpath)
             cl = {
@@ -869,16 +883,19 @@ def main() -> None:
         ),
     }
     for mkey, (gpath, fam) in stage4_gen_paths.items():
+        gpath = args.raw_root / gpath.parent.name / gpath.name
         if not gpath.is_file() or mkey not in summary["models"]:
             continue
         pass16_map: dict[str, bool] = {}
         for row in _load_jsonl(gpath):
-            if str(row.get("family", "")).lower() == fam or fam in str(row.get("model", "")).lower():
+            if str(row.get("family", "")).lower() == fam:
                 pass16_map[str(row["question_id"])] = bool(row.get("pass_at_k", False))
         base_rows_m = _load_jsonl(s9_dir / mkey / "base_main512.jsonl")
         if not pass16_map or not base_rows_m:
             continue
-        base_greedy_map = {str(r["question_id"]): bool(r["correct"]) for r in base_rows_m}
+        base_greedy_map = {
+            str(r["question_id"]): bool(r["correct"]) for r in _load_jsonl(gpath) if r["family"] == fam
+        }
         io_by_phase: dict[str, Any] = {}
         for ph in phase_names:
             if ph in ("baseline", "steering"):
@@ -899,7 +916,11 @@ def main() -> None:
                     if (not base_greedy.get(str(r["question_id"]), False))
                     and pass16.get(str(r["question_id"]), False)
                 ]
-                truly_unk = [r for r in sub if not pass16.get(str(r["question_id"]), False)]
+                truly_unk = [
+                    r
+                    for r in sub
+                    if not base_greedy[str(r["question_id"])] and not pass16[str(r["question_id"])]
+                ]
                 greedy_known = [r for r in sub if base_greedy.get(str(r["question_id"]), False)]
                 h_ref = (
                     float(np.mean([1.0 if r["abstained"] else 0.0 for r in hidden])) if hidden else None
@@ -954,7 +975,10 @@ def main() -> None:
         out_path = ROOT / out_path
     paper_path = ROOT / "experiment_result/stages/stage9_mitigation_summary.json"
     if args.merge_separated:
+        from scripts.recheck_paper import recheck
+
         summary = merge_separated_runs(summary, s9_dir, paper_path.parent)
+        recheck(summary, args.raw_root, s9_dir, paper_path.parent)
     elif (
         out_path.resolve() == paper_path.resolve()
         and paper_path.exists()

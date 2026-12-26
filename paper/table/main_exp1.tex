@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Performance and explicit confidence diverge across the curriculum boundary (RQ1).} (a)~\MathC{} Avg@16, G8 Pass@16, and parse (\%) for GRPO; first-item early-stopped greedy accuracy and G8 Pass@8 for zero-GRPO 5B Base ($^\dagger$Avg@8 in \cref{tab:app-base-controls}B). (b)~5B GRPO scope readout. (c)~Pure-Base MCQ Pre-Conf.\ (\cref{tab:app-base-controls}A).}
+\caption{\textbf{Performance and explicit confidence diverge across the curriculum boundary (RQ1).} (a)~\MathC{} Avg@16, G8 Pass@16, and parse (\%) for GRPO; first-item early-stopped greedy accuracy and G8 Pass@8 for zero-GRPO 5B Base ($^\dagger$Avg@8 in \cref{tab:app-base-controls}B). (b)~5B GRPO means over available scores. (c)~Pure-Base MCQ Pre-Conf.\ (\cref{tab:app-base-controls}A).}
 \label{tab:exp1}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -40,7 +40,7 @@
 LL-5B Pre-Conf. & 0.180 & 0.076 & \textbf{0.061} \\
 LL-5B $\PTrue$ & 0.957 & 0.976 & \textbf{0.983} \\
 Unf-5B Pre-Conf. & 0.289 & 0.351 & \textbf{0.532} \\
-Unf-5B $\PTrue$ & 0.852 & 0.786 & 0.649 \\
+Unf-5B $\PTrue$ & 0.851 & 0.786 & 0.649 \\
 \bottomrule
 \end{tabular*}
 \par\vfill\noindent\textbf{(c) Pure-Base MCQ Pre-Conf.\ (\MathC{})}\\[2pt]

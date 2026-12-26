@@ -1,8 +1,8 @@
 \section{Introduction}
 \label{sec:intro}
 
-Reliable language models should lower confidence when they lack the knowledge to solve a problem, enabling safe abstention and routing \citep{kadavath2022know,tian2023just,xiong2024uncertainty}.
-Yet even when accuracy collapses outside pretraining, explicit confidence can rise toward ceiling (\cref{fig:motivation}), and high aggregate calibration or self-consistency \citep{farquhar2024semantic} is not enough to show that a model knows its own limits.
+Confidence estimates guide decisions about when to accept an answer, ask for help or defer to another model \citep{kadavath2022know,tian2023just,xiong2024uncertainty}. For these decisions, a model needs to recognize which specific questions it can answer.
+Accuracy can fall outside the training curriculum even as explicit confidence rises (\cref{fig:motivation}). Aggregate calibration and self-consistency \citep{farquhar2024semantic} alone leave open whether a model recognizes its own limits.
 
 \begin{figure}[t]
 \centering
@@ -12,21 +12,21 @@ Yet even when accuracy collapses outside pretraining, explicit confidence can ri
 \end{figure}
 \input{fig/fig_overview}
 
-For instance, a model pretrained only on elementary math often guesses an integer on a Grade~8 equation with a fractional answer, allowing an uncontrolled verifier to score well simply by rejecting integers without understanding algebra.
+Consider a Grade~8 equation with a fractional solution. A verifier that often rejects integers can favor the correct fraction over a model's integer guess without solving the equation. Comparing two fractions tests whether this advantage survives when answer format offers no clue.
 
 Standard evaluations confound genuine self-knowledge with three separate artifacts.
-Comparing unrelated models mixes unknown pretraining corpora with shared problem difficulty \citep{moran2026individuated}, while reinforcement learning with verifiable rewards (RLVR), such as GRPO \citep{shao2024deepseekmath}, sharpens output logits into severe overconfidence \citep{bereket2025grpo,wang2026capo}.
-Meanwhile, hidden-state probes often exploit surface cues such as answer length or grade format rather than internal correctness \citep{sahoo2026format}.
+Comparing unrelated models mixes pretraining exposure with shared problem difficulty \citep{moran2026individuated}. Reinforcement learning with verifiable rewards (RLVR), including GRPO \citep{shao2024deepseekmath}, can further increase overconfidence \citep{bereket2025grpo,wang2026capo}.
+Hidden-state probes can also exploit cues such as answer length or grade format \citep{sahoo2026format}.
 
 We untangle these factors by combining controlled pretraining exposure with cross-family replication (\cref{tab:intro-comparison,fig:overview}).
 \input{table/intro_comparison}
-First, we audit frozen, architecture-matched \LL{} (elementary pretraining only) and \Unf{} pairs \citep{li2026littlelearner} across pure Base, dialogue SFT, and math GRPO on grade-labeled math (\MathC{}; \citealp{mishra2025mathcamps}) and science (\SciQA{}; \citealp{lu2022scienceqa}).
-Second, we test which findings transfer on non-Qwen \textsc{OLMo-7B} \citep{olmo2025two} across Base, SFT, DPO, and RLVR, alongside \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
+We compare frozen, architecture-matched models on grade-labeled math (\MathC{}, \citealp{mishra2025mathcamps}) and science (\SciQA{}, \citealp{lu2022scienceqa}). \LL{} uses text filtered for elementary grades, while \Unf{} uses text without the grade filter \citep{li2026littlelearner}.
+We also test which findings transfer on non-Qwen \textsc{OLMo-7B} \citep{olmo2025two} across Base, SFT, DPO, and RLVR, alongside \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
 
-Our study answers four sequential questions (\cref{fig:overview}): boundary tracking (RQ1), individuation and verification (RQ2), internal blind spots vs.\ post-training shifts (RQ3), and active mitigations vs.\ lightweight confidence (RQ4).
-Our main contributions are threefold:
+We ask whether confidence tracks curriculum boundaries, distinguishes the two models and survives post-training. We then test whether interventions or inexpensive behavioral signals improve these judgments (\cref{fig:overview}).
+Our study makes three contributions.
 \begin{itemize}[leftmargin=*,nosep,topsep=1.5pt]
 \item \textbf{Controlled exposure and cross-family audit.} We compare pretraining scope, compute, answer format, and post-training effects across matched pairs and 7B models (\cref{sec:method}).
 \item \textbf{Behavioral uncertainty and self-evaluation.} Agreement with the greedy answer tracks which model is correct. On matched pairs, scoring differences dominate both the mean and item-level variation of $\PTrue$ gaps (\cref{sec:rq1,sec:rq2,sec:rq3,sec:rq4}).
-\item \textbf{Practical behavioral corollary.} Zero-extra-pass \textbf{Trace-1$\times$} restores 5B individuation, \textbf{Trace+1-Check} ($2\times$) improves ranking and achieves low ECE after 3-scalar Platt fitting, and $T^\star$/late rollback curb off-domain overconfidence (\cref{sec:rq4}).
+\item \textbf{Ranking with one extra sample.} Greedy entropy improves on a single agreement check for each model, while the gain in choosing between models remains uncertain (\cref{sec:rq4}).
 \end{itemize}

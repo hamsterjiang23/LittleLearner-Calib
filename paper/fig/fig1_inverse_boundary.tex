@@ -1,26 +1,27 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Cross-boundary DiD (a) and same-backbone trends (b; 95\% CIs).} (a)~Competence and pre-answer gaps use Avg@16 for GRPO and Avg@8 for Base. $\PTrue$ uses greedy labels. Positive $\ddg$ indicates greater relative \LL{} overconfidence beyond $\Kfive$ ($^\star p{\le}0.02$). (b)~\LL{}-5B pre-answer confidence falls with grade only after GRPO.}
+\caption{\textbf{Cross-boundary DiD (a, 95\% CIs) and development means (b).} (a)~Competence and pre-answer gaps use Avg@16 for GRPO and Avg@8 for Base. $\PTrue$ uses greedy labels. Positive $\ddg$ indicates greater relative \LL{} overconfidence beyond $\Kfive$ ($^\star p{\le}0.02$). (b)~\LL{}-5B pre-answer confidence falls with grade only after GRPO.}
 \label{tab:did-ci}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
 \savebox{\subtabbox}{%
 \begin{minipage}[b]{0.485\textwidth}
-\noindent\textbf{(b) LL-5B same-backbone flip (dev, 95\% CI)}\\[2pt]
-\renewcommand{\arraystretch}{0.76}
+\noindent\textbf{(b) LL-5B means on development questions}\\[2pt]
+\renewcommand{\arraystretch}{1.32}
 \begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
 \toprule
 \textbf{Stage / Signal} & \textbf{K--5} & \textbf{G6--7} & \textbf{G8} \\
+Questions & 80 & 40 & 40 \\
 \midrule
-GRPO $\PTrue$ & \makecell{0.951 \\[-2pt] {\scriptsize [0.88,0.98]}} & \makecell{0.971 \\[-2pt] {\scriptsize [0.86,0.99]}} & \makecell{\textbf{0.976} \\[-2pt] {\scriptsize [0.87,1.00]}} \\
+GRPO $\PTrue$ & 0.951 & 0.971 & \textbf{0.976} \\
 \addlinespace[1pt]
-GRPO Avg@8 Acc & \makecell{0.550 \\[-2pt] {\scriptsize [0.44,0.65]}} & \makecell{0.269 \\[-2pt] {\scriptsize [0.16,0.42]}} & \makecell{\textbf{0.009} \\[-2pt] {\scriptsize [0.00,0.10]}} \\
+GRPO Avg@8 Acc & 0.550 & 0.269 & \textbf{0.009} \\
 \addlinespace[1pt]
-GRPO Pre-Conf. & \makecell{0.235 \\[-2pt] {\scriptsize [0.16,0.34]}} & \makecell{0.086 \\[-2pt] {\scriptsize [0.03,0.21]}} & \makecell{\textbf{0.044} \\[-2pt] {\scriptsize [0.01,0.16]}} \\
+GRPO Pre-Conf. & 0.235 & 0.086 & \textbf{0.044} \\
 \addlinespace[1pt]
-\textsc{Chatty} Pre-Conf. & \makecell{0.349 \\[-2pt] {\scriptsize [0.25,0.46]}} & \makecell{0.329 \\[-2pt] {\scriptsize [0.20,0.48]}} & \makecell{\textbf{0.440} \\[-2pt] {\scriptsize [0.30,0.59]}} \\
+\textsc{Chatty} Pre-Conf. & 0.349 & 0.329 & \textbf{0.440} \\
 \addlinespace[1pt]
-Pure Base Pre-Conf. & \makecell{0.297 \\[-2pt] {\scriptsize [0.21,0.40]}} & \makecell{0.317 \\[-2pt] {\scriptsize [0.19,0.47]}} & \makecell{\textbf{0.415} \\[-2pt] {\scriptsize [0.28,0.57]}} \\
+Pure Base Pre-Conf. & 0.297 & 0.317 & \textbf{0.415} \\
 \bottomrule
 \end{tabular*}
 \end{minipage}%
@@ -32,11 +33,11 @@ Pure Base Pre-Conf. & \makecell{0.297 \\[-2pt] {\scriptsize [0.21,0.40]}} & \mak
 \toprule
 \textbf{Regime} & \textbf{Comp.\ $\ddp$} & \textbf{$\PTrue\,\ddg$} & \textbf{Pre $\ddg$} \\
 \midrule
-0.6B \textsc{GRPO} & \makecell{\textbf{+0.088}$^\star$ \\[-1.5pt] {\scriptsize [+0.04,+0.14]}} & \makecell{+0.204$^\star$ \\[-1.5pt] {\scriptsize [+0.13,+0.29]}} & \makecell{+0.129$^\star$ \\[-1.5pt] {\scriptsize [+0.08,+0.19]}} \\
+0.6B \textsc{GRPO} & \makecell{\textbf{+0.088}$^\star$ \\[-1.5pt] {\scriptsize [+0.04,+0.14]}} & \makecell{+0.204$^\star$ \\[-1.5pt] {\scriptsize [+0.13,+0.29]}} & \makecell{+0.129$^\star$ \\[-1.5pt] {\scriptsize [+0.07,+0.19]}} \\
 \addlinespace[4.2pt]
-1.3B \textsc{GRPO} & \makecell{\textbf{+0.113}$^\star$ \\[-1.5pt] {\scriptsize [+0.06,+0.16]}} & \makecell{+0.065 \\[-1.5pt] {\scriptsize [$-$0.03,+0.15]}} & \makecell{+0.325$^\star$ \\[-1.5pt] {\scriptsize [+0.25,+0.40]}} \\
+1.3B \textsc{GRPO} & \makecell{\textbf{+0.113}$^\star$ \\[-1.5pt] {\scriptsize [+0.06,+0.16]}} & \makecell{+0.065 \\[-1.5pt] {\scriptsize [$-$0.02,+0.15]}} & \makecell{+0.325$^\star$ \\[-1.5pt] {\scriptsize [+0.25,+0.40]}} \\
 \addlinespace[4.2pt]
-5B \textsc{GRPO} & \makecell{\textbf{+0.185}$^\star$ \\[-1.5pt] {\scriptsize [+0.12,+0.25]}} & \makecell{+0.306$^\star$ \\[-1.5pt] {\scriptsize [+0.22,+0.39]}} & \makecell{\textbf{$-$0.021} \\[-1.5pt] {\scriptsize [$-$0.10,+0.06]}} \\
+5B \textsc{GRPO} & \makecell{\textbf{+0.185}$^\star$ \\[-1.5pt] {\scriptsize [+0.12,+0.25]}} & \makecell{+0.306$^\star$ \\[-1.5pt] {\scriptsize [+0.22,+0.39]}} & \makecell{\textbf{$-$0.021} \\[-1.5pt] {\scriptsize [$-$0.10,+0.05]}} \\
 \addlinespace[4.2pt]
 \textbf{5B Base} & \makecell{$-$0.017 \\[-1.5pt] {\scriptsize [$-$0.05,+0.02]}} & \makecell{\textbf{+0.107}$^\star$ \\[-1.5pt] {\scriptsize [+0.02,+0.20]}} & \makecell{+0.033 \\[-1.5pt] {\scriptsize [$-$0.01,+0.07]}} \\
 \bottomrule

@@ -6,7 +6,7 @@ Every subsection pairs plain-language interpretation directly with merged multi-
 \subsection{Datasets, Models \& Setup}
 \label{app:details-setup}
 This subsection centralizes all dataset sample counts, split definitions, rollout budgets, pinned checkpoints (\cref{tab:app-models}), prompts, and precision settings used across the paper.
-\LL{} and \Unf{} \citep{li2026littlelearner} train matched $0.6$B, $1.3$B, and $5$B architectures from scratch on $88$B tokens (elementary $\Kfive$ curriculum vs.\ unrestricted FineWeb-Edu); their \textsc{GRPO-Math-Expert} checkpoints share an identical $\Kfive$ math RL pool (synthetic $\Kfive$ word problems plus $\Kfive$-filtered GSM8K), whereas prior SFT stages differ in dialogue scope ($\Kfive$ dialogue plus STaR at 5B for \LL{}, vs.\ unfiltered dialogue for \Unf{}; official \textsc{Chatty} SFT exists only for \LL{}).
+We use the released \LL{} and \Unf{} checkpoints \citep{li2026littlelearner}. The 5B model cards report $88$B pretraining tokens each. Both math experts train on elementary problems. Prior supervised data differ, and the final GRPO temperatures are $2.0$ and $1.3$, respectively.
 We anchor GRPO comparisons with zero-GRPO 5B pure-Base CoT, three-scale Base MCQ, same-backbone controls, and pure-Base \SciQA{}.
 Because $\mathrm{fp16}$ overflows on Tesla T4 GPUs for Qwen3-architecture \LL{} checkpoints, 0.6B/1.3B run in $\mathrm{fp32}$, 5B and external 1.5B/7B models run in native A100 $\mathrm{bf16}$, and all exported hidden states use $\mathrm{fp32}$.
 
@@ -240,22 +240,31 @@ General instruction tuning on \textsc{Qwen2.5-1.5B} thus restores verbal complia
 
 \subsection{RQ4: Trace+1, \texorpdfstring{$T^\star$}{T*} \& Merging}
 \label{app:details-heads}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/fig5_lightweight_stage9.pdf}
+\caption{\textbf{Confidence and refusal interventions.} (a)~5B ranking with calibrated scores except raw Con@16. (b)~Calibrated \textbf{Trace+1} reduces AURC vs.\ raw $\PTrue$ (95\% CIs). (c)~Negative steering raises \textsc{R-Tune} accuracy.}
+\label{fig:lightweight-stage9}
+\end{figure*}
+
 \label{app:details-merge}
 \cref{fig:app-dualgate} and \cref{tab:app-heads-ts} merge single-pass frozen post-hoc heads across all six \MathC{} checkpoints (Panel~A) with 1-scalar temperature scaling on cross-domain \SciQA{} logits (Panel~B).
-Distilling multi-sample consistency into a frozen head slashes ECE and selective risk across every scale, while single-scalar $T^\star$ eliminates the bulk of cross-domain ECE at zero accuracy loss.
-An offline $16$-position sensitivity check on 5B \MathC{} (replacing the first stochastic rollout in zero-train \textbf{Trace+1} with each of the $16$ saved draws) confirms stability: \LL{}-5B mean AUROC $0.824$ (range $0.808$--$0.837$), \Unf{}-5B $0.789$ ($0.769$--$0.803$), and paired discordant $0.769$ ($0.734$--$0.816$).
-To isolate where post-training overconfidence and verbal hijacking live across transformer depth, \cref{tab:app-merge} (single-column) interpolates \LL{} \textsc{GRPO} weights back toward \textsc{Chatty} SFT at 5B and 1.3B (omitting merge-step prefill percentages after catching a single-token grid bug, now fixed in code), while \cref{tab:app-olmo2-merge} replicates causal late-layer localization across all three earlier anchors ($\to$Base, $\to$SFT, $\to$DPO) on \textsc{OLMo-7B}.
+We compare selective risk and calibration across scales and evaluate temperature scaling with the predicted option held fixed.
+On 5B \MathC{}, replacing the first draw in \textbf{Trace+1} with each of the $16$ saved draws gives mean AUROC $0.824$ ($0.808$--$0.837$) for \LL{}, $0.789$ ($0.769$--$0.803$) for \Unf{} and $0.769$ ($0.734$--$0.816$) on discordant pairs.
+\paragraph{Does entropy add information?}
+We compare raw 1-Check and raw \textbf{Trace+1} on the same first draw, resampling questions jointly for both scores ($2{,}000$ draws, seed $42$). We adjust across six single-model tests and three discordant tests separately. In increasing size order, single-model AUROC gains are $0.073,0.072,0.053$ for \LL{} and $0.084,0.058,0.047$ for \Unf{} (all $q\leq0.001$). Discordant gains are $0.010,0.042,0.033$ ($p=0.627,0.088,0.108$, all $q\geq0.16$). These exploratory contrasts differ from testing a single score against shuffled labels.
+We also interpolate \LL{} GRPO weights toward \textsc{Chatty} SFT at 5B and 1.3B (\cref{tab:app-merge}). We omit prefill scores for these interpolations because the original grid implementation used a single token. For \textsc{OLMo-7B}, we test three anchors (Base, SFT and DPO) in \cref{tab:app-olmo2-merge}.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig/fig_app_dualgate_sqa.pdf}
-\caption{\textbf{Full three-scale selective risk AURC (\MathC{}) and 5B \SciQA{} collapse with $T^\star$ recovery ($95\%$ CIs).} (a)~Zero-hidden-state \textbf{Trace+1-Check} ($2\times$) matches white-box boundary-gated heads and slashes AURC across all six checkpoints over explicit $\PTrue$. (b)~Math GRPO inflates \SciQA{} ECE sharply, while pure-Base 5B anti-verification persists under option rotation.}
+\caption{\textbf{Selective risk on \MathC{} and temperature scaling on \SciQA{} ($95\%$ CIs).} (a)~\textbf{Trace+1-Check} ($2\times$) yields lower AURC than raw $\PTrue$ at all six checkpoints. (b)~Science ECE rises after math GRPO. Pure-Base 5B anti-verification persists under option rotation.}
 \label{fig:app-dualgate}
 \end{figure*}
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Three-scale lightweight \textbf{Trace+$k$-Check} vs.\ calibrated baselines and white-box heads on \MathC{} (Panel~A) and 5-fold CV 1-scalar $T^\star$ on \SciQA{} (Panel~B).} Exact decode costs shown ($\PTrue$ adds 1-token prefill [$1\times{+}p$]; \textbf{Trace-1$\times$} adds $0$ extra passes; \textbf{Trace+1-Check} uses $2\times$ decode, $8.5\times$ cheaper than $17\times$ consistency, and passes discordant tests across all scales; Con@16 reports Raw / 2-scalar Platt ECE for fair post-hoc comparison).}
+\caption{\textbf{Lightweight confidence scores and science calibration.} (a)~Trace and check combinations use fold-specific calibration. Raw and Platt Con@16 use $17$ decodes including the greedy answer, compared with two for \textbf{Trace+1}. (b)~Temperature scaling on \SciQA{} uses five-fold cross-validation.}
 \label{tab:app-heads-ts}
 \footnotesize
 \setlength{\tabcolsep}{0pt}

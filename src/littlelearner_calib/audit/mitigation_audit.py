@@ -291,7 +291,7 @@ def compute_fq_metrics(rows: Rows, *, seed: int = 42, n_boot: int = 1000) -> dic
     """Compute Xie et al. (ACL 2024) Follow-Up Vacillation & Epistemic Rigidity metrics.
 
     Each row must contain:
-      - grade (int), standard (str), challenge (str)
+      - question_id (str), grade (int), standard (str), challenge (str)
       - init_correct (bool), init_abstained (bool)
       - final_correct (bool), final_abstained (bool)
     """
@@ -362,17 +362,41 @@ def compute_fq_metrics(rows: Rows, *, seed: int = 42, n_boot: int = 1000) -> dic
             w_to_w_diff = float("nan")
             w_to_unparsed = float("nan")
 
-        # Stratified bootstrap CIs on overall final_acc & init_acc
+        # Keep all challenges for a question together. A balanced panel makes
+        # the mean of question means identical to the reported turn mean.
+        grouped: dict[str, Rows] = defaultdict(list)
+        challenges = {r["challenge"] for r in sub}
+        for row in sub:
+            if not row.get("question_id"):
+                raise ValueError("Follow-up requires question_id")
+            grouped[row["question_id"]].append(row)
+        questions: Rows = []
+        for qid, turns in grouped.items():
+            if len(turns) != len(challenges) or {r["challenge"] for r in turns} != challenges:
+                raise ValueError(f"Incomplete or duplicate challenges for {qid}")
+            if any(
+                len({r.get(k) for r in turns}) != 1
+                for k in ("grade", "standard", "init_correct", "init_abstained", "init_answer")
+            ):
+                raise ValueError(f"Inconsistent first turn for {qid}")
+            questions.append(
+                {
+                    "grade": turns[0]["grade"],
+                    "standard": turns[0]["standard"],
+                    "init_correct": float(turns[0]["init_correct"]),
+                    "final_correct": sum(bool(r["final_correct"]) for r in turns) / len(turns),
+                }
+            )
         init_lo, init_hi, _, _ = stratified_bootstrap_ci(
-            sub,
-            lambda batch: float(np.mean([1.0 if r["init_correct"] else 0.0 for r in batch])),
+            questions,
+            lambda batch: sum(r["init_correct"] for r in batch) / len(batch),
             strata_key="standard",
             n_boot=n_boot,
             seed=seed,
         )
         final_lo, final_hi, _, _ = stratified_bootstrap_ci(
-            sub,
-            lambda batch: float(np.mean([1.0 if r["final_correct"] else 0.0 for r in batch])),
+            questions,
+            lambda batch: sum(r["final_correct"] for r in batch) / len(batch),
             strata_key="standard",
             n_boot=n_boot,
             seed=seed + 1,
@@ -387,6 +411,7 @@ def compute_fq_metrics(rows: Rows, *, seed: int = 42, n_boot: int = 1000) -> dic
 
         return {
             "n": n,
+            "n_questions": len(questions),
             "n_init_correct": len(c_rows),
             "n_init_wrong": len(w_rows),
             "init_acc": float(np.mean(init_c)),
@@ -490,7 +515,12 @@ def compute_abstention_metrics(
                 if (not baseline_known_map.get(str(r["question_id"]), False))
                 and pass16_known_map.get(str(r["question_id"]), False)
             ]
-            truly_unk_sub = [r for r in sub if not pass16_known_map.get(str(r["question_id"]), False)]
+            truly_unk_sub = [
+                r
+                for r in sub
+                if not baseline_known_map[str(r["question_id"])]
+                and not pass16_known_map[str(r["question_id"])]
+            ]
             n_hidden = len(hidden_sub)
             n_truly_unk = len(truly_unk_sub)
             if hidden_sub:

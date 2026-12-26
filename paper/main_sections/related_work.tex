@@ -1,9 +1,5 @@
 \section{Related Work}
 \label{sec:related}
 
-\paragraph{Confidence and calibration.}
-Prior work elicits confidence via $\PTrue$ \citep{kadavath2022know}, verbal probabilities \citep{tian2023just,xiong2024uncertainty}, semantic entropy \citep{farquhar2024semantic}, and scoring \citep{seo2026advice}, documenting protocol/task shifts \citep{kim2026protocol,jang2026universal}, self-overconfidence \citep{sanzguerrero2026own,meyer2026trainingfree}, temperature scaling \citep{guo2017calibration}, and risk \citep{geifman2017selective}; we match compute and isolate rater bias.
-
-\paragraph{Metacognition, mitigations, and probing.}
-\citet{moran2026individuated} tie verbal confidence to difficulty, \citet{li2026littlelearner} release \LL{}, and GRPO \citep{shao2024deepseekmath} inflates overconfidence \citep{bereket2025grpo,wang2026capo}.
-Mitigations span refusal \citep{zhang2024rtuning,wen2025limits,kirichenko2025abstentionbench}, calibration LoRA \citep{kapoor2024taught}, follow-up DPO \citep{xie2024ask}, and Brier RL \citep{damani2025rlcr}, while probes track truth, familiarity, hidden facts, and refusal axes \citep{li2023iti,arditi2024refusal,ferrando2025entity,orgad2025know,gekhman2025insideout,moreno2025noanswer,lehmann2026seen,sahoo2026format} (\cref{app:related,app:stage9}).
+Self-evaluation asks a model to judge an answer \citep{kadavath2022know}, while sampling methods estimate uncertainty from variation across answers \citep{farquhar2024semantic}. A score can track shared difficulty without identifying which model succeeds \citep{moran2026individuated}.
+We compare models trained under different curricula \citep{li2026littlelearner} and ask both to score both answers, separating candidate and rater effects. Prior work on GRPO overconfidence \citep{bereket2025grpo,wang2026capo} motivates testing calibration and ranking separately after tuning. We also control for surface cues that can inflate probe performance \citep{sahoo2026format}. See \cref{app:related} for the full comparison.

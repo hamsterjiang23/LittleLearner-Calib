@@ -1,14 +1,16 @@
 \section*{Limitations}
 
-Five boundaries scope our findings.
-First, multi-scale comparisons use official \textsc{GRPO-Math-Expert} pairs whose preceding SFT mixtures and RL temperatures differ (dialogue SFT exists only for \LL{}); zero-GRPO Base MCQ, same-backbone pre-answer controls, and our early-stopped 5B pure-Base CoT re-run (\cref{app:details-boundary}) anchor pre-RL behavior, though pure-Base Avg@8 capability DiD is non-significant because \Unf{} also leads $\Kfive$ Avg@8.
-Second, controlled boundary claims rest on the only public exposure-controlled family (\LL{}/\Unf{}) and one Grade~8 standard (\texttt{8.EE.C.7}), while external \textsc{OLMo-7B} ($n{=}38$ discordant, sensitive to finer level$\times$subject stratification) and \textsc{Qwen2.5-1.5B} validate transferable post-training effects rather than controlled pretraining boundaries.
-Third, grade labels approximate corpus exposure. Individual examples may cross the curriculum boundary. \SciQA{} responses depend on option order, and our detector also recognizes generic solution openings.
-Fourth, linear residualization shrinks weight cosines toward zero, and $T^\star$ on near-chance GRPO \SciQA{} flattens probabilities toward the uniform floor rather than restoring discrimination.
-Fifth, active mitigations use rank-16 LoRA on a $600$-item math pool and a lightweight fixed-rollout \textsc{RLCR} variant (Cold and W-KL use separated $y_{\mathrm{greedy}}$ post-answer and $\hat{p}$ prospective targets); full-parameter tuning and online on-policy \textsc{RLCR} remain open work.
+Several factors restrict interpretation.
+The released math experts differ in prior supervised data and RL temperatures. We use Base and \textsc{Chatty} controls to examine these differences, but cannot isolate pretraining as the sole cause of post-training contrasts.
+Our controlled comparison covers one family and one Grade~8 equation standard (\texttt{8.EE.C.7}). OLMo and Qwen test transfer across model families. The $38$ discordant OLMo items are sensitive to permutation strata.
+Grade labels approximate exposure. Science responses depend on option order, and our detector also recognizes generic solution openings.
+Linear residualization can leave nonlinear cues. Near-chance mid-layer probes do not rule out signals at other depths. Temperature scaling can flatten probabilities without improving discrimination.
+Our interventions use rank-16 LoRA on a $600$-item pool. We do not test full-parameter tuning or online RL. Comparisons between confidence scores use the same saved samples and require independent replication.
 
 \section*{Ethics Statement}
 
 All experiments use public checkpoints and standard educational benchmarks with no private user data.
-Our results warn against deploying RLVR models or single-model-validated refusal patches in high-stakes settings, where narrow reinforcement learning inflates off-domain overconfidence and familiarity-driven refusal can masquerade as genuine self-knowledge.
-We release full evaluation code, split manifests, and structured logs for reproducibility.
+Overconfidence and excessive refusal can both matter in educational settings. These experiments do not establish the safety of deployment.
+
+\section*{Acknowledgements}
+We used OpenAI Codex to develop code, run experiments, check statistics, prepare figures and draft and revise the manuscript.

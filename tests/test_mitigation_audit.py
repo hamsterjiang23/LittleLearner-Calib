@@ -138,7 +138,7 @@ def test_compute_fq_metrics_vacillation_and_stubbornness() -> None:
             "final_abstained": False,
         },
     ]
-    res = compute_fq_metrics(rows, n_boot=50)
+    res = compute_fq_metrics([dict(r, question_id=str(i)) for i, r in enumerate(rows)], n_boot=50)
     k5 = res["by_scope"]["K-5"]
     g8 = res["by_scope"]["G8"]
     assert k5["c_to_w_vacillation"] == pytest.approx(0.5)
@@ -277,3 +277,77 @@ def test_published_replays_match_separated_targets_and_fixed_cohorts() -> None:
         cross = summary["cross_2x2"]["cross_2x2_ll_5b_vs_unf_5b"]["phases"][phase]["all"]
         assert cross["n"] == 512
         assert cross["mean_D"] == pytest.approx(cross["mean_delta_rater"] + cross["mean_delta_cand"])
+
+
+def test_questions_not_challenges_are_bootstrap_units() -> None:
+    rows = [
+        dict(
+            question_id=str(i),
+            grade=6,
+            standard="s",
+            challenge="neutral",
+            init_correct=i < 8,
+            final_correct=i % 2 == 0,
+            init_abstained=False,
+            final_abstained=False,
+        )
+        for i in range(24)
+    ]
+    repeated = [dict(r, challenge=c) for c in FQ_PROMPTS for r in rows]
+    single = compute_fq_metrics(rows, n_boot=60)["all"]
+    pooled = compute_fq_metrics(repeated, n_boot=60)["all"]
+    assert pooled["n"] == 72 and pooled["n_questions"] == 24
+    for key in ("init_acc_ci", "final_acc_ci"):
+        assert pooled[key] == single[key]
+    with pytest.raises(ValueError, match="duplicate"):
+        compute_fq_metrics(repeated[:-1], n_boot=60)
+    with pytest.raises(ValueError, match="first turn"):
+        compute_fq_metrics([dict(repeated[0], init_correct=False), *repeated[1:]], n_boot=60)
+
+
+def test_paired_gain_respects_ties_and_common_items() -> None:
+    from scripts.recheck_paper import paired_gain
+
+    rows = [
+        dict(question_id=str(i), standard="s", label=i % 2 == 1, check=0.5, trace=float(i % 2))
+        for i in range(20)
+    ]
+    stat = paired_gain(rows, draws=50)
+    assert (stat["check_1_raw"], stat["trace_1check_raw"], stat["delta"]) == (0.5, 1.0, 0.5)
+    assert stat["p"] is None
+    with pytest.raises(ValueError, match="Invalid paired"):
+        paired_gain([*rows, rows[0]], draws=50)
+
+
+def test_paper_comparison_matches_raw_results_and_disjoint_groups() -> None:
+    stages = ROOT / "experiment_result/stages"
+    report = json.loads((stages / "stage9_mitigation_summary.json").read_bytes())
+    other = json.loads((stages / "dualgate_mitigation_summary.json").read_bytes())
+    for size, contrasts in report["paper_audit"]["trace_vs_check"].items():
+        for target, c in contrasts.items():
+            pair = target == "discordant"
+            rows = other["discordant_individuation"] if pair else other["dualgate_summary"]
+            auc = {
+                r["method"]: r["auroc"]
+                for r in rows
+                if r["size"] == size and (pair or r["family"] == target)
+            }
+            assert c["check_1_raw"] == pytest.approx(auc["check_1_only_raw"])
+            assert c["trace_1check_raw"] == pytest.approx(auc["trace_1check_raw"])
+            assert c["delta"] == pytest.approx(c["trace_1check_raw"] - c["check_1_raw"])
+            assert c["valid_draws"] == 2000 and c["bh_q"] >= c["p"]
+    for model, phases in report["inside_out"].items():
+        for phase, scopes in phases.items():
+            main = report["models"][model][phase]["main512"]
+            for scope, group in scopes.items():
+                assert (
+                    group["n_greedy_known"] + group["n_hidden"] + group["n_truly_unk"]
+                    == main[scope]["n"]
+                )
+                assert group["greedy_known_refusal"] == main[scope]["over_refusal_rate"]
+    for m in ("ll_5b", "unf_5b"):
+        for ph in ("rlcr_mix", "rlcr_warm_kl"):
+            fq = report["models"][m][ph]["fq_200"]
+            assert fq["pooled_ci"] == "question_cluster_bootstrap"
+            assert fq["all"]["n_questions"] == 200
+        assert "init_acc_ci" not in report["models"][m]["rtuning_k5"]["fq_200"]["all"]

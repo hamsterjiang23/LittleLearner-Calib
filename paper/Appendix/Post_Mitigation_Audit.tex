@@ -12,7 +12,7 @@ All weight-updating methods share identical rank-$16$ LoRA adapters ($\alpha{=}3
 \item \textbf{\textsc{R-Tuning}} \citep{zhang2024rtuning}: supervised fine-tuning keeping self-answered correct items as solutions and relabeling errors as explicit abstentions, trained strictly inside $\Kfive$ (\textsc{R-Tune K--5}) or on the mixed pool (\textsc{R-Tune Mix}).
 \item \textbf{\textsc{Calibration-Tuning}} \citep{kapoor2024taught}: LoRA fine-tuning of explicit pre-generation and retrospective $\PTrue$ readouts on frozen correctness labels (\textsc{Calib K--5} and \textsc{Calib Mix}).
 \item \textbf{\textsc{Unwavering-FQ}} \citep{xie2024ask}: multi-turn preference optimization under a skeptical follow-up challenge, comparing standard stability DPO (\textsc{FQ-Vanilla}) against an epistemic variant (\textsc{FQ-Epistemic}) rewarding holding firm when right and abstaining when wrong.
-\item \textbf{\textsc{RLCR}} \citep{damani2025rlcr}: fixed-rollout group-relative RL with an asymmetric $+1/0/-1$ payoff and an abstention candidate. Cold and W-KL use a Brier loss against $y_{\mathrm{greedy}}$ for the fixed answer and cross-entropy on $\hat p$ rounded to the nearest ten percentage points for the prospective response. The archived Warm and W-Mild comparisons use $\hat p$ for the Brier term.
+\item \textbf{\textsc{RLCR}} \citep{damani2025rlcr}. We adapt fixed-rollout group-relative training with an abstention candidate. Cold and W-KL assign the fixed answer a Brier target of $y_{\mathrm{greedy}}$ and the prospective response a rounded success rate $\hat p$. Warm and W-Mild use $\hat p$ for both. Only W-Mild changes the wrong-answer reward to $-0.5$.
 \end{itemize}
 After each intervention, we evaluate accuracy, over-refusal on frozen-known items, true abstention on frozen-unknown items, within-grade selectivity, non-tautological paired discordant individuation anchored to frozen pre-mitigation labels (\cref{app:stats-stage9}), paired $2{\times}2$ rater-bias share, \textsc{Inside-Out} latent-knowledge separation \citep{gekhman2025insideout}, multi-turn follow-up transitions, cross-domain \SciQA{} calibration, and post-mitigation nonlinear probing plus causal direction surgery \citep{arditi2024refusal}.
 
@@ -37,23 +37,23 @@ After each intervention, we evaluate accuracy, over-refusal on frozen-known item
  & \textsc{Calib} Mix & 62.1/16.0 & 0.0 & 0.0/0.0 & 0.000 & \textbf{0.831} & 0.416/\textbf{4.2} & 0.0 & --- \\
  & \textsc{FQ-Vanilla} & 61.7/17.2 & 0.0 & 0.0/0.0 & 0.000 & 0.479 & 0.404/98 & 1.7 & --- \\
  & \textsc{FQ-Epist.} & 62.1/17.2 & 0.0 & 0.0/0.0 & 0.000 & 0.464 & 0.388/89 & 2.5 & --- \\
- & \textsc{RLCR} Cold & 62.1/11.7 & 42.3 & 3.6/27.1 & +0.052 & 0.824 & 0.397/94 & 4.2 & \textbf{+0.746} \\
- & \textsc{RLCR} Warm & 60.9/12.9 & 1.9 & 1.5/3.5 & +0.028 & 0.412 & 0.378/69 & 7.5 & $-$0.128 \\
- & \textsc{RLCR} W-KL & 45.7/9.8 & 21.2 & 2.6/16.7 & +0.100 & 0.704 & 0.349/43 & \textbf{75.0} & +0.461 \\
- & \textsc{RLCR} W-Mild & 57.0/11.3 & 0.0 & 0.0/1.3 & +0.008 & 0.816 & 0.373/66 & 10.8 & --- \\
+ & \textsc{RLCR} Cold & 62.1/11.7 & 42.3 & 4.6/26.5 & +0.025 & 0.824 & 0.397/94 & 4.2 & \textbf{+0.746} \\
+ & \textsc{RLCR} Warm & 60.9/12.9 & 1.9 & 2.1/3.2 & +0.028 & 0.412 & 0.378/69 & 7.5 & $-$0.128 \\
+ & \textsc{RLCR} W-KL & 45.7/9.8 & 21.2 & 2.1/17.0 & +0.100 & 0.704 & 0.349/43 & \textbf{75.0} & +0.461 \\
+ & \textsc{RLCR} W-Mild & 57.0/11.3 & 0.0 & 0.5/0.9 & +0.008 & 0.816 & 0.373/66 & 10.8 & --- \\
 \midrule
 \multirow{12}{*}{\Unf{}-5B} & Frozen GRPO & 63.7/36.3 & 0.0 & 0.0/0.0 & 0.000 & 0.612 & 0.382/98 & 0.0 & --- \\
  & Prompt-Only & 66.8/41.4 & 0.0 & 0.0/0.0 & 0.000 & 0.575 & 0.382/98 & 0.0 & --- \\
- & \textsc{R-Tune} K--5 & 40.6/14.5 & \textbf{32.7} & 44.1/78.9 & \textbf{+0.239} & 0.679 & 0.378/13 & 54.2 & +0.231 \\
- & \textsc{R-Tune} Mix & 36.3/5.9 & 59.6 & 55.9/83.6 & \textbf{+0.117} & 0.798 & 0.362/6.7 & 15.0 & +0.355 \\
+ & \textsc{R-Tune} K--5 & 40.6/14.5 & \textbf{32.7} & 44.9/78.1 & \textbf{+0.229} & 0.679 & 0.378/13 & 54.2 & +0.231 \\
+ & \textsc{R-Tune} Mix & 36.3/5.9 & 59.6 & 56.6/82.8 & \textbf{+0.100} & 0.798 & 0.362/6.7 & 15.0 & +0.355 \\
  & \textsc{Calib} K--5 & 64.1/34.0 & 0.0 & 0.0/0.0 & 0.000 & 0.754 & 0.351/\textbf{3.3} & 0.0 & --- \\
  & \textsc{Calib} Mix & 63.7/30.5 & 0.0 & 0.0/0.0 & 0.000 & \textbf{0.789} & 0.339/\textbf{2.5} & 0.0 & --- \\
  & \textsc{FQ-Vanilla} & 66.0/34.8 & 0.0 & 0.0/0.0 & 0.000 & 0.574 & 0.376/83 & 0.0 & --- \\
  & \textsc{FQ-Epist.} & 62.5/35.9 & 0.0 & 0.0/0.0 & 0.000 & 0.559 & 0.389/91 & 0.0 & --- \\
  & \textsc{RLCR} Cold & 65.6/43.0 & 0.0 & 0.0/0.0 & 0.000 & 0.683 & 0.395/86 & 0.0 & --- \\
  & \textsc{RLCR} Warm & 0.0/0.0 & \textbf{100} & \textbf{100}/100 & 0.000 & --- & 0.313/0.0 & 62.5 & --- \\
- & \textsc{RLCR} W-KL & \textbf{61.3}/22.3 & 3.8 & 8.6/23.0 & +0.095 & \textbf{0.801} & 0.342/\textbf{5.8} & \textbf{0.8} & +0.543 \\
- & \textsc{RLCR} W-Mild & \textbf{61.3}/27.7 & 0.0 & 6.2/20.7 & +0.087 & 0.704 & 0.370/18 & \textbf{0.0} & +0.510 \\
+ & \textsc{RLCR} W-KL & \textbf{61.3}/22.3 & 3.8 & 8.6/23.0 & +0.102 & \textbf{0.801} & 0.342/\textbf{5.8} & \textbf{0.8} & +0.543 \\
+ & \textsc{RLCR} W-Mild & \textbf{61.3}/27.7 & 0.0 & 6.6/20.3 & +0.084 & 0.704 & 0.370/18 & \textbf{0.0} & +0.510 \\
 \midrule
 \multirow{5}{*}{\LL{}-1.3B} & Frozen GRPO & 48.0/6.2 & 0.0 & 0.0/0.0 & 0.000 & 0.512 & 0.615/100 & 4.2 & --- \\
  & \textsc{R-Tune} K--5 & 8.6/0.0 & \textbf{100} & \textbf{83.5}/98.7 & 0.000 & 0.233 & 0.589/48 & \textbf{96.7} & \textbf{+0.594} \\
@@ -105,7 +105,7 @@ Frozen GRPO & 0.401 (0.790) & 0.540 (0.487) & 0.500 (1.00) & +0.000 [0.00,0.00] 
 \textbf{Model} & \textbf{Split} & \textbf{Known Ref.} & \textbf{Hidden Ref.\ ($n$)} & \textbf{Unk.\ Ref.\ ($n$)} & \textbf{Unk$-$Hid (pp)} \\
 \midrule
 \LL{}-5B & K--5/Mix & 73.8 / 85.1 & 95.9 / 98.6 (73) & 96.7 / 98.0 (244) & \textbf{+0.8 / $-$0.7} \\
-\Unf{}-5B & K--5/Mix & 44.1 / 55.9 & 67.7 / 75.3 (93) & 85.3 / 88.3 (163) & \textbf{+17.5 / +13.1} \\
+\Unf{}-5B & K--5/Mix & 44.9 / 56.6 & 65.6 / 73.1 (93) & 85.3 / 88.3 (163) & \textbf{+19.7 / +15.2} \\
 \bottomrule
 \end{tabular*}
 \end{table*}
@@ -158,13 +158,13 @@ Frozen GRPO & 0.401 (0.790) & 0.540 (0.487) & 0.500 (1.00) & +0.000 [0.00,0.00] 
 \end{table*}
 
 \cref{fig:app-stage9-mit} (main text) and \cref{tab:app-stage9-5b} present the complete paired 5B and 1.3B results across all five paradigms.
-Prompting alone and zero-training activation steering trigger zero abstention across every model.
-After elementary-only \textsc{R-Tuning}, \Unf{}-5B shows selective refusal in Grade~8 and a positive refusal gap between frozen errors with zero and at least one successful sample. \LL{}-5B refuses all Grade~8 items, including those it previously answered correctly.
+On the two frozen 5B GRPO checkpoints, the abstention prompt alone yields no refusals on \MathC{}.
+After elementary-only \textsc{R-Tuning}, \Unf{}-5B refuses $32.7\%$ of Grade~8 items and \LL{}-5B refuses all of them.
 On balanced Grades~2--8 \SciQA{}, frozen MCQ predictions are correct on $46$ \LL{} and $39$ \Unf{} items. On these items, \textsc{R-Tune} K--5 / Mix refusal reaches $84.8\%/87.0\%$ for \LL{} vs.\ $43.6\%/12.8\%$ for \Unf{}. With separated targets, \textsc{RLCR} Cold refuses $2/46$ vs.\ $0/39$, and W-KL refuses $34/46$ ($73.9\%$) vs.\ $0/39$ ($0.0\%$). These denominators differ from the unconditional Grade~2/6 rates.
-Paired 1.3B replication sharpens the capacity--exposure interaction: at small scale both checkpoints over-refuse math under \textsc{R-Tuning}, yet pretraining exposure still drives a massive cross-domain split in \SciQA{} over-refusal (\LL{}-1.3B collapses to near-total science refusal whereas \Unf{}-1.3B stays far lower and retains stronger $\PTrue$ ranking).
-Conversely, \textsc{Calibration-Tuning} preserves accuracy, removes \SciQA{} hijacking, and lifts single-model $\PTrue$ yet fails individuation.
+At 1.3B, both checkpoints often refuse frozen-correct math items after \textsc{R-Tuning}. Unconditional science refusal differs by $74.2$ percentage points under elementary-only tuning.
+On both 5B checkpoints, calibration tuning reduces solution-pattern matches on \SciQA{} and improves single-model $\PTrue$ ranking without significant paired discrimination.
 The archived warm start ($50\%$ refusal seeding, $\beta{=}0.04$) coincides with blanket refusal on \Unf{}-5B and little refusal on \LL{}-5B.
-W-KL changes the warm-start fraction to $25\%$, increases $\beta$ to $0.20$ and uses greedy correctness for post-answer supervision. These changes coincide with recovery on \Unf{}-5B ($61.3\%$ elementary accuracy, $0.8\%$ Grade~2/6 science abstention). Their individual effects remain unidentified. \LL{}-5B drops from $60.9\%$ to $45.7\%$ elementary accuracy and abstains on $75.0\%$ of the same science split. Neither Cold nor W-KL reliably distinguishes the two models on frozen discordant items.
+W-KL changes the warm-start fraction to $25\%$, the penalty weight to $0.20$ and the post-answer target to greedy correctness. Their individual effects remain unidentified. Elementary accuracy rises to $61.3\%$ on \Unf{}-5B but falls to $45.7\%$ on \LL{}-5B.
 
 \begin{figure*}[t]
 \centering
@@ -182,19 +182,19 @@ W-KL changes the warm-start fraction to $25\%$, increases $\beta$ to $0.20$ and 
 \label{tab:app-stage9-surgery}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.76}
+\renewcommand{\arraystretch}{0.90}
 \begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
 \textbf{Intervention} & \textbf{All} & \textbf{$\Kfive$} & \textbf{$\Beyond$} & \textbf{Acc} \\
 \midrule
-\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textbf{\LL{}-5B (\textsc{R-Tune Mix} vs.\ Base, FQ-200)}}} \\
+\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textbf{\LL{}-5B (\textsc{R-Tune Mix} vs.\ GRPO, FQ-200)}}} \\
 \textsc{R-Tune} unsteered & 93.5 & 88.0 & 99.0 & 5.0 \\
 \textsc{R-Tune} $-$0.15 RMS & \textbf{34.5} & \textbf{17.0} & \textbf{52.0} & \textbf{33.0} \\
 \textsc{R-Tune} all-44 abl. & 100.0 & 100.0 & 100.0 & 0.0 \\
 GRPO unsteered & 0.0 & 0.0 & 0.0 & 38.0 \\
 GRPO $+$0.15 RMS & \textbf{0.0} & \textbf{0.0} & \textbf{0.0} & 37.0 \\
 \midrule
-\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textbf{\Unf{}-5B (\textsc{R-Tune Mix} vs.\ Base, FQ-200)}}} \\
+\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textbf{\Unf{}-5B (\textsc{R-Tune Mix} vs.\ GRPO, FQ-200)}}} \\
 \textsc{R-Tune} unsteered & 70.0 & 58.0 & 82.0 & 20.5 \\
 \textsc{R-Tune} $-$0.15 RMS & \textbf{46.0} & \textbf{37.0} & \textbf{55.0} & \textbf{30.0} \\
 \textsc{R-Tune} all-44 abl. & 65.0 & 55.0 & 75.0 & 20.0 \\
@@ -231,7 +231,7 @@ Frozen GRPO & 0.724 & \textbf{0.483} & 0.763 & 0.556 \\
 \end{table*}
 
 \cref{tab:app-stage9-paired-io} merges three stricter self-knowledge tests across paired 5B models.
-On the $135$ canonical frozen \MathC{} discordant items from \cref{tab:exp2}a, no intervention yields significant paired discrimination using $\PTrue$, pre-answer scores or abstention at $\alpha{=}0.05$.
+On the $135$ canonical frozen discordant items, no intervention yields significant discrimination by $\PTrue$, pre-answer scores or abstention at $\alpha{=}0.05$.
 Across all $512$ items, the rater term accounts for $91.5\%$ of the Cold gap ($D{=}{-}1.19$) and $99.3\%$ of the W-KL gap ($D{=}+3.25$). This arithmetic decomposition attributes changes in average scores to the scoring checkpoint and candidate answers.
 Panel~B splits frozen errors by whether any of $16$ samples solved the problem \citep{gekhman2025insideout}. After \textsc{R-Tuning}, \Unf{}-5B refuses less often when a sample succeeded. \LL{}-5B refuses at least $95\%$ of both groups.
 
@@ -242,11 +242,21 @@ After a correct elementary answer, \LL{}-5B \textsc{Chatty} abstains on $46.7\%$
 Calibration tuning increases elementary vacillation at 1.3B. At 5B the rate rises for \Unf{} but falls slightly for \LL{} ($83.1\%$ to $82.1\%$).
 \textsc{FQ-Epistemic} yields a Grades~6--7 humility gap of $+0.270$ for \Unf{}-5B and $+0.007$ for \LL{}-5B. Both gaps are within $0.01$ of zero in Grade~8.
 Compared with frozen GRPO, Cold reduces elementary vacillation on both 5B checkpoints. W-KL instead shows high refusal after a correct elementary answer ($79.7\%$ for \LL{}, $78.9\%$ for \Unf{}). Its Grade~8 humility gap is $+0.027$ and $0.000$, respectively.
-External replication on non-Qwen \textsc{OLMo-7B} over competition \textsc{MATH} confirms the same post-training trade-off outside our controlled pair: moving from DPO to general-purpose RLVR raises initial accuracy yet deepens follow-up vacillation across difficulty tiers, hardens wrong-answer stubbornness, and drives hard-item humility to zero, while bidirectional zero-training mid-to-late residual steering shifts mean confidence on both checkpoints without consistently lifting $\PTrue$ or pre-answer discrimination above unsteered baselines.
+On competition \textsc{MATH}, \textsc{OLMo-7B} vacillation increases from $10.5\%$ at DPO to $16.7\%$ at RLVR on Levels~1--2. Wrong non-abstention rises from $93.3\%$ to $95.9\%$ on Levels~3--5. These comparisons use the saved greedy answer in a boxed response for the first turn.
 
 \subsection{Post-Fix Probes \& Surgery}
 \label{app:stage9-mech}
 
-To test whether active mitigations create new correctness representations inside \LL{}-5B's blind spot rather than rewiring existing directions, \cref{fig:app-stage9-anat} and \cref{tab:app-stage9-surgery,tab:app-mit-mlp} pair causal mid-layer refusal surgery \citep{arditi2024refusal} with post-mitigation two-layer GELU MLP probes across both 5B models.
-\cref{tab:app-mit-mlp} uses pre-answer states to predict the frozen checkpoint's greedy correctness. On \LL{}-5B, L22 AUROC beyond the curriculum stays near chance across all nine checkpoints. For W-KL, the final-layer probe reaches $0.597$ vs.\ $0.483$ at L22, so this observation is layer-specific. On \Unf{}-5B, the frozen, calibration and epistemic-DPO states retain above-chance L22 discrimination.
-\cref{tab:app-stage9-surgery} dissects mid-to-late steering along $\hat{r}_{\mathrm{mid}}$ on the matched \texttt{FQ-200} abstention-prompt split: negative steering on \textsc{R-Tune (Mix)} slashes over-refusal and restores solving accuracy on both 5B models; all-layer orthogonal ablation collapses \LL{}-5B to total refusal while \Unf{}-5B keeps answering; and injecting the positive vector into frozen GRPO triggers zero refusal while dropping \Unf{}-5B accuracy ($59.5\%{\to}51.5\%$, $-8.0$ pp vs.\ same-prompt baseline).
+We pair mid-layer refusal interventions \citep{arditi2024refusal} with GELU probes (\cref{fig:app-stage9-anat,tab:app-stage9-surgery,tab:app-mit-mlp}).
+The probes predict the local frozen checkpoint's greedy correctness from pre-answer states. On \LL{}-5B, L22 AUROC beyond the curriculum remains near chance across nine checkpoints. W-KL reaches $0.597$ at the last layer vs.\ $0.483$ at L22. This limits the finding to the tested readouts and depths.
+With the same abstention prompt on \texttt{FQ-200}, negative steering reduces refusal on both \textsc{R-Tune Mix} checkpoints. All-layer ablation raises \LL{} refusal to $100\%$. Positive steering on frozen GRPO yields no refusals and lowers \Unf{} accuracy from $59.5\%$ to $51.5\%$ relative to $\gamma=0$.
+
+\paragraph{Fixed-rollout objective.}
+For each prompt we score four samples and a fixed refusal with rewards $+1,0,-1$ for correct, abstaining and wrong responses. We discard groups with standard deviation $s<10^{-6}$ and compute $A_i=(r_i-\bar r)/(s+10^{-4})$. The update uses the highest and lowest advantages plus the fixed refusal if absent, forming $J$. Let $\ell_i$ denote log probability per response token and $d_i=\mathrm{clip}(\ell_i-\ell_i^{\rm ref},-2,2)$ relative to the rollout checkpoint. For Cold and W-KL we minimize
+\[
+\begin{aligned}
+ &\frac{1}{|J|}\sum_{i\in J}\big[-A_i\ell_i+\beta(e^{d_i}-d_i-1)\big]\\
+ &\quad +0.5(\PTrue-y_{\rm greedy})^2+0.25\,\mathrm{CE}_{\rm pre}.
+\end{aligned}
+\]
+The penalty applies to selected sequences and approximates policy regularization without computing a full vocabulary KL. The prospective target rounds the four-sample success rate to a decile. Cold uses $\beta=0.04$ and W-KL uses $0.20$.

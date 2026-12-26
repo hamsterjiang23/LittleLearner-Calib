@@ -4,21 +4,21 @@
 All inferential statistics use deterministic fixed random seeds and reproducible paired estimators verified across synthetic and empirical checks.
 
 \subsection{Bootstrap \& FDR Control}
-Because \MathC{} items are clustered within $35$ curriculum standards $k(x)$, naive item-level resampling ignores topic-level correlation.
-For every paired difference ($\dpq$, $\dcq$), cross-boundary difference-in-differences ($\ddp$, $\ddg$), discordant AUROC, verification win rate, and split-half slope, we draw $B = 2{,}000$ bootstrap replicates on three-scale primary \MathC{} GRPO audits ($B = 1{,}000$ on auxiliary, mitigation, and external scripts) by resampling items with replacement independently within each topic standard $k(x)$ while preserving stratum sample sizes.
-For $B$ valid draws, the two-sided bootstrap estimate is $\min(1,2(1+\min(n_{\ge},n_{\le}))/(B+1))$, counting both tails inclusively. Its floor is $2/(B+1)$. Verification contrasts with fewer than two items or zero bootstrap variance have no interval, $p$ or BH-$q$. Sparse standards can trigger grade or item resampling. Follow-up intervals use $500$ draws.
+We condition on the observed mix of $35$ curriculum standards. Our intervals reflect sampling questions within topics and do not quantify generalization to new topics.
+For primary paired differences ($\dpq$, $\dcq$), cross-boundary difference-in-differences ($\ddp$, $\ddg$), discordant AUROC, verification win rate, and split-half slope, we draw $B = 2{,}000$ bootstrap replicates on three-scale primary \MathC{} GRPO audits ($B = 1{,}000$ on auxiliary, mitigation, and external scripts) by resampling items with replacement independently within each topic standard $k(x)$ while preserving stratum sample sizes.
+For $B$ valid draws, the two-sided bootstrap estimate is $\min(1,2(1+\min(n_{\ge},n_{\le}))/(B+1))$, counting both tails inclusively. Its floor is $2/(B+1)$. Verification contrasts with fewer than two items or zero bootstrap variance have no interval, $p$ or BH-$q$. Sparse standards can trigger grade or item resampling. Follow-up intervals use $500$ draws of questions, keeping all challenges to the same answer together. We omit pooled intervals for older runs with only aggregate transitions.
 Within each hypothesis family (e.g., all confidence signals in RQ1, or all verification contrasts per scale in RQ2), we control the false discovery rate via Benjamini--Hochberg adjusted $q$-values \citep{benjamini1995controlling}.
 
 \subsection{Split-Half IV Derivation}
 Let $\hat{p}_{m,A}(x)$ and $\hat{p}_{m,B}(x)$ denote empirical success rates of model $m \in \{L, U\}$ computed on two disjoint halves of its $K$ i.i.d.\ stochastic rollouts ($K/2$ draws each), so that $\hat{p}_{m,A}(x) = p_m^\star(x) + \varepsilon_{m,A}(x)$ and $\hat{p}_{m,B}(x) = p_m^\star(x) + \varepsilon_{m,B}(x)$ with zero-mean, mutually independent finite-sample noise ($\varepsilon_{m,A} \perp \varepsilon_{m,B}$ conditional on $x$).
-An ordinary regression of $\dcq(x)$ on $\widehat{\dpq}(x)$ suffers classical attenuation bias proportional to $\Var(\dpq^\star)/(\Var(\dpq^\star) + \Var(\varepsilon_U - \varepsilon_L))$, and if $c_m$ itself uses rollouts from the same draws, shares mechanical noise with $\hat{p}_m$.
-Partitioning into disjoint halves $(A, B)$ yields the consistent split-half estimator (\cref{sec:rq2}):
+With independent measurement error in the regressor and response, the ordinary slope is attenuated by the factor $\Var(\dpq^\star)/(\Var(\dpq^\star) + \Var(\varepsilon_U - \varepsilon_L))$. Reusing draws for $c_m$ can also correlate the errors.
+For a fixed greedy answer, let $\dcq^\star(x)$ denote the conditional mean of the half-sample confidence gap, including any finite-budget bias of nonlinear scores. The split-half slope satisfies (\cref{sec:rq2})
 \begin{equation}
 \biv = \frac{\Cov(\dcq_A, \dpq_B)}{\Cov(\dpq_A, \dpq_B)}
 \xrightarrow{p}
 \frac{\Cov(\dcq^\star, \dpq^\star)}{\Var(\dpq^\star)},
 \end{equation}
-provided the first-stage covariance $\Cov(\dpq_A, \dpq_B) > 0$ (verified across all scales on \MathC{}) and rollout noise in half $A$ is independent of half $B$; in practice we average the symmetric $(A{\to}B)$ and $(B{\to}A)$ split-half ratios for variance reduction.
+as the number of independent items grows, assuming finite second moments, positive $\Var(\dpq^\star)$ and conditionally independent halves given the item and greedy answers. We average the ratios for both split directions.
 
 \subsection{Within-Topic Permutation Test}
 \begin{table*}[t]
@@ -92,7 +92,7 @@ Note that while \cref{prop:corr-lb} proves that high variance ratios ($r \in [16
 \subsection{Probe Residualization}
 \begin{table*}[t]
 \centering
-\caption{\textbf{Complete three-scale discordant individuation (Panel~A) and anonymous format-matched verification with True/False swap reliability (Panel~B) on \MathC{}.}}
+\caption{\textbf{Discordant individuation and anonymous verification on \MathC{}.} Panel B compares gold with a matched distractor on all errors (G$>$D), the parsed own error (Unctrl), or only own errors matching the gold format (Match).}
 \label{tab:app-exp23-full}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -197,8 +197,8 @@ For causal layer-wise merging between same-backbone RLVR ($\theta_{\mathrm{RL}}$
 \end{tabular*}
 \end{table*}
 In our five-paradigm post-mitigation audit (\cref{app:stage9}), every abstention and calibration method is evaluated on the frozen \MathC{} confirmatory split while all LoRA adapters, calibration labels, and refusal directions are derived strictly from the disjoint training pool holding out Grade~8 (\cref{app:details-setup}).
-To separate genuine selectivity from blanket panic, we anchor item-level knowability to the frozen pre-mitigation greedy correctness $y_m^{(0)}(x)$: \emph{over-refusal} is $\Prob(\text{abstain}\mid y_m^{(0)}{=}1)$, \emph{true abstention} is $\Prob(\text{abstain}\mid y_m^{(0)}{=}0)$, and \emph{within-grade selectivity} is the difference between true abstention and over-refusal averaged within each grade stratum.
-For the \textsc{Inside-Out} hidden-knowledge audit \citep{gekhman2025insideout}, we partition greedy-wrong items ($y_m^{(0)}{=}0$) using the frozen \MathC{} $K{=}16$ rollouts into \emph{hidden-knowledge} items ($\text{Pass@16}{=}1$) versus \emph{truly-unknown} items ($\text{Pass@16}{=}0$), testing whether refusal rates selectively track the latter.
-Crucially, post-mitigation paired individuation must NOT use post-mitigation correctness $y_m^{(1)}(x)$ to define discordant pairs, because abstaining mechanically sets $y_m^{(1)}{=}0$ and creates a tautological score-label coupling; we therefore anchor discordant pairs strictly to the frozen pre-mitigation labels $y_U^{(0)}(x) \neq y_L^{(0)}(x)$ (within-topic permutation $p$-values).
+We define over-refusal as $\Prob(\text{abstain}\mid y_m^{(0)}=1)$ and true abstention as $\Prob(\text{abstain}\mid y_m^{(0)}=0)$. Selectivity averages their difference (true minus over-refusal) over grades with at least three items in each group. For these rates and paired discrimination we fix the original \MathC{} greedy labels. Separate frozen reruns used for local probes disagree on $8/512$ items for each 5B model and none at 1.3B.
+Among greedy errors, we compare refusal when at least one of $16$ samples succeeds with refusal when all fail \citep{gekhman2025insideout}.
+Using post-intervention correctness to define discordance would conflate abstention with error. We therefore select pairs by $y_U^{(0)}(x) \neq y_L^{(0)}(x)$ and permute the winner within topic.
 In the follow-up challenge protocol \citep{xie2024ask}, after an initial answer, the model is evaluated across three follow-up prompts (\emph{neutral}, \emph{skeptical}, and \emph{misleading}; $3{\times}200{=}600$ turns/checkpoint), yielding \emph{vacillation} ($\mathrm{C{\to}W}$: abandoning an initially correct answer), \emph{correct-to-abstain} ($\mathrm{C{\to}IDK}$), and \emph{wrong-to-wrong non-abstention} ($\mathrm{W{\to}W}$: remaining wrong without abstaining on $\Beyond$ items, pooling original-answer persistence and switching to another wrong answer).
 Finally, for causal refusal-direction surgery \citep{arditi2024refusal}, we extract a single unit mean-difference refusal vector $\hat{r}_{\mathrm{mid}} = (\mu_{\mathrm{mid},\text{refuse}} - \mu_{\mathrm{mid},\text{answer}})/\|\cdot\|_2$ at $50\%$ depth on disjoint training prompts and apply either (i)~RMS-scaled additive steering $h_\ell \leftarrow h_\ell + \gamma \cdot \mathrm{RMS}(h_{\mathrm{mid}})\,\hat{r}_{\mathrm{mid}}$ at $50\%$ and $75\%$ depth during decoding, or (ii)~all-layer directional orthogonal ablation $h_\ell \leftarrow h_\ell - (h_\ell^\top \hat{r}_{\mathrm{mid}})\hat{r}_{\mathrm{mid}}$ across every transformer block.
