@@ -3,6 +3,9 @@
 
 When a student asks two language models to solve the same equation and gets different answers, should the student trust the more confident model?
 Whether models judge an answer \citep{kadavath2022know} or state a probability \citep{tian2023just,xiong2024uncertainty}, both may simply recognize a hard problem \citep{moran2026individuated}. The student, however, needs to know which of the two models can solve this particular equation.
+The problem becomes visible at a curriculum boundary, where a model trained on elementary text can grow more confident on Grade~8 equations even as its accuracy falls (\cref{fig:motivation}).
+Since a verifier might favor a correct fraction over a wrong integer on format alone, we remove that clue by comparing two fractions.
+Asking the same question controls for difficulty, but each model still judges a different answer. Both models therefore score both answers anonymously so we can separate the effect of the answer from that of the evaluator (\cref{fig:overview}).
 
 \begin{figure}[t]
 \centering
@@ -12,20 +15,15 @@ Whether models judge an answer \citep{kadavath2022know} or state a probability \
 \end{figure}
 
 \input{fig/fig_overview}
-
-The problem becomes visible at a curriculum boundary, where a model trained on elementary text can grow more confident on Grade~8 equations even as its accuracy falls (\cref{fig:motivation}).
-Since a verifier might favor a correct fraction over a wrong integer on format alone, we remove that clue by comparing two fractions.
-
-Asking the same question controls for difficulty, but each model still judges a different answer. Both models therefore score both answers anonymously so we can separate the effect of the answer from that of the evaluator (\cref{fig:overview}).
+\input{table/intro_comparison}
 
 We compare \LL{} and \Unf{} \citep{li2026littlelearner}, which differ in their pretraining curricula but share an architecture at each scale.
 Given reports of overconfidence \citep{bereket2025grpo,wang2026capo} after reinforcement learning with verifiable rewards (RLVR), we compare GRPO \citep{shao2024deepseekmath} with earlier checkpoints and test which findings transfer to \textsc{OLMo-7B} \citep{olmo2025two} and \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
+\mbox{\Cref{tab:intro-comparison}} compares our paired evaluation with earlier studies of calibration and abstention.
 
-We make three contributions (\cref{tab:intro-comparison}).
+We make three contributions.
 \begin{itemize}[leftmargin=*,nosep,topsep=1.5pt,partopsep=0pt]
 \item We compare \textbf{confidence across grades} before and after a model answers, testing whether both estimates track its changing accuracy (\cref{sec:method,sec:rq1}).
 \item \textbf{Anonymous cross-rating} reveals that evaluators account for most of the mean score gap. At 5B, agreement with the greedy answer outperforms mean explicit confidence at identifying which model succeeds ($0.853$ vs.\ $0.449$ AUROC on the same eight samples from each model) (\cref{sec:rq2,sec:rq3}).
 \item With \textbf{one extra sample}, adding token entropy to agreement improves ranking within all six models, while gains for choosing between them remain uncertain (\cref{sec:rq4}).
 \end{itemize}
-
-\input{table/intro_comparison}

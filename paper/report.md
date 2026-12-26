@@ -1,3 +1,14 @@
+# v8.8 复核（2026-12-26）
+
+[匿名稿](main.pdf) · [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.8.zip)
+
+- **引言**　合并 v8.7 的前三个自然段，保留原句和引用。第二段末句说明与已有校准和拒答研究的比较。文献对比表 1 位于首页右栏图 1 下方，未恢复已删除的贪心正误交叉表。第 2 页图 2 下方从第 057 行开始连续排入贡献引导句和原有三条贡献。`[verified: main_sections/introduction.tex，main.pdf 第 1–2 页，v8.7 与 v8.8 引言逐词核对]`
+- **分页**　正文 8 页，局限性从第 9 页开始，附录目录在第 12 页，全文 28 页。去掉页边审稿行号，按 144 dpi 渲染并对比版心，只有第 1、2 页有变化。正文 16 栏的栏底留白仍在 2 pt 以内，测量方法同 v8.7。`[verified: 提交 5f283d9 与当前 PDF 的 PyMuPDF 版心渲染及逐栏扫描]`
+- **工程**　两版匿名包的 36 个文件中仅引言有变化。本机独立解压重编，逐页文字和 144 dpi 渲染均与原稿一致，475 个内部链接指向有效页，附录目录 28 项与实际页码一致。两次编译各有 97 条 Underfull 提示，无 Overfull 或未解析引用。写作脚本对原始 TeX 保留 3 条句长及标点提示、1 条图数提示，均无错误。未在 Overleaf 在线编译。`[verified: ZIP 逐文件比对、latexmk、pdftotext、pdfinfo -dests、PyMuPDF、check_draft.py、check_figures.py]`
+- **SHA-256**　PDF `5c6d7e0e638e5fd465c313200b9a36a34dcec37eb72f48e096c21b969b51ae3c`，ZIP `e46f4653342c1076696fbeb8f15283b842b7f4661200f8719b7c0afa18aba401`。`[verified: shasum -a 256]`
+
+以下 v8.7 对应历史提交 `5f283d9`。`[verified: git log]`
+
 # v8.7 复核（2026-12-26）
 
 [匿名稿](main.pdf) · [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.7.zip) · [栏底对照图](../experiment_result/stages/v87_layout.png)

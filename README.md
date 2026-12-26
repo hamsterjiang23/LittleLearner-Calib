@@ -4,7 +4,9 @@
 
 **ACL Main 工作题目**　*Does Confidence Track Knowledge? Disentangling Generation, Verification, and Metacognition under Controlled Pretraining Exposure*。以冻结的 LittleLearner 和 Unfiltered 为对照，检验自报置信度能否追踪各自的解题能力，并区分题目难度、输出一致性和看过答案后的验答能力。详见[投稿定位与证据要求](experiment_plan/related_work_and_novelty.md)。`[opinion]`
 
-**v8.7 正文逐栏复核**　[匿名 PDF](paper/main.pdf) · [Overleaf 工程](LittleLearner_Calib_ACL_Overleaf_v8.7.zip) · [第 3、5 页前后对照](experiment_result/stages/v87_layout.png) · [复核记录](paper/report.md)。正文 8 页、全文 28 页。补清答前和答后的预测目标、匿名交叉评分及同预算比较。正文 16 栏的栏底空白均在约 2 pt 以内。首页无表，第 8 页保留两段相关工作和结论。第 26、28 页两栏末行仍对齐。`[verified: paper/main.pdf 第 1–9、26、28 页，paper/report.md 的 v8.7 复核]`
+**v8.8 引言与首页**　[匿名 PDF](paper/main.pdf) · [Overleaf 工程](LittleLearner_Calib_ACL_Overleaf_v8.8.zip) · [复核记录](paper/report.md)。文献对比表 1 排在首页图 1 下方。引言原前三段合并，第二段补充与相关工作的对照。三项贡献连同引导句排在第 2 页图 2 下方。正文 8 页，全文 28 页。`[verified: paper/main.pdf 第 1、2、8、9、28 页，paper/main_sections/introduction.tex]`
+
+**v8.7 正文逐栏复核（历史快照 5f283d9）**　[Overleaf 工程](LittleLearner_Calib_ACL_Overleaf_v8.7.zip) · [第 3、5 页前后对照](experiment_result/stages/v87_layout.png) · [复核记录](paper/report.md)。正文 8 页、全文 28 页。补清答前和答后的预测目标、匿名交叉评分及同预算比较。正文 16 栏的栏底空白均在约 2 pt 以内。首页无表，第 8 页保留两段相关工作和结论。第 26、28 页两栏末行仍对齐。`[verified: paper/main.pdf 第 1–9、26、28 页，paper/report.md 的 v8.7 复核]`
 
 **v8.6 论文修订（历史快照 2ec929f）**　[Overleaf 工程](LittleLearner_Calib_ACL_Overleaf_v8.6.zip) · [复核记录](paper/report.md)。正文 8 页，全文 28 页。首页移除贪心正误交叉表，图 3 并列展示答前置信度和 GRPO 的验答分数与采样正确率。第 8 页相关工作按两个研究问题展开，第 26、28 页已平衡双栏。实验结果不变。`[verified: paper/main.pdf 第 1、3、8、26、28 页]`
 

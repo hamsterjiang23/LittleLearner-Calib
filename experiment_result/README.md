@@ -22,7 +22,8 @@
 | v8.4 投稿前复核 | 2026-12-26 | 离线复算 | [统计汇总](stages/stage9_mitigation_summary.json) · [投稿核查](../paper/report.md) · [匿名稿](../paper/main.pdf)。`[verified: stage9_mitigation_summary.json L32046 起]` |
 | v8.5 正文图表与分页 | 2026-12-26 | 历史快照 ed0b633 | [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.5.zip) · [复核记录](../paper/report.md)。第 1 页交叉表来自 5B Main-512 两模型逐题贪心标签，第 3 页图取开发集均值，第 8 页图区间取已保存的配对比较。`[verified: ../paper/main.pdf 表 1、图 3、图 8，stages/stage9_mitigation_summary.json L32064 起]` |
 | v8.6 论文修订 | 2026-12-26 | 历史快照 2ec929f | [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.6.zip)。删除原首页交叉表，图 3 的 15 个读数来自 5B 开发集，详见附录表 17。相关工作分为两段，附录补充采样限制和监督目标示例。`[verified: ../paper/report.md 的 v8.6 复核，../paper/main.pdf 第 3、8、26、28 页]` |
-| v8.7 正文逐栏复核 | 2026-12-26 | 沿用既有实验 | [匿名 PDF](../paper/main.pdf) · [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.7.zip) · [版面对照](stages/v87_layout.png)。1.3B 接近饱和的 P(True) 限于 Unfiltered。5B Unfiltered 小学均值按 0.851454 取三位，正文表 2 与附录表 13 均为 0.851。未改题单、原始记录或统计协议。`[verified: audit/audit-grpo-main512-1.3b-9dafc8131eed/report/exp1_metrics.csv 和 audit/audit-grpo-main512-5b-77271e42d136/report/exp1_metrics.csv 中 p_true 的 mean_score，../paper/report.md]` |
+| v8.7 正文逐栏复核 | 2026-12-26 | 历史快照 5f283d9 | [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.7.zip) · [版面对照](stages/v87_layout.png)。1.3B 接近饱和的 P(True) 限于 Unfiltered。5B Unfiltered 小学均值按 0.851454 取三位，正文表 2 与附录表 13 均为 0.851。未改题单、原始记录或统计协议。`[verified: audit/audit-grpo-main512-1.3b-9dafc8131eed/report/exp1_metrics.csv 和 audit/audit-grpo-main512-5b-77271e42d136/report/exp1_metrics.csv 中 p_true 的 mean_score，../paper/report.md]` |
+| v8.8 引言与首页 | 2026-12-26 | 沿用既有实验 | [匿名 PDF](../paper/main.pdf) · [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.8.zip)。文献对比表 1 移至首页，合并引言开头三段，第二段补充表 1 的说明，三项贡献完整移至第 2 页。两版匿名包仅引言源文件有差异。`[verified: v8.7 与 v8.8 工程逐文件比对，../paper/main.pdf 第 1–2 页]` |
 
 <a id="v84-check"></a>
 ## v8.4 投稿前复核
