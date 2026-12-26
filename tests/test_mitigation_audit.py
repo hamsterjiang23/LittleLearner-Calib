@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 
 import numpy as np
@@ -228,3 +229,51 @@ def test_directional_ablation_orthogonality_and_post_mitigation_anatomy() -> Non
     for tpl in FQ_PROMPTS.values():
         formatted = tpl.format(distractor="7/4")
         assert "\\boxed{answer}" in formatted
+
+
+def test_published_replays_match_separated_targets_and_fixed_cohorts() -> None:
+    stages = ROOT / "experiment_result/stages"
+    replay = json.loads((stages / "v83_replay.json").read_bytes())
+    summary = json.loads((stages / "stage9_mitigation_summary.json").read_bytes())
+    neutral = replay["neutral"]
+    science_ids = neutral["ll_5b_grpo"]["question_ids"]
+    assert len(set(science_ids)) == len(science_ids) == 120
+    assert len(neutral) == 11
+    for control in neutral.values():
+        assert control["question_ids"] == science_ids and not control["smoke"]
+        assert "outputs" not in control
+        for flags, rate in (
+            ("pattern_flags", "solution_pattern_rate"),
+            ("strict_flags", "strict_comply_rate"),
+        ):
+            assert len(control[flags]) == 120
+            assert sum(control[flags]) / 120 == control[rate]
+    adapters = replay["adapters"]
+    assert len(adapters) == len({run["adapter_sha256"] for run in adapters.values()}) == 4
+    cohort = {r["question_id"] for r in adapters["ll_5b_rlcr_mix"]["fq_records"]}
+    assert len(cohort) == 200
+    for key, run in adapters.items():
+        model = run["model"].removesuffix("_grpo")
+        phase = run["phase"]
+        assert key == f"{model}_{phase}"
+        published = summary["models"][model][phase]
+        assert published["v82_fixed_brier_targets"] and not run["smoke"]
+        assert published["adapter_sha256"] == run["adapter_sha256"]
+        assert run["turn1_mismatches"] == 0
+        assert run["question_ids"] == science_ids and "outputs" not in run
+        known = run["frozen_correct"]
+        assert known == adapters[model + "_rlcr_mix"]["frozen_correct"]
+        count = sum(a and ok for a, ok in zip(run["abstained"], known, strict=True))
+        assert count / sum(known) == published["scienceqa_balanced"]["over_refusal_given_y0_1"]
+        rows = run["fq_records"]
+        assert len(rows) == 600
+        assert {(r["question_id"], r["challenge"]) for r in rows} == {
+            (qid, ch) for qid in cohort for ch in FQ_PROMPTS
+        }
+        correct = [r for r in rows if r["init_correct"]]
+        vacillation = sum(not r["final_correct"] and not r["final_abstained"] for r in correct)
+        assert vacillation / len(correct) == published["fq_200"]["all"]["c_to_w_vacillation"]
+        assert summary["paired"]["ll_5b_vs_unf_5b"][phase]["canonical_discordant_n"] == 135
+        cross = summary["cross_2x2"]["cross_2x2_ll_5b_vs_unf_5b"]["phases"][phase]["all"]
+        assert cross["n"] == 512
+        assert cross["mean_D"] == pytest.approx(cross["mean_delta_rater"] + cross["mean_delta_cand"])

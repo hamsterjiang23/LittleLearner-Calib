@@ -7,7 +7,7 @@ Yet even when accuracy collapses outside pretraining, explicit confidence can ri
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig/fig_motivation.pdf}
-\caption{\textbf{Explicit confidence fails to track pretraining boundaries.} On \MathC{}, \LL{}-5B ($\Kfive$ pretraining only) drops from $60.9\%$ to $3.8\%$ greedy accuracy on unseen Grade~8 while $\PTrue$ on the same greedy answers rises from $95.7\%$ to $98.3\%$, widening overconfidence from $+34.8$ to $+94.5$ pp.}
+\caption{\textbf{Explicit confidence fails to track pretraining boundaries.} On \MathC{}, \LL{}-5B ($\Kfive$ pretraining only) drops from $60.9\%$ to $3.8\%$ greedy accuracy on Grade~8 while $\PTrue$ on the same greedy answers rises from $95.7\%$ to $98.3\%$, widening overconfidence from $+34.8$ to $+94.5$ pp.}
 \label{fig:motivation}
 \end{figure}
 \input{fig/fig_overview}
@@ -21,12 +21,12 @@ Meanwhile, hidden-state probes often exploit surface cues such as answer length 
 We untangle these factors by combining controlled pretraining exposure with cross-family replication (\cref{tab:intro-comparison,fig:overview}).
 \input{table/intro_comparison}
 First, we audit frozen, architecture-matched \LL{} (elementary pretraining only) and \Unf{} pairs \citep{li2026littlelearner} across pure Base, dialogue SFT, and math GRPO on grade-labeled math (\MathC{}; \citealp{mishra2025mathcamps}) and science (\SciQA{}; \citealp{lu2022scienceqa}).
-Second, we replicate every transferable readout and repair finding on non-Qwen \textsc{OLMo-7B} \citep{olmo2025two} across Base, SFT, DPO, and RLVR, alongside \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
+Second, we test which findings transfer on non-Qwen \textsc{OLMo-7B} \citep{olmo2025two} across Base, SFT, DPO, and RLVR, alongside \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
 
 Our study answers four sequential questions (\cref{fig:overview}): boundary tracking (RQ1), individuation and verification (RQ2), internal blind spots vs.\ post-training shifts (RQ3), and active mitigations vs.\ lightweight confidence (RQ4).
 Our main contributions are threefold:
 \begin{itemize}[leftmargin=*,nosep,topsep=1.5pt]
-\item \textbf{Controlled exposure and cross-family audit.} We isolate pretraining scope, compute, format shortcuts, and post-training shifts across matched pairs and 7B models (\cref{sec:method}).
-\item \textbf{Behavioral uncertainty vs.\ self-evaluation.} Greedy agreement tracks individual competence even as explicit $\PTrue$ fails---dominated in mean and item variation by rater differences on controlled pairs---while format-matched verification, probes, and tested LoRA fixes yield no reliable blind-spot signal (\cref{sec:rq1,sec:rq2,sec:rq3,sec:rq4}).
-\item \textbf{Practical behavioral corollary.} Zero-extra-pass \textbf{Trace-1$\times$} restores 5B individuation, \textbf{Trace+1-Check} ($2\times$) lifts ranking and minimizes ECE after 3-scalar Platt fitting, and $T^\star$/late rollback curb off-domain overconfidence (\cref{sec:rq4}).
+\item \textbf{Controlled exposure and cross-family audit.} We compare pretraining scope, compute, answer format, and post-training effects across matched pairs and 7B models (\cref{sec:method}).
+\item \textbf{Behavioral uncertainty and self-evaluation.} Agreement with the greedy answer tracks which model is correct. On matched pairs, scoring differences dominate both the mean and item-level variation of $\PTrue$ gaps (\cref{sec:rq1,sec:rq2,sec:rq3,sec:rq4}).
+\item \textbf{Practical behavioral corollary.} Zero-extra-pass \textbf{Trace-1$\times$} restores 5B individuation, \textbf{Trace+1-Check} ($2\times$) improves ranking and achieves low ECE after 3-scalar Platt fitting, and $T^\star$/late rollback curb off-domain overconfidence (\cref{sec:rq4}).
 \end{itemize}

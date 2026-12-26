@@ -11,5 +11,6 @@
 
 ## 当前项目状态（2026-12-26）
 
+- **v8.3 论文与干预复核** 以 [正式汇总](experiment_result/stages/stage9_mitigation_summary.json)、[逐题标志](experiment_result/stages/v83_replay.json) 和[重放说明](experiment_result/README.md#v83-replay) 为准。Cold 与 W-KL 使用分离目标，Warm 与 W-Mild 保留为历史对照。旧 `audit/stage9-mitigations` 目录不能直接覆盖正式汇总。匿名版见 [PDF](paper/main.pdf) 与 [Overleaf](LittleLearner_Calib_ACL_Overleaf_v8.3.zip)。`[verified: scripts/analyze_stage9_mitigations.py L576–726、L953–963，paper/Appendix/Post_Mitigation_Audit.tex L15]`
 - **v8.3 统计复核** 已用三规模 Main-512 的逐题记录重建 1,615 行验答统计。固定 2,000 次分层重采样，seed 42，汇总前逐行检查 CSV 和 JSON。此前 v8.2 的“全量闭环”说明已由本次逐题核查更正。参见 [统计协议](experiment_plan/statistical_analysis.md)。`[verified: scripts/rebuild_verification.py 的 verification、scripts/run_revision_audits.py 的 checked_verification]`
 - **远程算力**：辅助算力 `dilab`（`ssh hj`，A100 40GB，所有文件/环境/缓存严格置于 `/data/hj`；未终止任何未知 `gpu_runtime` 进程）；早期 Google Colab `ll-calib`（Tesla T4 16GB）已自然过期且未新开付费会话。T4 上 Qwen3/LittleLearner 权重禁止使用 `float16`（已实测溢出），0.6B/1.3B 使用 FP32，5B/7B 与 Qwen2.5-1.5B 在 A100 上使用原生 BF16。`[verified: experiment_result/stages/stage1_smoke_audit.md、experiment_result/stages/stage9_mitigation_audit.md]`

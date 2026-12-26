@@ -2387,14 +2387,17 @@ def plot_v6_fig8_mitigation_modes(out_path: Path, *, audit_root: Path) -> bool:
         ("calibtuning_mix", "Cal"),
         ("unwavering_fq_vanilla", "FQ\nVan"),
         ("unwavering_fq_epistemic", "FQ\nEpi"),
-        ("rlcr_mix", "RLCR"),
+        ("rlcr_mix", "Cold"),
     ]
     vac, surr, rig = [], [], []
     for pkey, _ in p_specs:
         fq = m_l[pkey]["fq_200"]["by_scope"]
         vac.append(100.0 * float(fq["K-5"].get("c_to_w_vacillation") or 0.0))
         surr.append(100.0 * float(fq["K-5"].get("c_to_idk_overrefusal") or 0.0))
-        rig.append(100.0 * float(fq["Beyond"].get("w_to_w_stubbornness") or 0.0))
+        rate = fq["Beyond"]["w_to_w_stubbornness"]
+        if rate is None:
+            ax2.text(len(rig) + 0.26, 2, "–", ha="center", fontsize=6, color=V_RED)
+        rig.append(100.0 * float(rate) if rate is not None else float("nan"))
     x2 = [float(i) for i in range(len(p_specs))]
     w2 = 0.26
     ax2.bar([x - w2 for x in x2], vac, width=w2 * 0.88, color=V_ORANGE, alpha=0.93, label="C→W")
@@ -2475,7 +2478,7 @@ def plot_v6_app_anatomy(out_path: Path, *, audit_root: Path) -> bool:
     m_l = s9_json["models"]["ll_5b"]
 
     ckpts = [
-        ("baseline", "Base"),
+        ("baseline", "GRPO"),
         ("rtuning_k5", "R-T\nK–5"),
         ("rtuning_mix", "R-T\nMix"),
         ("calibtuning_mix", "Cal"),
@@ -2546,7 +2549,7 @@ def plot_v6_app_anatomy(out_path: Path, *, audit_root: Path) -> bool:
             100.0 * float(ard["all_layer_ablation_on_rtuning_mix"]["acc_all"]),
         ),
         (
-            "Base",
+            "GRPO",
             100.0 * float(ard.get("unsteered_frozen_base_same_prompt", {}).get("refusal_all", 0.0)),
             100.0
             * float(

@@ -92,7 +92,7 @@ On \LL{}-5B, pre-generation confidence declines monotonically into Grade~8 where
 
 To probe pre-RL readout behavior without math-domain GRPO, \cref{tab:app-base-controls} combines our zero-post-training pure-Base multiple-choice control (Panel~A; note pre-answer confidence queries the bare stem without options while MCQ solving sees options) and two-shot chain-of-thought control (Panel~B).
 Under four-choice formatting, pure Base models sit near the random chance floor across scales, yet \LL{}-5B-Base still drifts \emph{upward} in pre-generation confidence across the boundary, contrasting with the downward slope in the GRPO checkpoint.
-On early-stopped two-shot chain-of-thought prompting over the full $512$-item confirmatory split (halting completion at the first new \texttt{Question:} header to prevent multi-question continuation), 5B pure Base reproduces both the competence chasm (\LL{} $\EqEight$ $0.0\%$ greedy / $0.0\%$ Pass@8 vs.\ \Unf{} $38.5\%$ / $65.4\%$; Pass@8 capability DiD $+0.152$, $95\%$ CI $[+0.066, +0.234]$, $p{=}0.002$; greedy DiD $+0.082$, $p{=}0.056$; Avg@8 DiD $-0.017$, $p{=}0.342$ because \Unf{} also leads $\Kfive$ Avg@8) and significant cross-boundary overconfidence on greedy answers ($\PTrue$ $\ddg{=}{+}0.107$, $p{=}0.019$; pre-answer $\ddg{=}{+}0.132$, $p{=}0.003$; \LL{} pre-answer drifts upward $0.294{\to}0.315{\to}0.435$), alongside null Grade~8 verification ($44.2\%$, $p{=}0.486$), $100.1\%$ rater-bias dominance ($r{=}2.69\times$, $\Corr(D,\Delta_{\mathrm{r}}){=}0.854$), and strong greedy consistency individuation ($0.864$, $p{=}0.001$ vs.\ $\PTrue$ $0.508$, $p{=}0.865$ across $n{=}139$ discordant items).
+On all $512$ Base CoT items we stopped at the next \texttt{Question:} header. Grade~8 greedy / Pass@8 accuracy was $0.0\%/0.0\%$ for \LL{} and $38.5\%/65.4\%$ for \Unf{}. Capability DiD was $+0.152$ for Pass@8 ($p{=}0.002$), $+0.082$ for greedy ($p{=}0.056$) and $-0.017$ for Avg@8 ($p{=}0.342$). Against Avg@8, pre-answer $\ddg{=}{+}0.033$ ($95\%$ CI $[-0.007,0.072]$, $p{=}q{=}0.112$). Substituting greedy correctness changes the target and yields $+0.132$ ($[0.051,0.211]$, $p{=}0.004$). Post-answer $\PTrue$ uses greedy labels on $507$ valid pairs ($+0.107$, $p{=}0.018$, $q{=}0.027$). On $139$ discordant items Con@8 reaches $0.864$ vs.\ $\PTrue$ $0.508$.
 
 \subsection{RQ2: Individuation \& Verify}
 \label{app:details-indiv}
@@ -189,8 +189,8 @@ Every model strongly encodes the curriculum boundary in raw states, yet after co
 \label{app:details-sqa}
 \label{app:details-olmo2}
 \cref{tab:app-sqa-qwen} merges three-scale cross-domain \SciQA{} calibration collapse (Panel~A) with external \textsc{Qwen2.5-1.5B} Base-versus-Instruct validation (Panel~B).
-While Base models exhibit moderate MCQ ECE and virtually zero verbal hijacking, single-domain math GRPO triggers sharp multiple-choice overconfidence alongside complete verbal-prompt hijacking across every checkpoint.
-To rule out prompt-wording or split confounds, we additionally ran a unified $11$-checkpoint audit on an identical $120$-item Grades~2--8 \SciQA{} split using an option-included, domain-neutral prompt with zero ``math'' wording and identical $24$-token decode budgets: single-domain math GRPO still exhibits $100.0\%$ verbal hijacking ($0.0\%$ compliance) on both \LL{}-5B and \Unf{}-5B (versus $0.0\%/0.8\%$ Base and $7.5\%$ \textsc{Chatty} SFT), whereas all four \textsc{OLMo-7B} stages ($0.0\%$ hijack, $83.3\%$ RLVR compliance) and \textsc{Qwen2.5-1.5B} ($0.0\%$ hijack, $100.0\%$ Instruct compliance) exhibit zero hijacking.
+Throughout, \emph{hijacking} denotes a pattern match after excluding valid percentage or linguistic confidence replies. The detector accepts solution openings (e.g., \emph{First,}) or arithmetic expressions. A match alone does not establish mathematical reasoning.
+Separately, we gave $11$ checkpoints identical options and a neutral prompt on $120$ items ($15$ per grade in Grades~2--5, $20$ per grade in Grades~6--8), with a $24$-token budget. Matches reached $100\%$ for both 5B GRPO models ($0\%$ strict compliance), $0.0\%/0.8\%$ for \LL{}/\Unf{} Base, $7.5\%$ for \textsc{Chatty} and $0\%$ across OLMo and Qwen. Strict compliance reached $83.3\%$ for \textsc{OLMo-7B} RLVR and $100\%$ for \textsc{Qwen2.5-1.5B} Instruct.
 General instruction tuning on \textsc{Qwen2.5-1.5B} thus restores verbal compliance without hijacking yet still produces severe Grade~8 verbal overconfidence and sharper \SciQA{} probabilities.
 \cref{tab:app-olmo2} replicates all transferable post-training mechanisms outside the Qwen architecture on four-stage \textsc{OLMo-7B} across \textsc{MMLU}, \SciQA{}, and competition \textsc{MATH} (\cref{app:details-setup}).
 
@@ -224,14 +224,14 @@ General instruction tuning on \textsc{Qwen2.5-1.5B} thus restores verbal complia
 \vspace{1.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
 \toprule
-\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Competition \textsc{MATH} (DPO vs.\ RLVR Same-Backbone Pair)}}} \\
+\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Competition \textsc{MATH} (DPO vs.\ RLVR same answer normalization at 1, 2 and 8 checks)}}} \\
 \midrule
 \textbf{Cost} & \textbf{Signal} & \textbf{DPO A/R} & \textbf{RLVR A/R} & \textbf{Disc.\ ($p$)} & \textbf{2$\times$2 $D$ ($\Delta_c/\Delta_r$)} & \textbf{Rater\%} & \textbf{Wr.\ G$>$D ($\rho$)} \\
 \midrule
 1$\times$+p & \Prefill{} & 0.582/0.537 & 0.641/0.437 & 0.503 (0.985) & --- & --- & --- \\
 1$\times$+p & $\PTrue$ & 0.461/0.589 & 0.431/0.579 & 0.487 (0.926) & $-$1.82 ($-$0.03/$-$1.79) & \textbf{98.4} & DPO 49.6 (0.943) \\
-2$\times$ & 1-Check Con. & 0.696/0.407 & 0.728/0.336 & 0.640 (0.182) & --- & --- & --- \\
-3$\times$ & 2-Check Con. & 0.766/0.369 & 0.792/0.295 & 0.725 (0.102) & --- & --- & --- \\
+2$\times$ & 1-Check Con. & 0.764/0.391 & 0.797/0.313 & 0.674 (0.146) & --- & --- & --- \\
+3$\times$ & 2-Check Con. & 0.839/0.338 & 0.859/0.272 & 0.743 (0.124) & --- & --- & --- \\
 9$\times$ & Mean-$\PTrue$@8 & 0.421/0.655 & 0.423/0.617 & 0.500 (1.00) & $-$1.87 ($-$0.02/$-$1.84)$^\dagger$ & \textbf{98.8}$^\dagger$ & RLVR 50.0 (0.914) \\
 9$\times$ & Greedy \Agree{}@8 & \textbf{0.906}/\textbf{0.301} & \textbf{0.912}/\textbf{0.245} & \textbf{0.879} (.001/.064) & Modal@8: 0.494 (.962) & --- & --- \\
 \bottomrule

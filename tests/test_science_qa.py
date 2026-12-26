@@ -60,3 +60,23 @@ def test_science_qa_mock_end_to_end(tmp_path: Path) -> None:
     for a, b in zip(mcq_orig, mcq_rot, strict=True):
         assert a["gold_text"] == b["gold_text"]
         assert a["gold_letter"] != b["gold_letter"]
+
+
+def test_neutral_and_abstention_prompts_use_real_option_lines() -> None:
+    from scripts.run_neutral_sqa import science_user
+
+    q = {"statement": "Select one.", "choices": ["Earth", "Moon"]}
+    for abstain in (True, False):
+        text = science_user(q, abstain=abstain)
+        assert "A. Earth\nB. Moon" in text
+        assert r"\n" not in text
+
+
+def test_neutral_sqa_split_is_balanced_and_unique() -> None:
+    from collections import Counter
+
+    from scripts.run_neutral_sqa import _select_stratified_sqa_120
+
+    rows = [{"grade": g, "question_id": f"{g}-{i}"} for g in range(2, 9) for i in range(25)]
+    chosen = _select_stratified_sqa_120(rows)
+    assert Counter(r["grade"] for r in chosen) == {2: 15, 3: 15, 4: 15, 5: 15, 6: 20, 7: 20, 8: 20}

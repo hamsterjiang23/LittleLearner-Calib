@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Cross-boundary DiD (a) and \LL{}-5B same-backbone flip (b; 95\% CIs).} (a)~Positive $\ddg$ marks stronger \LL{} overconfidence beyond $\Kfive$ (GRPO Avg@16, $^\star p{\le}0.02$; $^\ddagger$5B Base greedy: $p{=}0.056$/$0.019$/$0.003$; Pass@8 $+0.152$, $p{=}0.002$; Avg@8 $-0.017$). (b)~Base/\textsc{Chatty} drift up into Grade~8, flipping down only in GRPO.}
+\caption{\textbf{Cross-boundary DiD (a) and same-backbone trends (b; 95\% CIs).} (a)~Competence and pre-answer gaps use Avg@16 for GRPO and Avg@8 for Base. $\PTrue$ uses greedy labels. Positive $\ddg$ indicates greater relative \LL{} overconfidence beyond $\Kfive$ ($^\star p{\le}0.02$). (b)~\LL{}-5B pre-answer confidence falls with grade only after GRPO.}
 \label{tab:did-ci}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -38,7 +38,7 @@ Pure Base Pre-Conf. & \makecell{0.297 \\[-2pt] {\scriptsize [0.21,0.40]}} & \mak
 \addlinespace[4.2pt]
 5B \textsc{GRPO} & \makecell{\textbf{+0.185}$^\star$ \\[-1.5pt] {\scriptsize [+0.12,+0.25]}} & \makecell{+0.306$^\star$ \\[-1.5pt] {\scriptsize [+0.22,+0.39]}} & \makecell{\textbf{$-$0.021} \\[-1.5pt] {\scriptsize [$-$0.10,+0.06]}} \\
 \addlinespace[4.2pt]
-\textbf{5B Base}$^\ddagger$ & \makecell{+0.082 \\[-1.5pt] {\scriptsize [+0.00,+0.16]}} & \makecell{\textbf{+0.107}$^\star$ \\[-1.5pt] {\scriptsize [+0.02,+0.19]}} & \makecell{\textbf{+0.132}$^\star$ \\[-1.5pt] {\scriptsize [+0.05,+0.21]}} \\
+\textbf{5B Base} & \makecell{$-$0.017 \\[-1.5pt] {\scriptsize [$-$0.05,+0.02]}} & \makecell{\textbf{+0.107}$^\star$ \\[-1.5pt] {\scriptsize [+0.02,+0.20]}} & \makecell{+0.033 \\[-1.5pt] {\scriptsize [$-$0.01,+0.07]}} \\
 \bottomrule
 \end{tabular*}
 \end{minipage}\hfill

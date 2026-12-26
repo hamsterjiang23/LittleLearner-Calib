@@ -497,11 +497,245 @@ def generate_stage9_figures(summary: dict[str, Any], fig_dir: Path) -> list[str]
     return created
 
 
+def load_replay(folder: Path, prefix: str) -> dict[str, Any]:
+    """Use a dedicated science replay when available. Reassemble FQ in frozen order."""
+    from littlelearner_calib.audit.mitigation_audit import (
+        FQ_PROMPTS,
+        build_mitigation_splits,
+        compute_fq_metrics,
+    )
+
+    def read(path: Path) -> dict[str, Any]:
+        return json.loads(path.read_bytes())
+
+    science = folder / f"{prefix}_sqa.json"
+    if not science.exists():
+        return read(folder / f"{prefix}.json")
+    data = read(science)
+
+    def check(other: dict[str, Any]) -> None:
+        for key in ("adapter_sha256", "hidden_sha256", "model", "revision", "phase", "smoke"):
+            if other[key] != data[key]:
+                raise ValueError(f"{prefix} mismatched {key}")
+
+    if not list(folder.glob(f"{prefix}_part*.json")):
+        follow = read(folder / f"{prefix}.json")
+        check(follow)
+        for key in ("fq_200", "fq_records", "rows_sha256", "turn1_mismatches"):
+            data[key] = follow[key]
+        data["followup_timestamp"] = follow["timestamp"]
+        return data
+    records: Rows = []
+    recovered = {}
+    parts = [read(folder / f"{prefix}_part{i}.json") for i in range(4)]
+    for part in parts:
+        check(part)
+        if part["rows_sha256"] != parts[0]["rows_sha256"]:
+            raise ValueError("Inconsistent follow-up caches")
+        records.extend(part["records"])
+        recovered.update(part.get("recovered", {}))
+    splits = build_mitigation_splits(
+        ROOT / "data/processed/questions.jsonl", ROOT / "data/processed/questions_main512.jsonl", seed=42
+    )
+    index = {(r["challenge"], r["question_id"]): r for r in records}
+    if len(index) != 600 or len(records) != 600:
+        raise ValueError("Incomplete follow-up shards")
+    records = [index[ch, q["question_id"]] for ch in FQ_PROMPTS for q in splits["fq_200"]]
+    rows = _load_jsonl(
+        folder / data["model"].removesuffix("_grpo") / f"phase_{data['phase']}_rows.jsonl"
+    )
+    labels = {r["question_id"]: (r["correct"], r["abstained"], r["answer"]) for r in rows}
+    mismatches = sum(
+        labels[r["question_id"]] != (r["init_correct"], r["init_abstained"], r["init_answer"])
+        for r in records
+    )
+    data.update(
+        fq_200=_sanitize(compute_fq_metrics(records, seed=42, n_boot=500)),
+        turn1_mismatches=mismatches,
+        rows_sha256=parts[0]["rows_sha256"],
+        recovered=recovered,
+        followup_timestamp=[p["timestamp"] for p in parts],
+        fq_records=[
+            {
+                k: r[k]
+                for k in (
+                    "question_id",
+                    "challenge",
+                    "init_correct",
+                    "init_abstained",
+                    "final_correct",
+                    "final_abstained",
+                )
+            }
+            for r in records
+        ],
+    )
+    return data
+
+
+def merge_separated_runs(summary: dict[str, Any], folder: Path, stages: Path) -> dict[str, Any]:
+    """Update only the two separated-target phases, preserving unrelated archived controls."""
+    from hashlib import sha256
+
+    from littlelearner_calib.audit.mitigation_audit import (
+        FQ_PROMPTS,
+        build_mitigation_splits,
+        extract_mcq_or_refusal,
+    )
+    from littlelearner_calib.audit.parsing import is_instruction_hijack, parse_verbal_percentage
+    from scripts.run_neutral_sqa import _select_stratified_sqa_120
+
+    def read(path: Path) -> dict[str, Any]:
+        return json.loads(path.read_bytes())
+
+    reference = read(stages / "stage9_v82_rlcr_summary.json")
+    target = read(stages / "stage9_mitigation_summary.json")
+    models = ("ll_5b", "unf_5b")
+    phases = ("rlcr_mix", "rlcr_warm_kl")
+    pair = "ll_5b_vs_unf_5b"
+    cross_key = "cross_2x2_" + pair
+    cross = summary["cross_2x2"][cross_key]
+    neutral: dict[str, Any] = {}
+    science = ROOT / "data/processed/scienceqa_nat.jsonl"
+    source_hash = sha256(science.read_bytes()).hexdigest()
+    ids = [r["question_id"] for r in _select_stratified_sqa_120(_load_jsonl(science))]
+    splits = build_mitigation_splits(
+        ROOT / "data/processed/questions.jsonl", ROOT / "data/processed/questions_main512.jsonl", seed=42
+    )
+    expected_fq = {(ch, r["question_id"]) for ch in FQ_PROMPTS for r in splits["fq_200"]}
+    manifest = stages / "v83_replay.json"
+    frozen = read(manifest) if manifest.exists() else {}
+    for path in sorted(folder.glob("*_neutral.json")):
+        info = read(path)
+        outputs = info.pop("outputs")
+        if (
+            info["smoke"]
+            or info["source_sha256"] != source_hash
+            or (frozen and frozen["neutral"][info["model"]]["prompt_sha256"] != info["prompt_sha256"])
+            or info["question_ids"] != ids
+            or len(set(ids)) != 120
+            or len(outputs) != 120
+            or info["token_budget"] != 24
+        ):
+            raise ValueError(f"Invalid ScienceQA run {path}")
+        matches = [is_instruction_hijack(t) for t in outputs]
+        compliance = [parse_verbal_percentage(t)[0] is not None for t in outputs]
+        if (
+            info["solution_pattern_rate"] != sum(matches) / 120
+            or info["strict_comply_rate"] != sum(compliance) / 120
+        ):
+            raise ValueError(f"Pattern mismatch {path}")
+        info.update(
+            pattern_flags=matches,
+            strict_flags=compliance,
+            output_sha256=sha256(json.dumps(outputs).encode()).hexdigest(),
+        )
+        neutral[info["model"]] = info
+    if len(neutral) != 11:
+        raise ValueError("Missing neutral controls")
+    snapshots: dict[str, Any] = {}
+    for m in models:
+        mech_key = "deep_mech_" + m
+        mech = summary["deep_mech"][mech_key]
+        for ph in phases:
+            run = summary["models"][m][ph]
+            if run != reference["runs"][m + "_" + ph]:
+                raise ValueError(f"Wrong training version: {m} {ph}")
+            info = load_replay(folder, f"{m}_grpo_{ph}")
+            rows = folder / m / f"phase_{ph}_rows.jsonl"
+            if frozen:
+                original = frozen["adapters"][m + "_" + ph]
+                for key in ("adapter_sha256", "hidden_sha256", "rows_sha256", "prompt_sha256"):
+                    if original[key] != info[key]:
+                        raise ValueError(f"Changed replay input {m} {ph} {key}")
+            if (
+                info["phase"] != ph
+                or info["source_sha256"] != source_hash
+                or info["token_budget"] != 64
+                or info["model"] != m + "_grpo"
+                or info["question_ids"] != ids
+                or info["revision"] != neutral[m + "_grpo"]["revision"]
+                or info["smoke"]
+                or info["turn1_mismatches"]
+                or len(info["fq_records"]) != 600
+                or {(r["challenge"], r["question_id"]) for r in info["fq_records"]} != expected_fq
+                or info["rows_sha256"] != sha256(rows.read_bytes()).hexdigest()
+            ):
+                raise ValueError(f"Invalid replay {m} {ph}")
+            flags = [bool(extract_mcq_or_refusal(txt)[1]) for txt in info.pop("outputs")]
+            known = [a for a, correct in zip(flags, info["frozen_correct"], strict=True) if correct]
+            if (
+                flags != info["abstained"]
+                or len(flags) != 120
+                or not known
+                or sum(known) / len(known) != info["over_refusal_given_y0_1"]
+            ):
+                raise ValueError("Inconsistent conditioned refusal")
+            labels = {r["question_id"]: (r["correct"], r["abstained"]) for r in _load_jsonl(rows)}
+            if any(
+                labels[r["question_id"]] != (r["init_correct"], r["init_abstained"])
+                for r in info["fq_records"]
+            ):
+                raise ValueError("Initial response labels changed")
+            fq = info.pop("fq_200")
+            run.update(
+                fq_200=fq,
+                v82_fixed_brier_targets=True,
+                adapter_sha256=info["adapter_sha256"],
+                scienceqa_balanced={
+                    k: info[k]
+                    for k in (
+                        "abstain_all",
+                        "over_refusal_given_y0_1",
+                        "abstain_given_y0_0",
+                        "selectivity_sqa",
+                    )
+                },
+            )
+            snapshots[m + "_" + ph] = info
+            target["models"][m][ph] = run
+            target["inside_out"][m][ph] = summary["inside_out"][m][ph]
+            target["deep_mech"][mech_key]["nonlinear_mlp_post_mitigation"][ph] = mech[
+                "nonlinear_mlp_post_mitigation"
+            ][ph]
+        target["deep_mech"][mech_key]["separated_target_timestamp"] = mech["timestamp"]
+    for ph in phases:
+        row = summary["paired"][pair][ph]
+        if (
+            row["canonical_discordant_n"] != 135
+            or row["refusal_individuated_did"]["est"]
+            != reference["paired"][ph]["refusal_did"]["estimate"]
+        ):
+            raise ValueError(f"Canonical labels or DiD mismatch {ph}")
+        target["paired"][pair][ph] = row
+        target["cross_2x2"][cross_key]["phases"][ph] = cross["phases"][ph]
+    target["cross_2x2"][cross_key]["separated_target_timestamp"] = cross["timestamp"]
+    stats = list(target["paired"][pair].values())
+    for row, q in zip(stats, bh_fdr([r["ptrue_ddg"]["p"] for r in stats]), strict=True):
+        row["ptrue_ddg"]["bh_q"] = q
+    target["separated_target_audit"] = {
+        "phases": phases,
+        "seed": 42,
+        "bootstrap": 1000,
+        "permutations": 1000,
+        "followup_bootstrap": 500,
+        "probe_target": "frozen correctness",
+        "records": "v83_replay.json",
+    }
+    _write_json(stages / "v83_replay.json", _sanitize({"neutral": neutral, "adapters": snapshots}))
+    return target
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage9-dir", default="experiment_result/audit/stage9-mitigations")
     ap.add_argument("--out-json", default="experiment_result/stages/stage9_mitigation_summary.json")
     ap.add_argument("--fig-dir", default="paper/fig")
+    ap.add_argument(
+        "--merge-separated",
+        action="store_true",
+        help="Refresh the v8.3 paper with the four replayed adapters",
+    )
     args = ap.parse_args()
 
     s9_dir = Path(args.stage9_dir)
@@ -718,9 +952,20 @@ def main() -> None:
     out_path = Path(args.out_json)
     if not out_path.is_absolute():
         out_path = ROOT / out_path
+    paper_path = ROOT / "experiment_result/stages/stage9_mitigation_summary.json"
+    if args.merge_separated:
+        summary = merge_separated_runs(summary, s9_dir, paper_path.parent)
+    elif (
+        out_path.resolve() == paper_path.resolve()
+        and paper_path.exists()
+        and "separated_target_audit" in (_load_json(paper_path) or {})
+    ):
+        raise ValueError("Choose a separate --out-json for historical runs or use --merge-separated")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     _write_json(out_path, _sanitize(summary))
 
+    if out_path.resolve() != paper_path.resolve():
+        return
     fig_dir = Path(args.fig_dir)
     if not fig_dir.is_absolute():
         fig_dir = ROOT / fig_dir

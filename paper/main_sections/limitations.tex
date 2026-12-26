@@ -3,9 +3,9 @@
 Five boundaries scope our findings.
 First, multi-scale comparisons use official \textsc{GRPO-Math-Expert} pairs whose preceding SFT mixtures and RL temperatures differ (dialogue SFT exists only for \LL{}); zero-GRPO Base MCQ, same-backbone pre-answer controls, and our early-stopped 5B pure-Base CoT re-run (\cref{app:details-boundary}) anchor pre-RL behavior, though pure-Base Avg@8 capability DiD is non-significant because \Unf{} also leads $\Kfive$ Avg@8.
 Second, controlled boundary claims rest on the only public exposure-controlled family (\LL{}/\Unf{}) and one Grade~8 standard (\texttt{8.EE.C.7}), while external \textsc{OLMo-7B} ($n{=}38$ discordant, sensitive to finer level$\times$subject stratification) and \textsc{Qwen2.5-1.5B} validate transferable post-training effects rather than controlled pretraining boundaries.
-Third, grade labels approximate corpus exposure rather than item-level inclusion, and \SciQA{} option-rotation tests show position sensitivity (though our unified domain-neutral prompt confirms $100\%$ math-GRPO hijacking vs.\ $0\%$ on \textsc{OLMo-7B}/\textsc{Qwen2.5-1.5B}).
+Third, grade labels approximate corpus exposure. Individual examples may cross the curriculum boundary. \SciQA{} responses depend on option order, and our detector also recognizes generic solution openings.
 Fourth, linear residualization shrinks weight cosines toward zero, and $T^\star$ on near-chance GRPO \SciQA{} flattens probabilities toward the uniform floor rather than restoring discrimination.
-Fifth, active mitigations use rank-16 LoRA on a $600$-item math pool and a lightweight fixed-rollout \textsc{RLCR} variant (with separated $y_{\mathrm{greedy}}$ post-answer and $\hat{p}$ prospective targets); full-parameter tuning and online on-policy \textsc{RLCR} remain open work.
+Fifth, active mitigations use rank-16 LoRA on a $600$-item math pool and a lightweight fixed-rollout \textsc{RLCR} variant (Cold and W-KL use separated $y_{\mathrm{greedy}}$ post-answer and $\hat{p}$ prospective targets); full-parameter tuning and online on-policy \textsc{RLCR} remain open work.
 
 \section*{Ethics Statement}
 

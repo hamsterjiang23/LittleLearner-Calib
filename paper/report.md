@@ -1,3 +1,12 @@
+# v8.3 论文复核与交付（2026-12-26）
+
+- **统计口径**　答前主分析采用 Avg@8，并列出按 greedy 正误计算的敏感性结果。单题与零方差的验答统计不报告区间或显著性。详见[复核记录](../experiment_result/README.md#v83-replay)。`[verified: main_sections/experiments.tex L37，Appendix/Statistical_Protocol.tex L8–10]`
+- **干预结果**　图 6、图 9 和附录使用分离目标的 Cold、W-KL 结果。图 6 空分母以短横线表示。表 27 的 LL Cold 小学答对后改错为 39.1%。跨层结果的描述限于相应层和冻结正确性标签。`[verified: main_sections/experiments.tex L130，Appendix/Post_Mitigation_Audit.tex L135、L224–226、L251]`
+- **交付**　[匿名稿](main.pdf) 和 [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.3.zip) 保留审稿格式。署名预印本另存在本机。匿名与署名包分别含 36、37 个文件，署名包带 main.bbl。两个版本均为 27 页，结论在第 8 页，第 9 页为局限性，第 12 页为附录目录。`[verified: v8.3 ZIP 清单、pdftotext 第 8、9、12 页]`
+- **排版与写作检查**　最终编译无未解引用、LaTeX Warning 或 Overfull。匿名与署名稿分别有 117、101 条 Underfull 松排提示。写作检查摘要通过，引言有 5 条密度和句式提示。图表检查提示生成与验答图的首次引用位置，源文件中方法段已在图前引用。`[verified: main.log 的 Underfull 统计，check_draft.py 输出 0 errors 5 warnings，check_figures.py 输出 0 errors 1 warning，main_sections/method.tex L14、L24]`
+
+---
+
 # Writing Report (`bestpaper-writing` + Modular ACL Main v8.0 Final Release)
 
 ## 1. Paper Framing & Full Revision Progression (v1 → v7.0 → v8.0 ARR-Hardened Final)

@@ -1,6 +1,6 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-A model's behavioral uncertainty can track its individual competence even when its explicit self-evaluation fails.
-On controlled pairs, explicit confidence fails across boundaries, rater differences dominate both the mean and item-level variation of $\PTrue$ gaps (only the mean on \textsc{OLMo-7B}), format-matched verification stays limited on unseen algebra, and neither probes nor the tested LoRA fixes yield detectable blind-spot signal.
-Derived from behavioral dispersion, zero-edit \textbf{Trace-1$\times$} and \textbf{Trace+1-Check} recover individuation and decouple boundary detection from calibration repair, showing that safe routing near knowledge limits requires behavioral signals beyond self-ratings.
+Agreement with a model's greedy answer helps identify which of two models solves a given problem. Confidence in that same answer can remain high even as accuracy falls.
+On matched pairs, checkpoint scoring differences dominate the mean and item-level variation of $\PTrue$ gaps. On \textsc{OLMo-7B} this holds only for the mean. Verification on Grade~8 algebra and our probe and LoRA tests reveal limits to explicit self-evaluation.
+For a routing system, the distinction matters. On \LL{}-5B, recalibrating $\PTrue$ cuts ECE from $0.591$ to $0.068$, yet the calibrated score still ranks correct answers poorly. Greedy trace entropy and one additional sample offer a practical way to rank answers before fitting a probability scale.

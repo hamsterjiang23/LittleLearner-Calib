@@ -2129,6 +2129,14 @@ def main() -> None:
         hs_out_path = out_dir / f"phase_{phase}_hidden.npz"
         lora_path = adapter_dir / f"lora_{phase}.pt"
 
+        if phase.startswith("rlcr") and (sum_path.exists() or lora_path.exists()):
+            if not sum_path.is_file() or json.loads(sum_path.read_bytes()).get("brier_targets") != [
+                "greedy",
+                "sample_accuracy",
+            ]:
+                raise ValueError(
+                    "Unversioned or historical RLCR cache. Use a fresh --out-dir for separated targets."
+                )
         if sum_path.is_file() and not args.overwrite:
             print(f"  -> [{phase}] already completed (skipping).")
             continue
@@ -2274,6 +2282,8 @@ def main() -> None:
                 skip_fq=args.skip_fq,
             )
             eval_sum["phase"] = phase
+            if phase.startswith("rlcr"):
+                eval_sum["brier_targets"] = ["greedy", "sample_accuracy"]
             eval_sum["train_meta"] = train_meta
             eval_sum["duration_sec"] = float(time.time() - t_ph)
             _write_clean_json(sum_path, eval_sum)

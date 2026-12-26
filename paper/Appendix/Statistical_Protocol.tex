@@ -6,7 +6,7 @@ All inferential statistics use deterministic fixed random seeds and reproducible
 \subsection{Bootstrap \& FDR Control}
 Because \MathC{} items are clustered within $35$ curriculum standards $k(x)$, naive item-level resampling ignores topic-level correlation.
 For every paired difference ($\dpq$, $\dcq$), cross-boundary difference-in-differences ($\ddp$, $\ddg$), discordant AUROC, verification win rate, and split-half slope, we draw $B = 2{,}000$ bootstrap replicates on three-scale primary \MathC{} GRPO audits ($B = 1{,}000$ on auxiliary, mitigation, and external scripts) by resampling items with replacement independently within each topic standard $k(x)$ while preserving stratum sample sizes.
-Two-sided $p$-values use the percentile tail estimator $2\min\{\Prob(\hat{\theta}^\star \ge \theta_0),\,\Prob(\hat{\theta}^\star \le \theta_0)\}$ with floor $1/(B+1)$; degenerate strata with $n < 2$ or zero bootstrap variance report counts only and are excluded from $p$-values and FDR families.
+For $B$ valid draws, the two-sided bootstrap estimate is $\min(1,2(1+\min(n_{\ge},n_{\le}))/(B+1))$, counting both tails inclusively. Its floor is $2/(B+1)$. Verification contrasts with fewer than two items or zero bootstrap variance have no interval, $p$ or BH-$q$. Sparse standards can trigger grade or item resampling. Follow-up intervals use $500$ draws.
 Within each hypothesis family (e.g., all confidence signals in RQ1, or all verification contrasts per scale in RQ2), we control the false discovery rate via Benjamini--Hochberg adjusted $q$-values \citep{benjamini1995controlling}.
 
 \subsection{Split-Half IV Derivation}
@@ -62,7 +62,7 @@ provided the first-stage covariance $\Cov(\dpq_A, \dpq_B) > 0$ (verified across 
 \end{table*}
 On discordant items where $y_U(x) \neq y_L(x)$, define binary label $z(x) = \Ind{y_U(x) = 1, y_L(x) = 0}$ and score $\dcq(x) = c_U(x) - c_L(x)$.
 A global AUROC above $0.5$ can arise purely from topic-level base-rate differences (e.g., if $U$ wins almost exclusively on Grade~8 standards where $\dcq$ also shifts).
-Our within-topic permutation null holds topic difficulty fixed by randomly permuting the labels $z(x)$ strictly inside each standard $k(x)$ that contains at least two discordant items, recomputing AUROC across $1{,}000$ permutations, and reporting two-sided empirical $p$-values (because uneven topic base rates can shift the permutation null mean away from $0.5$, \cref{tab:app-decomp}B reports both uncentered and null-centered $p$-values, and \cref{tab:app-olmo2}B reports both within-level and finer within-level$\times$subject strata).
+We permute discordant labels within topic, preserving label counts. The primary test uses $1{,}000$ permutations and measures distance from $0.5$. As a sensitivity check we also center on the conditional null mean (\cref{tab:app-decomp}B). For the total log-odds gap $D$, centered $p$-values are $0.010,0.612,0.472$ across increasing GRPO sizes (BH-$q=0.030,0.612,0.612$ within these three checks), $0.792$ for 5B Base and $0.536$ for OLMo. We report two stratifications on OLMo (\cref{tab:app-olmo2}B).
 
 \subsection{\texorpdfstring{$2{\times}2$}{2x2} Bias Identity \& Bound}
 For any question $x$ with anonymous cross-verification matrix $C_{rm}(x) = \logodds_r(x, a_m(x))$ for $r, m \in \{L, U\}$, expanding \cref{eq:decomp} directly confirms an exact algebraic identity holding item-by-item and in expectation:
@@ -124,14 +124,14 @@ Note that while \cref{prop:corr-lb} proves that high variance ratios ($r \in [16
 \midrule
 \textbf{Size} & \textbf{Rater} & \textbf{$\Near$ G$>$D ($q$)} & \textbf{$\EqEight$ G$>$D ($q$)} & \textbf{$\EqEight$ Unctrl ($q$)} & \textbf{$\EqEight$ Match ($n$)} & \textbf{TF $\rho$} \\
 \midrule
-\multirow{2}{*}{0.6B} & \LL{} & 56.3 (0.332) & 44.2 (0.772) & \textbf{70.6} (0.022) & 62.5 (8) & 0.947 \\
- & \Unf{} & 47.2 (0.775) & \textbf{78.7} (0.009) & 45.7 (0.814) & 53.3 (15) & 0.943 \\
+\multirow{2}{*}{0.6B} & \LL{} & 56.3 (0.389) & 44.2 (0.798) & \textbf{70.6} (0.038) & 62.5 (8) & 0.947 \\
+ & \Unf{} & 47.2 (0.799) & \textbf{78.7} (0.020) & 45.7 (0.827) & 53.3 (15) & 0.943 \\
 \midrule
-\multirow{2}{*}{1.3B} & \LL{} & 47.6 (0.940) & 43.1 (0.793) & 49.0 (0.994) & 0.0 (3) & 0.951 \\
- & \Unf{} & 50.9 (0.985) & 47.2 (0.998) & 67.6 (0.308) & 45.5 (11) & 0.928 \\
+\multirow{2}{*}{1.3B} & \LL{} & 47.6 (0.961) & 43.1 (0.825) & 49.0 (0.999) & 0.0 (3) & 0.951 \\
+ & \Unf{} & 50.9 (0.991) & 47.2 (1.000) & 67.6 (0.369) & 45.5 (11) & 0.928 \\
 \midrule
-\multirow{2}{*}{5B} & \LL{} & 40.4 (0.090) & 58.0 (0.656) & \textbf{86.0} (0.014) & 61.5 (13) & 0.897 \\
- & \Unf{} & 40.5 (0.180) & 64.5 (0.403) & 51.7 (0.992) & 43.3 (15) & 0.848 \\
+\multirow{2}{*}{5B} & \LL{} & 40.4 (0.101) & 58.0 (0.666) & \textbf{86.0} (0.017) & 61.5 (13) & 0.897 \\
+ & \Unf{} & 40.5 (0.196) & 64.5 (0.423) & 51.7 (0.994) & 43.3 (15) & 0.848 \\
 \bottomrule
 \end{tabular*}
 \end{table*}

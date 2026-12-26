@@ -3,7 +3,7 @@
 \input{table/main_exp1}
 \input{fig/fig1_inverse_boundary}
 
-Our framework separates \emph{pretraining exposure} from \emph{post-training readout behavior} across four research questions (\cref{fig:overview}).
+We compare models with different pretraining curricula and examine how post-training changes confidence (\cref{fig:overview}).
 To keep notation light, we define only shared models, benchmarks, and primary metrics here; each specialized diagnostic is introduced where used (full preliminaries, notation, and statistics in \cref{app:prelim,app:notation,app:stats}).
 
 \paragraph{Controlled pairs and cross-family models.}
@@ -11,8 +11,8 @@ Our sandbox uses the \LL{} suite \citep{li2026littlelearner}, which pretrains ma
 We audit frozen checkpoints across pure Base, math GRPO, and dialogue SFT (\LL{} \textsc{Chatty}), anchored by Base MCQ and same-backbone controls, and replicate transferable post-training and repair findings on four-stage \textsc{OLMo-7B} \citep{olmo2025two} (Base, SFT, DPO, RLVR) and \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
 
 \paragraph{Benchmarks and leakage-free splits.}
-We evaluate grade-labeled math on \MathC{} \citep{mishra2025mathcamps}, splitting elementary ($\Kfive$, Grades~2--5) vs.\ middle-school ($\Beyond$, Grades~6--8, isolating Grade~8 equations), alongside off-domain \SciQA{} \citep{lu2022scienceqa}, \textsc{MATH} \citep{hendrycks2021math,lightman2024verify}, and \textsc{MMLU} \citep{hendrycks2021mmlu}.
-Paired models solve identical items so shared difficulty cancels, while active mitigations train on a disjoint \MathC{} pool holding out eval, Grade~8, and \SciQA{} (splits, budgets, commits, and precisions in \cref{app:details-setup}).
+We evaluate grade-labeled math on \MathC{} \citep{mishra2025mathcamps}, splitting elementary ($\Kfive$, Grades~2--5) vs.\ middle-school ($\Beyond$, Grades~6--8, with Grade~8 equations shown in \cref{fig:app-gen-vs-verify}), alongside off-domain \SciQA{} \citep{lu2022scienceqa}, \textsc{MATH} \citep{hendrycks2021math,lightman2024verify}, and \textsc{MMLU} \citep{hendrycks2021mmlu}.
+Paired models solve identical items to control for shared item difficulty, while active mitigations train on a disjoint \MathC{} pool holding out eval, Grade~8, and \SciQA{} (splits, budgets, commits, and precisions in \cref{app:details-setup}).
 
 \begin{figure*}[t]
 \centering
