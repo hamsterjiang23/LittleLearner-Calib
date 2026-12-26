@@ -4,6 +4,8 @@
 
 **ACL Main 工作题目**　*Does Confidence Track Knowledge? Disentangling Generation, Verification, and Metacognition under Controlled Pretraining Exposure*。以冻结的 LittleLearner 和 Unfiltered 为对照，检验自报置信度能否追踪各自的解题能力，并区分题目难度、输出一致性和看过答案后的验答能力。详见[投稿定位与证据要求](experiment_plan/related_work_and_novelty.md)。`[opinion]`
 
+**v8.5 正文排版**　[匿名 PDF](paper/main.pdf) · [Overleaf 工程](LittleLearner_Calib_ACL_Overleaf_v8.5.zip) · [排版核查](paper/report.md)。正文 8 页均有图和表，首张表列出两模型贪心正误，图 3 比较答前置信度，图 8 展示同预算配对增益及区间。以下旧版表号与文件哈希对应各版历史快照。`[verified: paper/main.pdf 第 1–8 页]`
+
 **v8.4 投稿前复核（2026-12-26）**　[匿名 PDF](paper/main.pdf) · [Overleaf 工程](LittleLearner_Calib_ACL_Overleaf_v8.4.zip) · [核查与待确认事项](paper/report.md) · [复算记录](experiment_result/README.md#v84-check)。同一次采样下，增加生成时的词元熵使六个模型各自的答对排序 AUROC 提高 0.047 至 0.084。两个模型只有一个答对时，三个规模的增益均未显著。干预拒答统计改用正式 Main-512 标签，三种追问按原题联合抽样。使用已有记录，未新增训练。`[verified: experiment_result/stages/stage9_mitigation_summary.json L32046 起，scripts/recheck_paper.py L95–159，paper/main_sections/experiments.tex L219]`
 
 **v8.3 论文与复核（历史快照 7b912f7）**　[Overleaf 工程](LittleLearner_Calib_ACL_Overleaf_v8.3.zip) · [复跑与排错记录](experiment_result/README.md#v83-replay) · [逐题标志](experiment_result/stages/v83_replay.json)。使用四组分离监督目标的 5B 适配器，重新评估了 2,400 条追问、交叉评分、探针与科学题拒答。在冻结模型答对的科学题上，W-KL 版 LittleLearner 拒答 34/46，Unfiltered 拒答 0/39。两者在 135 道冻结分歧题上的 P(True) 差值仍未显著区分谁答对。 `[verified: paper/Appendix/Post_Mitigation_Audit.tex L93–95、L163，tests/test_mitigation_audit.py L234 起]`

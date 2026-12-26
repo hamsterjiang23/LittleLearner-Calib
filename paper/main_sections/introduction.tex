@@ -1,15 +1,31 @@
 \section{Introduction}
 \label{sec:intro}
 
-Confidence estimates guide decisions about when to accept an answer, ask for help or defer to another model \citep{kadavath2022know,tian2023just,xiong2024uncertainty}. For these decisions, a model needs to recognize which specific questions it can answer.
+Confidence estimates guide decisions about when to accept an answer, ask for help or defer to another model \citep{kadavath2022know,tian2023just,xiong2024uncertainty}. When only one model answers correctly, can its confidence tell us which one to trust (\cref{tab:greedy-pair})?
 Accuracy can fall outside the training curriculum even as explicit confidence rises (\cref{fig:motivation}). Aggregate calibration and self-consistency \citep{farquhar2024semantic} alone leave open whether a model recognizes its own limits.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig/fig_motivation.pdf}
-\caption{\textbf{Explicit confidence fails to track pretraining boundaries.} On \MathC{}, \LL{}-5B ($\Kfive$ pretraining only) drops from $60.9\%$ to $3.8\%$ greedy accuracy on Grade~8 while $\PTrue$ on the same greedy answers rises from $95.7\%$ to $98.3\%$, widening overconfidence from $+34.8$ to $+94.5$ pp.}
+\caption{\textbf{Explicit confidence fails to track pretraining boundaries.} For \LL{}-5B, the gap between $\PTrue$ and accuracy grows from $34.8$ to $94.5$ points on \MathC{}.}
 \label{fig:motivation}
 \end{figure}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Which model solves the problem?} Greedy outcomes on \MathC{} for the 5B pair. On the \textbf{135} off-diagonal items, exactly one model succeeds.}
+\label{tab:greedy-pair}
+\footnotesize
+\setlength{\tabcolsep}{0pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+& \textbf{Unf correct} & \textbf{Unf wrong}\\
+\midrule
+\textbf{LL correct} & 158 & \textbf{37}\\
+\textbf{LL wrong} & \textbf{98} & 219\\
+\bottomrule
+\end{tabular*}
+\end{table}
 \input{fig/fig_overview}
 
 Consider a Grade~8 equation with a fractional solution. A verifier that often rejects integers can favor the correct fraction over a model's integer guess without solving the equation. Comparing two fractions tests whether this advantage survives when answer format offers no clue.
@@ -20,11 +36,10 @@ Hidden-state probes can also exploit cues such as answer length or grade format 
 
 We untangle these factors by combining controlled pretraining exposure with cross-family replication (\cref{tab:intro-comparison,fig:overview}).
 \input{table/intro_comparison}
-We compare frozen, architecture-matched models on grade-labeled math (\MathC{}, \citealp{mishra2025mathcamps}) and science (\SciQA{}, \citealp{lu2022scienceqa}). \LL{} uses text filtered for elementary grades, while \Unf{} uses text without the grade filter \citep{li2026littlelearner}.
+We compare models trained with (\LL{}, LL) and without (\Unf{}, Unf) an elementary-grade filter \citep{li2026littlelearner}.
 We also test which findings transfer on non-Qwen \textsc{OLMo-7B} \citep{olmo2025two} across Base, SFT, DPO, and RLVR, alongside \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
 
-We ask whether confidence tracks curriculum boundaries, distinguishes the two models and survives post-training. We then test whether interventions or inexpensive behavioral signals improve these judgments (\cref{fig:overview}).
-Our study makes three contributions.
+We make three contributions.
 \begin{itemize}[leftmargin=*,nosep,topsep=1.5pt]
 \item \textbf{Controlled exposure and cross-family audit.} We compare pretraining scope, compute, answer format, and post-training effects across matched pairs and 7B models (\cref{sec:method}).
 \item \textbf{Behavioral uncertainty and self-evaluation.} Agreement with the greedy answer tracks which model is correct. On matched pairs, scoring differences dominate both the mean and item-level variation of $\PTrue$ gaps (\cref{sec:rq1,sec:rq2,sec:rq3,sec:rq4}).

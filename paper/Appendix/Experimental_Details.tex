@@ -22,6 +22,30 @@ Because $\mathrm{fp16}$ overflows on Tesla T4 GPUs for Qwen3-architecture \LL{} 
 \label{app:details-boundary}
 \begin{table}[t]
 \centering
+\caption{\textbf{Development means for \LL{}-5B.} Pre-Conf.\ is measured before answering. $\PTrue$ scores the greedy answer.}
+\label{tab:dev-readouts}
+\footnotesize
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{Stage / Signal} & \textbf{K--5} & \textbf{G6--7} & \textbf{G8} \\
+Questions & 80 & 40 & 40 \\
+\midrule
+GRPO $\PTrue$ & 0.951 & 0.971 & \textbf{0.976} \\
+\addlinespace[1pt]
+GRPO Avg@8 Acc & 0.550 & 0.269 & \textbf{0.009} \\
+\addlinespace[1pt]
+GRPO Pre-Conf. & 0.235 & 0.086 & \textbf{0.044} \\
+\addlinespace[1pt]
+\textsc{Chatty} Pre-Conf. & 0.349 & 0.329 & \textbf{0.440} \\
+\addlinespace[1pt]
+Pure Base Pre-Conf. & 0.297 & 0.317 & \textbf{0.415} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+\begin{table}[t]
+\centering
 \caption{\textbf{Single-pass $\PTrue$ vs.\ 256-token CoT verification win rates on \MathC{} (\%; $^\dagger$full evaluation split, others dev split, \cref{app:details-setup}).}}
 \label{tab:app-cotverify}
 \footnotesize

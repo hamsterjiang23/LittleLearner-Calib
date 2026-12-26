@@ -1,33 +1,11 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Cross-boundary DiD (a, 95\% CIs) and development means (b).} (a)~Competence and pre-answer gaps use Avg@16 for GRPO and Avg@8 for Base. $\PTrue$ uses greedy labels. Positive $\ddg$ indicates greater relative \LL{} overconfidence beyond $\Kfive$ ($^\star p{\le}0.02$). (b)~\LL{}-5B pre-answer confidence falls with grade only after GRPO.}
+\begin{minipage}[t]{0.485\textwidth}
+\centering
+\caption{\textbf{Cross-boundary shifts on \MathC{} (95\% CIs).} Competence and pre-answer gaps use Avg@16 for GRPO and Avg@8 for Base. $\PTrue$ uses greedy labels ($^\star p{\le}0.02$).}
 \label{tab:did-ci}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\savebox{\subtabbox}{%
-\begin{minipage}[b]{0.485\textwidth}
-\noindent\textbf{(b) LL-5B means on development questions}\\[2pt]
-\renewcommand{\arraystretch}{1.32}
-\begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
-\toprule
-\textbf{Stage / Signal} & \textbf{K--5} & \textbf{G6--7} & \textbf{G8} \\
-Questions & 80 & 40 & 40 \\
-\midrule
-GRPO $\PTrue$ & 0.951 & 0.971 & \textbf{0.976} \\
-\addlinespace[1pt]
-GRPO Avg@8 Acc & 0.550 & 0.269 & \textbf{0.009} \\
-\addlinespace[1pt]
-GRPO Pre-Conf. & 0.235 & 0.086 & \textbf{0.044} \\
-\addlinespace[1pt]
-\textsc{Chatty} Pre-Conf. & 0.349 & 0.329 & \textbf{0.440} \\
-\addlinespace[1pt]
-Pure Base Pre-Conf. & 0.297 & 0.317 & \textbf{0.415} \\
-\bottomrule
-\end{tabular*}
-\end{minipage}%
-}%
-\begin{minipage}[b][\dimexpr\ht\subtabbox+\dp\subtabbox\relax][s]{0.485\textwidth}
-\noindent\textbf{(a) Cross-boundary DiD (\MathC{}, 95\% CI)}\\[2pt]
 \renewcommand{\arraystretch}{0.96}
 \begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
 \toprule
@@ -43,5 +21,26 @@ Pure Base Pre-Conf. & 0.297 & 0.317 & \textbf{0.415} \\
 \bottomrule
 \end{tabular*}
 \end{minipage}\hfill
-\usebox{\subtabbox}
+\begin{minipage}[t]{0.485\textwidth}
+\centering
+\captionof{figure}{\textbf{Pre-answer confidence by grade.} On the same development questions, only the GRPO checkpoint of \LL{}-5B shows a steady decline (\cref{tab:dev-readouts}).}
+\label{fig:pre-grade}
+\begin{tikzpicture}[x=1pt,y=1pt,font=\footnotesize]
+\foreach \x/\col/\name in {25/ACLSlate/Base,84/ACLBlue/Chatty,150/ACLRed/GRPO}{
+  \fill[\col] (\x,97) rectangle +(7,7);
+  \node[anchor=west] at (\x+9,100.5) {\name};
+}
+\foreach \x/\g/\a/\b/\c in {53/K--5/0.297/0.349/0.235,116/G6--7/0.317/0.329/0.086,179/G8/0.415/0.440/0.044}{
+  \fill[ACLSlate] (\x-19,0) rectangle (\x-8,160*\a);
+  \fill[ACLBlue] (\x-5.5,0) rectangle (\x+5.5,160*\b);
+  \fill[ACLRed] (\x+8,0) rectangle (\x+19,160*\c);
+  \node[below] at (\x,0) {\g};
+  \node[above,anchor=south west,inner sep=1.2pt,ACLRed] at (\x+7,160*\c) {\c};
+}
+\draw[ACLSlate] (25,80) -- (25,0) -- (208,0);
+\foreach \y/\v in {0/0,40/0.25,80/0.50}{
+  \draw[ACLSlate] (25,\y) -- (22,\y) node[left] {\v};
+}
+\end{tikzpicture}
+\end{minipage}
 \end{table*}

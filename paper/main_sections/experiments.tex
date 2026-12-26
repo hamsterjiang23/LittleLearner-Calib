@@ -28,8 +28,8 @@ where positive $\ddg$ indicates greater relative \LL{} overconfidence beyond $\K
 
 \paragraph{Accuracy and overconfidence.}
 Within $\Kfive$, the GRPO pairs differ by at most $3.9$ points in either direction. Beyond $\Kfive$, the \Unf{} lead grows from $4.8$ to $19.5$ points across scales (\cref{tab:exp1}a, \cref{fig:app-gen-vs-verify}).
-Yet single-pass $\PTrue$ exhibits positive overconfidence $\ddg$ across GRPO scales (significant at 0.6B and 5B; \cref{tab:did-ci}a), rising to ceiling inside \LL{}-5B even as pre-answer confidence falls (\cref{tab:exp1}b).
-Same-backbone pre-answer controls on \LL{}-5B (\cref{tab:did-ci}b) show that pure Base and \textsc{Chatty} SFT both drift upward on harder grades, flipping downward only in the GRPO checkpoint (three-scale pure-Base MCQ also drifts upward, \cref{tab:exp1}c).
+Yet single-pass $\PTrue$ exhibits positive overconfidence $\ddg$ across GRPO scales (significant at 0.6B and 5B; \cref{tab:did-ci}), rising to ceiling inside \LL{}-5B even as pre-answer confidence falls (\cref{tab:exp1}b).
+On the development set, only GRPO lowers pre-answer confidence from elementary to middle school and again in Grade~8 (\cref{fig:pre-grade}).
 
 \paragraph{Coverage, logit saturation, and pure-Base controls.}
 High parsing coverage and Grade~8 Pass@16 support a performance gap (\cref{tab:app-main512-full}A). At 1.3B, $\PTrue$ nears its ceiling.
@@ -216,12 +216,47 @@ The \LL{}-5B W-KL probe scores $0.483$ beyond the curriculum at L22 and $0.597$ 
 Bypassing $\PTrue$ without edits or hidden states, \textbf{Trace-1$\times$} uses negative mean greedy entropy $c_{\mathrm{tr}}{=}{-}\frac{1}{T}\sum_t H(p_\theta(\cdot\,|\,x,y_{<t}))$ ($1\times$).
 Adding $k$ stochastic checks ($\bar{a}_k$) gives training-free \textbf{Trace+1} $c_{\mathrm{TC}}^{(0)}{=}\tfrac{1}{2}(\exp(c_{\mathrm{tr}}){+}\bar{a}_1)$ ($2\times$) and 3-scalar Platt $\hat{p}_{\mathrm{TC}}{=}\sigma(w_1 c_{\mathrm{tr}}{+}w_2 \bar{a}_k{+}b)$ ($w_1,w_2{\ge}0$).
 Platt fitting reduces \LL{}-5B $\PTrue$ ECE from $0.591$ to $0.068$, yet AUROC remains low ($0.395$, \cref{tab:exp6}a).
-Against raw 1-Check on the same samples, training-free \textbf{Trace+1} raises AUROC by $0.053$ on \LL{}-5B and $0.047$ on \Unf{}-5B. On the $135$ discordant pairs the gain is inconclusive ($+0.033$, 95\% CI $[-0.010,0.073]$). The same distinction holds at both smaller scales (\cref{app:details-heads}).
+Against raw 1-Check on the same samples, training-free \textbf{Trace+1} raises AUROC by $0.053$ on \LL{}-5B and $0.047$ on \Unf{}-5B. On the $135$ discordant pairs the gain is inconclusive ($+0.033$, 95\% CI $[-0.010,0.073]$). The same distinction holds at both smaller scales (\cref{fig:paired-gains,app:details-heads}).
 A single agreement check assigns only two scores. The entropy term separates answers within each group while preserving the order between matches and mismatches. Thus the ranking improvement measures how informative entropy is among answers that the check alone would tie.
 \paragraph{Ranking and calibration.}
 The raw score need not be a calibrated probability. In \cref{tab:exp6}a, fitting three scalars lowers \LL{}-5B ECE from $0.387$ to $0.021$ but also lowers AUROC from $0.834$ to $0.809$. The distinction matters when deciding whether to rank answers or apply a probability threshold.
 Late-layer rollback lowers \LL{}-5B \SciQA{} ECE and halves \textsc{OLMo-7B} \textsc{MMLU} ECE. Temperature scaling preserves the top choice but flattens near-chance \LL{} science logits (\cref{tab:exp6}b--c, \cref{fig:rq34-transfer-merge}b).
 
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,font=\footnotesize]
+\foreach \x/\col/\name in {12/ACLRed/LL,64/ACLBlue/Unf,118/ACLOrange/Discordant pairs}{
+  \fill[\col] (\x,138) rectangle +(7,7);
+  \node[anchor=west] at (\x+9,141.5) {\name};
+}
+\draw[ACLSlate!65,densely dashed] (81,0) -- (81,132);
+\foreach \y/\name in {113/0.6B,67/1.3B,21/5B}{
+ \node[anchor=west,font=\footnotesize\bfseries] at (0,\y) {\name};
+}
+\foreach \y/\lo/\mid/\hi/\col/\val in {
+126/0.04820/0.07277/0.09586/ACLRed/0.073,
+113/0.06147/0.08375/0.10670/ACLBlue/0.084,
+100/-0.02679/0.01042/0.04887/ACLOrange/0.010,
+80/0.04842/0.07223/0.09628/ACLRed/0.072,
+67/0.03731/0.05829/0.07983/ACLBlue/0.058,
+54/-0.00423/0.04215/0.08946/ACLOrange/0.042,
+34/0.03003/0.05322/0.07616/ACLRed/0.053,
+21/0.02508/0.04724/0.06989/ACLBlue/0.047,
+8/-0.00993/0.03282/0.07324/ACLOrange/0.033}{
+  \draw[\col,line width=1.1pt] (81+845*\lo,\y) -- (81+845*\hi,\y);
+  \draw[\col] (81+845*\lo,\y-2.4) -- +(0,4.8) (81+845*\hi,\y-2.4) -- +(0,4.8);
+  \filldraw[fill=\col,draw=white,line width=0.45pt] (81+845*\mid,\y) circle (3pt);
+  \node[anchor=east,text=ACLSlate] at (219,\y) {$+\val$};
+}
+\draw[ACLSlate] (38,0) -- (179,0);
+\foreach \x/\v in {38.75/-0.05,81/0,123.25/0.05,165.5/0.10}{
+ \draw[ACLSlate] (\x,0) -- +(0,-2) node[below] {$\v$};
+}
+\end{tikzpicture}
+\caption{\textbf{AUROC gain from adding entropy to one check.} All six models gain. For choosing between models, each paired 95\% interval includes zero.}
+\label{fig:paired-gains}
+\end{figure}
+
 \subsection{Controls and Robustness}
 \label{sec:robustness}
-Additional checks cover True/False swaps, option rotations, alternative metrics and grade leakage (\cref{app:stats,app:details,app:stage9}). We define refusal groups using frozen answers to avoid conditioning on post-tuning errors (\cref{tab:app-stage9-paired-io}A).
+We swap True and False to test label order and rotate multiple-choice options to test position effects. We also vary the stochastic check across all $16$ saved draws. On \LL{}-5B, raw Trace+1 AUROC ranges from $0.808$ to $0.837$ (\cref{app:details-heads}). We define refusal groups using frozen answers to avoid conditioning on post-tuning errors (\cref{tab:app-stage9-paired-io}A).

@@ -1,3 +1,11 @@
+# v8.5 排版复核
+
+- **交付**　[匿名稿](main.pdf) · [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.5.zip)。匿名版与本机署名版均为 28 页。正文第 1 到 8 页依次有图 1 到 8，对应表 1、2、3 和 4、5 和 6、7、8、9、10。第 9 页为局限性、伦理与匿名 AI 致谢，第 12 页为附录目录。`[verified: 两版独立解压重编后的 pdftotext 逐页标题统计与正文渲染]`
+- **数据来源**　表 1 按题号连接两个 5B 模型的贪心正误，双方均对 158 题，仅 LL 对 37 题，仅 Unf 对 98 题，双方均错 219 题。图 3 使用开发集答前均值，完整读数移到附录表 18。图 8 按三个规模列出 Trace+1 相对原始 1-Check 的 AUROC 差及配对 95% 区间。未新增训练或修改统计结果。`[verified: 5B Main-512 generations.jsonl 的 question_id、correct 交叉计数，Appendix/Experimental_Details.tex L25–44，../experiment_result/stages/stage9_mitigation_summary.json L32064 起]`
+- **检查**　两个 ZIP 各自重编后与原稿逐页文本相同，均无未解引用、Overfull、LaTeX Warning、Type 3 或未嵌入字体。匿名版与署名版分别有 106、89 条 Underfull 提示。引言检查将表 1 的 LL correct 和 LL wrong 行名误判成粗体段首标题，单独核查正文后为 0 错误、5 条句长提示。图表检查为 0 错误、3 条提示，涉及图 1 短图注、图 4 首次引用位置及图的数量。保留简洁图注，图 4 已在方法中引用，逐页图表分布由 PDF 实测。`[verified: v85-extracted 的 main.log 与 pdffonts，check_draft.py L93，check_figures.py 输出，main_sections/method.tex L14]`
+
+以下版本的表号、页码和哈希对应提交 `10485ec`。`[verified: git log 10485ec]`
+
 # v8.4 投稿前复核（2026-12-26）
 
 [匿名稿](main.pdf) · [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.4.zip) · [实验记录](../experiment_result/README.md#v84-check) · [统计协议](../experiment_plan/statistical_analysis.md)。署名版本仅保存在本机，未提交 OpenReview。`[verified: 匿名稿第 1 页，paper/main.tex L86–93，交付清单 LittleLearner_Calib_ACL_Overleaf_v8.4.zip]`
