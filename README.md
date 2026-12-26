@@ -4,7 +4,9 @@
 
 **ACL Main 工作题目**　*Does Confidence Track Knowledge? Disentangling Generation, Verification, and Metacognition under Controlled Pretraining Exposure*。以冻结的 LittleLearner 和 Unfiltered 为对照，检验自报置信度能否追踪各自的解题能力，并区分题目难度、输出一致性和看过答案后的验答能力。详见[投稿定位与证据要求](experiment_plan/related_work_and_novelty.md)。`[opinion]`
 
-**v8.10 引言衔接**　[匿名 PDF](paper/main.pdf) · [Overleaf 工程](LittleLearner_Calib_ACL_Overleaf_v8.10.zip) · [复核记录](paper/report.md)。引言第二段的最后一句引出三项贡献，正好排满首页右栏第 56 行。第 2 页仍直接列出三项贡献，全文 28 页。`[verified: paper/main.pdf 第 1–2 页，paper/report.md 的 v8.10 复核]`
+**v8.11 附录公式编号**　[匿名 PDF](paper/main.pdf) · [Overleaf 工程](LittleLearner_Calib_ACL_Overleaf_v8.11.zip) · [复核记录](paper/report.md)。第 28 页 F.4 的固定轨迹目标函数已编号为式（9）。其余 27 页与 v8.10 逐页渲染一致。`[verified: paper/main.pdf 第 28 页，paper/report.md 的 v8.11 复核]`
+
+**v8.10 引言衔接（历史快照 0664ae7）**　[Overleaf 工程](LittleLearner_Calib_ACL_Overleaf_v8.10.zip) · [复核记录](paper/report.md)。引言第二段的最后一句引出三项贡献，正好排满首页右栏第 56 行。第 2 页仍直接列出三项贡献，全文 28 页。`[verified: paper/main.pdf 第 1–2 页，paper/report.md 的 v8.10 复核]`
 
 **v8.9 引言贡献列表（历史快照 484943e）**　[Overleaf 工程](LittleLearner_Calib_ACL_Overleaf_v8.9.zip) · [复核记录](paper/report.md)。第 2 页图 2 下方直接列出三项贡献，条目以加粗短语开头，栏底无新增空白。其余 27 页的渲染与 v8.8 一致。`[verified: paper/main.pdf 第 2 页，paper/report.md 的 v8.9 复核]`
 

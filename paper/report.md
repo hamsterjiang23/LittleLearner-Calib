@@ -1,3 +1,13 @@
+# v8.11 复核（2026-12-26）
+
+[匿名稿](main.pdf) · [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.11.zip)
+
+- **附录 F.4**　第 28 页固定轨迹目标函数改用自动编号，标签为 `eq:fixed-rollout`。缩短第二行缩进，式（9）在两行右侧居中。公式内容、实验结果和 E.4 均未改动。`[verified: Appendix/Post_Mitigation_Audit.tex，main.pdf 第 28 页，main.aux]`
+- **版面与引用**　按 144 dpi 与 v8.10 逐页比对，像素变化仅在第 28 页右栏公式区域。两个匿名包的 36 个文件中，仅 F.4 所在源文件有改动。本机独立解压重编后，全文 28 页的文字和渲染与本地稿一致。公式编号（1）至（9）连续，475 个内部链接及 28 个附录目录目标有效。两次编译各有 97 条 Underfull 提示，均无 Overfull 或未解析引用。未在 Overleaf 在线编译。`[verified: latexmk、pdftotext、PyMuPDF、pdfinfo -dests、两版 ZIP 逐文件比对]`
+- **SHA-256**　PDF `94cef95dc3d0ab58fe513306f00918c556a1fe2aa72c09268fe04f446f9a8d33`，ZIP `e52a237c9b33ef7d5b22015ad4a4a870dbaf4feb0050f7f1f487bff246494ce5`。`[verified: shasum -a 256]`
+
+以下 v8.10 对应历史提交 `0664ae7`。`[verified: git log]`
+
 # v8.10 复核（2026-12-26）
 
 [匿名稿](main.pdf) · [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.10.zip)

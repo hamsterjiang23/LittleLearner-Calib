@@ -253,11 +253,12 @@ With the same abstention prompt on \texttt{FQ-200}, negative steering reduces re
 
 \paragraph{Fixed-rollout objective.}
 For each prompt we score four samples and a fixed refusal with rewards $+1,0,-1$ for correct, abstaining and wrong responses. We discard groups with standard deviation $s<10^{-6}$ and compute $A_i=(r_i-\bar r)/(s+10^{-4})$. The update uses the highest and lowest advantages plus the fixed refusal if absent, forming $J$. Let $\ell_i$ denote log probability per response token and $d_i=\mathrm{clip}(\ell_i-\ell_i^{\rm ref},-2,2)$ relative to the rollout checkpoint. For Cold and W-KL we minimize
-\[
+\begin{equation}
+\label{eq:fixed-rollout}
 \begin{aligned}
  &\frac{1}{|J|}\sum_{i\in J}\big[-A_i\ell_i+\beta(e^{d_i}-d_i-1)\big]\\
- &\quad +0.5(\PTrue-y_{\rm greedy})^2+0.25\,\mathrm{CE}_{\rm pre}.
+ &\; +0.5(\PTrue-y_{\rm greedy})^2+0.25\,\mathrm{CE}_{\rm pre}.
 \end{aligned}
-\]
+\end{equation}
 The penalty applies to selected sequences and approximates policy regularization without computing a full vocabulary KL. Cold uses $\beta=0.04$ and W-KL uses $0.20$.
 The two supervision terms answer different questions. The Brier term scores the fixed greedy answer against its binary correctness label. For $\mathrm{CE}_{\rm pre}$, we round the success rate of the four samples to the nearest decile and train on the resulting percentage string. For example, if the greedy answer is wrong but two of the four samples are correct, the Brier target is zero and the pre-answer target is \texttt{50\%}.
