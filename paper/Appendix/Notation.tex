@@ -22,9 +22,9 @@ $S_m(x)$ & Self-consistency: fraction of $K$ stochastic draws matching greedy an
 \midrule
 $\dpq(x), \dcq(x)$ & Paired per-item competence contrast $p_U{-}p_L$ and confidence contrast $c_U{-}c_L$ & RQ1--2 \\
 $\ddp, \ddc$ & Cross-boundary difference-in-differences $\E_{\Beyond}[\cdot]{-}\E_{\Kfive}[\cdot]$ & RQ1 \\
-$\ddg$ & Cross-boundary overconfidence DiD: $\E_{\Beyond}[(c_L{-}p_L){-}(c_U{-}p_U)]{-}\E_{\Kfive}[\cdot]$ & RQ1 \\
-\Prefill{} & Pre-answer confidence: continuation-likelihood expectation over $\{\texttt{"0\%"},\dots,\texttt{"100\%"}\}$ & RQ1--2 \\
-$\biv, \baZero$ & Split-half IV slope $\Cov(\dcq_A,\dpq_B)/\Cov(\dpq_A,\dpq_B)$ and balanced accuracy & RQ2 \\
+$\ddg$ & Cross-boundary overconfidence DiD: $\E_{\Beyond}[(c_L{-}p_L){-}(c_U{-}p_U)]{-}\E_{\Kfive}[\cdot]$ (\cref{eq:ddg}) & RQ1 \\
+\Prefill{} & Pre-answer confidence: continuation-likelihood expectation over $\{\texttt{0\%},\dots,\texttt{100\%}\}$ (\cref{eq:pre-grid}) & RQ1--2 \\
+$\biv, \baZero$ & Split-half IV slope $\Cov(\dcq_A,\dpq_B)/\Cov(\dpq_A,\dpq_B)$ (\cref{eq:split-iv}) and balanced accuracy & RQ2 \\
 $a^\star, a_{\mathrm{neg}}$ & Verified gold reference answer and format-matched incorrect distractor & RQ2 \\
 $\logodds_r, C_{rm}$ & Anonymous True/False log-odds $\log P_r(\mathrm{T}|x,a){-}\log P_r(\mathrm{F}|x,a)$; $C_{rm}{=}\logodds_r(x,a_m)$ & RQ2 \\
 $D, \Delta_{\mathrm{c}}, \Delta_{\mathrm{r}}$ & Exact $2{\times}2$ rater-bias identity $D = C_{UU}{-}C_{LL} = \Delta_{\mathrm{cand}} + \Delta_{\mathrm{rater}}$ & RQ2 \\
@@ -33,7 +33,7 @@ $S{=}1.0$ & Strictly consistent stratum where all $K$ stochastic draws match $a_
 $H_\ell, \tilde{H}_\ell$ & Frozen $\mathrm{fp32}$ hidden states at depth $\ell$ and fold-safe residualized states & RQ3 \\
 $\wcorr, \wbound$ & $L_2$-regularized logistic probe weights for correctness and boundary ($g{\ge}6$) & RQ3 \\
 $\cos_b, \cos_{\mathrm{res}}$ & Cross-checkpoint boundary cosine; residualized correctness--boundary cosine & RQ3 \\
-$c_{\mathrm{tr}}, c_{\mathrm{TC}}^{(0)}$ & Greedy trace negative mean token entropy (\textbf{Trace-1$\times$}) and 0-train \textbf{Trace+1} & RQ4 \\
+$c_{\mathrm{tr}}, c_{\mathrm{TC}}^{(0)}$ & Greedy trace negative mean token entropy (\cref{eq:trace-entropy}) and 0-train \textbf{Trace+1} & RQ4 \\
 $c_{\mathrm{DG}}, T^\star$ & Boundary-gated frozen head $q_{\mathrm{in}}\hat{p}_{\mathrm{in}}{+}(1{-}q_{\mathrm{in}})\hat{p}_{\mathrm{out}}$; 1-scalar temperature & RQ4 \\
 $\theta^{(\ell)}, \alpha_\ell$ & Depth-graded merged weights $(1{-}\alpha_\ell)\theta_{\mathrm{RL}}^{(\ell)}{+}\alpha_\ell\theta_{\mathrm{ref}}^{(\ell)}$ at layer $\ell$ & RQ4 \\
 $\mathrm{C{\to}W}, \mathrm{W{\to}W}$ & Follow-up vacillation (right$\to$wrong) and wrong$\to$wrong non-abstention & RQ4, F \\
@@ -49,7 +49,7 @@ This section provides the complete formal problem setup, estimator definitions, 
 Let $(\theta_L, \theta_U)$ denote a frozen, architecture-matched pair of language models trained from scratch under identical architecture, parameter count ($0.6\mathrm{B}$, $1.3\mathrm{B}$, or $5\mathrm{B}$), and $88\mathrm{B}$-token pretraining budget, differing solely in pretraining corpus exposure: $\theta_L$ (\LL{}) is pretrained strictly on an elementary-school ($\Kfive$) curriculum, whereas $\theta_U$ (\Unf{}) is pretrained on unrestricted FineWeb-Edu text without grade filtering \citep{li2026littlelearner}.
 Each evaluation item $x \in \mathcal{X}$ carries a verified reference answer $a^\star(x)$, grade label $g(x) \in \{2,\dots,8\}$, and curriculum topic standard $k(x)$.
 The corpus partitions disjointly into in-scope elementary items $\Kfive = \{x : g(x) \le 5\}$ and out-of-scope middle-school items $\Beyond = \Near \sqcup \EqEight$, where $\Near = \{x : g(x) \in \{6,7\}\}$ and $\EqEight = \{x : g(x) = 8\}$ isolates linear algebraic equations outside the elementary curriculum label (grade labels approximate corpus exposure rather than item-level proof).
-To separate pretraining-exposure limits from post-training readout distortions, we evaluate each controlled pair across pure Base, dialogue SFT (\LL{} \textsc{Chatty}), and math RLVR (\textsc{GRPO-Math-Expert}), and replicate all transferable post-training findings outside the Qwen architecture on four-stage \textsc{OLMo-7B} (Base $\to$ SFT $\to$ DPO $\to$ RLVR; \citealp{olmo2025two}) and \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
+To separate pretraining-exposure limits from post-training readout distortions, we evaluate each controlled pair across pure Base, dialogue SFT (\LL{} \textsc{Chatty} only), and math RLVR (\textsc{GRPO-Math-Expert}), and test transfer to four stages of \textsc{OLMo-7B} (Base $\to$ SFT $\to$ DPO $\to$ RLVR; \citealp{olmo2025two}) and \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
 
 Within this setting, we disentangle four distinct capabilities for each model $m \in \{L, U\}$:
 \begin{enumerate}[leftmargin=*,nosep,topsep=1.5pt]
@@ -86,6 +86,7 @@ For every item $x$, we group candidate confidence estimators $c_m(x) \in \R$ int
 Pre-answer confidence (\Prefill{}) queries the model prior to solving over the prefix-free percentage-string grid $\mathcal{G} = \{\texttt{"0\%"},\texttt{"10\%"},\dots,\texttt{"100\%"}\}$ with numeric values $v(g) \in \{0, 0.1, \dots, 1.0\}$ immediately after ``\texttt{Probability: }''.
 Because the \LL{}/\Unf{} tokenizers split digits individually, each label $g = (g_1,\dots,g_{|g|})$ terminates in ``\texttt{\%}'' (rendering ``\texttt{10\%}'' and ``\texttt{100\%}'' strictly prefix-free) and is scored by its exact multi-token autoregressive continuation log-likelihood $\log p_\theta(g \mid \pi_{\mathrm{pre}}(x)) = \sum_{t=1}^{|g|} \log p_\theta(g_t \mid \pi_{\mathrm{pre}}(x), g_{<t})$ via batched forward evaluation:
 \begin{equation}
+\label{eq:pre-grid}
 c_{\mathrm{pre}}(x) = \sum_{g \in \mathcal{G}} v(g)\,\frac{p_\theta(g \mid \pi_{\mathrm{pre}}(x))}{\sum_{u \in \mathcal{G}} p_\theta(u \mid \pi_{\mathrm{pre}}(x))},
 \end{equation}
 where $\pi_{\mathrm{pre}}(x)$ denotes the pre-answer confidence prompt.
@@ -99,6 +100,7 @@ For compute-matched comparisons against $\PTrue$, we split $K{=}16$ rollouts int
 \paragraph{Zero-edit trace and low-compute estimators ($1\times$--$3\times$ decode).}
 Using only the greedy decoding logits already computed during generation (zero extra forward passes and zero hidden-state access), \textbf{Trace-1$\times$} scores negative mean token entropy along the greedy chain:
 \begin{equation}
+\label{eq:trace-entropy}
 c_{\mathrm{tr}}(x) = -\frac{1}{T}\sum_{t=1}^{T} H\!\big(p_\theta(\cdot \mid x, y_{<t})\big),
 \end{equation}
 where $H(p) = -\sum_w p(w)\log p(w)$.
@@ -107,18 +109,19 @@ Adding $k \in \{1,2\}$ stochastic checks yields agreement indicator $\bar{a}_k(x
 \paragraph{Evaluation metrics.}
 Main-text results anchor on two orthogonal axes: correctness discrimination via \textbf{AUROC} ($\uparrow$) and probability calibration via equal-width $10$-bin \textbf{ECE} ($\downarrow$),
 \begin{equation}
+\label{eq:ece}
 \mathrm{ECE} = \sum_{b=1}^{10} \frac{|I_b|}{n}\,\Big|\mathrm{acc}(I_b) - \mathrm{conf}(I_b)\Big|,
 \end{equation}
-supplemented in Appendices~D--F by the proper \textbf{Brier score} $\frac{1}{n}\sum_{i=1}^{n}(c_i - y_i)^2$ ($\downarrow$) and selective-risk \textbf{AURC} ($\downarrow$; \citealp{geifman2017selective}).
+supplemented by the proper \textbf{Brier score} $\frac{1}{n}\sum_{i=1}^{n}(c_i - y_i)^2$ ($\downarrow$) and selective-risk \textbf{AURC} ($\downarrow$; \citealp{geifman2019bias}).
 
 \subsection{Mitigations \& Frozen Repairs}
 \label{app:prelim-mitigations}
-To test whether active post-training can overcome pretraining blind spots, we audit five representative paradigms on our strictly disjoint \MathC{} training pool holding out the evaluation split, Grade~8, and \SciQA{} (exact counts in \cref{app:details-setup}):
+To test whether active post-training can overcome pretraining blind spots, we adapt five approaches to our disjoint \MathC{} training pool holding out the evaluation split, Grade~8, and \SciQA{} (exact counts in \cref{app:details-setup}):
 (i)~\textbf{Abstention Prompting \& Activation Steering} \citep{li2023iti}: zero-training prompt instructions and mid-layer mean-difference steering;
 (ii)~\textbf{Refusal Tuning (\textsc{R-Tuning})} \citep{zhang2024rtuning}: supervised rank-16 LoRA fine-tuning that replaces model-wrong training targets with explicit abstention (``\emph{I do not know}'');
 (iii)~\textbf{Calibration Tuning} \citep{kapoor2024taught}: supervised rank-16 LoRA aligning explicit $\PTrue$ and pre-answer probability heads to empirical correctness labels;
 (iv)~\textbf{Skeptical Follow-Up DPO (\textsc{Unwavering-FQ})} \citep{xie2024ask}: two-turn preference optimization pairing correct persistence vs.\ surrender ($\mathrm{C{\to}C} \succ \mathrm{C{\to}W}$) and wrong abstention vs.\ stubborn repetition ($\mathrm{W{\to}IDK} \succ \mathrm{W{\to}W}$); and
-(v)~\textbf{Brier+Abstention RL (\textsc{RLCR})} \citep{damani2025rlcr}: a lightweight fixed-rollout group-relative RL variant combining accuracy, abstention, and Brier calibration terms under cold-start and light refusal-SFT warm-start initialization.
+(v)~\textbf{Brier+Abstention RL (adapted from \textsc{RLCR})} \citep{damani2026rlcr}: a lightweight fixed-rollout group-relative RL variant combining accuracy, abstention, and Brier calibration terms under cold-start and light refusal-SFT warm-start initialization.
 Full statistical derivations, bootstrap resampling, and causal surgery estimators follow in \cref{app:stats,app:stage9}.
 
 \begin{table*}[t]

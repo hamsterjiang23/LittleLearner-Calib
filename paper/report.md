@@ -1,3 +1,14 @@
+# v8.12 复核（2026-12-26）
+
+[匿名稿](main.pdf) · [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.12.zip) · [公式与 46 条文献逐条核查清单](citation_audit_v8.12.md)
+
+- **论文与来源**　原 45 条文献均查到来源。修正作者名、出版版本、表 1 和表 10 的归类。区分 RLCR 原始奖励和本稿拒答改编，明确表 27B 是基于 Pass@16 的分层。新增 Geifman 等（2019）作为经验 AURC 定义的依据。实验记录与协议未改。`[verified: citation_audit_v8.12.md、references.bib、Appendix/Extended_Related_Work.tex]`
+- **编号和引用**　式（1）至（9）均有标签和实际引用。图表独立目标、28 个目录项、484 个 PDF 内部链接、46 个文献条目的外部标识均已核对。原始引用位置与修正理由见清单。`[verified: main.aux、main.toc、main.bbl、PyMuPDF、pdfinfo -dests]`
+- **版式与编译**　正文 8 页，全文 28 页。首页第 56 行仍为贡献引导语，第二页保留三条列表。第 26、28 页两栏底部与上一版一致。匿名包 36 个文件，本机解压独立重编，全文文本与 144 dpi 渲染逐页一致。两次各有 87 条 Underfull 提示，均无 Overfull、未解析引用或 BibTeX 警告。未在 Overleaf 在线编译。`[verified: latexmk、pdftotext、PyMuPDF、main.log、main.blg]`
+- **SHA-256**　PDF `cc9aadf8b635d1a6b24fcae2f038d429b3f73d43c705849b8a221aff61ee223c`，ZIP `b7dc0142c2bd3e9704b37f25d00de17e74f3c09abf0a9c85d2f0817fbb5df83f`。`[verified: shasum -a 256]`
+
+以下 v8.11 对应历史提交 `176339e`。`[verified: git log]`
+
 # v8.11 复核（2026-12-26）
 
 [匿名稿](main.pdf) · [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.11.zip)

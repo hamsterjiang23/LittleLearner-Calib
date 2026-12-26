@@ -11,7 +11,7 @@ We compare math GRPO with Base models and dialogue-tuned \LL{} \textsc{Chatty}. 
 
 \paragraph{Benchmarks and leakage-free splits.}
 We evaluate grade-labeled math on \MathC{} \citep{mishra2025mathcamps}, splitting elementary ($\Kfive$, Grades~2--5) vs.\ middle-school ($\Beyond$, Grades~6--8), alongside off-domain \SciQA{} \citep{lu2022scienceqa}, \textsc{MATH} \citep{hendrycks2021math,lightman2024verify}, and \textsc{MMLU} \citep{hendrycks2021mmlu}.
-Our main evaluation covers $256$ elementary questions, $204$ from Grades~6--7 and $52$ Grade~8 equations (\cref{fig:app-gen-vs-verify}). We exclude these $512$ questions, all of Grade~8 and all of \SciQA{} from the $600$-item intervention pool (\cref{app:details-setup}).
+Our main evaluation covers $256$ elementary questions, $204$ from Grades~6--7 and $52$ Grade~8 equations (\cref{app:details-setup}). We exclude these $512$ questions, all of Grade~8 and all of \SciQA{} from the $600$-item intervention pool (\cref{app:stage9-setup}).
 
 \begin{figure*}[t]
 \centering
@@ -25,7 +25,8 @@ Our main evaluation covers $256$ elementary questions, $204$ from Grades~6--7 an
 }%
 \usebox{\subtabbox}\hfill
 \begin{minipage}[b][\dimexpr\ht\subtabbox+\dp\subtabbox\relax][s]{0.505\textwidth}
-\captionof{table}{\textbf{Anonymous verification on \MathC{}.} Gold vs.\ parsed own errors (Unc.) or same-format distractors on all errors (G$>$D). Panel (b) adds label-swap reliability.}
+\captionsetup{type=table}
+\caption{\textbf{Anonymous verification on \MathC{}.} Gold vs.\ parsed own errors (Unc.) or same-format distractors on all errors (G$>$D). Panel (b) adds label-swap reliability.}
 \label{tab:format-shortcut}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -64,4 +65,4 @@ We freeze both models and distinguish two targets. Before solving a question $x$
 After generation, we ask the model to judge its fixed greedy answer $a_m(x)$ without an author label. We normalize the next-token probabilities of True and False over these two choices to obtain $\PTrue$. Its target is the binary correctness $y_m(x)$ of that answer. To test verification, we compare the score of the correct answer with that of the model's own error. We then replace the error with a distractor in the same numeric format as the correct answer (\cref{tab:format-shortcut}).
 
 \paragraph{Agreement and ranking.}
-Con@$k$ is the fraction of $k$ samples that match $a_m(x)$. A model that repeats the same wrong answer on every draw has perfect agreement and zero accuracy. Expected calibration error (ECE) averages the absolute gap between confidence and accuracy across ten equal-width bins, weighted by bin size. Lower ECE indicates better calibration. AUROC measures how often a correct answer outranks an error, counting ties as half a win. A constant score can match overall accuracy exactly yet achieve only chance AUROC. \Cref{app:prelim,app:stats} detail the estimators and uncertainty intervals.
+Con@$k$ is the fraction of $k$ samples that match $a_m(x)$. A model that repeats the same wrong answer on every draw has perfect agreement and zero accuracy. Expected calibration error (ECE) averages the absolute gap between confidence and accuracy across ten equal-width bins, weighted by bin size (\cref{eq:ece}). Lower is better. AUROC measures how often a correct answer outranks an error, counting ties as half a win. A constant score can match overall accuracy exactly yet achieve only chance AUROC. \Cref{app:prelim,app:stats} detail the estimators and uncertainty intervals.

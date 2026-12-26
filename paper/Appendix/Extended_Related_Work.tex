@@ -21,22 +21,22 @@
 \midrule
 \multicolumn{4}{@{}l@{}}{\makebox[0pt][l]{\textit{Individuated metacognition and anonymous verification}}} \\
 \cmidrule(lr){1-4}
-\citet{moran2026individuated} & Frontier pairs & CoT verbal conf. & Exposure-matched pairs; split-half IV \\
+\citet{moran2026individuated} & Frontier pairs & Binary confidence & Curriculum contrast and split-half IV \\
 \citet{sanzguerrero2026own} & Own vs.\ other & Self-verification & Anonymous 4-cand.; exact $2{\times}2$ rater split \\
 \midrule
 \multicolumn{4}{@{}l@{}}{\makebox[0pt][l]{\textit{Post-training distortion and internal probing}}} \\
 \cmidrule(lr){1-4}
-\citet{bereket2025grpo} & Math GRPO & Outcome overconf. & Cross-domain collapse + layer interpolation \\
+\citet{bereket2025grpo} & Stochastic tasks & GRPO overconfidence & Cross-domain collapse + layer interpolation \\
 \citet{sahoo2026format} & Linear probes & Format confounds & Fold-safe ridge resid.\ + empirical null \\
 \midrule
 \multicolumn{4}{@{}l@{}}{\makebox[0pt][l]{\textit{Active mitigations and mechanistic interpretability interventions}}} \\
 \cmidrule(lr){1-4}
 \citet{zhang2024rtuning} & Abstention SFT & Refusal tuning & Paired audit: refusal on frozen hits and errors \\
 \citet{xie2024ask} & Follow-up DPO & Multi-turn vacill. & Separates vacillation vs.\ blind rigidity \\
-\citet{kapoor2024taught} & Calib.\ LoRA & $\PTrue$ tuning & Exposes difficulty gain, $2{\times}2$ bias, ceiling \\
-\citet{damani2025rlcr} & Calib.\ RLVR & Brier + refusal RL & Cold, warm, and KL audit across exposure \\
+\citet{kapoor2024taught} & Calib.\ LoRA & Graded answers & Within-model vs.\ paired discrimination \\
+\citet{damani2026rlcr} & Calibration RL & Accuracy + Brier & Fixed rollouts with an abstention candidate \\
 \citet{arditi2024refusal} & Refusal axis & Residual steering & Post-mitigation refusal geometry \& surgery \\
-\citet{gekhman2025insideout} & Latent facts & Hidden vs.\ unk. & Paired \textsc{Inside-Out} over-refusal audit \\
+\citet{gekhman2025insideout} & Factual recall & Internal vs.\ external & Refusal by observed Pass@16 on errors \\
 \bottomrule
 \end{tabular*}
 \end{table*}
@@ -45,27 +45,27 @@
 
 \paragraph{Calibration and protocol sensitivity.}
 Early work showed that pretrained language models achieve reasonable multiple-choice calibration and that binary $\PTrue$ improves with scale \citep{kadavath2022know}.
-Subsequent studies shifted toward verbalized probabilities for instruction-tuned models \citep{tian2023just,xiong2024uncertainty}, while semantic entropy showed that multi-sample dispersion reliably flags hallucinations \citep{farquhar2024semantic}.
-Recent analyses further highlight acute sensitivity to prompt format, response conditioning, and elicitation protocol \citep{kim2026protocol,jang2026universal,seo2026advice,meyer2026trainingfree}.
+Subsequent studies shifted toward verbalized probabilities for instruction-tuned models \citep{tian2023just,xiong2024uncertainty}, while semantic entropy uses disagreement in meaning across samples to detect confabulations \citep{farquhar2024semantic}.
+Confidence varies with the prompt \citep{kim2026protocol,meyer2026trainingfree}, the task \citep{jang2026universal} and whether the estimate depends on the proposed answer \citep{seo2026advice}.
 We extend this line by holding architecture and scale fixed while varying pretraining exposure, revealing a sharp dissociation across pre-generation confidence grids, binary $\PTrue$, verbalized confidence, and sample consistency.
 
 \paragraph{Individuated metacognition and exposure awareness.}
-\citet{moran2026individuated} found no reliable verbalized individuated metacognition across heterogeneous frontier model pairs under free-form chain-of-thought prompts.
+\citet{moran2026individuated} elicited binary confidence judgments from 22 models and found no reliable model-specific signal after accounting for shared difficulty and base rates.
 Related work probes training-data familiarity \citep{lehmann2026seen}, predicts exposure with specialized architectures \citep{suslov2026exposure}, or trains dedicated accuracy predictors \citep{yax2026metacognition}.
 We evaluate \LL{} and \Unf{} pairs \citep{li2026littlelearner} on \MathC{} \citep{mishra2025mathcamps} and \SciQA{} \citep{lu2022scienceqa}. On math, agreement with a fixed greedy answer distinguishes the correct model across all three scales.
 
 \paragraph{Generation, verification, and self-preference.}
-\citet{sanzguerrero2026own} documented self-overconfidence when models judge their own answers.
+\citet{sanzguerrero2026own} find that a model gives the same answer higher confidence when it appears as its own response than when a user supplies it. Reframing the answer as user input reduces overconfidence.
 We ask both checkpoints to score the same anonymous candidates. This lets us measure the contribution of rater differences to the log-odds gap. Matched distractors control for answer format, and longer verification tests sensitivity to the reasoning budget.
 
 \paragraph{Probing and post-training calibration collapse.}
 Question-only probes can predict accuracy \citep{moreno2025noanswer}, yet \citet{sahoo2026format} warn that raw states exploit surface format cues.
-Separately, GRPO \citep{shao2024deepseekmath} induces overconfidence \citep{bereket2025grpo,wang2026capo}.
+GRPO \citep{shao2024deepseekmath} can impair calibration on reasoning tasks \citep{wang2026capo}. For stochastic outcomes, \citet{bereket2025grpo} reduce overconfidence by removing group standard deviation normalization.
 We compare probes before and after generation, remove measured format cues within each training fold, and interpolate weights by layer to test how confidence and instruction following change.
 
 \paragraph{Post-mitigation self-knowledge and mechanistic interpretability interventions.}
-A complementary literature seeks to actively restore abstention, multi-turn judgment stability, or explicit calibration via parameter updates or representation editing.
-Refusal-aware fine-tuning (\textsc{R-Tuning}; \citealp{zhang2024rtuning}) relabels self-assessed errors as abstentions, while surveys and benchmarks highlight widespread reasoning-model failure on unanswerable inputs \citep{wen2025limits,kirichenko2025abstentionbench}.
-\citet{xie2024ask} show that follow-up challenges induce severe judgment vacillation and propose preference optimization (\textsc{Unwavering-FQ}) to stabilize correct answers; \citet{kapoor2024taught} fine-tune explicit uncertainty readouts via LoRA (\textsc{Calibration-Tuning}); and \citet{damani2025rlcr} replace binary RLVR rewards with strictly proper Brier calibration objectives (\textsc{RLCR}).
-In parallel, mechanistic interpretability studies probe internal truthfulness, hidden factual knowledge, and refusal geometry \citep{li2023iti,burger2024universal,levinstein2024lie,kossen2024sep,gekhman2024new,gekhman2025insideout,orgad2025know,park2025tsv}, demonstrating that single residual-stream directions mediate safety refusal \citep{arditi2024refusal} and entity familiarity \citep{ferrando2025entity}.
-In \cref{app:stage9} we compare refusal on items the frozen model answered correctly with refusal on its errors. We also test whether any of the sampled answers was correct.
+Training can target abstention, stable judgments or explicit confidence.
+Refusal-aware fine-tuning (\textsc{R-Tuning}; \citealp{zhang2024rtuning}) teaches models to express uncertainty on missed questions. \citet{wen2025limits} survey abstention, and \citet{kirichenko2025abstentionbench} test reasoning models on unanswerable inputs.
+\citet{xie2024ask} train models to retain correct answers under follow-up challenges. \citet{kapoor2024taught} tune confidence on graded answers with LoRA. \citet{damani2026rlcr} add a Brier score to the binary correctness reward in \textsc{RLCR}. Our variant in \cref{app:stage9} adds an abstention candidate.
+\citet{burger2024universal} improve truth detection across statement formats. Whether a probe transfers to other tasks \citep{orgad2025know} and whether its output establishes a model's belief \citep{levinstein2025lie} are separate questions. Other methods estimate semantic entropy from hidden states \citep{kossen2024sep} or steer activations for truthfulness and error detection \citep{li2023iti,park2025tsv}. \citet{gekhman2024new} study learning new facts, while \citet{gekhman2025insideout} compare internal and observable evidence of knowledge. A single direction can mediate refusal \citep{arditi2024refusal}. Entity recognition involves multiple features \citep{ferrando2025entity}.
+We group errors by observed sampling success (\cref{tab:app-stage9-paired-io}B), which cannot establish whether the answer is encoded internally.

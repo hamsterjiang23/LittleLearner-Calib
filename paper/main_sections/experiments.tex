@@ -41,7 +41,7 @@ With early stopping, 5B Base greedy accuracy is $0.0\%$ vs.\ $38.5\%$ on Grade~8
 
 \rqfinding{RQ2}{When only one model is correct, agreement with its greedy answer is more informative than explicit confidence. Evaluator differences explain most of the mean score gap on matched pairs.}
 
-On \emph{discordant items}, exactly one greedy answer is correct. We rank questions by $c_U(x)-c_L(x)$, treating an \Unf{} win as positive. We permute winners within topic, preserving each model's win count in each topic (\cref{app:stats}).
+On \emph{discordant items}, exactly one greedy answer is correct. We rank questions by $c_U(x)-c_L(x)$, treating an \Unf{} win as positive. We permute winners within topic, preserving each model's win count in each topic (\cref{app:permutation}).
 Con@8 and mean $\PTrue$@8 use the same eight draws. We estimate the accuracy gap on the other eight to avoid sharing sampling noise, then swap halves and average the two slopes relating confidence to accuracy.
 
 \paragraph{Separating answers from evaluators.}
@@ -196,14 +196,14 @@ Frozen GRPO & 83.1 & 1.1 & \textbf{98.0} \\
 \end{minipage}
 \end{table*}
 
-We probe frozen mid-layer states in five folds grouped by curriculum standard. For post-answer probes we remove linear effects of grade, equation type and prompt, response and answer lengths. We fit the projection and scaling on training data only (\cref{app:stats}).
+We probe frozen mid-layer states in five folds grouped by curriculum standard. For post-answer probes we remove linear effects of grade, equation type and prompt, response and answer lengths. We fit the projection and scaling on training data only (\cref{app:residualization}).
 
 Nonlinear probes still recover grade (\cref{tab:app-probes-full}). We test two-layer GELU probes within grade, beyond $\Kfive$ and when all samples match the greedy answer ($S{=}1$). The last test asks whether probes can flag a repeated error.
 
 \paragraph{Probes and off-domain calibration.}
 On \LL{}-5B the linear probe scores $0.514$ AUROC overall and the nonlinear probe scores $0.469$ beyond $\Kfive$. On unanimous answers the nonlinear probe scores higher for \Unf{}-5B (\cref{fig:app-probes}a,c, \cref{tab:rq3-main}a).
 In all six models, the absolute cosine between correctness and curriculum directions falls within the permutation null (\cref{fig:app-probes}b). Only pre-answer probes transfer consistently from \textsc{Chatty} to GRPO across depths (\cref{fig:rq34-transfer-merge}a, \cref{tab:app-transfer}).
-On \SciQA{}, math GRPO raises MCQ ECE. Under a neutral prompt, both 5B GRPO models match our solution-style pattern on $120/120$ items and return zero strict percentages. Generic openings such as \emph{First,} qualify (\cref{tab:exp6,tab:app-sqa-qwen}). On \textsc{OLMo-7B}, RLVR has higher ECE than Base on both benchmarks (\cref{tab:rq3-main}b--c).
+Math GRPO raises \SciQA{} ECE (\cref{tab:app-sqa-qwen}A). Under a neutral prompt, both 5B GRPO models match our pattern on all $120$ items and return no strict percentages. Even \emph{First,} qualifies (\cref{app:details-sqa}). On \textsc{OLMo-7B}, RLVR has higher ECE than Base on both benchmarks (\cref{tab:rq3-main}b--c).
 
 \subsection{RQ4: Tuning and Sampling}
 \label{sec:rq4}
@@ -213,11 +213,11 @@ On \SciQA{}, math GRPO raises MCQ ECE. Under a neutral prompt, both 5B GRPO mode
 \input{table/exp6_remedies}
 
 \paragraph{Refusal and self-evaluation after tuning.}
-We compare prompting and steering \citep{li2023iti} with rank-16 LoRA interventions (\cref{tab:stage9-main}, \cref{fig:lightweight-stage9,fig:app-stage9-mit}, \cref{app:stage9}). These include \textsc{R-Tuning} \citep{zhang2024rtuning}, calibration tuning \citep{kapoor2024taught}, follow-up DPO (\textsc{Unwavering-FQ}; \citealp{xie2024ask}), and fixed-rollout Brier+abstention RL (\textsc{RLCR}, cold/warm; \citealp{damani2025rlcr}).
+We compare prompting and steering \citep{li2023iti} with rank-16 LoRA interventions (\cref{tab:stage9-main}, \cref{fig:lightweight-stage9,fig:app-stage9-mit}, \cref{app:stage9}). We adapt \textsc{R-Tuning} \citep{zhang2024rtuning}, calibration tuning \citep{kapoor2024taught}, follow-up DPO (\textsc{Unwavering-FQ}; \citealp{xie2024ask}), and \textsc{RLCR} \citep{damani2026rlcr}, adding abstention and using fixed rollouts.
 Neither frozen 5B model explicitly refuses under the abstention prompt on \MathC{}.
-We split frozen errors by whether any of $16$ samples solved the problem \citep{gekhman2025insideout}. After $\Kfive$ \textsc{R-Tuning}, \Unf{}-5B refuses more often when all samples fail, while \LL{}-5B refuses almost all items in both groups.
+We group frozen errors by whether any of $16$ samples succeeded (\cref{tab:app-stage9-paired-io}B). After $\Kfive$ \textsc{R-Tuning}, \Unf{}-5B refuses more often when all samples fail, while \LL{}-5B refuses almost all items in both groups.
 Calibration tuning improves $\PTrue$ ranking within the 5B models. Epistemic follow-up DPO increases refusal on both correct and incorrect answers (\cref{tab:app-stage9-fq}).
-On frozen discordant items, \textsc{RLCR} yields $\PTrue$ AUROCs of $0.557$ (Cold) and $0.464$ (W-KL). This contrast cannot isolate the effect of the penalty because the warm start and the supervision also change (\cref{tab:app-stage9-5b,tab:app-stage9-paired-io}).
+On frozen discordant items, \textsc{RLCR} yields $\PTrue$ AUROCs of $0.557$ (Cold) and $0.464$ (W-KL). This contrast cannot isolate the effect of the penalty because the warm start also changes (\cref{tab:app-stage9-5b,tab:app-stage9-paired-io}).
 The \LL{}-5B W-KL probe scores $0.483$ beyond the curriculum at L22 and $0.597$ at the final layer (\cref{app:stage9-mech}).
 
 \paragraph{Entropy and agreement.}
@@ -227,7 +227,7 @@ Platt fitting reduces \LL{}-5B $\PTrue$ ECE from $0.591$ to $0.068$, yet AUROC r
 Against raw 1-Check on the same samples, training-free \textbf{Trace+1} raises AUROC by $0.053$ on \LL{}-5B and $0.047$ on \Unf{}-5B. On the $135$ discordant pairs the gain is inconclusive ($+0.033$, 95\% CI $[-0.010,0.073]$). The same distinction holds at both smaller scales (\cref{fig:paired-gains,app:details-heads}).
 Because $\exp(c_{\mathrm{tr}})$ lies in $(0,1]$, Trace+1 ranks every match above every mismatch. Entropy breaks ties among questions with the same agreement score.
 \paragraph{Ranking and calibration.}
-We fit the calibration parameters on other curriculum standards and score held-out questions (\cref{app:stats}). For Trace+1, fitting three scalars lowers \LL{}-5B ECE from $0.387$ to $0.021$ but also lowers AUROC from $0.834$ to $0.809$ (\cref{tab:exp6}a). The fitted score can change the relative weights of entropy and agreement, reordering answers across the two groups.
+We fit the calibration parameters on other curriculum standards and score held-out questions (\cref{app:frozen-heads}). For Trace+1, fitting three scalars lowers \LL{}-5B ECE from $0.387$ to $0.021$ but also lowers AUROC from $0.834$ to $0.809$ (\cref{tab:exp6}a). The fitted score can change the relative weights of entropy and agreement, reordering answers across the two groups.
 Late-layer rollback lowers \LL{}-5B \SciQA{} ECE and halves \textsc{OLMo-7B} \textsc{MMLU} ECE. Temperature scaling preserves the top choice but flattens near-chance \LL{} science logits (\cref{tab:exp6}b--c, \cref{fig:rq34-transfer-merge}b).
 
 \begin{figure}[t]
@@ -267,4 +267,4 @@ Late-layer rollback lowers \LL{}-5B \SciQA{} ECE and halves \textsc{OLMo-7B} \te
 
 \subsection{Controls and Robustness}
 \label{sec:robustness}
-We swap True and False and rotate multiple-choice options to test order effects. The 5B verification rankings remain correlated after the label swap (\cref{tab:format-shortcut}b). Using each of the $16$ draws in turn, raw Trace+1 scores $0.808$--$0.837$ AUROC on \LL{}-5B (\cref{app:details-heads}). We compare Trace+1 and one check with $2{,}000$ paired bootstrap draws. We group refusals by correctness of the original greedy answer (\cref{tab:app-stage9-paired-io}A).
+We swap True and False and rotate multiple-choice options to test order effects. The 5B verification rankings remain correlated after the label swap (\cref{tab:format-shortcut}b). Using each of the $16$ draws in turn, raw Trace+1 scores $0.808$--$0.837$ AUROC on \LL{}-5B (\cref{app:details-heads}). We compare Trace+1 and one check with $2{,}000$ paired bootstrap draws. We group refusals by the original greedy answer's correctness (\cref{app:stats-stage9,tab:app-stage9-5b}).

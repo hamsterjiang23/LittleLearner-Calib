@@ -11,7 +11,8 @@
 
 ## 当前项目状态（2026-12-26）
 
-- **v8.11 附录公式编号**　[匿名 PDF](paper/main.pdf) 和[匿名工程](LittleLearner_Calib_ACL_Overleaf_v8.11.zip) 已独立重编。仅第 28 页 F.4 的目标函数排版有变化，公式编号从（1）连续至（9）。`[verified: paper/Appendix/Post_Mitigation_Audit.tex、paper/report.md 的 v8.11 复核]`
+- **v8.12 公式与引文复核**　[匿名 PDF](paper/main.pdf) 和[匿名工程](LittleLearner_Calib_ACL_Overleaf_v8.12.zip) 已独立重编。9 组公式、11 幅图、30 张表与 46 篇文献均有对应引用。[逐条清单](paper/citation_audit_v8.12.md) 记录原始依据和修订范围。`[verified: paper/report.md 的 v8.12 复核]`
+- **v8.11 附录公式编号（历史快照 176339e）**　[匿名工程](LittleLearner_Calib_ACL_Overleaf_v8.11.zip) 已独立重编。仅第 28 页 F.4 的目标函数排版有变化，公式编号从（1）连续至（9）。`[verified: paper/Appendix/Post_Mitigation_Audit.tex、paper/report.md 的 v8.11 复核]`
 - **v8.10 引言衔接（历史快照 0664ae7）**　[匿名工程](LittleLearner_Calib_ACL_Overleaf_v8.10.zip) 已独立复核。首页引言第二段以一句贡献引导语排满第 56 行，三条贡献仍在第 2 页。第 2–28 页渲染与 v8.9 相同。`[verified: paper/main.pdf、paper/report.md 的 v8.10 复核]`
 - **v8.9 引言贡献列表（历史快照 484943e）**　[匿名工程](LittleLearner_Calib_ACL_Overleaf_v8.9.zip) 已独立复核。仅第 2 页渲染有变化。三项贡献紧接图 2，去掉单独的引导句。正文 8 页，全文 28 页。`[verified: paper/main_sections/introduction.tex、paper/report.md 的 v8.9 复核]`
 - **v8.8 引言与首页（历史快照 84d414d）**　[匿名工程](LittleLearner_Calib_ACL_Overleaf_v8.8.zip) 已独立重编。首页右栏为图 1 和文献对比表 1，原前三段合为一段，第二段结束于首页。贡献引导句和三项贡献均在第 2 页。第 3–28 页版心与 v8.7 一致，审稿行号顺延。`[verified: paper/main_sections/introduction.tex，paper/main.pdf，paper/report.md 的 v8.8 复核]`

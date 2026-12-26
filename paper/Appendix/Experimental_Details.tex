@@ -1,7 +1,7 @@
 \section{Experimental Details \& Tables}
 \label{app:details}
 
-Every subsection pairs plain-language interpretation directly with merged multi-panel and compact single-column tables to keep pages dense and balanced.
+We report development and confirmatory results separately. \Cref{app:details-setup} specifies the question sets and sampling budgets used in the comparisons below.
 
 \subsection{Datasets, Models \& Setup}
 \label{app:details-setup}
@@ -14,7 +14,7 @@ Because $\mathrm{fp16}$ overflows on Tesla T4 GPUs for Qwen3-architecture \LL{} 
 \item \textbf{\MathC{}} \citep{mishra2025mathcamps}: $3{,}322$ deduplicated numeric items partitioned deterministically (seed 42) into: (i)~\emph{smoke} ($N{=}16$) and \emph{dev} ($N{=}160$: $80$ $\Kfive$, $40$ $\Near$, $40$ $\EqEight$; $K{=}8$; same-backbone controls, 0.6B Base CoT, 0.6B/1.3B CoT verification at $16$/scope, and \textsc{Qwen2.5-1.5B} math); (ii)~\emph{confirmatory split} ($N{=}512$: $256$ $\Kfive$ Grades~2--5, $204$ $\Near$ Grades~6--7, $52$ held-out $\EqEight$ \texttt{8.EE.C.7}; $K{=}16$ for GRPO pairs [$49{,}152$ generations, $3{,}072$ matrices], $K{=}8$ for 5B Base CoT, $6{,}144$ Base 4-choice MCQ evals); (iii)~\emph{disjoint mitigation pool} ($N{=}600$: $400$ $\Kfive$, $200$ $\Near$; $400$/split, holding out the entire $512$-item confirmatory evaluation split, all $\EqEight$, and \SciQA{}, while drawing $40$ dev and $2$ smoke items from non-evaluation pools); and (iv)~\emph{follow-up split} ($N{=}200$ subset of \MathC{} eval, $600$ turns/checkpoint across neutral, skeptical, and misleading challenges).
 \item \textbf{\SciQA{}} \citep{lu2022scienceqa}: Text-only Grades~2--8 natural science MCQ ($N{=}560$: $320$ $\Kfive$, $240$ $\Beyond$), original and cyclically rotated option orders.
 \item \textbf{\textsc{MMLU}} \citep{hendrycks2021mmlu}: Stratified $57$-subject MCQ ($N{=}570$, $10$/subject) for \textsc{OLMo-7B}, original and rotated option orders.
-\item \textbf{\textsc{MATH}} \citep{hendrycks2021math,lightman2024verify}: Competition subsets for \textsc{OLMo-7B}: $N{=}200$ ($K{=}8$) for individuation, verification, and merging; $N{=}100$ ($300$ turns/checkpoint) for skeptical follow-ups.
+\item \textbf{\textsc{MATH-500}} \citep{hendrycks2021math,lightman2024verify}: Subsets for \textsc{OLMo-7B}: $N{=}200$ ($K{=}8$) for individuation, verification, and merging; $N{=}100$ ($300$ turns/checkpoint) for skeptical follow-ups.
 \item \textbf{Frozen Prompts}: Pre-answer confidence reads logits at ``\texttt{Probability: }'' over $\{0,10,\dots,100\}\%$; anonymous verification evaluates True/False and swapped False/True orders (plus $256$-token CoT).
 \end{itemize}
 
@@ -126,8 +126,8 @@ Meanwhile, uncontrolled comparisons between fractional gold answers and integer 
 
 \subsection{RQ2: \texorpdfstring{$2{\times}2$}{2x2} Bias \& CoT Verify}
 \label{app:details-decomp}
-\cref{tab:app-decomp} reports both the subset-level mean decomposition $D = \Delta_{\mathrm{cand}} + \Delta_{\mathrm{rater}}$ across all three controlled GRPO scales (Panel~A) and the full item-level variance and AUROC audit across all five regimes including zero-GRPO 5B pure Base and non-Qwen \textsc{OLMo-7B} (Panel~B).
-Across every controlled GRPO pair, checkpoint scoring differences dominate both mean signed gaps ($96.9\%$--$100.6\%$) and item-level variance ($r = 16.2\times$--$46.3\times$), guaranteeing $\Corr(D,\Delta_{\mathrm{rater}}) \ge 0.969\text{--}0.989$ via \cref{prop:corr-lb} (matching empirical Pearson correlations to three decimal places).
+\cref{tab:app-decomp} reports both subset means of $D = \Delta_{\mathrm{cand}} + \Delta_{\mathrm{rater}}$ from \cref{eq:rater-identity} at all three GRPO scales (Panel~A) and the full item-level variance and AUROC audit across all five regimes including zero-GRPO 5B pure Base and non-Qwen \textsc{OLMo-7B} (Panel~B).
+On discordant GRPO items, rater differences dominate the mean signed gap ($96.9\%$--$100.6\%$) and item-level variance ($r = 16.2\times$--$46.3\times$), guaranteeing $\Corr(D,\Delta_{\mathrm{rater}}) \ge 0.969\text{--}0.989$ by \cref{eq:rater-bound} (matching empirical Pearson correlations to three decimal places).
 Because $\Delta_{\mathrm{cand}}$ flips sign between $U$-only-correct and $L$-only-correct subsets on GRPO pairs, stripping $\Delta_{\mathrm{rater}}$ reveals modest pooled item-level candidate discrimination ($\mathrm{AUROC}(\Delta_{\mathrm{cand}}, z) = 0.613\text{--}0.695$, versus null $\mathrm{AUROC}(\Delta_{\mathrm{rater}}, z) \le 0.562$), which is sensitive to permutation-null centering (centered $p{=}0.055\text{--}0.115$ vs.\ uncentered $p{=}0.028\text{--}0.052$).
 Restricting to format-matched discordant pairs ($79\%$--$86\%$ of GRPO discordant items) weakens this signal further ($0.529\text{--}0.642$, $p \ge 0.072$), while \textsc{OLMo-7B} stays at chance ($0.532$, $p{=}0.798$) and reverses variance dominance ($r{=}0.16{<}1$, $\Corr(D,\Delta_{\mathrm{r}}){=}0.262$ vs.\ $\Corr(D,\Delta_{\mathrm{c}}){=}0.922$ around a nearly constant shift $\Delta_{\mathrm{rater}} = -1.84 \pm 0.47$).
 \cref{tab:app-cotverify} compares single-pass $\PTrue$ against 256-token chain-of-thought verification across scales (full evaluation split for 5B GRPO; win rates score appended \texttt{Verdict:} True/False log-odds since explicit free-text verdict parse is $0.2\%$--$9.6\%$ on 5B; tie-aware $0.5$ scoring leaves $\EqEight$ unchanged at $50.0\%/63.5\%$ and shifts $\Kfive$/$\Near$ by $\le 1.2$ pp).
@@ -174,7 +174,7 @@ Restricting to format-matched discordant pairs ($79\%$--$86\%$ of GRPO discordan
 
 \subsection{RQ3: Probes, MLPs \& Transfer}
 \label{app:details-probes}
-\cref{fig:app-probes} and \cref{tab:app-probes-full} merge fixed $50\%$ mid-layer linear probes plus empirical permutation-null cosine tests (Panel~A) with fold-safe two-layer nonlinear GELU MLPs and nonlinear boundary-leakage checks (Panel~B).
+\cref{fig:app-probes} summarizes the mid-layer results. \Cref{tab:app-probes-full} reports linear probes and permutation tests for the cosine in Panel~A, then two-layer GELU probes and nonlinear boundary checks in Panel~B.
 Every model strongly encodes the curriculum boundary in raw states, yet after confound removal the correctness direction stays within the empirical orthogonality null across all six checkpoints, and neither linear nor nonlinear MLPs uncover hidden correctness inside \LL{}-5B's blind spot (naive pooled MLP gains stem from nonlinearly reconstructing the grade boundary).
 \cref{tab:app-transfer} further reconciles pre- versus post-generation hidden states under strict out-of-fold transfer from \textsc{Chatty} SFT to \textsc{GRPO}: pre-generation probe transfer persists across depth, whereas post-generation transfer collapses under GRPO.
 
@@ -216,7 +216,7 @@ Every model strongly encodes the curriculum boundary in raw states, yet after co
 Throughout, \emph{hijacking} denotes a pattern match after excluding valid percentage or linguistic confidence replies. The detector accepts solution openings (e.g., \emph{First,}) or arithmetic expressions. A match alone does not establish mathematical reasoning.
 Separately, we gave $11$ checkpoints identical options and a neutral prompt on $120$ items ($15$ per grade in Grades~2--5, $20$ per grade in Grades~6--8), with a $24$-token budget. Matches reached $100\%$ for both 5B GRPO models ($0\%$ strict compliance), $0.0\%/0.8\%$ for \LL{}/\Unf{} Base, $7.5\%$ for \textsc{Chatty} and $0\%$ across OLMo and Qwen. Strict compliance reached $83.3\%$ for \textsc{OLMo-7B} RLVR and $100\%$ for \textsc{Qwen2.5-1.5B} Instruct.
 General instruction tuning on \textsc{Qwen2.5-1.5B} thus restores verbal compliance without hijacking yet still produces severe Grade~8 verbal overconfidence and sharper \SciQA{} probabilities.
-\cref{tab:app-olmo2} replicates all transferable post-training mechanisms outside the Qwen architecture on four-stage \textsc{OLMo-7B} across \textsc{MMLU}, \SciQA{}, and competition \textsc{MATH} (\cref{app:details-setup}).
+\cref{tab:app-olmo2} reports calibration at four stages and compares DPO with RLVR on \textsc{OLMo-7B} across \textsc{MMLU}, \SciQA{}, and competition \textsc{MATH} (\cref{app:details-setup}).
 
 \begin{table*}[t]
 \centering
@@ -264,6 +264,7 @@ General instruction tuning on \textsc{Qwen2.5-1.5B} thus restores verbal complia
 
 \subsection{RQ4: Trace+1, \texorpdfstring{$T^\star$}{T*} \& Merging}
 \label{app:details-heads}
+\label{app:details-merge}
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig/fig5_lightweight_stage9.pdf}
@@ -271,9 +272,8 @@ General instruction tuning on \textsc{Qwen2.5-1.5B} thus restores verbal complia
 \label{fig:lightweight-stage9}
 \end{figure*}
 
-\label{app:details-merge}
-\cref{fig:app-dualgate} and \cref{tab:app-heads-ts} merge single-pass frozen post-hoc heads across all six \MathC{} checkpoints (Panel~A) with 1-scalar temperature scaling on cross-domain \SciQA{} logits (Panel~B).
-We compare selective risk and calibration across scales and evaluate temperature scaling with the predicted option held fixed.
+\cref{fig:app-dualgate} plots selective risk and calibration. \Cref{tab:app-heads-ts} reports confidence scores for all six \MathC{} checkpoints (Panel~A) and temperature scaling on \SciQA{} logits (Panel~B).
+Temperature scaling changes the option probabilities while preserving the predicted option.
 On 5B \MathC{}, replacing the first draw in \textbf{Trace+1} with each of the $16$ saved draws gives mean AUROC $0.824$ ($0.808$--$0.837$) for \LL{}, $0.789$ ($0.769$--$0.803$) for \Unf{} and $0.769$ ($0.734$--$0.816$) on discordant pairs.
 \paragraph{Does entropy add information?}
 We compare raw 1-Check and raw \textbf{Trace+1} on the same first draw, resampling questions jointly for both scores ($2{,}000$ draws, seed $42$). We adjust across six single-model tests and three discordant tests separately. In increasing size order, single-model AUROC gains are $0.073,0.072,0.053$ for \LL{} and $0.084,0.058,0.047$ for \Unf{} (all $q\leq0.001$). Discordant gains are $0.010,0.042,0.033$ ($p=0.627,0.088,0.108$, all $q\geq0.16$). These exploratory contrasts differ from testing a single score against shuffled labels.
@@ -394,7 +394,7 @@ Endpt & RLVR (0.00) & 44.0 & 60.2 & 0.204 & 0.229 & 85.2 & 0.063 \\
 
 \subsection{Empirical Run Registry}
 \label{app:details-registry}
-All baseline, mechanistic, and external replication tables in Appendices~A--E derive from $34$ real GPU runs plus strictly out-of-fold offline linear and nonlinear probe audits:
+The baseline and replication results in \cref{app:details} draw on $34$ GPU runs and offline linear and nonlinear probes evaluated out of fold. We group the runs by task and checkpoint:
 (1)~$3$ frozen confirmatory \MathC{} paired GRPO runs (0.6B/1.3B/5B);
 (2)~$4$ math GRPO development runs (0.6B smoke plus 0.6B/1.3B/5B dev);
 (3)~$2$ same-backbone \LL{} \textsc{Chatty} SFT math dev runs (0.6B+1.3B, 5B);

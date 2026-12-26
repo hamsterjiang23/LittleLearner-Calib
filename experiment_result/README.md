@@ -26,7 +26,8 @@
 | v8.8 引言与首页 | 2026-12-26 | 历史快照 84d414d | [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.8.zip)。文献对比表 1 移至首页，合并引言开头三段，第二段补充表 1 的说明，三项贡献完整移至第 2 页。两版匿名包仅引言源文件有差异。`[verified: v8.7 与 v8.8 工程逐文件比对，../paper/main.pdf 第 1–2 页]` |
 | v8.9 引言贡献列表 | 2026-12-26 | 历史快照 484943e | [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.9.zip)。去掉独立引导句，第二项注明 5B GRPO 的 135 道分歧题和每个模型相同的八次采样。无新增实验。`[verified: ../paper/main.pdf 第 2 页和表 6a，../paper/report.md]` |
 | v8.10 引言衔接 | 2026-12-26 | 历史快照 0664ae7 | [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.10.zip)。仅改引言第二段末尾，一句贡献引导语排满首页第 56 行，三项贡献及其实验数据不变。`[verified: ../paper/main_sections/introduction.tex，../paper/report.md]` |
-| v8.11 附录公式编号 | 2026-12-26 | 沿用既有实验 | [匿名 PDF](../paper/main.pdf) · [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.11.zip)。F.4 的固定轨迹目标函数补编号（9），未改变损失项、权重或实验结果。`[verified: ../paper/Appendix/Post_Mitigation_Audit.tex，../paper/report.md]` |
+| v8.11 附录公式编号 | 2026-12-26 | 历史快照 176339e | [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.11.zip)。F.4 的固定轨迹目标函数补编号（9），未改变损失项、权重或实验结果。`[verified: ../paper/Appendix/Post_Mitigation_Audit.tex，../paper/report.md]` |
+| v8.12 公式与引文复核 | 2026-12-26 | 沿用既有实验 | [匿名 PDF](../paper/main.pdf) · [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.12.zip) · [逐条清单](../paper/citation_audit_v8.12.md)。修正引用目标及来源归属，表 27B 按实际采样结果描述，不推断内部知识。未重新运行实验。`[verified: ../paper/report.md、../paper/Appendix/Post_Mitigation_Audit.tex]` |
 
 <a id="v84-check"></a>
 ## v8.4 投稿前复核

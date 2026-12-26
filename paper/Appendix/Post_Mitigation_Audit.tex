@@ -1,20 +1,20 @@
 \section{RQ4: Active Mitigations Audit}
 \label{app:stage9}
 
-This appendix documents our controlled audit of five active post-mitigation and mechanistic interpretability paradigms under matched pretraining exposure.
+We compare five interventions on models matched by scale and architecture but trained on different curricula.
 
 \subsection{Disjoint Splits \& Protocols}
 \label{app:stage9-setup}
 To prevent any leakage into the \MathC{} evaluation split, all post-mitigation training labels, preference pairs, refusal vectors, and calibration heads are built strictly from our disjoint \MathC{} mitigation pool (\cref{app:details-setup}), holding out the evaluation split, all Grade~8 equations, and all of \SciQA{}.
-All weight-updating methods share identical rank-$16$ LoRA adapters ($\alpha{=}32$, attention and MLP projections, AdamW) trained on the frozen GRPO checkpoint:
+We adapt the following methods. All weight updates use rank-$16$ LoRA ($\alpha{=}32$, attention and MLP projections, AdamW) on frozen GRPO checkpoints:
 \begin{itemize}[leftmargin=*,nosep,topsep=1.5pt,partopsep=0pt]
 \item \textbf{Prompting and zero-training activation steering} \citep{li2023iti,ferrando2025entity}: an explicit abstention prompt and bidirectional RMS-scaled residual-stream steering ($\gamma \in \{\pm 0.075, \pm 0.15\}$ at $50\%$ and $75\%$ depth) along curriculum-boundary and correctness directions.
 \item \textbf{\textsc{R-Tuning}} \citep{zhang2024rtuning}: supervised fine-tuning keeping self-answered correct items as solutions and relabeling errors as explicit abstentions, trained strictly inside $\Kfive$ (\textsc{R-Tune K--5}) or on the mixed pool (\textsc{R-Tune Mix}).
 \item \textbf{\textsc{Calibration-Tuning}} \citep{kapoor2024taught}: LoRA fine-tuning of explicit pre-generation and retrospective $\PTrue$ readouts on frozen correctness labels (\textsc{Calib K--5} and \textsc{Calib Mix}).
 \item \textbf{\textsc{Unwavering-FQ}} \citep{xie2024ask}: multi-turn preference optimization under a skeptical follow-up challenge, comparing standard stability DPO (\textsc{FQ-Vanilla}) against an epistemic variant (\textsc{FQ-Epistemic}) rewarding holding firm when right and abstaining when wrong.
-\item \textbf{\textsc{RLCR}} \citep{damani2025rlcr}. We adapt fixed-rollout group-relative training with an abstention candidate. Cold and W-KL assign the fixed answer a Brier target of $y_{\mathrm{greedy}}$ and the prospective response a rounded success rate $\hat p$. Warm and W-Mild use $\hat p$ for both. Only W-Mild changes the wrong-answer reward to $-0.5$.
+\item \textbf{\textsc{RLCR}} \citep{damani2026rlcr}. Our variant adds a refusal candidate and uses fixed rollouts (\cref{eq:fixed-rollout}). Cold and W-KL assign the fixed answer a Brier target of $y_{\mathrm{greedy}}$ and the prospective response a rounded success rate $\hat p$. Warm and W-Mild use $\hat p$ for both. Only W-Mild changes the wrong-answer reward to $-0.5$.
 \end{itemize}
-After each intervention, we evaluate accuracy, over-refusal on frozen-known items, true abstention on frozen-unknown items, within-grade selectivity, non-tautological paired discordant individuation anchored to frozen pre-mitigation labels (\cref{app:stats-stage9}), paired $2{\times}2$ rater-bias share, \textsc{Inside-Out} latent-knowledge separation \citep{gekhman2025insideout}, multi-turn follow-up transitions, cross-domain \SciQA{} calibration, and post-mitigation nonlinear probing plus causal direction surgery \citep{arditi2024refusal}.
+After each intervention, we evaluate accuracy, over-refusal on frozen-known items, true abstention on frozen-unknown items, within-grade selectivity, non-tautological paired discordant individuation anchored to frozen pre-mitigation labels (\cref{app:stats-stage9}), paired $2{\times}2$ rater-bias share, refusal by frozen Pass@16 (\cref{tab:app-stage9-paired-io}B), multi-turn follow-up transitions, cross-domain \SciQA{} calibration, and post-mitigation nonlinear probing plus causal direction surgery \citep{arditi2024refusal}.
 
 \begin{table*}[t]
 \centering
@@ -72,7 +72,7 @@ After each intervention, we evaluate accuracy, over-refusal on frozen-known item
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Paired 5B discordant individuation, $2{\times}2$ rater share (A), and \textsc{Inside-Out} (B).} Discordance uses frozen \MathC{} labels (\cref{tab:exp2}a). Cross-scores use each adapter's own answers and its partner's on all $512$ items.}
+\caption{\textbf{Paired 5B discordant individuation, $2{\times}2$ rater share (A), and refusal by Pass@16 (B).} Discordance uses frozen \MathC{} labels (\cref{tab:exp2}a). Cross-scores use each adapter's own answers and its partner's on all $512$ items.}
 \label{tab:app-stage9-paired-io}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -100,9 +100,9 @@ Frozen GRPO & 0.401 (0.790) & 0.540 (0.487) & 0.500 (1.00) & +0.000 [0.00,0.00] 
 \vspace{2.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccc@{}}
 \toprule
-\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: \textsc{Inside-Out} Hidden-Knowledge Over-Refusal Audit (Frozen Pass@16 Strata, \%)}}} \\
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Refusal on Frozen-Correct Items and Errors by Pass@16 (\%)}}} \\
 \midrule
-\textbf{Model} & \textbf{Split} & \textbf{Known Ref.} & \textbf{Hidden Ref.\ ($n$)} & \textbf{Unk.\ Ref.\ ($n$)} & \textbf{Unk$-$Hid (pp)} \\
+\textbf{Model} & \textbf{Split} & \textbf{Correct} & \textbf{Error, pass ($n$)} & \textbf{Error, fail ($n$)} & \textbf{Fail$-$pass (pp)} \\
 \midrule
 \LL{}-5B & K--5/Mix & 73.8 / 85.1 & 95.9 / 98.6 (73) & 96.7 / 98.0 (244) & \textbf{+0.8 / $-$0.7} \\
 \Unf{}-5B & K--5/Mix & 44.9 / 56.6 & 65.6 / 73.1 (93) & 85.3 / 88.3 (163) & \textbf{+19.7 / +15.2} \\
@@ -207,6 +207,7 @@ GRPO $+$0.15 RMS & \textbf{0.0} & \textbf{0.0} & \textbf{0.0} & 51.5 \\
 \usebox{\subtabbox}\hfill
 \begin{minipage}[b][\dimexpr\ht\subtabbox+\dp\subtabbox\relax][s]{0.47\textwidth}
 \centering
+\captionsetup{type=table}
 \caption{\textbf{L22 MLP AUROC for frozen correctness} from post-fix states (5-fold topic CV).}
 \label{tab:app-mit-mlp}
 \footnotesize
@@ -233,7 +234,7 @@ Frozen GRPO & 0.724 & \textbf{0.483} & 0.763 & 0.556 \\
 \cref{tab:app-stage9-paired-io} merges three stricter self-knowledge tests across paired 5B models.
 On the $135$ canonical frozen discordant items, no intervention yields significant discrimination by $\PTrue$, pre-answer scores or abstention at $\alpha{=}0.05$.
 Across all $512$ items, the rater term accounts for $91.5\%$ of the Cold gap ($D{=}{-}1.19$) and $99.3\%$ of the W-KL gap ($D{=}+3.25$). This arithmetic decomposition attributes changes in average scores to the scoring checkpoint and candidate answers.
-Panel~B splits frozen errors by whether any of $16$ samples solved the problem \citep{gekhman2025insideout}. After \textsc{R-Tuning}, \Unf{}-5B refuses less often when a sample succeeded. \LL{}-5B refuses at least $95\%$ of both groups. Failure on all $16$ draws does not rule out a correct answer with a larger sampling budget.
+Panel~B splits frozen errors by whether any of $16$ samples solved the problem. This split measures observed success. After \textsc{R-Tuning}, \Unf{}-5B refuses less often when a sample succeeded. The difference is $19.7$ points for elementary tuning and $15.2$ for mixed tuning. \LL{}-5B refuses at least $95\%$ of both groups under either training split. Failure on all $16$ draws describes this sampling budget. The model could still produce a correct answer if given more attempts.
 
 \subsection{Multi-Turn Follow-Up Audit}
 \label{app:stage9-fq}

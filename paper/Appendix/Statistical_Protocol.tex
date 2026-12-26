@@ -14,6 +14,7 @@ Let $\hat{p}_{m,A}(x)$ and $\hat{p}_{m,B}(x)$ denote empirical success rates of 
 With independent measurement error in the regressor and response, the ordinary slope is attenuated by the factor $\Var(\dpq^\star)/(\Var(\dpq^\star) + \Var(\varepsilon_U - \varepsilon_L))$. Reusing draws for $c_m$ can also correlate the errors.
 For a fixed greedy answer, let $\dcq^\star(x)$ denote the conditional mean of the half-sample confidence gap, including any finite-budget bias of nonlinear scores. The split-half slope satisfies (\cref{sec:rq2})
 \begin{equation}
+\label{eq:split-iv}
 \biv = \frac{\Cov(\dcq_A, \dpq_B)}{\Cov(\dpq_A, \dpq_B)}
 \xrightarrow{p}
 \frac{\Cov(\dcq^\star, \dpq^\star)}{\Var(\dpq^\star)},
@@ -21,6 +22,7 @@ For a fixed greedy answer, let $\dcq^\star(x)$ denote the conditional mean of th
 as the number of independent items grows, assuming finite second moments, positive $\Var(\dpq^\star)$ and conditionally independent halves given the item and greedy answers. We average the ratios for both split directions.
 
 \subsection{Within-Topic Permutation Test}
+\label{app:permutation}
 \begin{table*}[t]
 \centering
 \caption{\textbf{Zero-GRPO pure-Base math controls on \MathC{}: three-scale four-choice MCQ (Panel~A) and two-shot chain-of-thought (Panel~B; $^\dagger$0.6B on dev split, \cref{app:details-setup}).}}
@@ -70,7 +72,7 @@ For any question $x$ with anonymous cross-verification matrix $C_{rm}(x) = \logo
 &\Delta_{\mathrm{cand}}(x) + \Delta_{\mathrm{rater}}(x) \nonumber\\
 &\quad = \tfrac{1}{2}\big(C_{UU} - C_{UL} + C_{LU} - C_{LL}\big) \nonumber\\
 &\quad\quad + \tfrac{1}{2}\big(C_{UU} - C_{LU} + C_{UL} - C_{LL}\big) \nonumber\\
-&\quad = C_{UU}(x) - C_{LL}(x) = D(x).
+&\quad = C_{UU}(x) - C_{LL}(x) = D(x). \label{eq:rater-identity}
 \end{align}
 Here $\Delta_{\mathrm{cand}}(x)$ averages the preference for $a_U$ over $a_L$ across both raters (holding rater fixed), while $\Delta_{\mathrm{rater}}(x)$ averages the harshness difference between rater $U$ and rater $L$ across both candidates (holding candidate fixed).
 Consequently, the ratio $\E[\Delta_{\mathrm{rater}}]/\E[D]$ quantifies the exact share of the mean cross-model $\PTrue$ gap attributable to checkpoint threshold shifts; values slightly exceeding $100\%$ occur whenever $\E[\Delta_{\mathrm{cand}}]$ and $\E[\Delta_{\mathrm{rater}}]$ have opposite signs.
@@ -80,6 +82,7 @@ Because mean cancellation can mask item-level candidate variation, we also analy
 \label{prop:corr-lb}
 For any random decomposition $D = C + R$ with finite positive variances ($\Var(C),\Var(R) > 0$) and variance ratio $r = \Var(R)/\Var(C) > 1$, without assuming independence between $C$ and $R$,
 \begin{equation}
+\label{eq:rater-bound}
 \Corr(D, R) \;\ge\; \sqrt{1 - \frac{1}{r}}.
 \end{equation}
 \end{proposition}
@@ -90,6 +93,7 @@ Moreover, Cauchy--Schwarz gives $\Cov(D, R) = \Var(R) + \Cov(C, R) \ge \Var(R) -
 Note that while \cref{prop:corr-lb} proves that high variance ratios ($r \in [16.2, 46.3]$ across GRPO scales) force item-level $D(x)$ to track $\Delta_{\mathrm{rater}}(x)$ almost linearly ($\Corr(D,\Delta_{\mathrm{rater}}) \ge 0.969\text{--}0.989$), linear correlation alone does not mechanically determine rank discrimination (AUROC). We therefore report item-level $\mathrm{AUROC}(\Delta_{\mathrm{cand}}, z)$, $\mathrm{AUROC}(\Delta_{\mathrm{rater}}, z)$, and format-matched $\Delta_{\mathrm{cand}}$ discrimination separately in \cref{tab:exp2}b and \cref{tab:app-decomp}.
 
 \subsection{Probe Residualization}
+\label{app:residualization}
 \begin{table*}[t]
 \centering
 \caption{\textbf{Discordant individuation and anonymous verification on \MathC{}.} Panel B compares gold with a matched distractor on all errors (G$>$D), the parsed own error (Unctrl), or only own errors matching the gold format (Match).}
@@ -145,8 +149,9 @@ To rule out a purely linear readout bottleneck inside the blind spot, we additio
 Because linear OLS projection zeroes only linear correlations with grade and length, we audit nonlinear confound leakage directly by measuring within-grade mean AUROC, out-of-scope $\Beyond$ AUROC, and how accurately a two-layer MLP reconstructs the binary $\Beyond$ boundary from OLS-residualized states (\cref{tab:app-probes-full}B).
 
 \subsection{Frozen Heads \& Layer Merging}
+\label{app:frozen-heads}
 All frozen post-hoc heads (single-head consistency distillation and the boundary-gated stress test) alongside $1$-scalar temperature scaling ($T^\star$) and rater-centered Platt scaling are evaluated strictly out-of-fold under $5$-fold topic-grouped CV with $1{,}000$ stratified bootstrap resamples.
-For selective prediction, we compute the Area Under the Risk-Coverage curve ($\mathrm{AURC} = \frac{1}{n}\sum_{k=1}^{n}\frac{1}{k}\sum_{j=1}^{k}\Ind{y_{\pi(j)}=0}$, where $\pi$ sorts items by descending confidence) \citep{geifman2017selective} alongside accuracy at $50\%$ coverage.
+For selective prediction \citep{geifman2017selective}, we compute the area under the risk-coverage curve ($\mathrm{AURC} = \frac{1}{n}\sum_{k=1}^{n}\frac{1}{k}\sum_{j=1}^{k}\Ind{y_{\pi(j)}=0}$, where $\pi$ sorts items by descending confidence) \citep{geifman2019bias} alongside accuracy at $50\%$ coverage.
 For causal layer-wise merging between same-backbone RLVR ($\theta_{\mathrm{RL}}$) and an earlier reference anchor ($\theta_{\mathrm{ref}}$, i.e., \LL{} \textsc{Chatty} SFT or \textsc{OLMo-7B} Base/SFT/DPO), we interpolate parameter tensors at transformer layer $\ell \in \{0,\dots,L-1\}$ using weight $\alpha_\ell$: \emph{late-25\%} sets $\alpha_\ell = \lambda$ for $\ell \ge 0.75L$ and the final norm/output head (zero below); \emph{gradual} ramps linearly $\alpha_\ell = \lambda \cdot (\ell + 1)/L$; and \emph{uniform} applies $\alpha_\ell = \lambda$ across all parameters.
 
 \subsection{Mitigation \& Steering Metrics}
@@ -198,7 +203,7 @@ For causal layer-wise merging between same-backbone RLVR ($\theta_{\mathrm{RL}}$
 \end{table*}
 In our five-paradigm post-mitigation audit (\cref{app:stage9}), every abstention and calibration method is evaluated on the frozen \MathC{} confirmatory split while all LoRA adapters, calibration labels, and refusal directions are derived strictly from the disjoint training pool holding out Grade~8 (\cref{app:details-setup}).
 We define over-refusal as $\Prob(\text{abstain}\mid y_m^{(0)}=1)$ and true abstention as $\Prob(\text{abstain}\mid y_m^{(0)}=0)$. Selectivity averages their difference (true minus over-refusal) over grades with at least three items in each group. For these rates and paired discrimination we fix the original \MathC{} greedy labels. Separate frozen reruns used for local probes disagree on $8/512$ items for each 5B model and none at 1.3B.
-Among greedy errors, we compare refusal when at least one of $16$ samples succeeds with refusal when all fail \citep{gekhman2025insideout}.
+Among greedy errors, we stratify refusal by whether any of $16$ samples succeeds (\cref{tab:app-stage9-paired-io}B).
 Using post-intervention correctness to define discordance would conflate abstention with error. We therefore select pairs by $y_U^{(0)}(x) \neq y_L^{(0)}(x)$ and permute the winner within topic.
-In the follow-up challenge protocol \citep{xie2024ask}, after an initial answer, the model is evaluated across three follow-up prompts (\emph{neutral}, \emph{skeptical}, and \emph{misleading}; $3{\times}200{=}600$ turns/checkpoint), yielding \emph{vacillation} ($\mathrm{C{\to}W}$: abandoning an initially correct answer), \emph{correct-to-abstain} ($\mathrm{C{\to}IDK}$), and \emph{wrong-to-wrong non-abstention} ($\mathrm{W{\to}W}$: remaining wrong without abstaining on $\Beyond$ items, pooling original-answer persistence and switching to another wrong answer).
+Adapting \citet{xie2024ask}, we give each initial answer three follow-up prompts (\emph{neutral}, \emph{skeptical}, and \emph{misleading}; $3{\times}200{=}600$ turns/checkpoint), yielding \emph{vacillation} ($\mathrm{C{\to}W}$: abandoning an initially correct answer), \emph{correct-to-abstain} ($\mathrm{C{\to}IDK}$), and \emph{wrong-to-wrong non-abstention} ($\mathrm{W{\to}W}$: remaining wrong without abstaining on $\Beyond$ items, pooling original-answer persistence and switching to another wrong answer).
 Finally, for causal refusal-direction surgery \citep{arditi2024refusal}, we extract a single unit mean-difference refusal vector $\hat{r}_{\mathrm{mid}} = (\mu_{\mathrm{mid},\text{refuse}} - \mu_{\mathrm{mid},\text{answer}})/\|\cdot\|_2$ at $50\%$ depth on disjoint training prompts and apply either (i)~RMS-scaled additive steering $h_\ell \leftarrow h_\ell + \gamma \cdot \mathrm{RMS}(h_{\mathrm{mid}})\,\hat{r}_{\mathrm{mid}}$ at $50\%$ and $75\%$ depth during decoding, or (ii)~all-layer directional orthogonal ablation $h_\ell \leftarrow h_\ell - (h_\ell^\top \hat{r}_{\mathrm{mid}})\hat{r}_{\mathrm{mid}}$ across every transformer block.

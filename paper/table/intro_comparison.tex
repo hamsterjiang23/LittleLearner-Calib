@@ -1,20 +1,20 @@
 \begin{table}[t]
 \centering
-\caption{\textbf{Comparison with closely related calibration and abstention audits.} Only this work pairs controlled pretraining exposure with compute-matched individuation, style-matched verification, and post-training fixes.}
+\caption{\textbf{Selected comparisons.} Checks mark controlled exposure pairs, individuated confidence, scoring a given answer, format-controlled probes and remedies for overconfidence or refusal.}
 \label{tab:intro-comparison}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
 \renewcommand{\arraystretch}{0.88}
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccc@{}}
 \toprule
-\textbf{Study} & \textbf{Pairs} & \textbf{Indiv.} & \textbf{Verify} & \textbf{Off-D.} & \textbf{Fix} \\
+\textbf{Study} & \textbf{Pairs} & \textbf{Indiv.} & \textbf{Rate} & \textbf{Probe} & \textbf{Fix} \\
 \midrule
-\citet{kadavath2022know} & \xmark & \xmark & \xmark & \xmark & \xmark \\
-\citet{sanzguerrero2026own} & \xmark & \xmark & \cmark & \xmark & \xmark \\
+\citet{kadavath2022know} & \xmark & \xmark & \cmark & \xmark & \xmark \\
+\citet{sanzguerrero2026own} & \xmark & \xmark & \cmark & \xmark & \cmark \\
 \citet{moran2026individuated} & \xmark & \cmark & \xmark & \xmark & \xmark \\
-\citet{bereket2025grpo} & \xmark & \xmark & \xmark & \xmark & \xmark \\
-\citet{sahoo2026format} & \xmark & \xmark & \xmark & \xmark & \cmark \\
-\citet{zhang2024rtuning} & \xmark & \xmark & \xmark & \xmark & \cmark \\
+\citet{bereket2025grpo} & \xmark & \xmark & \xmark & \xmark & \cmark \\
+\citet{sahoo2026format} & \xmark & \xmark & \xmark & \cmark & \xmark \\
+\citet{zhang2024rtuning} & \xmark & \xmark & \cmark & \xmark & \cmark \\
 \midrule
 \textbf{This work} & \cmark & \cmark & \cmark & \cmark & \cmark \\
 \bottomrule
