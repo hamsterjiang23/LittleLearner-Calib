@@ -1,3 +1,13 @@
+# v8.9 复核（2026-12-26）
+
+[匿名稿](main.pdf) · [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.9.zip)
+
+- **贡献列表**　第 2 页第 057–072 行删去单独占行的引导句，三条贡献以加粗短语开头，条目之间不加额外空行。第一项概括答前预测与答后评分的变化，第二项给出 5B GRPO 的 135 道分歧题、八次采样和 AUROC 对比，第三项保留模型间增益尚不确定的限制。`[verified: main_sections/introduction.tex，第 2 页、表 2b、表 6a 和图 8]`
+- **分页与工程**　v8.8 和 v8.9 匿名包仅引言源文件有差异，按 144 dpi 逐页比对仅第 2 页渲染改变。第 2 页两栏文字均到达测量下沿，正文 16 栏的栏底留白仍不超过 2 pt。正文 8 页，全文 28 页。匿名包独立解压后在本机重编，文字和渲染与原稿一致。475 个内部链接和 28 个目录目标页通过核查。两次编译各有 97 条 Underfull 提示，无 Overfull 或未解析引用。原始 TeX 写作检查保留 3 条句长及标点提示、1 条图数提示，无错误。未在 Overleaf 在线编译。`[verified: ZIP 逐文件比对、latexmk、pdftotext、PyMuPDF、pdfinfo -dests、check_draft.py、check_figures.py]`
+- **SHA-256**　PDF `d78f74d9b32a1d317278118b6d2ca9e8da41528baae49fc780ecb5eb47b356e5`，ZIP `147d8d4427c4e76077f2893f56b4088db4c5f0b799fa1c865d1814f51effb580`。`[verified: shasum -a 256]`
+
+以下 v8.8 对应历史提交 `84d414d`。`[verified: git log]`
+
 # v8.8 复核（2026-12-26）
 
 [匿名稿](main.pdf) · [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.8.zip)

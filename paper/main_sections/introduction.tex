@@ -21,9 +21,8 @@ We compare \LL{} and \Unf{} \citep{li2026littlelearner}, which differ in their p
 Given reports of overconfidence \citep{bereket2025grpo,wang2026capo} after reinforcement learning with verifiable rewards (RLVR), we compare GRPO \citep{shao2024deepseekmath} with earlier checkpoints and test which findings transfer to \textsc{OLMo-7B} \citep{olmo2025two} and \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
 \mbox{\Cref{tab:intro-comparison}} compares our paired evaluation with earlier studies of calibration and abstention.
 
-We make three contributions.
-\begin{itemize}[leftmargin=*,nosep,topsep=1.5pt,partopsep=0pt]
-\item We compare \textbf{confidence across grades} before and after a model answers, testing whether both estimates track its changing accuracy (\cref{sec:method,sec:rq1}).
-\item \textbf{Anonymous cross-rating} reveals that evaluators account for most of the mean score gap. At 5B, agreement with the greedy answer outperforms mean explicit confidence at identifying which model succeeds ($0.853$ vs.\ $0.449$ AUROC on the same eight samples from each model) (\cref{sec:rq2,sec:rq3}).
-\item With \textbf{one extra sample}, adding token entropy to agreement improves ranking within all six models, while gains for choosing between them remain uncertain (\cref{sec:rq4}).
+\begin{itemize}[leftmargin=*,nosep,topsep=0pt,partopsep=0pt]
+\item \textbf{Confidence across grades.} Beyond elementary school, the \LL{}-5B math expert expects to solve fewer problems but gives its own answers higher confidence scores even as accuracy falls (\cref{sec:method,sec:rq1}).
+\item \textbf{Anonymous cross-rating.} Differences between evaluators explain most of the mean score gap. On the $135$ questions that only one 5B GRPO model solves, we compare two scores on the same eight samples per model. Agreement with the greedy answer outperforms mean confidence ($0.853$ vs.\ $0.449$ \mbox{AUROC}, \cref{sec:rq2,sec:rq3}).
+\item \textbf{One extra sample.} Adding token entropy to one agreement check improves ranking within all six models. The gain for choosing between models remains uncertain (\cref{sec:rq4}).
 \end{itemize}
