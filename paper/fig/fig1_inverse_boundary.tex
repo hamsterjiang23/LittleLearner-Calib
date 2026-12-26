@@ -23,23 +23,34 @@
 \end{minipage}\hfill
 \begin{minipage}[t]{0.485\textwidth}
 \centering
-\captionof{figure}{\textbf{Pre-answer confidence by grade.} On the same development questions, only the GRPO checkpoint of \LL{}-5B shows a steady decline (\cref{tab:dev-readouts}).}
+\captionof{figure}{\textbf{\LL{}-5B on development questions.} Only GRPO forecasts fall steadily with grade. Its $\PTrue$ rises as Avg@8 falls to $0.009$ (\cref{tab:dev-readouts}).}
 \label{fig:pre-grade}
-\begin{tikzpicture}[x=1pt,y=1pt,font=\footnotesize]
-\foreach \x/\col/\name in {25/ACLSlate/Base,84/ACLBlue/Chatty,150/ACLRed/GRPO}{
-  \fill[\col] (\x,97) rectangle +(7,7);
-  \node[anchor=west] at (\x+9,100.5) {\name};
+\begin{tikzpicture}[x=1pt,y=1pt,font=\footnotesize,inner sep=0pt]
+% Development means from Table \ref{tab:dev-readouts}. Both axes start at zero.
+\node[font=\footnotesize\bfseries] at (53,99) {(a) Pre-answer confidence};
+\node[font=\footnotesize\bfseries] at (165,99) {(b) GRPO scores};
+\foreach \x/\col/\name in {0/ACLSlate/Base,32/ACLBlue/Chatty,70/ACLRed/GRPO,122/ACLOrange/$\PTrue$,173/ACLSky/Avg@8}{
+  \fill[\col] (\x,84) rectangle +(6,6);
+  \node[anchor=west] at (\x+8,87) {\name};
 }
-\foreach \x/\g/\a/\b/\c in {53/K--5/0.297/0.349/0.235,116/G6--7/0.317/0.329/0.086,179/G8/0.415/0.440/0.044}{
-  \fill[ACLSlate] (\x-19,0) rectangle (\x-8,160*\a);
-  \fill[ACLBlue] (\x-5.5,0) rectangle (\x+5.5,160*\b);
-  \fill[ACLRed] (\x+8,0) rectangle (\x+19,160*\c);
-  \node[below] at (\x,0) {\g};
-  \node[above,anchor=south west,inner sep=1.2pt,ACLRed] at (\x+7,160*\c) {\c};
+\foreach \x/\topval/\midval in {17/0.50/0.25,128/1.0/0.5}{
+  \draw[ACLSlate] (\x,76) -- (\x,0) -- + (89,0);
+  \foreach \y/\v in {0/0,38/\midval,76/\topval}{
+    \draw[ACLSlate] (\x,\y) -- +(-2,0);
+    \node[anchor=east] at (\x-3,\y) {\v};
+  }
 }
-\draw[ACLSlate] (25,80) -- (25,0) -- (208,0);
-\foreach \y/\v in {0/0,40/0.25,80/0.50}{
-  \draw[ACLSlate] (25,\y) -- (22,\y) node[left] {\v};
+\foreach \x/\g/\baseval/\chatty/\grpo/\post/\acc in {
+  32/K--5/0.297/0.349/0.235/0.951/0.550,
+  61.5/G6--7/0.317/0.329/0.086/0.971/0.269,
+  91/G8/0.415/0.440/0.044/0.976/0.009}{
+  \fill[ACLSlate] (\x-11,0) rectangle (\x-4,152*\baseval);
+  \fill[ACLBlue] (\x-3.5,0) rectangle (\x+3.5,152*\chatty);
+  \fill[ACLRed] (\x+4,0) rectangle (\x+11,152*\grpo);
+  \fill[ACLOrange] (\x+101,0) rectangle (\x+110.5,76*\post);
+  \fill[ACLSky] (\x+111.5,0) rectangle (\x+121,76*\acc);
+  \node[anchor=north] at (\x,-4) {\g};
+  \node[anchor=north] at (\x+111,-4) {\g};
 }
 \end{tikzpicture}
 \end{minipage}

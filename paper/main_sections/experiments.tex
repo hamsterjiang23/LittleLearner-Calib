@@ -192,7 +192,7 @@ Frozen GRPO & 83.1 & 1.1 & \textbf{98.0} \\
 To test whether missing confidence is linearly or nonlinearly decodable from frozen activations, we probe $50\%$ mid-layer states inside each topic-grouped fold after linearly projecting out prompt length, response token length, answer-span tokens, raw response length, grade, and equation indicators (\cref{app:stats}).
 Because linear projection removes only linear grade correlations and naive pooled MLPs can still reconstruct grade boundaries nonlinearly (\cref{tab:app-probes-full}), we evaluate two-layer GELU MLPs strictly within grade, beyond $\Kfive$, and on consistent $S{=}1$ errors.
 
-\paragraph{Residualized probes detect no blind-spot signal and off-domain ECE degrades.}
+\paragraph{Probes and off-domain calibration.}
 At $50\%$ depth (\cref{fig:app-probes}a,c, \cref{tab:rq3-main}a), residualized linear and GELU MLP probes fall near chance on \LL{}-5B overall, beyond $\Kfive$, and on $S{=}1$ errors, whereas \Unf{}-5B stays strong overall, within grade, and on $S{=}1$ errors (both weaken in $\Beyond$).
 Residualized correctness ($\wcorr$) and familiarity ($\wbound$) lie inside the $80$-permutation null across all six models (\cref{fig:app-probes}b), while \textsc{Chatty}$\to$\textsc{GRPO} transfer (\cref{fig:rq34-transfer-merge}a, \cref{tab:app-transfer}) preserves pre-answer transfer across depth yet collapses post-answer transfer.
 On \SciQA{}, math GRPO raises MCQ ECE. Under a neutral prompt, both 5B GRPO models match our solution-style pattern on $120/120$ items and return zero strict percentages. Generic openings such as \emph{First,} qualify (\cref{tab:exp6,tab:app-sqa-qwen}). \textsc{OLMo-7B} also shows calibration degradation after post-training (\cref{tab:rq3-main}b--c).
@@ -212,14 +212,14 @@ Calibration tuning improves $\PTrue$ ranking within the 5B models. Epistemic fol
 On frozen discordant items, \textsc{RLCR} yields $\PTrue$ AUROCs of $0.557$ (Cold) and $0.464$ (W-KL). Warm-start seeding, the penalty weight and supervision change jointly (\cref{tab:app-stage9-5b,tab:app-stage9-paired-io}).
 The \LL{}-5B W-KL probe scores $0.483$ beyond the curriculum at L22 and $0.597$ at the final layer (\cref{app:stage9-mech}).
 
-\paragraph{Zero-edit Trace+$k$-Check and off-domain repair.}
-Bypassing $\PTrue$ without edits or hidden states, \textbf{Trace-1$\times$} uses negative mean greedy entropy $c_{\mathrm{tr}}{=}{-}\frac{1}{T}\sum_t H(p_\theta(\cdot\,|\,x,y_{<t}))$ ($1\times$).
+\paragraph{Entropy and agreement.}
+\textbf{Trace-1$\times$} scores the greedy response by its negative mean token entropy $c_{\mathrm{tr}}{=}{-}\frac{1}{T}\sum_t H(p_\theta(\cdot\,|\,x,y_{<t}))$ ($1\times$).
 Adding $k$ stochastic checks ($\bar{a}_k$) gives training-free \textbf{Trace+1} $c_{\mathrm{TC}}^{(0)}{=}\tfrac{1}{2}(\exp(c_{\mathrm{tr}}){+}\bar{a}_1)$ ($2\times$) and 3-scalar Platt $\hat{p}_{\mathrm{TC}}{=}\sigma(w_1 c_{\mathrm{tr}}{+}w_2 \bar{a}_k{+}b)$ ($w_1,w_2{\ge}0$).
 Platt fitting reduces \LL{}-5B $\PTrue$ ECE from $0.591$ to $0.068$, yet AUROC remains low ($0.395$, \cref{tab:exp6}a).
 Against raw 1-Check on the same samples, training-free \textbf{Trace+1} raises AUROC by $0.053$ on \LL{}-5B and $0.047$ on \Unf{}-5B. On the $135$ discordant pairs the gain is inconclusive ($+0.033$, 95\% CI $[-0.010,0.073]$). The same distinction holds at both smaller scales (\cref{fig:paired-gains,app:details-heads}).
-A single agreement check assigns only two scores. The entropy term separates answers within each group while preserving the order between matches and mismatches. Thus the ranking improvement measures how informative entropy is among answers that the check alone would tie.
+Trace+1 ranks matches above mismatches. Its within-model gain comes from using entropy to break ties within each group.
 \paragraph{Ranking and calibration.}
-The raw score need not be a calibrated probability. In \cref{tab:exp6}a, fitting three scalars lowers \LL{}-5B ECE from $0.387$ to $0.021$ but also lowers AUROC from $0.834$ to $0.809$. The distinction matters when deciding whether to rank answers or apply a probability threshold.
+In \cref{tab:exp6}a, fitting three scalars lowers \LL{}-5B ECE from $0.387$ to $0.021$ but also lowers AUROC from $0.834$ to $0.809$.
 Late-layer rollback lowers \LL{}-5B \SciQA{} ECE and halves \textsc{OLMo-7B} \textsc{MMLU} ECE. Temperature scaling preserves the top choice but flattens near-chance \LL{} science logits (\cref{tab:exp6}b--c, \cref{fig:rq34-transfer-merge}b).
 
 \begin{figure}[t]
@@ -259,4 +259,4 @@ Late-layer rollback lowers \LL{}-5B \SciQA{} ECE and halves \textsc{OLMo-7B} \te
 
 \subsection{Controls and Robustness}
 \label{sec:robustness}
-We swap True and False to test label order and rotate multiple-choice options to test position effects. We also vary the stochastic check across all $16$ saved draws. On \LL{}-5B, raw Trace+1 AUROC ranges from $0.808$ to $0.837$ (\cref{app:details-heads}). We define refusal groups using frozen answers to avoid conditioning on post-tuning errors (\cref{tab:app-stage9-paired-io}A).
+We swap True and False and rotate answer options to test order effects. Using each of the $16$ draws in turn, raw Trace+1 scores $0.808$--$0.837$ AUROC on \LL{}-5B (\cref{app:details-heads}). We group refusals by frozen correctness (\cref{tab:app-stage9-paired-io}A).

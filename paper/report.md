@@ -1,3 +1,14 @@
+# v8.6 复核（2026-12-26）
+
+- **交付**　[匿名稿](main.pdf) · [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.6.zip)。删除原首页贪心正误交叉表与引用，文献对比表顺延为第 2 页表 1。第 8 页相关工作参照提交 `ec6a096` 的两段结构，分别讨论置信度与校准、个体差异与后训练。第 8 页保留结论，第 9 页开始局限性。`[verified: main_sections/introduction.tex、main_sections/related_work.tex，main.pdf 第 1、2、8、9 页]`
+- **图 3**　左图比较 Base、Chatty、GRPO 的答前置信度。右图比较 GRPO 对贪心答案的 P(True) 与 Avg@8。两者的正确性目标不同。横轴均为 K–5、G6–7、G8，纵轴分别为 0–0.5 和 0–1。逐项对照 [Base](../experiment_result/audit/audit-base-cot-pilot-5b-fe195ec6926b/report/exp1_metrics.csv)、[Chatty](../experiment_result/audit/audit-chatty-pilot-5b-8dd6e375cea3/report/exp1_metrics.csv)、[GRPO](../experiment_result/audit/audit-grpo-pilot-5b-edac6b4591e2/report/exp1_metrics.csv) 的有效分母与均值，15 项均与附录表 17 的三位小数一致。未新增推理或训练。`[verified: fig/fig1_inverse_boundary.tex，三个开发集报告的 prospective_prefill_pct.mean_score、p_true.mean_score、prospective_prefill_pct.target_mean]`
+- **附录**　第 26 页补充 16 次采样全部失败的解释范围，第 28 页举例区分贪心答案的正确性标签和采样成功率。两页末行均已对齐。示例只解释训练目标。`[verified: Appendix/Post_Mitigation_Audit.tex，../scripts/run_stage9_mitigations.py L1317–1343，main.pdf 第 26、28 页]`
+- **本机验证**　TeX Live 2026 下原稿与独立解压的 36 项匿名包均为 28 页，逐页提取文字和渲染结果一致，482 个内部链接均指向有效页。工程包单独将图 2 的 TeX 包装文件改名为 `fig_overview_caption.tex`，避免与同名 PDF 混淆。11 幅图、30 张表编号连续，45 条文献，附录目录 28 个条目的目标页均匹配。两次构建各有 108 条 Underfull 提示，无 Overfull、未定义引用或 LaTeX Warning。使用 Poppler 渲染复核改动页及图 3 的 96 dpi 局部，未在 Overleaf 在线编译。`[verified: 两次 latexmk 日志、main.toc、main.bbl、pdfinfo -dests、pdftotext -layout 和 PyMuPDF 渲染及链接检查]`
+- **离线检查**　按锁定版本重建本机缺失的 MathCAMPS 与 Main-512 题单，后者与冻结记录 SHA-256 一致。60 项 pytest 通过，Ruff 检查、格式检查和 basedpyright 通过。`[verified: ../experiment_result/stages/stage4_protocol_freeze.md，data/processed/main512_manifest.json，uv run 输出]`
+- **SHA-256**　PDF `5c30935740ab703990de4c0dd9db2c19d82897a79406ad7fc9259b61f03866e2`，ZIP `61b8177cc8c387f7355a05c34e897780f57b4f97c289dd9746cb78cf6eaafa74`。`[verified: shasum -a 256]`
+
+以下 v8.5 的页码与表号对应提交 `ed0b633`。`[verified: git log]`
+
 # v8.5 排版复核
 
 - **交付**　[匿名稿](main.pdf) · [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.5.zip)。匿名版与本机署名版均为 28 页。正文第 1 到 8 页依次有图 1 到 8，对应表 1、2、3 和 4、5 和 6、7、8、9、10。第 9 页为局限性、伦理与匿名 AI 致谢，第 12 页为附录目录。`[verified: 两版独立解压重编后的 pdftotext 逐页标题统计与正文渲染]`

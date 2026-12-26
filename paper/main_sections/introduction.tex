@@ -1,7 +1,7 @@
 \section{Introduction}
 \label{sec:intro}
 
-Confidence estimates guide decisions about when to accept an answer, ask for help or defer to another model \citep{kadavath2022know,tian2023just,xiong2024uncertainty}. When only one model answers correctly, can its confidence tell us which one to trust (\cref{tab:greedy-pair})?
+Confidence estimates guide decisions about when to accept an answer, ask for help or defer to another model \citep{kadavath2022know,tian2023just,xiong2024uncertainty}. When only one model answers correctly, can its confidence tell us which one to trust?
 Accuracy can fall outside the training curriculum even as explicit confidence rises (\cref{fig:motivation}). Aggregate calibration and self-consistency \citep{farquhar2024semantic} alone leave open whether a model recognizes its own limits.
 
 \begin{figure}[t]
@@ -11,21 +11,6 @@ Accuracy can fall outside the training curriculum even as explicit confidence ri
 \label{fig:motivation}
 \end{figure}
 
-\begin{table}[t]
-\centering
-\caption{\textbf{Which model solves the problem?} Greedy outcomes on \MathC{} for the 5B pair. On the \textbf{135} off-diagonal items, exactly one model succeeds.}
-\label{tab:greedy-pair}
-\footnotesize
-\setlength{\tabcolsep}{0pt}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
-\toprule
-& \textbf{Unf correct} & \textbf{Unf wrong}\\
-\midrule
-\textbf{LL correct} & 158 & \textbf{37}\\
-\textbf{LL wrong} & \textbf{98} & 219\\
-\bottomrule
-\end{tabular*}
-\end{table}
 \input{fig/fig_overview}
 
 Consider a Grade~8 equation with a fractional solution. A verifier that often rejects integers can favor the correct fraction over a model's integer guess without solving the equation. Comparing two fractions tests whether this advantage survives when answer format offers no clue.

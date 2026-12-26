@@ -233,7 +233,7 @@ Frozen GRPO & 0.724 & \textbf{0.483} & 0.763 & 0.556 \\
 \cref{tab:app-stage9-paired-io} merges three stricter self-knowledge tests across paired 5B models.
 On the $135$ canonical frozen discordant items, no intervention yields significant discrimination by $\PTrue$, pre-answer scores or abstention at $\alpha{=}0.05$.
 Across all $512$ items, the rater term accounts for $91.5\%$ of the Cold gap ($D{=}{-}1.19$) and $99.3\%$ of the W-KL gap ($D{=}+3.25$). This arithmetic decomposition attributes changes in average scores to the scoring checkpoint and candidate answers.
-Panel~B splits frozen errors by whether any of $16$ samples solved the problem \citep{gekhman2025insideout}. After \textsc{R-Tuning}, \Unf{}-5B refuses less often when a sample succeeded. \LL{}-5B refuses at least $95\%$ of both groups.
+Panel~B splits frozen errors by whether any of $16$ samples solved the problem \citep{gekhman2025insideout}. After \textsc{R-Tuning}, \Unf{}-5B refuses less often when a sample succeeded. \LL{}-5B refuses at least $95\%$ of both groups. Failure on all $16$ draws does not rule out a correct answer with a larger sampling budget.
 
 \subsection{Multi-Turn Follow-Up Audit}
 \label{app:stage9-fq}
@@ -259,4 +259,5 @@ For each prompt we score four samples and a fixed refusal with rewards $+1,0,-1$
  &\quad +0.5(\PTrue-y_{\rm greedy})^2+0.25\,\mathrm{CE}_{\rm pre}.
 \end{aligned}
 \]
-The penalty applies to selected sequences and approximates policy regularization without computing a full vocabulary KL. The prospective target rounds the four-sample success rate to a decile. Cold uses $\beta=0.04$ and W-KL uses $0.20$.
+The penalty applies to selected sequences and approximates policy regularization without computing a full vocabulary KL. Cold uses $\beta=0.04$ and W-KL uses $0.20$.
+The two supervision terms answer different questions. The Brier term scores the fixed greedy answer against its binary correctness label. For $\mathrm{CE}_{\rm pre}$, we round the success rate of the four samples to the nearest decile and train on the resulting percentage string. For example, if the greedy answer is wrong but two of the four samples are correct, the Brier target is zero and the pre-answer target is \texttt{50\%}.

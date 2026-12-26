@@ -20,7 +20,8 @@
 | v8.3 验答统计与低成本检查 | 2026-12-26 | 已复算 | 三规模使用 2,000 次 Bootstrap。0.6B LL 八年级未匹配胜率 70.6%，BH-q=0.0375。统一数学表达式规范化后，OLMo 两次检查 AUROC 为 0.839 和 0.859。`[verified: audit-grpo-main512-0.6b-256794a1b2a8/report/exp3_verification.csv L225，dualgate_mitigation_summary.json 的 lightweight_external]` |
 | v8.3 分离目标干预复核与论文 | 2026-12-26 | 7b912f7 历史快照 | [逐题标志](stages/v83_replay.json) · [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.3.zip)。`[verified: stage9_mitigation_summary.json L32247 起，v83_replay.json L4317 起]` |
 | v8.4 投稿前复核 | 2026-12-26 | 离线复算 | [统计汇总](stages/stage9_mitigation_summary.json) · [投稿核查](../paper/report.md) · [匿名稿](../paper/main.pdf)。`[verified: stage9_mitigation_summary.json L32046 起]` |
-| v8.5 正文图表与分页 | 2026-12-26 | 沿用 v8.4 实验 | [匿名论文](../paper/main.pdf) · [复核记录](../paper/report.md)。第 1 页交叉表来自 5B Main-512 两模型逐题贪心标签，第 3 页图取开发集均值，第 8 页图区间取已保存的配对比较。`[verified: ../paper/main.pdf 表 1、图 3、图 8，stages/stage9_mitigation_summary.json L32064 起]` |
+| v8.5 正文图表与分页 | 2026-12-26 | 历史快照 ed0b633 | [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.5.zip) · [复核记录](../paper/report.md)。第 1 页交叉表来自 5B Main-512 两模型逐题贪心标签，第 3 页图取开发集均值，第 8 页图区间取已保存的配对比较。`[verified: ../paper/main.pdf 表 1、图 3、图 8，stages/stage9_mitigation_summary.json L32064 起]` |
+| v8.6 论文修订 | 2026-12-26 | 沿用既有实验 | [匿名 PDF](../paper/main.pdf) · [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.6.zip)。删除原首页交叉表，图 3 的 15 个读数来自 5B 开发集，详见附录表 17。相关工作分为两段，附录补充采样限制和监督目标示例。`[verified: ../paper/report.md 的 v8.6 复核，../paper/main.pdf 第 3、8、26、28 页]` |
 
 <a id="v84-check"></a>
 ## v8.4 投稿前复核

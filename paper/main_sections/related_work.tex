@@ -1,5 +1,15 @@
 \section{Related Work}
 \label{sec:related}
 
-Self-evaluation asks a model to judge an answer \citep{kadavath2022know}, while sampling methods estimate uncertainty from variation across answers \citep{farquhar2024semantic}. A score can track shared difficulty without identifying which model succeeds \citep{moran2026individuated}.
-We compare models trained under different curricula \citep{li2026littlelearner} and ask both to score both answers, separating candidate and rater effects. Prior work on GRPO overconfidence \citep{bereket2025grpo,wang2026capo} motivates testing calibration and ranking separately after tuning. We also control for surface cues that can inflate probe performance \citep{sahoo2026format}. See \cref{app:related} for the full comparison.
+\paragraph{Confidence and calibration.}
+\citet{kadavath2022know} distinguish predicting success before answering from judging a proposed answer with $\PTrue$.
+Verbal probabilities \citep{tian2023just,xiong2024uncertainty} elicit a model's own estimate, while semantic entropy \citep{farquhar2024semantic} measures variation in meaning across samples.
+Attributing an answer to a different speaker can change its score \citep{sanzguerrero2026own}.
+We ask each model to score both answers anonymously. Holding the answer fixed reveals how much the evaluators differ. Holding the evaluator fixed reveals which answer it prefers.
+
+\paragraph{Individual differences and post-training.}
+Models can agree on which questions are difficult yet fail to predict which of them will succeed \citep{moran2026individuated}.
+Using the model pairs of \citet{li2026littlelearner}, we compare confidence and consistency when only one model succeeds.
+Overconfidence after GRPO \citep{bereket2025grpo,wang2026capo} motivates testing whether calibration tuning \citep{kapoor2024taught} improves both calibration and model selection.
+For refusal tuning \citep{zhang2024rtuning}, we ask whether models abstain selectively on questions they previously missed or also reject answers they had right.
+Finally, we test whether hidden states predict correctness after controlling for surface cues such as response length \citep{sahoo2026format}. \Cref{app:related} compares the elicitation and probing protocols.
