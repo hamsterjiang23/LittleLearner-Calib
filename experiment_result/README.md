@@ -28,6 +28,7 @@
 | v8.10 引言衔接 | 2026-12-26 | 历史快照 0664ae7 | [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.10.zip)。仅改引言第二段末尾，一句贡献引导语排满首页第 56 行，三项贡献及其实验数据不变。`[verified: ../paper/main_sections/introduction.tex，../paper/report.md]` |
 | v8.11 附录公式编号 | 2026-12-26 | 历史快照 176339e | [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.11.zip)。F.4 的固定轨迹目标函数补编号（9），未改变损失项、权重或实验结果。`[verified: ../paper/Appendix/Post_Mitigation_Audit.tex，../paper/report.md]` |
 | v8.12 公式与引文复核 | 2026-12-26 | 沿用既有实验 | [匿名 PDF](../paper/main.pdf) · [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.12.zip) · [逐条清单](../paper/citation_audit_v8.12.md)。修正引用目标及来源归属，表 27B 按实际采样结果描述，不推断内部知识。未重新运行实验。`[verified: ../paper/report.md、../paper/Appendix/Post_Mitigation_Audit.tex]` |
+| v8.12 数值核查 | 2026-12-26 | 仅复核既有记录 | [报告](../paper/numeric_audit_v8.12.md) · [逐行对照](stages/v812_numeric_audit.csv)。核对 2,698 个表内数值，重算三规模验答 BH 校正与四组 5B 追问转移率。论文与原始汇总未改。 `[verified: stages/v83_replay.json，stages/stage9_mitigation_summary.json，核查报告]` |
 
 <a id="v84-check"></a>
 ## v8.4 投稿前复核
