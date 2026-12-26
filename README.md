@@ -4,6 +4,8 @@
 
 **ACL Main 工作题目**　*Does Confidence Track Knowledge? Disentangling Generation, Verification, and Metacognition under Controlled Pretraining Exposure*。以冻结的 LittleLearner 和 Unfiltered 为对照，检验自报置信度能否追踪各自的解题能力，并区分题目难度、输出一致性和看过答案后的验答能力。详见[投稿定位与证据要求](experiment_plan/related_work_and_novelty.md)。`[opinion]`
 
+**v8.13 ARR 格式复核**　[核查记录](paper/arr_check_v8.13.md)。匿名工程与 PDF 一致。正文的图文间距小于模板默认值，恢复后结论进入第 9 页。建议修订版式后再提交。 `[verified: paper/arr_check_v8.13.md 的独立编译对照]` `[opinion]`
+
 **v8.13 匿名稿**　[PDF](paper/main.pdf) · [Overleaf 工程](LittleLearner_Calib_ACL_Overleaf_v8.13.zip) · [修订记录](paper/report.md) · [逐行核对](experiment_result/stages/v813_numeric_audit.csv)。已修正正文、附录和图表中的数值与统计范围。按各自显示精度核对 26 张实验表的 2,706 项，未发现剩余差异。正文 8 页，全文 28 页。 `[verified: paper/report.md 的 v8.13 复核、v813_numeric_audit.csv]`
 
 **v8.12 数值核查（未改稿）**　[差异与计算依据](paper/numeric_audit_v8.12.md) · [逐行对照](experiment_result/stages/v812_numeric_audit.csv)。26 张实验表中 8 行有差异，正文、图示和统计口径另列。 `[verified: v812_numeric_audit.csv，核查基线 9b3fee6]`

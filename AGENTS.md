@@ -11,6 +11,7 @@
 
 ## 当前项目状态（2026-12-26）
 
+- **v8.13 ARR 格式复核**　[检查结果](paper/arr_check_v8.13.md) 对应 `fdf7fab`。交付文件未改。恢复标准图文间距后，结论进入第 9 页。图表说明、字号和局限性前的强制分页见检查记录。 `[verified: paper/arr_check_v8.13.md、paper/main.tex 第 88–96 行]`
 - **v8.13 匿名稿与数值复核**　[匿名 PDF](paper/main.pdf) 和[匿名工程](LittleLearner_Calib_ACL_Overleaf_v8.13.zip) 已独立重编，正文 8 页，全文 28 页。26 张实验表的 348 行按[本版对照表](experiment_result/stages/v813_numeric_audit.csv)核对。图 9c 使用同提示对照，保留原始实验汇总。 `[verified: paper/report.md 的 v8.13 复核、v813_numeric_audit.csv]`
 - **v8.12 数值核查**　[核查记录](paper/numeric_audit_v8.12.md) 对应 `9b3fee6`。表 14B、20B、26 与图 9c 的差异已在 v8.13 处理，保留原核查记录。 `[verified: experiment_result/stages/v812_numeric_audit.csv，paper/numeric_audit_v8.12.md]`
 - **v8.12 公式与引文复核（历史快照 9b3fee6）**　[匿名 PDF](https://github.com/hamsterjiang23/LittleLearner-Calib/blob/9b3fee6af48b3799798e8b3badd2a76fecf4c9c4/paper/main.pdf) 和[匿名工程](LittleLearner_Calib_ACL_Overleaf_v8.12.zip) 已独立重编。9 组公式、11 幅图、30 张表与 46 篇文献均有对应引用。[逐条清单](paper/citation_audit_v8.12.md) 记录原始依据和修订范围。`[verified: paper/report.md 的 v8.12 复核]`

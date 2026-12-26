@@ -30,6 +30,7 @@
 | v8.12 公式与引文复核 | 2026-12-26 | 历史快照 9b3fee6 | [匿名 PDF](https://github.com/hamsterjiang23/LittleLearner-Calib/blob/9b3fee6af48b3799798e8b3badd2a76fecf4c9c4/paper/main.pdf) · [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.12.zip) · [逐条清单](../paper/citation_audit_v8.12.md)。修正引用目标及来源归属，表 27B 按实际采样结果描述，不推断内部知识。未重新运行实验。`[verified: ../paper/report.md、../paper/Appendix/Post_Mitigation_Audit.tex]` |
 | v8.12 数值核查 | 2026-12-26 | 仅复核既有记录 | [报告](../paper/numeric_audit_v8.12.md) · [逐行对照](stages/v812_numeric_audit.csv)。核对 2,698 个表内数值，重算三规模验答 BH 校正与四组 5B 追问转移率。论文与原始汇总未改。 `[verified: stages/v83_replay.json，stages/stage9_mitigation_summary.json，核查报告]` |
 | v8.13 正文、附录与图表修订 | 2026-12-26 | 复用仓库结果 | [匿名 PDF](../paper/main.pdf) · [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.13.zip) · [逐行核对](stages/v813_numeric_audit.csv) · [修订记录](../paper/report.md)。26 张实验表、348 行、2,706 项在显示精度内相符。更正统计范围、中心化检验和图 9c 对照，原始汇总与 v8.12 核查表未改。 `[verified: v813_numeric_audit.csv、../paper/report.md]` |
+| v8.13 ARR 格式复核 | 2026-12-26 | 只核查文件 | [核查记录](../paper/arr_check_v8.13.md)。独立重编与交付稿一致，恢复默认间距后结论移至第 9 页。交付稿和实验记录未改。 `[verified: 复核记录中的五组编译对照]` |
 
 <a id="v84-check"></a>
 ## v8.4 投稿前复核
