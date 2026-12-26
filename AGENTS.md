@@ -11,7 +11,8 @@
 
 ## 当前项目状态（2026-12-26）
 
-- **v8.6 正文与附录修订**　[匿名 PDF](paper/main.pdf) 与 [匿名工程](LittleLearner_Calib_ACL_Overleaf_v8.6.zip) 独立编译后逐页文字一致。首页仅保留图 1，文献对比表在第 2 页。图 3 用开发集均值绘制两幅子图。第 8 页含两段相关工作与结论，第 26、28 页双栏已对齐。`[verified: paper/main.pdf，paper/report.md 的 v8.6 复核]`
+- **v8.7 正文逐栏复核**　[匿名 PDF](paper/main.pdf) 和[匿名工程](LittleLearner_Calib_ACL_Overleaf_v8.7.zip) 独立编译后逐页文字与渲染一致。正文 8 页，局限性从第 9 页开始，首页无表，图 3 保留两个面板。第 3、5 页补入预测目标和评分解释，附录表 13 统一 Unf-5B 小学 P(True) 的取整。无新增实验。[栏底对照](experiment_result/stages/v87_layout.png)。`[verified: paper/main.pdf，paper/report.md 的 v8.7 复核]`
+- **v8.6 正文与附录修订（历史快照 2ec929f）**　[匿名工程](LittleLearner_Calib_ACL_Overleaf_v8.6.zip) 独立编译后逐页文字一致。首页仅保留图 1，文献对比表在第 2 页。图 3 用开发集均值绘制两幅子图。第 8 页含两段相关工作与结论，第 26、28 页双栏已对齐。`[verified: paper/main.pdf，paper/report.md 的 v8.6 复核]`
 - **v8.5 正文排版（历史快照 ed0b633）**　[匿名工程](LittleLearner_Calib_ACL_Overleaf_v8.5.zip) 已按页复核。两版正文均为 8 页，每页至少一图一表，局限性从第 9 页开始。实验记录沿用 v8.4。`[verified: paper/main.pdf 第 1–9 页，paper/report.md 的 v8.5 排版复核]`
 - **v8.4 投稿前复核（历史快照 10485ec）** 交付为[匿名工程](LittleLearner_Calib_ACL_Overleaf_v8.4.zip)和[复核记录](experiment_result/README.md#v84-check)。正式合并需三规模主实验记录和分离目标重放目录。拒答按 Main-512 贪心正误分组，探针仍预测干预实验自身的冻结正误。追问以原题为抽样单位。署名入口和署名产物只在本地保存。`[verified: scripts/analyze_stage9_mitigations.py L978–981，scripts/recheck_paper.py L160 起，paper/Appendix/Post_Mitigation_Audit.tex L251]`
 - **v8.3 论文与干预复核（历史快照 7b912f7）** 以 [正式汇总](experiment_result/stages/stage9_mitigation_summary.json)、[逐题标志](experiment_result/stages/v83_replay.json) 和[重放说明](experiment_result/README.md#v83-replay) 为准。Cold 与 W-KL 使用分离目标，Warm 与 W-Mild 保留为历史对照。旧 `audit/stage9-mitigations` 目录不能直接覆盖正式汇总。历史版本见 [Overleaf](LittleLearner_Calib_ACL_Overleaf_v8.3.zip)。`[verified: scripts/analyze_stage9_mitigations.py L576–726、L953–963，paper/Appendix/Post_Mitigation_Audit.tex L15]`

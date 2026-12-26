@@ -83,6 +83,10 @@
 \disablemaintoc
 \maketitle
 
+% Keep about one line of separation between top floats and the main text.
+\begingroup
+\setlength{\textfloatsep}{13pt plus 1pt minus 1pt}
+\setlength{\dbltextfloatsep}{13pt plus 1pt minus 1pt}
 \input{main_sections/abstract}
 \input{main_sections/introduction}
 \input{main_sections/method}
@@ -90,6 +94,7 @@
 \input{main_sections/related_work}
 \input{main_sections/conclusion}
 \clearpage
+\endgroup
 \input{main_sections/limitations}
 
 \bibliography{references}

@@ -1,32 +1,31 @@
 \section{Introduction}
 \label{sec:intro}
 
-Confidence estimates guide decisions about when to accept an answer, ask for help or defer to another model \citep{kadavath2022know,tian2023just,xiong2024uncertainty}. When only one model answers correctly, can its confidence tell us which one to trust?
-Accuracy can fall outside the training curriculum even as explicit confidence rises (\cref{fig:motivation}). Aggregate calibration and self-consistency \citep{farquhar2024semantic} alone leave open whether a model recognizes its own limits.
+When a student asks two language models to solve the same equation and gets different answers, should the student trust the more confident model?
+Whether models judge an answer \citep{kadavath2022know} or state a probability \citep{tian2023just,xiong2024uncertainty}, both may simply recognize a hard problem \citep{moran2026individuated}. The student, however, needs to know which of the two models can solve this particular equation.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig/fig_motivation.pdf}
-\caption{\textbf{Explicit confidence fails to track pretraining boundaries.} For \LL{}-5B, the gap between $\PTrue$ and accuracy grows from $34.8$ to $94.5$ points on \MathC{}.}
+\caption{\textbf{Confidence rises as accuracy falls.} On \MathC{}, the gap between \LL{}-5B's confidence in its greedy answer and its accuracy widens from $34.8$ percentage points in elementary school to $94.5$ in Grade~8.}
 \label{fig:motivation}
 \end{figure}
 
 \input{fig/fig_overview}
 
-Consider a Grade~8 equation with a fractional solution. A verifier that often rejects integers can favor the correct fraction over a model's integer guess without solving the equation. Comparing two fractions tests whether this advantage survives when answer format offers no clue.
+The problem becomes visible at a curriculum boundary, where a model trained on elementary text can grow more confident on Grade~8 equations even as its accuracy falls (\cref{fig:motivation}).
+Since a verifier might favor a correct fraction over a wrong integer on format alone, we remove that clue by comparing two fractions.
 
-Standard evaluations confound genuine self-knowledge with three separate artifacts.
-Comparing unrelated models mixes pretraining exposure with shared problem difficulty \citep{moran2026individuated}. Reinforcement learning with verifiable rewards (RLVR), including GRPO \citep{shao2024deepseekmath}, can further increase overconfidence \citep{bereket2025grpo,wang2026capo}.
-Hidden-state probes can also exploit cues such as answer length or grade format \citep{sahoo2026format}.
+Asking the same question controls for difficulty, but each model still judges a different answer. Both models therefore score both answers anonymously so we can separate the effect of the answer from that of the evaluator (\cref{fig:overview}).
 
-We untangle these factors by combining controlled pretraining exposure with cross-family replication (\cref{tab:intro-comparison,fig:overview}).
-\input{table/intro_comparison}
-We compare models trained with (\LL{}, LL) and without (\Unf{}, Unf) an elementary-grade filter \citep{li2026littlelearner}.
-We also test which findings transfer on non-Qwen \textsc{OLMo-7B} \citep{olmo2025two} across Base, SFT, DPO, and RLVR, alongside \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
+We compare \LL{} and \Unf{} \citep{li2026littlelearner}, which differ in their pretraining curricula but share an architecture at each scale.
+Given reports of overconfidence \citep{bereket2025grpo,wang2026capo} after reinforcement learning with verifiable rewards (RLVR), we compare GRPO \citep{shao2024deepseekmath} with earlier checkpoints and test which findings transfer to \textsc{OLMo-7B} \citep{olmo2025two} and \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
 
-We make three contributions.
-\begin{itemize}[leftmargin=*,nosep,topsep=1.5pt]
-\item \textbf{Controlled exposure and cross-family audit.} We compare pretraining scope, compute, answer format, and post-training effects across matched pairs and 7B models (\cref{sec:method}).
-\item \textbf{Behavioral uncertainty and self-evaluation.} Agreement with the greedy answer tracks which model is correct. On matched pairs, scoring differences dominate both the mean and item-level variation of $\PTrue$ gaps (\cref{sec:rq1,sec:rq2,sec:rq3,sec:rq4}).
-\item \textbf{Ranking with one extra sample.} Greedy entropy improves on a single agreement check for each model, while the gain in choosing between models remains uncertain (\cref{sec:rq4}).
+We make three contributions (\cref{tab:intro-comparison}).
+\begin{itemize}[leftmargin=*,nosep,topsep=1.5pt,partopsep=0pt]
+\item We compare \textbf{confidence across grades} before and after a model answers, testing whether both estimates track its changing accuracy (\cref{sec:method,sec:rq1}).
+\item \textbf{Anonymous cross-rating} reveals that evaluators account for most of the mean score gap. At 5B, agreement with the greedy answer outperforms mean explicit confidence at identifying which model succeeds ($0.853$ vs.\ $0.449$ AUROC on the same eight samples from each model) (\cref{sec:rq2,sec:rq3}).
+\item With \textbf{one extra sample}, adding token entropy to agreement improves ranking within all six models, while gains for choosing between them remain uncertain (\cref{sec:rq4}).
 \end{itemize}
+
+\input{table/intro_comparison}

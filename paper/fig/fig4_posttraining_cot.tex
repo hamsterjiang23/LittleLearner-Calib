@@ -1,6 +1,6 @@
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig/fig4_rq34_transfer_merge.pdf}
-\caption{\textbf{Pre-answer solvability survives post-training while causal merging localizes off-domain overconfidence.} (a)~5B out-of-fold \textsc{Chatty}$\to$\textsc{GRPO} transfer: pre-answer probes persist across depth while post-answer states collapse. (b)~5B layer merging: late-$25\%$ rollback cuts \SciQA{} ECE while leaving hijacking intact, uniform rollback curbs hijacking at high math cost, and $T^\star$ flattens logits to the chance floor.}
+\caption{\textbf{5B probe transfer and weight mixing.} (a)~Pre-answer probes transfer better across checkpoints. (b)~Rolling back late layers lowers \SciQA{} ECE but leaves solution-style responses frequent.}
 \label{fig:rq34-transfer-merge}
 \end{figure}

@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Compute-matched individuation (a; AUROC, 95\% CI) and 5B CoT verification (b; Gold$>$Dist.\ \%, 95\% CI) on \MathC{}.} (a)~$\PTrue$ log-odds ($1{\times}$) and $\PTrue$@8 stay near chance while unified greedy Con@8 and Con@16 scale cleanly across sizes. (b)~256-token CoT (appended \texttt{Verdict:} log-odds; \cref{app:details-decomp}) lifts $\Kfive$/$\Near$ checking yet leaves \LL{}-5B at chance on Grade~8.}
+\caption{\textbf{Model selection and verification on \MathC{} (95\% CIs).} (a)~Agreement with the greedy answer ranks discordant items better than $\PTrue$ log-odds or mean $\PTrue$@8. (b)~After 256 reasoning tokens, \LL{}-5B selects gold over a same-format distractor half the time in Grade~8 (\%, \cref{app:details-decomp}).}
 \label{tab:rq2-indiv-verify}
 \footnotesize
 \setlength{\tabcolsep}{0pt}

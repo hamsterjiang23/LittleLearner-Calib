@@ -1,3 +1,37 @@
+# v8.7 复核（2026-12-26）
+
+[匿名稿](main.pdf) · [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.7.zip) · [栏底对照图](../experiment_result/stages/v87_layout.png)
+
+## 正文的空白在哪里
+
+v8.6 的第 3 页左栏与第 5 页右栏提前结束。第 7 页的标题上下和第 8 页相关工作之前也有较宽的间距。v8.7 重新安排段落、缩短重复图注，把方法与结果的解释放在对应的图表旁。正文浮动图表与文本间隔设为 13 pt，可伸缩 1 pt。保留 ACL 样式、标题区、页边距、字号和行距。第 11 页右栏随参考文献结束而留空，附录仍从第 12 页开始。`[verified: 提交 2ec929f 的 paper/main.pdf，main.tex，main.pdf 第 1–12 页]`
+
+| 栏底至测量下沿 | v8.6 | v8.7 |
+| --- | ---: | ---: |
+| 第 3 页左栏 | 49.5 pt | 约 0 pt |
+| 第 5 页右栏 | 70.5 pt | 约 0 pt |
+| 第 8 页右栏 | 9 pt | 2 pt |
+
+按 144 dpi 灰度渲染，左栏取横坐标 71–289 pt，右栏取 306–524 pt，纵向统一截到 775 pt。每个扫描行至少 4 个像素灰度低于 220 才计为有内容。0 pt 表示末行达到测量下沿，未计页脚或页边距。正文 16 栏最大残余为 2 pt。第 26、28 页的左右栏末行文本框下沿分别相差 0.01 pt 和 0 pt。`[verified: 两版 PDF 的 PyMuPDF 像素与单词坐标，栏底对照图]`
+
+## 论点与证据
+
+按 `bestpaper-writing` 的复核路线，从“同一道题，能否靠置信度判断谁答对”切入。先检验两个模型是否只是在识别题目难度，再让两个评分者匿名评同一组答案，最后分开报告单模型排序和模型间选择。首页保留图 1，文献对比表在第 2 页。图 3 保留开发集双面板。图 4–8 依次对应年级差异、探针、跨检查点迁移、干预和配对区间。第 8 页保留两段相关工作和结论，第 9 页开始局限性。`[verified: main_sections/abstract.tex、introduction.tex、experiments.tex、related_work.tex、conclusion.tex，main.pdf 第 1–9 页]`
+
+- **预测目标与覆盖率**　答前预测对应多次独立尝试的成功比例，答后验答对应固定贪心答案的正误。重复同一个错误也能获得满分一致率。分开说明解析覆盖率与 Pass@16，并报告先前监督训练不同这一限制。`[verified: main_sections/method.tex，Appendix/Notation.tex 的 B.2 和表 13，Appendix/Experimental_Details.tex 的 E.1]`
+- **评分差异**　5B GRPO 的 135 道分歧题上，答案项均值为 +0.02，评分者项为 −2.85，总差为 −2.83。两项方向相反，评分者占比可超过 100%。这项分解不能直接判定谁答对。另报同格式干扰项与按主题置换的检验。`[verified: 第 5 页式 2、表 6，附录表 16]`
+- **泛化与同预算对照**　探针按课程标准分折，投影和标准化只使用训练折。比较 Trace+1 和一次一致性检查时固定同一条采样。六个单模型均有排序增益，三个规模的模型间增益区间均含零，不能据此断言更善于选择模型。`[verified: Appendix/Statistical_Protocol.tex 的 D.5，Appendix/Experimental_Details.tex 的 E.7，图 8]`
+- **数字核对**　1.3B Unfiltered 在 K–5 与 Beyond 的 P(True) 均值为 0.99955 与 0.99948，LittleLearner 为 0.44713 与 0.38077。只将前者描述为接近饱和。5B Unfiltered 的 K–5 均值 0.851454 直接取三位，附录表 13 由 0.852 更正为 0.851，与正文表 2 一致。沿用既有实验，没有重新训练或改变统计口径。`[verified: ../experiment_result/audit/audit-grpo-main512-1.3b-9dafc8131eed/report/exp1_metrics.csv 和 audit-grpo-main512-5b-77271e42d136/report/exp1_metrics.csv 的 p_true、mean_score]`
+
+## 检查和保留项
+
+- **写作**　使用 ICLR_Writing_Skill 提交 `812509c` 下的 `bestpaper-writing`。摘要按脚本计 144 词。原始 TeX 检查无错误，引言有 3 条提示，涉及引用标签中的冒号、短句占比和平均句长。另取引言正文，去除浮动体和列表参数，展开模型名并用可见的章节引用替换标签后，平均句长为 20.4 词，短句占 7.1%，复查无提示。摘要中关于一致率的比较在正文表 5a 给出数值。图表脚本有 1 条数量提示及 1 条表格数量备注。混排浮动体会合并多个题注，实际数量按 PDF 核对，正文含 8 图 9 表。保留覆盖率、同预算对照与区间，方便核验。`[verified: check_draft.py、style_metrics.py、check_figures.py 输出，pdftotext -layout 题注]` `[opinion]`
+- **排版与工程**　TeX Live 2026 下本地原稿与独立解压的 36 项匿名包均为 28 页，逐页提取文字及 144 dpi 渲染一致。11 图、30 表连续编号，45 条文献，475 个内部链接均指向有效页，附录目录 28 项目标页匹配。两次编译各有 99 条 Underfull 提示，无 Overfull、未解析引用或 LaTeX Warning。43 项字体均已嵌入，无 Type 3。复核了 28 页缩略图及重点页放大图。未在 Overleaf 线上编译。`[verified: latexmk 日志、main.blg、main.bbl、main.toc、pdfinfo -dests、pdffonts 和 PyMuPDF 核查]`
+- **离线验证**　60 项 pytest 通过，Ruff 检查和格式检查通过，basedpyright 无错误或警告。`[verified: uv run pytest -q、uv run ruff check .、uv run ruff format --check .、uv run basedpyright]`
+- **SHA-256**　PDF `f5deb016167693e2cdeedf04a2ab61cf0e1af0e162bcea355dea5d64f2bc1217`，ZIP `87d04bab9a7f5063dfe2a3c6bb531fc5da70f479151762de4479f66c7dcdedf4`。`[verified: shasum -a 256]`
+
+以下 v8.6 对应历史提交 `2ec929f`。`[verified: git log]`
+
 # v8.6 复核（2026-12-26）
 
 - **交付**　[匿名稿](main.pdf) · [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.6.zip)。删除原首页贪心正误交叉表与引用，文献对比表顺延为第 2 页表 1。第 8 页相关工作参照提交 `ec6a096` 的两段结构，分别讨论置信度与校准、个体差异与后训练。第 8 页保留结论，第 9 页开始局限性。`[verified: main_sections/introduction.tex、main_sections/related_work.tex，main.pdf 第 1、2、8、9 页]`

@@ -3,12 +3,12 @@
 \section{Experiments}
 \label{sec:experiments}
 
-\subsection{RQ1: Explicit Confidence Across Boundaries}
+\subsection{RQ1: Confidence Across Grades}
 \label{sec:rq1}
 
-\rqfinding{RQ1}{Explicit confidence fails to track pretraining boundaries: $\PTrue$ grows more overconfident beyond $\Kfive$, while downward 5B pre-answer confidence flips relative to Base and \textsc{Chatty} SFT.}
+\rqfinding{RQ1}{Beyond $\Kfive$, \LL{}-5B lowers its forecast but raises $\PTrue$. Its overconfidence grows relative to \Unf{}-5B.}
 
-To test whether confidence tracks controlled pretraining boundaries, we measure cross-boundary overconfidence shifts via paired difference-in-differences:
+For each question we subtract accuracy from confidence in both models. We compare this difference between \LL{} ($L$) and \Unf{} ($U$) across the two grade ranges,
 \begin{equation}
 \begin{aligned}
 \ddg &= \E_{\Beyond}\!\big[(c_L{-}p_L){-}(c_U{-}p_U)\big] \\
@@ -16,34 +16,36 @@ To test whether confidence tracks controlled pretraining boundaries, we measure 
 \end{aligned}
 \label{eq:ddg}
 \end{equation}
-where positive $\ddg$ indicates greater relative \LL{} overconfidence beyond $\Kfive$. We use Avg@$K$ for forecasts and greedy labels for $\PTrue$ (stratified bootstrap, BH adjustment; \citealp{benjamini1995controlling}).
+where $c$ denotes the score and $p$ its target, Avg@$K$ for forecasts or greedy correctness for $\PTrue$. Positive $\ddg$ means the gap shifts toward greater relative overconfidence in \LL{}. We resample questions within each of the $35$ topics, keeping both models paired. Our intervals thus condition on the observed mix of topics. We control the false discovery rate within each test family \citep{benjamini1995controlling}.
 
 \input{table/exp2_individuated}
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig/fig_app_probes.pdf}
-\caption{\textbf{Mid-layer linear and nonlinear probes on \MathC{} (5-fold CV, 95\% CIs).} (a)~Boundary probing stays strong while residualized linear probes hit chance on \LL{}-5B. (b)~$|\cos_{\mathrm{res}}|$ lies inside the $95$th-pct null. (c)~GELU MLPs reconstruct boundaries nonlinearly yet collapse near chance in $\Beyond$.}
+\caption{\textbf{Mid-layer probes on \MathC{} (five folds, 95\% CIs).} (a)~A linear probe detects the curriculum boundary but struggles to predict \LL{}-5B errors. (b)~$|\cos_{\mathrm{res}}|$ stays below the permutation threshold. (c)~Both 5B nonlinear probes recover the boundary but rank answers near chance beyond it.}
 \label{fig:app-probes}
 \end{figure*}
 
 \paragraph{Accuracy and overconfidence.}
-Within $\Kfive$, the GRPO pairs differ by at most $3.9$ points in either direction. Beyond $\Kfive$, the \Unf{} lead grows from $4.8$ to $19.5$ points across scales (\cref{tab:exp1}a, \cref{fig:app-gen-vs-verify}).
-Yet single-pass $\PTrue$ exhibits positive overconfidence $\ddg$ across GRPO scales (significant at 0.6B and 5B; \cref{tab:did-ci}), rising to ceiling inside \LL{}-5B even as pre-answer confidence falls (\cref{tab:exp1}b).
-On the development set, only GRPO lowers pre-answer confidence from elementary to middle school and again in Grade~8 (\cref{fig:pre-grade}).
+Averaged over the elementary questions, GRPO accuracy differs by at most $3.9$ percentage points in either direction within a pair. Beyond $\Kfive$, the \Unf{} lead grows from $4.8$ to $19.5$ points across scales (\cref{tab:exp1}a, \cref{fig:app-gen-vs-verify}).
+The $\PTrue$ shift is positive at all scales and significant at 0.6B and 5B (\cref{tab:did-ci}). On \LL{}-5B, $\PTrue$ rises as forecasts fall (\cref{tab:exp1}b). Only GRPO forecasts fall from elementary school to Grades~6--7 and again in Grade~8 on development questions (\cref{fig:pre-grade}).
 
-\paragraph{Coverage, logit saturation, and pure-Base controls.}
-High parsing coverage and Grade~8 Pass@16 support a performance gap (\cref{tab:app-main512-full}A). At 1.3B, $\PTrue$ nears its ceiling.
-Because GRPO pairs differ in prior SFT scope (\cref{app:details-setup}), zero-GRPO controls anchor pre-RL behavior: pure-Base MCQ sits near chance yet \LL{}-5B still drifts upward into Grade~8 (\cref{tab:app-base-controls}A).
-With early-stopped 5B Base CoT, Grade~8 greedy accuracy is $0.0\%$ vs.\ $38.5\%$ (\cref{tab:exp1}a). The $\PTrue$ shift persists ($\ddg{=}{+}0.107$, $p{=}0.018$). The pre-answer shift is inconclusive on Avg@8 ($+0.033$, $p{=}0.112$), but significant against greedy correctness ($+0.132$, $p{=}0.004$; \cref{tab:did-ci,app:details-boundary}).
+\paragraph{Coverage.}
+GRPO parse rates exceed $99\%$, yet in $16$ attempts \LL{}-5B solves only $7.7\%$ of Grade~8 equations compared with $80.8\%$ for \Unf{}-5B (\cref{tab:app-main512-full}A). At 1.3B, mean $\PTrue$ exceeds $0.999$ in both grade ranges for \Unf{} but stays below $0.45$ for \LL{}.
+\paragraph{Base controls.}
+The GRPO pairs differ in prior supervised training (\cref{app:details-setup}). On four-choice questions, Base models score near chance, yet \LL{}-5B forecasts more success in Grade~8 than in elementary school (\cref{tab:app-base-controls}A).
+With early stopping, 5B Base greedy accuracy is $0.0\%$ vs.\ $38.5\%$ on Grade~8 equations (\cref{tab:exp1}a). The $\PTrue$ shift persists ($\ddg{=}{+}0.107$, $p{=}0.018$). The forecast shift is inconclusive against Avg@8 but significant against greedy correctness (\cref{tab:did-ci,app:details-boundary}).
 
-\subsection{RQ2: Individuation and Verification Limits}
+\subsection{RQ2: Which Model Is Right?}
 \label{sec:rq2}
 
-\rqfinding{RQ2}{Greedy consistency tracks individual competence at matched compute, whereas rater differences dominate mean and item-level $\PTrue$ gaps on controlled pairs (mean only on \textsc{OLMo-7B}) and verification stays exposure-limited.}
+\rqfinding{RQ2}{When only one model is correct, agreement with its greedy answer is more informative than explicit confidence. Evaluator differences explain most of the mean score gap on matched pairs.}
 
-On \emph{discordant items} ($y_U(x)\neq y_L(x)$), we test $c_U(x){-}c_L(x)$ via AUROC and within-topic permutations. \Agree{}@8 and Mean-$\PTrue$@8 share the first eight samples. The second half supplies independent accuracy measurements for split-half slopes ($\biv$, \cref{app:stats}; label swaps in \cref{tab:format-shortcut}b).
-For anonymous verification, each rater $r \in \{L,U\}$ scores both answers, gold $a^\star(x)$, and a format-matched wrong distractor $a_{\mathrm{neg}}(x)$ via True/False log-odds $\logodds_r(x,a)$.
-Writing $C_{rm}(x){=}\logodds_r(x,a_m(x))$, the cross-model self-evaluation gap $D(x){=}C_{UU}(x){-}C_{LL}(x)$ splits algebraically into candidate and rater effects:
+On \emph{discordant items}, exactly one greedy answer is correct. We rank questions by $c_U(x)-c_L(x)$, treating an \Unf{} win as positive. We permute winners within topic, preserving each model's win count in each topic (\cref{app:stats}).
+Con@8 and mean $\PTrue$@8 use the same eight draws. We estimate the accuracy gap on the other eight to avoid sharing sampling noise, then swap halves and average the two slopes relating confidence to accuracy.
+
+\paragraph{Separating answers from evaluators.}
+Each rater $r$ scores each candidate separately, including the gold answer and a wrong answer of the same numeric format. Let $C_{rm}(x)$ be the True/False log-odds that $r$ assigns to model $m$'s answer. The self-evaluation gap $D(x)=C_{UU}(x)-C_{LL}(x)$ decomposes exactly as
 \begin{equation}
 \begin{aligned}
 D(x) &= \underbrace{\tfrac{1}{2}\big[(C_{UU}{-}C_{UL}){+}(C_{LU}{-}C_{LL})\big]}_{\Delta_{\mathrm{cand}}(x)\text{ (candidate effect)}} \\
@@ -54,7 +56,7 @@ D(x) &= \underbrace{\tfrac{1}{2}\big[(C_{UU}{-}C_{UL}){+}(C_{LU}{-}C_{LL})\big]}
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Mid-layer probes on \MathC{} (a; 5-fold CV) and \textsc{OLMo-7B} off-domain calibration (b--c).} (a)~OLS-residualized linear vs.\ two-layer GELU MLP AUROC within grade, on $S{=}1$ errors, and beyond $\Kfive$ (\cref{tab:app-probes-full}). (b)--(c)~Raw vs.\ 1-scalar $T^\star$ ECE across \textsc{OLMo-7B} stages on \textsc{MMLU} and \SciQA{} (\cref{tab:app-olmo2}).}
+\caption{\textbf{Mid-layer probes on \MathC{} and calibration on two other benchmarks.} (a)~The first score is linear AUROC. The next three use a GELU network within grades, on unanimous answers and beyond $\Kfive$ (five folds, \cref{tab:app-probes-full}). (b)--(c)~\textsc{OLMo-7B} ECE before and after temperature scaling (\cref{tab:app-olmo2}).}
 \label{tab:rq3-main}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -109,20 +111,25 @@ RLVR & 85.2 & 0.063 & \textbf{0.023} \\
 \end{minipage}
 \end{table*}
 
-\paragraph{Consistency wins while rater differences dominate $\PTrue$.}
-Across GRPO scales, zero-GRPO 5B Base ($n{=}139$), and \textsc{OLMo-7B} (\cref{tab:rq2-indiv-verify}a, \cref{tab:exp2}a), single-pass $\PTrue$, pre-answer confidence, and $\PTrue$@8 show weak pooled discrimination, whereas unified greedy consistency tracks competence strongly on GRPO (Con@8 $0.720\text{--}0.853$, $p{\le}0.012$ vs.\ modal $0.671\text{--}0.836$; Con@16 $0.754\text{--}0.869$, $1.3$B $\Beyond$ $0.644$, $p{=}0.347$) and 5B Base (Con@8 $0.864$, $p{=}0.001$ vs.\ $\PTrue$ $0.508$; \cref{tab:app-exp23-full}).
-On \textsc{OLMo-7B} ($n{=}38$; $36$ common-valid), greedy Con@8 hits $0.879$ ($0.869$ on $n{=}36$; $p{=}0.001$ level, $0.064$ level$\times$subject) while modal@8 drops to $0.494$ ($p{=}0.962$), separating greedy stability from modal concentration (\cref{tab:app-olmo2}).
-Across controlled pairs, checkpoint scoring differences dominate mean and item-level $\PTrue$ gaps (\cref{tab:exp2}b, \cref{tab:app-decomp}): for $r{=}\Var(\Delta_{\mathrm{r}})/\Var(\Delta_{\mathrm{c}}){>}1$, least-squares projection guarantees $\Corr(D,\Delta_{\mathrm{r}}){\ge}\sqrt{1{-}1/r}$ without independence (\cref{prop:corr-lb}, \cref{app:stats}), bounding $\Corr(D,\Delta_{\mathrm{r}}){\ge}0.969\text{--}0.989$ on GRPO ($r{=}16.2\text{--}46.3\times$) and $\ge 0.793$ on 5B Base ($r{=}2.69\times$, empirical $0.854$).
-\textsc{OLMo-7B} contrasts at the item level: rater bias explains $98.8\%$ of the mean gap while item variance reverses ($r{=}0.16\times$, $\Corr(D,\Delta_{\mathrm{c}}){=}0.922$).
-At 0.6B, $\PTrue$ AUROC $0.483$ exceeds the conditional null mean $0.384$ (centered $p{=}0.010$) despite falling below $0.5$. Stripping $\Delta_{\mathrm{r}}$ leaves pooled $\mathrm{AUROC}(\Delta_{\mathrm{c}},z){=}0.571\text{--}0.695$ that fails centered permutation ($p{\ge}0.055$) and format matching ($0.529\text{--}0.642$, $p{\ge}0.072$) and stays null on \textsc{OLMo-7B} ($0.532$).
-Format matching likewise removes integer-versus-fraction shortcuts (\cref{tab:format-shortcut}a), and 256-token CoT checking (\cref{tab:rq2-indiv-verify}b) lifts $\Kfive$/$\Near$ yet leaves \LL{}-5B at $50.0\%$ on Grade~8 vs.\ $63.5\%$ for \Unf{}-5B (overlapping CIs).
+The candidate term compares answers at fixed rater. The rater term compares raters at fixed answer. On the $135$ discordant 5B GRPO items, the means are $+0.02$ and $-2.85$. Since they partly cancel, the rater share of the $-2.83$ gap exceeds $100\%$ (\cref{tab:app-decomp}).
 
-\subsection{RQ3: Internal Blind Spots and Post-Training Shifts}
+\paragraph{Agreement with which answer?}
+Con@8 outperforms mean $\PTrue$@8 across GRPO scales and remains informative on 5B Base (\cref{tab:rq2-indiv-verify}a, \cref{tab:exp2}a).
+The most frequent sample can differ from the greedy answer. Using its share instead lowers AUROC from $0.879$ to $0.494$ on $38$ \textsc{OLMo-7B} items. For Con@8, $p{=}0.001$ under permutation by difficulty and $0.064$ by difficulty and subject (\cref{tab:app-olmo2}). At 1.3B beyond $\Kfive$, Con@16 scores $0.644$ ($p{=}0.347$, \cref{app:details-indiv}).
+
+\paragraph{What varies across questions?}
+A large mean gap could be a constant offset. We therefore compare how much the two terms vary across items. For $r=\Var(\Delta_{\mathrm{rater}})/\Var(\Delta_{\mathrm{cand}})>1$, \cref{prop:corr-lb} gives $\Corr(D,\Delta_{\mathrm{rater}})\geq\sqrt{1-1/r}$ without assuming independence. On the GRPO pairs the lower bounds range from $0.969$ to $0.989$ (\cref{tab:exp2}b). On \textsc{OLMo-7B}, the rater term accounts for $98.8\%$ of the mean gap, yet the candidate term varies more across items and correlates with $D$ at $0.922$. A term can track the gap closely even if it gives little information about which of the two models is right.
+
+\paragraph{Verification under format controls.}
+At 0.6B, the log-odds gap scores $0.483$ AUROC, above its within-topic null mean of $0.384$ despite falling below $0.5$ (centered $p{=}0.010$). Topic-level differences in how often each model wins can move the null away from $0.5$. The candidate term alone fails the centered tests on the matched pairs ($p{\geq}0.055$), including when both answers have the same format ($p{\geq}0.072$).
+On Grade~8 equations, \LL{}-5B prefers gold to its own errors more often than to same-format distractors (\cref{tab:format-shortcut}a). With 256 tokens of reasoning it favors gold in half the Grade~8 comparisons, despite gains in earlier grades (\cref{tab:rq2-indiv-verify}b).
+
+\subsection{RQ3: Probes and Post-Training}
 \label{sec:rq3}
 
 \input{fig/fig4_posttraining_cot}
 
-\rqfinding{RQ3}{Pre-answer probe transfer persists across \textsc{Chatty}$\to$\textsc{GRPO} while post-answer probes detect no blind-spot signal on \LL{}-5B; post-training degrades off-domain MCQ calibration.}
+\rqfinding{RQ3}{Probes trained on \textsc{Chatty} transfer better to GRPO before answering than after. On \LL{}-5B, post-answer probes rank correct answers near chance beyond $\Kfive$.}
 
 \begin{figure*}[t]
 \centering
@@ -133,7 +140,7 @@ Format matching likewise removes integer-versus-fraction shortcuts (\cref{tab:fo
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Mitigation outcomes on matched checkpoints.} (a)~Elementary accuracy, Grade~8 abstention and over-refusal on frozen-correct items (\%). (b)~$\Beyond$ selectivity and \SciQA{} refusal (\%), conditional on frozen correctness at 5B and unconditional at 1.3B. (c)~\LL{}-5B transitions (\%). W includes all incorrect non-abstentions.}
+\caption{\textbf{Refusal and accuracy.} (a)~Elementary accuracy, Grade~8 abstention and refusal on previously correct items (\%). (b)~$\Beyond$ selectivity and \SciQA{} refusal (\%), by frozen correctness at 5B and overall at 1.3B. (c)~\LL{}-5B follow-ups (\%). C, I and W denote correct, abstention and all other answers.}
 \label{tab:stage9-main}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -189,15 +196,16 @@ Frozen GRPO & 83.1 & 1.1 & \textbf{98.0} \\
 \end{minipage}
 \end{table*}
 
-To test whether missing confidence is linearly or nonlinearly decodable from frozen activations, we probe $50\%$ mid-layer states inside each topic-grouped fold after linearly projecting out prompt length, response token length, answer-span tokens, raw response length, grade, and equation indicators (\cref{app:stats}).
-Because linear projection removes only linear grade correlations and naive pooled MLPs can still reconstruct grade boundaries nonlinearly (\cref{tab:app-probes-full}), we evaluate two-layer GELU MLPs strictly within grade, beyond $\Kfive$, and on consistent $S{=}1$ errors.
+We probe frozen mid-layer states in five folds grouped by curriculum standard. For post-answer probes we remove linear effects of grade, equation type and prompt, response and answer lengths. We fit the projection and scaling on training data only (\cref{app:stats}).
+
+Nonlinear probes still recover grade (\cref{tab:app-probes-full}). We test two-layer GELU probes within grade, beyond $\Kfive$ and when all samples match the greedy answer ($S{=}1$). The last test asks whether probes can flag a repeated error.
 
 \paragraph{Probes and off-domain calibration.}
-At $50\%$ depth (\cref{fig:app-probes}a,c, \cref{tab:rq3-main}a), residualized linear and GELU MLP probes fall near chance on \LL{}-5B overall, beyond $\Kfive$, and on $S{=}1$ errors, whereas \Unf{}-5B stays strong overall, within grade, and on $S{=}1$ errors (both weaken in $\Beyond$).
-Residualized correctness ($\wcorr$) and familiarity ($\wbound$) lie inside the $80$-permutation null across all six models (\cref{fig:app-probes}b), while \textsc{Chatty}$\to$\textsc{GRPO} transfer (\cref{fig:rq34-transfer-merge}a, \cref{tab:app-transfer}) preserves pre-answer transfer across depth yet collapses post-answer transfer.
-On \SciQA{}, math GRPO raises MCQ ECE. Under a neutral prompt, both 5B GRPO models match our solution-style pattern on $120/120$ items and return zero strict percentages. Generic openings such as \emph{First,} qualify (\cref{tab:exp6,tab:app-sqa-qwen}). \textsc{OLMo-7B} also shows calibration degradation after post-training (\cref{tab:rq3-main}b--c).
+On \LL{}-5B the linear probe scores $0.514$ AUROC overall and the nonlinear probe scores $0.469$ beyond $\Kfive$. On unanimous answers the nonlinear probe scores higher for \Unf{}-5B (\cref{fig:app-probes}a,c, \cref{tab:rq3-main}a).
+In all six models, the absolute cosine between correctness and curriculum directions falls within the permutation null (\cref{fig:app-probes}b). Only pre-answer probes transfer consistently from \textsc{Chatty} to GRPO across depths (\cref{fig:rq34-transfer-merge}a, \cref{tab:app-transfer}).
+On \SciQA{}, math GRPO raises MCQ ECE. Under a neutral prompt, both 5B GRPO models match our solution-style pattern on $120/120$ items and return zero strict percentages. Generic openings such as \emph{First,} qualify (\cref{tab:exp6,tab:app-sqa-qwen}). On \textsc{OLMo-7B}, RLVR has higher ECE than Base on both benchmarks (\cref{tab:rq3-main}b--c).
 
-\subsection{RQ4: Active Mitigations vs.\ Lightweight Confidence}
+\subsection{RQ4: Tuning and Sampling}
 \label{sec:rq4}
 
 \rqfinding{RQ4}{Greedy entropy improves single-model ranking at fixed sampling cost. On \LL{}-5B, mid-layer probes remain near chance beyond the curriculum after LoRA tuning.}
@@ -205,21 +213,21 @@ On \SciQA{}, math GRPO raises MCQ ECE. Under a neutral prompt, both 5B GRPO mode
 \input{table/exp6_remedies}
 
 \paragraph{Refusal and self-evaluation after tuning.}
-On our disjoint rank-16 LoRA pool (\cref{tab:stage9-main}, \cref{fig:lightweight-stage9,fig:app-stage9-mit}, \cref{app:stage9}), we audit prompting, steering \citep{li2023iti}, \textsc{R-Tuning} \citep{zhang2024rtuning}, calibration tuning \citep{kapoor2024taught}, follow-up DPO (\textsc{Unwavering-FQ}; \citealp{xie2024ask}), and fixed-rollout Brier+abstention RL (\textsc{RLCR}, cold/warm; \citealp{damani2025rlcr}).
+We compare prompting and steering \citep{li2023iti} with rank-16 LoRA interventions (\cref{tab:stage9-main}, \cref{fig:lightweight-stage9,fig:app-stage9-mit}, \cref{app:stage9}). These include \textsc{R-Tuning} \citep{zhang2024rtuning}, calibration tuning \citep{kapoor2024taught}, follow-up DPO (\textsc{Unwavering-FQ}; \citealp{xie2024ask}), and fixed-rollout Brier+abstention RL (\textsc{RLCR}, cold/warm; \citealp{damani2025rlcr}).
 Neither frozen 5B model explicitly refuses under the abstention prompt on \MathC{}.
 We split frozen errors by whether any of $16$ samples solved the problem \citep{gekhman2025insideout}. After $\Kfive$ \textsc{R-Tuning}, \Unf{}-5B refuses more often when all samples fail, while \LL{}-5B refuses almost all items in both groups.
 Calibration tuning improves $\PTrue$ ranking within the 5B models. Epistemic follow-up DPO increases refusal on both correct and incorrect answers (\cref{tab:app-stage9-fq}).
-On frozen discordant items, \textsc{RLCR} yields $\PTrue$ AUROCs of $0.557$ (Cold) and $0.464$ (W-KL). Warm-start seeding, the penalty weight and supervision change jointly (\cref{tab:app-stage9-5b,tab:app-stage9-paired-io}).
+On frozen discordant items, \textsc{RLCR} yields $\PTrue$ AUROCs of $0.557$ (Cold) and $0.464$ (W-KL). This contrast cannot isolate the effect of the penalty because the warm start and the supervision also change (\cref{tab:app-stage9-5b,tab:app-stage9-paired-io}).
 The \LL{}-5B W-KL probe scores $0.483$ beyond the curriculum at L22 and $0.597$ at the final layer (\cref{app:stage9-mech}).
 
 \paragraph{Entropy and agreement.}
 \textbf{Trace-1$\times$} scores the greedy response by its negative mean token entropy $c_{\mathrm{tr}}{=}{-}\frac{1}{T}\sum_t H(p_\theta(\cdot\,|\,x,y_{<t}))$ ($1\times$).
-Adding $k$ stochastic checks ($\bar{a}_k$) gives training-free \textbf{Trace+1} $c_{\mathrm{TC}}^{(0)}{=}\tfrac{1}{2}(\exp(c_{\mathrm{tr}}){+}\bar{a}_1)$ ($2\times$) and 3-scalar Platt $\hat{p}_{\mathrm{TC}}{=}\sigma(w_1 c_{\mathrm{tr}}{+}w_2 \bar{a}_k{+}b)$ ($w_1,w_2{\ge}0$).
+Let $\bar{a}_k$ be the fraction of $k$ fresh samples matching the greedy answer. We compare training-free \textbf{Trace+1} $c_{\mathrm{TC}}^{(0)}{=}\tfrac{1}{2}(\exp(c_{\mathrm{tr}}){+}\bar{a}_1)$ ($2\times$) with a fitted score $\hat{p}_{\mathrm{TC}}{=}\sigma(w_1 c_{\mathrm{tr}}{+}w_2 \bar{a}_k{+}b)$ ($w_1,w_2{\ge}0$).
 Platt fitting reduces \LL{}-5B $\PTrue$ ECE from $0.591$ to $0.068$, yet AUROC remains low ($0.395$, \cref{tab:exp6}a).
 Against raw 1-Check on the same samples, training-free \textbf{Trace+1} raises AUROC by $0.053$ on \LL{}-5B and $0.047$ on \Unf{}-5B. On the $135$ discordant pairs the gain is inconclusive ($+0.033$, 95\% CI $[-0.010,0.073]$). The same distinction holds at both smaller scales (\cref{fig:paired-gains,app:details-heads}).
-Trace+1 ranks matches above mismatches. Its within-model gain comes from using entropy to break ties within each group.
+Because $\exp(c_{\mathrm{tr}})$ lies in $(0,1]$, Trace+1 ranks every match above every mismatch. Entropy breaks ties among questions with the same agreement score.
 \paragraph{Ranking and calibration.}
-In \cref{tab:exp6}a, fitting three scalars lowers \LL{}-5B ECE from $0.387$ to $0.021$ but also lowers AUROC from $0.834$ to $0.809$.
+We fit the calibration parameters on other curriculum standards and score held-out questions (\cref{app:stats}). For Trace+1, fitting three scalars lowers \LL{}-5B ECE from $0.387$ to $0.021$ but also lowers AUROC from $0.834$ to $0.809$ (\cref{tab:exp6}a). The fitted score can change the relative weights of entropy and agreement, reordering answers across the two groups.
 Late-layer rollback lowers \LL{}-5B \SciQA{} ECE and halves \textsc{OLMo-7B} \textsc{MMLU} ECE. Temperature scaling preserves the top choice but flattens near-chance \LL{} science logits (\cref{tab:exp6}b--c, \cref{fig:rq34-transfer-merge}b).
 
 \begin{figure}[t]
@@ -259,4 +267,4 @@ Late-layer rollback lowers \LL{}-5B \SciQA{} ECE and halves \textsc{OLMo-7B} \te
 
 \subsection{Controls and Robustness}
 \label{sec:robustness}
-We swap True and False and rotate answer options to test order effects. Using each of the $16$ draws in turn, raw Trace+1 scores $0.808$--$0.837$ AUROC on \LL{}-5B (\cref{app:details-heads}). We group refusals by frozen correctness (\cref{tab:app-stage9-paired-io}A).
+We swap True and False and rotate multiple-choice options to test order effects. The 5B verification rankings remain correlated after the label swap (\cref{tab:format-shortcut}b). Using each of the $16$ draws in turn, raw Trace+1 scores $0.808$--$0.837$ AUROC on \LL{}-5B (\cref{app:details-heads}). We compare Trace+1 and one check with $2{,}000$ paired bootstrap draws. We group refusals by correctness of the original greedy answer (\cref{tab:app-stage9-paired-io}A).

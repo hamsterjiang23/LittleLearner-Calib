@@ -1,5 +1,5 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-A model can express high confidence as its accuracy falls. On matched pairs, rater differences dominate both the mean and the variation of $\PTrue$ gaps. On \textsc{OLMo-7B} this holds only for the mean.
-Agreement with the greedy answer helps identify which model solves a problem. Adding entropy improves ranking within each model, but the gain for choosing between models remains uncertain. Calibration and ranking also diverge. On \LL{}-5B, Platt scaling reduces $\PTrue$ ECE from $0.591$ to $0.068$ while the resulting AUROC is $0.395$, below the chance level of $0.5$.
+A model can express high confidence as its accuracy falls. On matched pairs, rater differences dominate both the mean and the variation of the $\PTrue$ log-odds gap. On \textsc{OLMo-7B} this holds only for the mean.
+Agreement with the greedy answer helps identify which model solves a problem. Adding token entropy to one agreement check improves ranking within all six models, but the gain for choosing between models remains uncertain. Calibration and ranking can also diverge. On \LL{}-5B, Platt scaling reduces $\PTrue$ ECE from $0.591$ to $0.068$ while AUROC falls from $0.472$ to $0.395$.

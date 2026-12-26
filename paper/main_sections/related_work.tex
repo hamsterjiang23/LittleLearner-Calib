@@ -5,7 +5,7 @@
 \citet{kadavath2022know} distinguish predicting success before answering from judging a proposed answer with $\PTrue$.
 Verbal probabilities \citep{tian2023just,xiong2024uncertainty} elicit a model's own estimate, while semantic entropy \citep{farquhar2024semantic} measures variation in meaning across samples.
 Attributing an answer to a different speaker can change its score \citep{sanzguerrero2026own}.
-We ask each model to score both answers anonymously. Holding the answer fixed reveals how much the evaluators differ. Holding the evaluator fixed reveals which answer it prefers.
+We hide both authors and score each answer separately, so a model never has to choose between two named speakers. Holding the answer fixed reveals how much the evaluators differ. Holding the evaluator fixed reveals which answer it prefers.
 
 \paragraph{Individual differences and post-training.}
 Models can agree on which questions are difficult yet fail to predict which of them will succeed \citep{moran2026individuated}.

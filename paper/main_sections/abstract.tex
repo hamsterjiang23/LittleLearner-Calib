@@ -1,9 +1,9 @@
 \begin{abstract}
-Can a language model tell when a question exceeds its training curriculum?
-Comparing models trained on unrelated corpora makes it difficult to separate curriculum exposure from problem difficulty.
-At three scales, we compare pairs of models with the same architecture trained on elementary (LittleLearner) or unfiltered (Unfiltered) text. We also examine post-training effects on OLMo and Qwen.
-We measure explicit confidence as the probability a model assigns to the label True when judging its own answer.
-Beyond the elementary curriculum, this score becomes more overconfident for math-trained LittleLearner models relative to their counterparts. Even with chain-of-thought verification, LittleLearner-5B struggles to distinguish correct Grade 8 answers from format-matched distractors.
-When both models score both answers, differences between raters account for most of the mean score gap and its variation across items in the matched pairs. Agreement between stochastic and greedy answers helps identify which model solves a problem.
-With two decodes per question, adding greedy token entropy to a single agreement check improves within-model AUROC by 0.047 to 0.084 across all six math models, but the gain in choosing between models remains uncertain.
+When two language models give different answers to the same question, can their confidence tell us which one to trust?
+Both models may recognize a difficult question even if only one of them can solve it.
+At three scales, we compare models of identical architecture pretrained on text with or without an elementary school grade filter.
+Beyond the elementary curriculum, the math specialists with filtered pretraining become more overconfident relative to their counterparts when judging their own answers.
+When each model scores both answers anonymously, differences between evaluators dominate the mean score gap and its variation across questions.
+With eight samples, agreement with the greedy answer outperforms explicit confidence in identifying which model answered correctly.
+Adding token entropy to one agreement check improves correctness ranking within all six math models by 0.047 to 0.084 AUROC, while the gain in choosing between models remains uncertain.
 \end{abstract}

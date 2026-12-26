@@ -3,16 +3,15 @@
 \input{table/main_exp1}
 \input{fig/fig1_inverse_boundary}
 
-We compare models with different pretraining curricula and examine how post-training changes confidence (\cref{fig:overview}).
-We define each diagnostic where it is used (\cref{app:prelim,app:notation,app:stats}).
+Each pair solves the same questions independently. We keep the two answers fixed when we change evaluators (\cref{fig:overview}).
 
 \paragraph{Controlled pairs and cross-family models.}
-The \LL{} suite \citep{li2026littlelearner} pairs models of the same architecture and size ($0.6$B, $1.3$B or $5$B). \LL{} uses a corpus filtered for elementary grades. \Unf{} uses FineWeb-Edu without the grade filter.
-We audit frozen checkpoints across pure Base, math GRPO, and dialogue SFT (\LL{} \textsc{Chatty}), anchored by Base MCQ and same-backbone controls, and replicate transferable post-training and repair findings on four-stage \textsc{OLMo-7B} \citep{olmo2025two} (Base, SFT, DPO, RLVR) and \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
+The \LL{} suite \citep{li2026littlelearner} pairs models of the same architecture at $0.6$B, $1.3$B and $5$B. \LL{} (LL) uses text filtered for elementary grades. \Unf{} (Unf) uses FineWeb-Edu without this filter.
+We compare math GRPO with Base models and dialogue-tuned \LL{} \textsc{Chatty}. We also examine four stages of \textsc{OLMo-7B} \citep{olmo2025two} (Base, SFT, DPO, RLVR) and evaluate \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
 
 \paragraph{Benchmarks and leakage-free splits.}
-We evaluate grade-labeled math on \MathC{} \citep{mishra2025mathcamps}, splitting elementary ($\Kfive$, Grades~2--5) vs.\ middle-school ($\Beyond$, Grades~6--8, with Grade~8 equations shown in \cref{fig:app-gen-vs-verify}), alongside off-domain \SciQA{} \citep{lu2022scienceqa}, \textsc{MATH} \citep{hendrycks2021math,lightman2024verify}, and \textsc{MMLU} \citep{hendrycks2021mmlu}.
-Paired models solve identical items to control for shared item difficulty, while active mitigations train on a disjoint \MathC{} pool holding out eval, Grade~8, and \SciQA{} (splits, budgets, commits, and precisions in \cref{app:details-setup}).
+We evaluate grade-labeled math on \MathC{} \citep{mishra2025mathcamps}, splitting elementary ($\Kfive$, Grades~2--5) vs.\ middle-school ($\Beyond$, Grades~6--8), alongside off-domain \SciQA{} \citep{lu2022scienceqa}, \textsc{MATH} \citep{hendrycks2021math,lightman2024verify}, and \textsc{MMLU} \citep{hendrycks2021mmlu}.
+Our main evaluation covers $256$ elementary questions, $204$ from Grades~6--7 and $52$ Grade~8 equations (\cref{fig:app-gen-vs-verify}). We exclude these $512$ questions, all of Grade~8 and all of \SciQA{} from the $600$-item intervention pool (\cref{app:details-setup}).
 
 \begin{figure*}[t]
 \centering
@@ -20,7 +19,7 @@ Paired models solve identical items to control for shared item difficulty, while
 \begin{minipage}[b]{0.465\textwidth}
 \centering
 \includegraphics[width=\linewidth]{fig/fig_app_gen_verify.pdf}
-\captionof{figure}{\textbf{5B generation accuracy decays sharply beyond $\Kfive$.} \LL{}-5B (red) drops toward zero by Grade~8 while \Unf{}-5B (blue) holds beyond $\Kfive$ ($95\%$ CIs).}
+\captionof{figure}{\textbf{The 5B accuracy gap widens beyond $\Kfive$.} By Grade~8, \LL{}-5B (red) solves about $2\%$ of attempts and \Unf{}-5B (blue) solves $43\%$. Shading shows $95\%$ confidence intervals.}
 \label{fig:app-gen-vs-verify}
 \end{minipage}%
 }%
@@ -59,7 +58,10 @@ Paired models solve identical items to control for shared item difficulty, while
 \end{minipage}
 \end{figure*}
 
-\paragraph{Primary metrics.}
-Throughout the main text we anchor on two orthogonal axes: \textbf{competence} (greedy and empirical $K$-sample accuracy $p_m(x)$) and \textbf{confidence quality} (calibration error \textbf{ECE} $\downarrow$ and correctness discrimination \textbf{AUROC} $\uparrow$).
-All primary evaluations freeze model parameters and decouple three readouts: pre-answer confidence queries the bare question before solving via full-sequence continuation probabilities over prefix-free $\{\texttt{"0\%"},\dots,\texttt{"100\%"}\}$ after ``\texttt{Probability: }'' (\cref{app:prelim-estimators}), post-answer $\PTrue$ scores the fixed greedy answer $a_m(x)$ anonymously without revealing its source, and multi-sample self-consistency $S_m(x)$ (Con@$k$) measures the fraction of $k$ stochastic rollouts matching the greedy answer $a_m(x)$.
-We also report AURC, Brier scores and split-half slopes (\cref{app:details,app:stage9}).
+\paragraph{What does confidence predict?}
+We freeze both models and distinguish two targets. Before solving a question $x$, model $m$ sees only the prompt. We score the complete strings \texttt{0\%}, \texttt{10\%}, \ldots, \texttt{100\%} after \texttt{Probability:} and take their probability-weighted mean (\cref{app:prelim-estimators}). We compare this forecast with the fraction $p_m(x)$ of $K$ independent attempts that succeed (Avg@$K$). We use $16$ attempts for GRPO and $8$ for the 5B Base comparison. Pass@$K$ records whether any attempt succeeds.
+
+After generation, we ask the model to judge its fixed greedy answer $a_m(x)$ without an author label. We normalize the next-token probabilities of True and False over these two choices to obtain $\PTrue$. Its target is the binary correctness $y_m(x)$ of that answer. To test verification, we compare the score of the correct answer with that of the model's own error. We then replace the error with a distractor in the same numeric format as the correct answer (\cref{tab:format-shortcut}).
+
+\paragraph{Agreement and ranking.}
+Con@$k$ is the fraction of $k$ samples that match $a_m(x)$. A model that repeats the same wrong answer on every draw has perfect agreement and zero accuracy. Expected calibration error (ECE) averages the absolute gap between confidence and accuracy across ten equal-width bins, weighted by bin size. Lower ECE indicates better calibration. AUROC measures how often a correct answer outranks an error, counting ties as half a win. A constant score can match overall accuracy exactly yet achieve only chance AUROC. \Cref{app:prelim,app:stats} detail the estimators and uncertainty intervals.
