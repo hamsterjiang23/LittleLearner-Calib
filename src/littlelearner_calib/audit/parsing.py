@@ -88,12 +88,32 @@ def normalize_math_number(raw: str | None) -> str | None:
     return str(val.numerator) if val.denominator == 1 else f"{val.numerator}/{val.denominator}"
 
 
+_NEXT_QUESTION = re.compile(r"\n\s*(?:question|problem|q)\s*:", re.I)
+
+
+def truncate_at_next_question(text: str) -> str:
+    """Cut a completion where the model starts writing a new few-shot item.
+
+    Few-shot Base models often answer the current item and then continue with
+    ``Question: ...`` blocks of invented items. Only the text before the first such
+    line belongs to the current item (v8.2 fix; earlier versions parsed the last
+    ``Answer:`` of the whole continuation).
+    """
+    m = _NEXT_QUESTION.search(text)
+    return text[: m.start()] if m else text
+
+
 def extract_cot_answer(text: str) -> tuple[str | None, str, tuple[int, int] | None]:
     """Extract final numeric answer from CoT output.
 
-    Returns (normalized_answer, source_tag, char_span_in_text).
+    The completion is first truncated at the next ``Question:`` block (see
+    :func:`truncate_at_next_question`). Returns (normalized_answer, source_tag,
+    char_span_in_text).
     """
     if not text or not text.strip():
+        return None, "empty", None
+    text = truncate_at_next_question(text)
+    if not text.strip():
         return None, "empty", None
 
     # 1. Last \boxed{...}

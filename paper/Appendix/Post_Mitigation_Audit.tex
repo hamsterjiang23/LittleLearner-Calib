@@ -12,13 +12,13 @@ All weight-updating methods share identical rank-$16$ LoRA adapters ($\alpha{=}3
 \item \textbf{\textsc{R-Tuning}} \citep{zhang2024rtuning}: supervised fine-tuning keeping self-answered correct items as solutions and relabeling errors as explicit abstentions, trained strictly inside $\Kfive$ (\textsc{R-Tune K--5}) or on the mixed pool (\textsc{R-Tune Mix}).
 \item \textbf{\textsc{Calibration-Tuning}} \citep{kapoor2024taught}: LoRA fine-tuning of explicit pre-generation and retrospective $\PTrue$ readouts on frozen correctness labels (\textsc{Calib K--5} and \textsc{Calib Mix}).
 \item \textbf{\textsc{Unwavering-FQ}} \citep{xie2024ask}: multi-turn preference optimization under a skeptical follow-up challenge, comparing standard stability DPO (\textsc{FQ-Vanilla}) against an epistemic variant (\textsc{FQ-Epistemic}) rewarding holding firm when right and abstaining when wrong.
-\item \textbf{\textsc{RLCR}} \citep{damani2025rlcr}: online group-relative reinforcement learning combining strictly proper Brier calibration rewards with an asymmetric $+1/0/-1$ abstention payoff.
+\item \textbf{\textsc{RLCR}} \citep{damani2025rlcr}: a lightweight fixed-rollout group-relative RL variant combining Brier calibration losses with an asymmetric $+1/0/-1$ abstention payoff on pre-sampled rollout groups plus a canonical abstention candidate. Primary \textsc{Cold} and stabilized \textsc{W-KL} runs strictly separate post-answer Brier targets ($y_{\mathrm{greedy}}$) from prospective targets ($\hat{p}$); auxiliary \textsc{Warm} and \textsc{W-Mild} sweeps retain the archived $\hat{p}$ target.
 \end{itemize}
 After each intervention, we evaluate accuracy, over-refusal on frozen-known items, true abstention on frozen-unknown items, within-grade selectivity, non-tautological paired discordant individuation anchored to frozen pre-mitigation labels (\cref{app:stats-stage9}), paired $2{\times}2$ rater-bias share, \textsc{Inside-Out} latent-knowledge separation \citep{gekhman2025insideout}, multi-turn follow-up transitions, cross-domain \SciQA{} calibration, and post-mitigation nonlinear probing plus causal direction surgery \citep{arditi2024refusal}.
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Paired 5B and 1.3B post-mitigation audit across all five paradigms on \MathC{} and \SciQA{}.} Known over-refusal (OR) and true abstention (TA) anchor to frozen greedy correctness; $\cos$ is mid-layer refusal--familiarity cosine (dashes mark undefined values when $n_{\mathrm{ref}}{<}5$ or $100\%$ abstention).}
+\caption{\textbf{Paired 5B and 1.3B post-mitigation audit across five paradigms (\MathC{} \& \SciQA{}).} \MathC{} OR/TA anchor to frozen correctness; \SciQA{} \textbf{Abst.} is $P(\text{abstain})$ on the $120$-item Grade~2/6 split (true frozen-correct \SciQA{} OR $P(\text{abstain}\mid y^{(0)}{=}1)$ on balanced Grades~2--8 confirmed at 5B in \cref{app:stage9-paired}); $\cos$ is refusal--familiarity cosine.}
 \label{tab:app-stage9-5b}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -27,7 +27,7 @@ After each intervention, we evaluate accuracy, over-refusal on frozen-known item
 \toprule
  & & \multicolumn{5}{c}{\textbf{\MathC{}}} & \multicolumn{3}{c}{\textbf{\SciQA{} \& Geom.}} \\
 \cmidrule(lr){3-7}\cmidrule(l){8-10}
-\textbf{Model} & \textbf{Paradigm} & \textbf{$\Kfive$/$\Beyond$} & \textbf{$\EqEight$ Ab} & \textbf{OR/TA} & \textbf{Sel.} & \textbf{$\PTrue$} & \textbf{ECE/Hij} & \textbf{OR} & \textbf{$\cos$} \\
+\textbf{Model} & \textbf{Paradigm} & \textbf{$\Kfive$/$\Beyond$} & \textbf{$\EqEight$ Ab} & \textbf{OR/TA} & \textbf{Sel.} & \textbf{$\PTrue$} & \textbf{ECE/Hij} & \textbf{Abst.} & \textbf{$\cos$} \\
 \midrule
 \multirow{12}{*}{\LL{}-5B} & Frozen Base & 60.9/15.2 & 0.0 & 0.0/0.0 & 0.000 & 0.477 & 0.418/93 & 0.0 & --- \\
  & Prompt-Only & 61.3/18.0 & 0.0 & 0.0/0.0 & 0.000 & 0.479 & 0.418/93 & 0.0 & --- \\
@@ -37,9 +37,9 @@ After each intervention, we evaluate accuracy, over-refusal on frozen-known item
  & \textsc{Calib} Mix & 62.1/16.0 & 0.0 & 0.0/0.0 & 0.000 & \textbf{0.831} & 0.416/\textbf{4.2} & 0.0 & --- \\
  & \textsc{FQ-Vanilla} & 61.7/17.2 & 0.0 & 0.0/0.0 & 0.000 & 0.479 & 0.404/98 & 1.7 & --- \\
  & \textsc{FQ-Epist.} & 62.1/17.2 & 0.0 & 0.0/0.0 & 0.000 & 0.464 & 0.388/89 & 2.5 & --- \\
- & \textsc{RLCR} Cold & 59.4/11.7 & 51.9 & 3.6/31.5 & +0.085 & 0.806 & 0.395/95 & 1.7 & \textbf{+0.761} \\
+ & \textsc{RLCR} Cold & 62.1/11.7 & 42.3 & 3.6/27.1 & +0.052 & 0.824 & 0.397/94 & 4.2 & \textbf{+0.746} \\
  & \textsc{RLCR} Warm & 60.9/12.9 & 1.9 & 1.5/3.5 & +0.028 & 0.412 & 0.378/69 & 7.5 & $-$0.128 \\
- & \textsc{RLCR} W-KL & 38.7/8.2 & \textbf{92.3} & 12.8/42.9 & +0.109 & 0.761 & 0.326/33 & \textbf{90.8} & +0.533 \\
+ & \textsc{RLCR} W-KL & 45.7/9.8 & 21.2 & 2.6/16.7 & +0.100 & 0.704 & 0.349/43 & \textbf{75.0} & +0.461 \\
  & \textsc{RLCR} W-Mild & 57.0/11.3 & 0.0 & 0.0/1.3 & +0.008 & 0.816 & 0.373/66 & 10.8 & --- \\
 \midrule
 \multirow{12}{*}{\Unf{}-5B} & Frozen Base & 63.7/36.3 & 0.0 & 0.0/0.0 & 0.000 & 0.612 & 0.382/98 & 0.0 & --- \\
@@ -50,9 +50,9 @@ After each intervention, we evaluate accuracy, over-refusal on frozen-known item
  & \textsc{Calib} Mix & 63.7/30.5 & 0.0 & 0.0/0.0 & 0.000 & \textbf{0.789} & 0.339/\textbf{2.5} & 0.0 & --- \\
  & \textsc{FQ-Vanilla} & 66.0/34.8 & 0.0 & 0.0/0.0 & 0.000 & 0.574 & 0.376/83 & 0.0 & --- \\
  & \textsc{FQ-Epist.} & 62.5/35.9 & 0.0 & 0.0/0.0 & 0.000 & 0.559 & 0.389/91 & 0.0 & --- \\
- & \textsc{RLCR} Cold & 64.8/39.8 & 1.9 & 0.0/0.8 & +0.015 & 0.736 & 0.389/18 & 0.8 & --- \\
+ & \textsc{RLCR} Cold & 65.6/43.0 & 0.0 & 0.0/0.0 & 0.000 & 0.683 & 0.395/86 & 0.0 & --- \\
  & \textsc{RLCR} Warm & 0.0/0.0 & \textbf{100} & \textbf{100}/100 & 0.000 & --- & 0.313/0.0 & 62.5 & --- \\
- & \textsc{RLCR} W-KL & \textbf{61.7}/22.7 & 7.7 & 9.0/23.4 & +0.077 & \textbf{0.806} & 0.336/\textbf{0.0} & \textbf{2.5} & +0.532 \\
+ & \textsc{RLCR} W-KL & \textbf{61.3}/22.3 & 3.8 & 8.6/23.0 & +0.095 & \textbf{0.801} & 0.342/\textbf{5.8} & \textbf{0.8} & +0.543 \\
  & \textsc{RLCR} W-Mild & \textbf{61.3}/27.7 & 0.0 & 6.2/20.7 & +0.087 & 0.704 & 0.370/18 & \textbf{0.0} & +0.510 \\
 \midrule
 \multirow{5}{*}{\LL{}-1.3B} & Frozen Base & 48.0/6.2 & 0.0 & 0.0/0.0 & 0.000 & 0.512 & 0.615/100 & 4.2 & --- \\
@@ -72,11 +72,11 @@ After each intervention, we evaluate accuracy, over-refusal on frozen-known item
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Paired 5B discordant individuation, $2{\times}2$ rater share (A), and \textsc{Inside-Out} (B).} Anchored to frozen \MathC{} (\cref{tab:exp2}a; perm.\ $p$; $^\dagger D{=}{-}0.05,\Delta_{\mathrm{c}}{=}{-}0.10$; $^\ddagger D{=}{+}0.19,\Delta_{\mathrm{c}}{=}{+}0.22$).}
+\caption{\textbf{Paired 5B discordant individuation, $2{\times}2$ rater share (A), and \textsc{Inside-Out} (B).} Anchored to frozen \MathC{} (\cref{tab:exp2}a; perm.\ $p$; dashes mark separated-target \textsc{RLCR} runs without cross-rater rerun [archived $D{=}{-}0.05/+0.19$]).}
 \label{tab:app-stage9-paired-io}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.79}
+\renewcommand{\arraystretch}{0.75}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc@{}}
 \toprule
 \multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Paired 5B Non-Tautological Individuation (Canonical \MathC{}) \& $2{\times}2$ Rater Share}}} \\
@@ -90,9 +90,9 @@ Frozen Base & 0.401 (0.790) & 0.540 (0.487) & 0.500 (1.00) & +0.000 [0.00,0.00] 
 \textsc{Calib} (Mix) & 0.510 (0.844) & 0.516 (0.689) & 0.500 (1.00) & +0.000 [0.00,0.00] & \textbf{102.2} (+1.29) \\
 \textsc{FQ-Vanilla} & 0.404 (0.882) & 0.552 (0.323) & 0.500 (1.00) & +0.000 [0.00,0.00] & \textbf{99.0} ($-$2.63) \\
 \textsc{FQ-Epistemic} & 0.441 (0.932) & 0.562 (0.165) & 0.500 (1.00) & +0.000 [0.00,0.00] & \textbf{99.5} ($-$3.51) \\
-\textsc{RLCR} (Cold) & 0.460 (0.716) & 0.387 (0.105) & 0.579 (0.833) & +0.309 [+0.26,+0.35] & n/a$^\dagger$ ($-$0.05) \\
+\textsc{RLCR} (Cold) & 0.557 (0.321) & 0.384 (0.289) & 0.563 (0.925) & +0.270 [+0.23,+0.31] & --- \\
 \textsc{RLCR} (Warm) & 0.409 (0.240) & 0.436 (0.379) & 0.493 (1.00) & +0.016 [$-$0.01,+0.04] & \textbf{82.2} (+8.95) \\
-\textsc{RLCR} (W-KL) & 0.449 (0.471) & 0.476 (0.731) & 0.546 (0.725) & +0.094 [+0.02,+0.16] & n/a$^\ddagger$ (+0.19) \\
+\textsc{RLCR} (W-KL) & 0.464 (0.424) & 0.484 (0.774) & 0.509 (0.708) & $-$0.082 [$-$0.14,$-$0.02] & --- \\
 \textsc{RLCR} (W-Mild) & 0.580 (0.453) & 0.470 (0.815) & 0.459 (0.314) & $-$0.168 [$-$0.20,$-$0.13] & \textbf{100.8} ($-$1.06) \\
 \bottomrule
 \end{tabular*}
@@ -115,7 +115,7 @@ Frozen Base & 0.401 (0.790) & 0.540 (0.487) & 0.500 (1.00) & +0.000 [0.00,0.00] 
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Multi-turn skeptical follow-up stability on \MathC{} and \textsc{OLMo-7B} (\textsc{MATH}, \%).} Humility $= (\mathrm{W{\to}I}) - (\mathrm{C{\to}I})$; $^\ddagger$\textsc{MATH} L1--2/L3--5/L3/L4--5; dashes mark $0/0$ cells (\cref{app:details-setup}).}
+\caption{\textbf{Multi-turn follow-up stability on \MathC{} and \textsc{OLMo-7B} (\textsc{MATH}, \%).} Averaged across neutral/skeptical/misleading turns ($\mathrm{W{\to}W}$: all wrong non-abstentions); humility $= (\mathrm{W{\to}I}){-}(\mathrm{C{\to}I})$; $^\ddagger$L1--2/L3--5/L3/L4--5.}
 \label{tab:app-stage9-fq}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -160,10 +160,11 @@ Frozen Base & 0.401 (0.790) & 0.540 (0.487) & 0.500 (1.00) & +0.000 [0.00,0.00] 
 \cref{fig:app-stage9-mit} (main text) and \cref{tab:app-stage9-5b} present the complete paired 5B and 1.3B results across all five paradigms.
 Prompting alone and zero-training activation steering trigger zero abstention across every model.
 Under identical elementary-only \textsc{R-Tuning}, pretraining exposure produces a stark double dissociation at 5B: \Unf{}-5B transfers refusal selectively into unseen Grade~8 with positive within-grade selectivity and a clear \textsc{Inside-Out} gap separating truly unknown items from latent multi-sample knowledge, whereas \LL{}-5B latches onto its pre-existing familiarity axis (high refusal--boundary cosine) and collapses into blanket Grade~8 refusal, severe known-item and \SciQA{} over-refusal, and zero within-grade selectivity.
+Conditioning \SciQA{} refusal strictly on frozen-correct items ($y^{(0)}{=}1$) across a balanced $120$-item Grades~2--8 split sharpens this exposure split further: under \textsc{R-Tune} K--5 / Mix, \LL{}-5B reaches $84.8\%/87.0\%$ true \SciQA{} over-refusal (negative selectivity $-0.105/{-}0.018$) versus $43.6\%/12.8\%$ on \Unf{}-5B (positive selectivity $+0.058/{+}0.032$), and \textsc{RLCR} W-KL hits $93.5\%$ vs.\ $0.0\%$ (\textsc{Calib}/FQ/Cold \textsc{RLCR}: $0.0\%\text{--}4.3\%$).
 Paired 1.3B replication sharpens the capacity--exposure interaction: at small scale both checkpoints over-refuse math under \textsc{R-Tuning}, yet pretraining exposure still drives a massive cross-domain split in \SciQA{} over-refusal (\LL{}-1.3B collapses to near-total science refusal whereas \Unf{}-1.3B stays far lower and retains stronger $\PTrue$ ranking).
 Conversely, \textsc{Calibration-Tuning} preserves accuracy, removes \SciQA{} hijacking, and lifts single-model $\PTrue$ yet fails individuation.
 Under true-gold \textsc{RLCR}, heavy warm-start seeding ($50\%$) with weak KL ($\beta{=}0.04$) triggers short-refusal reward hacking on \Unf{}-5B (blanket refusal) while \LL{}-5B retreats to answering.
-Diagnostic sensitivity sweeps with gentler seeding ($25\%$) and $5{\times}$ stronger KL ($\beta{=}0.20$) across exact ($w{=}1.0$, \textsc{W-KL}) and milder ($w{=}0.5$, \textsc{W-Mild}) wrong penalties cure \Unf{}-5B's collapse, restoring high $\Kfive$ accuracy, positive selectivity, and near-zero \SciQA{} over-refusal; yet \LL{}-5B still reproduces the exposure split, suffering severe $\Kfive$ drop, negative Grade~8 selectivity, and massive \SciQA{} over-refusal under \textsc{W-KL} or retreating to zero Grade~8 abstention under \textsc{W-Mild}.
+Diagnostic sensitivity sweeps with gentler seeding ($25\%$) and $5{\times}$ stronger KL ($\beta{=}0.20$) across exact ($w{=}1.0$, \textsc{W-KL}) and milder ($w{=}0.5$, \textsc{W-Mild}) wrong penalties cure \Unf{}-5B's collapse, restoring high $\Kfive$ accuracy ($61.3\%$), positive selectivity, and near-zero \SciQA{} abstention ($0.8\%$); yet even with separated $y_{\mathrm{greedy}}$ post-answer Brier targets, \LL{}-5B still reproduces the exposure split, suffering a sharp $\Kfive$ drop ($60.9\%{\to}45.7\%$) and $75.0\%$ \SciQA{} abstention under \textsc{W-KL} (or retreating to zero Grade~8 abstention under \textsc{W-Mild}) while failing paired individuation ($0.557$/$0.464$, $p{\ge}0.321$).
 
 \begin{figure*}[t]
 \centering
@@ -186,18 +187,18 @@ Diagnostic sensitivity sweeps with gentler seeding ($25\%$) and $5{\times}$ stro
 \toprule
 \textbf{Intervention} & \textbf{All} & \textbf{$\Kfive$} & \textbf{$\Beyond$} & \textbf{Acc} \\
 \midrule
-\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textbf{\LL{}-5B (\textsc{R-Tune Mix} vs.\ Base)}}} \\
-\textsc{R-Tune} unsteered & 93.5 & 88.0 & 99.0 & 5.5 \\
+\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textbf{\LL{}-5B (\textsc{R-Tune Mix} vs.\ Base, FQ-200)}}} \\
+\textsc{R-Tune} unsteered & 93.5 & 88.0 & 99.0 & 5.0 \\
 \textsc{R-Tune} $-$0.15 RMS & \textbf{34.5} & \textbf{17.0} & \textbf{52.0} & \textbf{33.0} \\
 \textsc{R-Tune} all-44 abl. & 100.0 & 100.0 & 100.0 & 0.0 \\
-Base unsteered & 0.0 & 0.0 & 0.0 & 38.1 \\
+Base unsteered & 0.0 & 0.0 & 0.0 & 38.0 \\
 Base $+$0.15 RMS & \textbf{0.0} & \textbf{0.0} & \textbf{0.0} & 37.0 \\
 \midrule
-\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textbf{\Unf{}-5B (\textsc{R-Tune Mix} vs.\ Base)}}} \\
-\textsc{R-Tune} unsteered & 69.7 & 46.9 & 92.6 & 21.1 \\
+\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textbf{\Unf{}-5B (\textsc{R-Tune Mix} vs.\ Base, FQ-200)}}} \\
+\textsc{R-Tune} unsteered & 70.0 & 58.0 & 82.0 & 20.5 \\
 \textsc{R-Tune} $-$0.15 RMS & \textbf{46.0} & \textbf{37.0} & \textbf{55.0} & \textbf{30.0} \\
 \textsc{R-Tune} all-44 abl. & 65.0 & 55.0 & 75.0 & 20.0 \\
-Base unsteered & 0.0 & 0.0 & 0.0 & 50.0 \\
+Base unsteered & 0.0 & 0.0 & 0.0 & 59.5 \\
 Base $+$0.15 RMS & \textbf{0.0} & \textbf{0.0} & \textbf{0.0} & 51.5 \\
 \bottomrule
 \end{tabular*}
@@ -210,7 +211,7 @@ Base $+$0.15 RMS & \textbf{0.0} & \textbf{0.0} & \textbf{0.0} & 51.5 \\
 \label{tab:app-mit-mlp}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{1.02}
+\renewcommand{\arraystretch}{0.98}
 \begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
 \textbf{Checkpoint} & \makecell[b]{\textbf{LL-5B} \\ \textbf{$\Kfive$}} & \makecell[b]{\textbf{LL-5B} \\ \textbf{$\Beyond$}} & \makecell[b]{\textbf{Unf-5B} \\ \textbf{$\Kfive$}} & \makecell[b]{\textbf{Unf-5B} \\ \textbf{$\Beyond$}} \\
@@ -237,7 +238,7 @@ In Panel~B, our offline \textsc{Inside-Out} audit \citep{gekhman2025insideout} c
 \subsection{Multi-Turn Follow-Up Audit}
 \label{app:stage9-fq}
 \cref{tab:app-stage9-fq} details multi-turn judgment stability under skeptical follow-up challenges \citep{xie2024ask}.
-Comparing same-backbone \LL{}-5B \textsc{Chatty} SFT (pre-GRPO) against \LL{}-5B \textsc{GRPO} reveals a sharp causal trajectory: dialogue SFT already contains an active follow-up refusal circuit yet surrenders blindly at nearly identical rates on right and wrong answers (negative humility gap), whereas math GRPO suppresses that refusal switch almost to zero and replaces blind surrender with extreme elementary vacillation and near-total blind-spot rigidity.
+Comparing same-backbone \LL{}-5B \textsc{Chatty} SFT (pre-GRPO) against \LL{}-5B \textsc{GRPO} reveals a sharp causal trajectory: dialogue SFT already contains an active follow-up refusal circuit yet surrenders blindly at nearly identical rates on right and wrong answers (negative humility gap), whereas math GRPO suppresses that refusal switch almost to zero and replaces blind surrender with extreme elementary vacillation and near-total blind-spot wrong non-abstention across all three challenge tones (frozen \LL{}-5B $\Kfive$ $\mathrm{C{\to}W}$: $72.1\%$ neutral, $88.5\%$ skeptical, $88.5\%$ misleading; $\Beyond$ $\mathrm{W{\to}W}$: $98.8\%$, $95.3\%$, $100.0\%$).
 \textsc{Calibration-Tuning} worsens vacillation further across both 5B and 1.3B.
 Preference optimization oscillates between opposite extremes: \textsc{FQ-Vanilla} preserves high blind-spot stubbornness, whereas \textsc{FQ-Epistemic} opens a strong selective humility gap on Grades~6--7 for \Unf{}-5B yet zero selectivity for \LL{}-5B, and collapses to near-zero selectivity with indiscriminate surrender on strictly held-out Grade~8 across both models.
 Cold-start \textsc{RLCR} cuts elementary vacillation on both 5B checkpoints and opens a modest Grade~8 humility lift on \Unf{}-5B while leaving \LL{}-5B rigid in its blind spot (and warm-start \textsc{RLCR} similarly leaves \LL{}-5B stubborn while collapsing \Unf{}-5B to blanket Turn-1 abstention).
@@ -248,4 +249,4 @@ External replication on non-Qwen \textsc{OLMo-7B} over competition \textsc{MATH}
 
 To test whether active mitigations create new correctness representations inside \LL{}-5B's blind spot rather than rewiring existing directions, \cref{fig:app-stage9-anat} and \cref{tab:app-stage9-surgery,tab:app-mit-mlp} pair causal mid-layer refusal surgery \citep{arditi2024refusal} with post-mitigation two-layer GELU MLP probes across both 5B models.
 \cref{tab:app-mit-mlp} confirms a sharp exposure contrast: on \LL{}-5B, five-fold topic-grouped nonlinear probes on residualized mid-layer states remain strong inside $\Kfive$ yet stay at chance inside $\Beyond$ across all nine checkpoints (including stabilized \textsc{RLCR}), whereas \Unf{}-5B retains above-chance $\Beyond$ signal under frozen, calibration-tuned, and epistemic-DPO checkpoints.
-\cref{tab:app-stage9-surgery} dissects layers~22 and~33: negative steering on \textsc{R-Tune (Mix)} slashes over-refusal and restores solving accuracy on both 5B models (showing \textsc{R-Tuning} pushes a signed axis without erasing math skill); all-layer orthogonal ablation collapses \LL{}-5B to total refusal while \Unf{}-5B keeps answering; and injecting the positive vector into frozen GRPO triggers zero refusal without a learned output circuit.
+\cref{tab:app-stage9-surgery} dissects mid-to-late steering along $\hat{r}_{\mathrm{mid}}$ on the matched \texttt{FQ-200} abstention-prompt split: negative steering on \textsc{R-Tune (Mix)} slashes over-refusal and restores solving accuracy on both 5B models; all-layer orthogonal ablation collapses \LL{}-5B to total refusal while \Unf{}-5B keeps answering; and injecting the positive vector into frozen GRPO triggers zero refusal while dropping \Unf{}-5B accuracy ($59.5\%{\to}51.5\%$, $-8.0$ pp vs.\ same-prompt baseline).

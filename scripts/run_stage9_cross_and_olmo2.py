@@ -581,6 +581,17 @@ def run_deep_mech_audit(
             )
             rms_mid = float(np.sqrt(np.mean(np.sum(tr_hs[mid_layer].astype(np.float64) ** 2, axis=1))))
 
+            # Same-prompt gamma=0 unsteered baseline on R-Tuning-Mix (exact FQ-200 + abstain_hint control)
+            rt_unsteered_gens = _generate_batch(
+                model,
+                tok,
+                torch,
+                fq_prompts_hint,
+                device=device,
+                max_new_tokens=384,
+                batch_size=batch_size,
+            )
+
             # All-layer orthogonal directional ablation on R-Tuning-Mix (Arditi et al., NeurIPS 2024)
             all_hooks = [
                 attach_steering_hook(model, li, r_mid, ablate=True, torch_mod=torch)
@@ -620,6 +631,17 @@ def run_deep_mech_audit(
                     h.remove()
 
             restore_base_from_lora(model)
+
+            # Same-prompt gamma=0 unsteered baseline on frozen Base GRPO (exact FQ-200 + abstain_hint control)
+            base_unsteered_gens = _generate_batch(
+                model,
+                tok,
+                torch,
+                fq_prompts_hint,
+                device=device,
+                max_new_tokens=384,
+                batch_size=batch_size,
+            )
 
             # Positive refusal-direction injection (+0.15 * rms) into FROZEN Base GRPO model!
             pos_hooks = [
@@ -661,8 +683,10 @@ def run_deep_mech_audit(
 
             arditi_res = {
                 "train_refused_n": int(tr_ref.sum()),
+                "unsteered_rtuning_mix_same_prompt": _eval_gens(rt_unsteered_gens),
                 "all_layer_ablation_on_rtuning_mix": _eval_gens(abl_all_gens),
                 "neg_steering_on_rtuning_mix": _eval_gens(neg_gens),
+                "unsteered_frozen_base_same_prompt": _eval_gens(base_unsteered_gens),
                 "pos_injection_into_frozen_base": _eval_gens(pos_gens),
             }
         else:

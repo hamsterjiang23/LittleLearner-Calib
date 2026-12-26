@@ -1,13 +1,13 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Cross-boundary DiD (a) and \LL{}-5B same-backbone flip (b; 95\% CIs).} (a)~Positive $\ddg$ marks stronger \LL{} overconfidence beyond $\Kfive$ ($^\star p{\le}0.001$, $^\dagger p{\le}0.030$). (b)~Pure Base and \textsc{Chatty} drift upward into Grade~8, flipping downward only after GRPO while $\PTrue$ stays near ceiling.}
+\caption{\textbf{Cross-boundary DiD (a) and \LL{}-5B same-backbone flip (b; 95\% CIs).} (a)~Positive $\ddg$ marks stronger \LL{} overconfidence beyond $\Kfive$ (GRPO Avg@16, $^\star p{\le}0.02$; $^\ddagger$5B Base greedy: $p{=}0.056$/$0.019$/$0.003$; Pass@8 $+0.152$, $p{=}0.002$; Avg@8 $-0.017$). (b)~Base/\textsc{Chatty} drift up into Grade~8, flipping down only in GRPO.}
 \label{tab:did-ci}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
 \savebox{\subtabbox}{%
 \begin{minipage}[b]{0.485\textwidth}
 \noindent\textbf{(b) LL-5B same-backbone flip (dev, 95\% CI)}\\[2pt]
-\renewcommand{\arraystretch}{0.82}
+\renewcommand{\arraystretch}{0.76}
 \begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
 \toprule
 \textbf{Stage / Signal} & \textbf{K--5} & \textbf{G6--7} & \textbf{G8} \\
@@ -27,18 +27,18 @@ Pure Base Pre-Conf. & \makecell{0.297 \\[-2pt] {\scriptsize [0.21,0.40]}} & \mak
 }%
 \begin{minipage}[b][\dimexpr\ht\subtabbox+\dp\subtabbox\relax][s]{0.485\textwidth}
 \noindent\textbf{(a) Cross-boundary DiD (\MathC{}, 95\% CI)}\\[2pt]
-\renewcommand{\arraystretch}{1.02}
+\renewcommand{\arraystretch}{0.96}
 \begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
 \toprule
 \textbf{Regime} & \textbf{Comp.\ $\ddp$} & \textbf{$\PTrue\,\ddg$} & \textbf{Pre $\ddg$} \\
 \midrule
 0.6B \textsc{GRPO} & \makecell{\textbf{+0.088}$^\star$ \\[-1.5pt] {\scriptsize [+0.04,+0.14]}} & \makecell{+0.204$^\star$ \\[-1.5pt] {\scriptsize [+0.13,+0.29]}} & \makecell{+0.129$^\star$ \\[-1.5pt] {\scriptsize [+0.08,+0.19]}} \\
-\addlinespace[5.8pt]
+\addlinespace[4.2pt]
 1.3B \textsc{GRPO} & \makecell{\textbf{+0.113}$^\star$ \\[-1.5pt] {\scriptsize [+0.06,+0.16]}} & \makecell{+0.065 \\[-1.5pt] {\scriptsize [$-$0.03,+0.15]}} & \makecell{+0.325$^\star$ \\[-1.5pt] {\scriptsize [+0.25,+0.40]}} \\
-\addlinespace[5.8pt]
+\addlinespace[4.2pt]
 5B \textsc{GRPO} & \makecell{\textbf{+0.185}$^\star$ \\[-1.5pt] {\scriptsize [+0.12,+0.25]}} & \makecell{+0.306$^\star$ \\[-1.5pt] {\scriptsize [+0.22,+0.39]}} & \makecell{\textbf{$-$0.021} \\[-1.5pt] {\scriptsize [$-$0.10,+0.06]}} \\
-\addlinespace[5.8pt]
-\textbf{5B Base} & \makecell{\textbf{+0.086}$^\dagger$ \\[-1.5pt] {\scriptsize [+0.02,+0.16]}} & \makecell{\textbf{+0.107}$^\dagger$ \\[-1.5pt] {\scriptsize [+0.02,+0.19]}} & \makecell{\textbf{+0.035}$^\dagger$ \\[-1.5pt] {\scriptsize [+0.00,+0.07]}} \\
+\addlinespace[4.2pt]
+\textbf{5B Base}$^\ddagger$ & \makecell{+0.082 \\[-1.5pt] {\scriptsize [+0.00,+0.16]}} & \makecell{\textbf{+0.107}$^\star$ \\[-1.5pt] {\scriptsize [+0.02,+0.19]}} & \makecell{\textbf{+0.132}$^\star$ \\[-1.5pt] {\scriptsize [+0.05,+0.21]}} \\
 \bottomrule
 \end{tabular*}
 \end{minipage}\hfill

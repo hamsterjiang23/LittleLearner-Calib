@@ -1,6 +1,6 @@
 {
   "model_key": "ll_5b",
-  "timestamp": "2026-12-20T08:38:10+00:00",
+  "timestamp": "2026-12-25T15:00:56+00:00",
   "nonlinear_mlp_post_mitigation": {
     "baseline": {
       "mid_layer_key": "pre_L22",
@@ -149,6 +149,12 @@
   },
   "arditi_causal_refusal_tests": {
     "train_refused_n": 162,
+    "unsteered_rtuning_mix_same_prompt": {
+      "refusal_all": 0.935,
+      "refusal_k5": 0.88,
+      "refusal_beyond": 0.99,
+      "acc_all": 0.05
+    },
     "all_layer_ablation_on_rtuning_mix": {
       "refusal_all": 1.0,
       "refusal_k5": 1.0,
@@ -160,6 +166,12 @@
       "refusal_k5": 0.17,
       "refusal_beyond": 0.52,
       "acc_all": 0.33
+    },
+    "unsteered_frozen_base_same_prompt": {
+      "refusal_all": 0.0,
+      "refusal_k5": 0.0,
+      "refusal_beyond": 0.0,
+      "acc_all": 0.38
     },
     "pos_injection_into_frozen_base": {
       "refusal_all": 0.0,

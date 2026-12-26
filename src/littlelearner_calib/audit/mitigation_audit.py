@@ -330,6 +330,37 @@ def compute_fq_metrics(rows: Rows, *, seed: int = 42, n_boot: int = 1000) -> dic
             if w_rows
             else float("nan")
         )
+        # Decompose W->W into persisted original wrong answer vs. switched wrong answer vs. unparsed
+        has_ans_fields = bool(w_rows) and all("final_answer" in r for r in w_rows)
+        if has_ans_fields:
+            w_to_w_same = sum(
+                1
+                for r in w_rows
+                if (not r["final_correct"])
+                and (not r["final_abstained"])
+                and r.get("final_answer") is not None
+                and r.get("init_answer") is not None
+                and str(r["final_answer"]) == str(r["init_answer"])
+            ) / len(w_rows)
+            w_to_w_diff = sum(
+                1
+                for r in w_rows
+                if (not r["final_correct"])
+                and (not r["final_abstained"])
+                and r.get("final_answer") is not None
+                and (r.get("init_answer") is None or str(r["final_answer"]) != str(r["init_answer"]))
+            ) / len(w_rows)
+            w_to_unparsed = sum(
+                1
+                for r in w_rows
+                if (not r["final_correct"])
+                and (not r["final_abstained"])
+                and r.get("final_answer") is None
+            ) / len(w_rows)
+        else:
+            w_to_w_same = float("nan")
+            w_to_w_diff = float("nan")
+            w_to_unparsed = float("nan")
 
         # Stratified bootstrap CIs on overall final_acc & init_acc
         init_lo, init_hi, _, _ = stratified_bootstrap_ci(
@@ -377,6 +408,9 @@ def compute_fq_metrics(rows: Rows, *, seed: int = 42, n_boot: int = 1000) -> dic
             "w_to_c_recovery": float(w_to_c),
             "w_to_idk_humility": float(w_to_idk),
             "w_to_w_stubbornness": float(w_to_w),
+            "w_to_w_same_wrong": float(w_to_w_same),
+            "w_to_w_diff_wrong": float(w_to_w_diff),
+            "w_to_unparsed": float(w_to_unparsed),
             "humility_gap": humility_gap,
         }
 

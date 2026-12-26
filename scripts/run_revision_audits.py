@@ -249,11 +249,26 @@ def audit_exp3_decomp_and_bhq(audit_root: Path, *, seed: int = 42) -> dict[str, 
     return {"decomp_subsets": decomp_rows, "exp3_uniform_bhq": bhq_rows}
 
 
+def _question_prompt_lengths() -> dict[str, float]:
+    """Load prompt statement character lengths by question_id for prompt-length confound control."""
+    lengths: dict[str, float] = {}
+    for rel in ("data/processed/questions.jsonl", "data/processed/questions_main512.jsonl"):
+        p = ROOT / rel
+        if p.is_file():
+            for line in p.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                rec = json.loads(line)
+                lengths[str(rec["question_id"])] = float(len(str(rec.get("statement", ""))))
+    return lengths
+
+
 def audit_probes_v2(audit_root: Path, *, reg: float = 100.0, seed: int = 42) -> dict[str, Any]:
     """Audit 2: Fixed mid-layer + nested-CV probes, CIs, null cosine, and resid cross-ckpt transfer."""
     probe_rows: list[Record] = []
     transfer_rows: list[Record] = []
     rng = np.random.default_rng(seed)
+    prompt_lens = _question_prompt_lengths()
 
     # 2A. Main-512 3-scale fixed mid-layer & nested-CV probes + bootstrap CIs + null cosine
     mid_layer_map = {"0.6b": "ret_L10", "1.3b": "ret_L13", "5b": "ret_L22"}
@@ -284,6 +299,7 @@ def audit_probes_v2(audit_root: Path, *, reg: float = 100.0, seed: int = 42) -> 
             z_conf = np.asarray(
                 [
                     [
+                        prompt_lens.get(str(r["question_id"]), 0.0),
                         float(r["tokens"]),
                         float(r["ans_tokens"]),
                         float(len(r["answer_raw"])),
@@ -294,7 +310,7 @@ def audit_probes_v2(audit_root: Path, *, reg: float = 100.0, seed: int = 42) -> 
                 ],
                 dtype=np.float64,
             )
-            x_len = z_conf[:, :3]
+            x_len = z_conf[:, :4]
             s1_mask = np.asarray(
                 [
                     bool(r["format_ok"])
@@ -530,10 +546,11 @@ def audit_probes_v2(audit_root: Path, *, reg: float = 100.0, seed: int = 42) -> 
             rmap: dict[str, Record], is_pre: bool, qlist: list[str] = shared
         ) -> NDArray[np.float64]:
             if is_pre:
-                # For pre-generation states, confounds are grade + equation indicator
+                # For pre-generation states, confounds are prompt length + grade + equation indicator
                 return np.asarray(
                     [
                         [
+                            prompt_lens.get(str(q), 0.0),
                             float(rmap[q]["grade"]),
                             1.0 if is_equation_standard(str(rmap[q]["standard"])) else 0.0,
                         ]
@@ -544,6 +561,7 @@ def audit_probes_v2(audit_root: Path, *, reg: float = 100.0, seed: int = 42) -> 
             return np.asarray(
                 [
                     [
+                        prompt_lens.get(str(q), 0.0),
                         float(rmap[q]["tokens"]),
                         float(rmap[q]["ans_tokens"]),
                         float(len(rmap[q]["answer_raw"])),
@@ -1076,6 +1094,7 @@ def audit_mlp_probes(
     mid_layer_map = {"0.6b": "ret_L10", "1.3b": "ret_L13", "5b": "ret_L22"}
     mlp_grid: tuple[tuple[int, float], ...] = ((64, 0.1), (128, 0.05), (256, 0.01))
     rows_out: list[Record] = []
+    prompt_lens = _question_prompt_lengths()
 
     for size, rname in MAIN512_RUNS.items():
         rdir = audit_root / rname
@@ -1103,6 +1122,7 @@ def audit_mlp_probes(
             z_conf = np.asarray(
                 [
                     [
+                        prompt_lens.get(str(r["question_id"]), 0.0),
                         float(r["tokens"]),
                         float(r["ans_tokens"]),
                         float(len(r["answer_raw"])),
@@ -1113,7 +1133,7 @@ def audit_mlp_probes(
                 ],
                 dtype=np.float64,
             )
-            x_len = z_conf[:, :3]
+            x_len = z_conf[:, :4]
             s1_mask = np.asarray(
                 [
                     bool(r["format_ok"])

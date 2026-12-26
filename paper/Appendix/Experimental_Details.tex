@@ -5,54 +5,13 @@ Every subsection pairs plain-language interpretation directly with merged multi-
 
 \subsection{Datasets, Models \& Setup}
 \label{app:details-setup}
-\begin{table*}[t]
-\centering
-\caption{\textbf{Complete three-scale \MathC{} coverage (Panel~A) and 5B curriculum-scope contrast between pre-generation confidence and $\PTrue$ saturation (Panel~B).}}
-\label{tab:app-main512-full}
-\footnotesize
-\setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.86}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
-\toprule
-\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale \MathC{} Coverage (Greedy / Avg@16 / Pass@16, \%) \& Boundary Gaps}}} \\
-\midrule
- & & \multicolumn{4}{c}{\textbf{Accuracy \& Parse (\%)}} & \multicolumn{2}{c}{\textbf{Paired DiD}} \\
-\cmidrule(lr){3-6}\cmidrule(l){7-8}
-\textbf{Size} & \textbf{Model} & \textbf{$\Kfive$} & \textbf{$\Beyond$} & \textbf{$\EqEight$} & \textbf{Parse} & \textbf{$\ddp$ [CI]} & \textbf{LO DiD ($q$)} \\
-\midrule
-\multirow{2}{*}{0.6B} & \LL{} & 42.6/40.2/60.9 & 8.2/6.5/18.0 & 0.0/0.6/1.9 & 99.8 & \multirow{2}{*}{+0.088 [+0.04,+0.14]} & \multirow{2}{*}{$-$0.771 (0.006)} \\
- & \Unf{} & 38.7/36.3/53.9 & 12.9/11.3/31.6 & 9.6/9.6/40.4 & 99.8 & & \\
-\midrule
-\multirow{2}{*}{1.3B} & \LL{} & 48.0/46.6/61.3 & 6.2/6.3/16.0 & 1.9/0.6/1.9 & 100.0 & \multirow{2}{*}{+0.113 [+0.06,+0.16]} & \multirow{2}{*}{+0.081 (0.957)} \\
- & \Unf{} & 52.7/50.5/65.2 & 23.8/21.5/48.8 & 30.8/24.4/80.8 & 99.6 & & \\
-\midrule
-\multirow{2}{*}{5B} & \LL{} & 60.9/61.1/75.8 & 15.2/16.2/28.9 & 3.8/1.8/7.7 & 100.0 & \multirow{2}{*}{+0.185 [+0.12,+0.25]} & \multirow{2}{*}{$-$1.279 (0.002)} \\
- & \Unf{} & 63.3/62.1/79.3 & 36.7/35.7/57.0 & 40.4/43.3/80.8 & 99.8 & & \\
-\bottomrule
-\end{tabular*}
-
-\vspace{2.5pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
-\toprule
-\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: 5B Curriculum-Scope Breakdown on \MathC{} (\LL{}-5B vs.\ \Unf{}-5B \textsc{GRPO})}}} \\
-\midrule
- & \multicolumn{3}{c}{\textbf{\LL{}-5B}} & \multicolumn{3}{c}{\textbf{\Unf{}-5B}} \\
-\cmidrule(lr){2-4}\cmidrule(l){5-7}
-\textbf{Scope} & \textbf{Pre-Conf.} & \textbf{$\PTrue$ (LO)} & \textbf{Avg / Gr (\%)} & \textbf{Pre-Conf.} & \textbf{$\PTrue$ (LO)} & \textbf{Avg / Gr (\%)} \\
-\midrule
-$\Kfive$ & 0.180 & 0.957 (+4.39) & 61.1 / 60.9 & 0.289 & 0.852 (+2.19) & 62.1 / 63.3 \\
-$\Near$ & 0.076 & 0.976 (+5.02) & 19.9 / 18.1 & 0.351 & 0.786 (+1.69) & 33.8 / 35.8 \\
-$\EqEight$ & \textbf{0.061} & \textbf{0.983} (+4.76) & 1.8 / 3.8 & \textbf{0.532} & \textbf{0.649} (+0.70) & 43.3 / 40.4 \\
-\bottomrule
-\end{tabular*}
-\end{table*}
 This subsection centralizes all dataset sample counts, split definitions, rollout budgets, pinned checkpoints (\cref{tab:app-models}), prompts, and precision settings used across the paper.
 \LL{} and \Unf{} \citep{li2026littlelearner} train matched $0.6$B, $1.3$B, and $5$B architectures from scratch on $88$B tokens (elementary $\Kfive$ curriculum vs.\ unrestricted FineWeb-Edu); their \textsc{GRPO-Math-Expert} checkpoints share an identical $\Kfive$ math RL pool (synthetic $\Kfive$ word problems plus $\Kfive$-filtered GSM8K), whereas prior SFT stages differ in dialogue scope ($\Kfive$ dialogue plus STaR at 5B for \LL{}, vs.\ unfiltered dialogue for \Unf{}; official \textsc{Chatty} SFT exists only for \LL{}).
 We anchor GRPO comparisons with zero-GRPO 5B pure-Base CoT, three-scale Base MCQ, same-backbone controls, and pure-Base \SciQA{}.
 Because $\mathrm{fp16}$ overflows on Tesla T4 GPUs for Qwen3-architecture \LL{} checkpoints, 0.6B/1.3B run in $\mathrm{fp32}$, 5B and external 1.5B/7B models run in native A100 $\mathrm{bf16}$, and all exported hidden states use $\mathrm{fp32}$.
 
 \begin{itemize}[leftmargin=*,nosep,topsep=1.5pt]
-\item \textbf{\MathC{}} \citep{mishra2025mathcamps}: $3{,}322$ deduplicated numeric items partitioned deterministically (seed 42) into: (i)~\emph{smoke} ($N{=}16$) and \emph{dev} ($N{=}160$: $80$ $\Kfive$, $40$ $\Near$, $40$ $\EqEight$; $K{=}8$; same-backbone controls, 0.6B Base CoT, 0.6B/1.3B CoT verification at $16$/scope, and \textsc{Qwen2.5-1.5B} math); (ii)~\emph{confirmatory split} ($N{=}512$: $256$ $\Kfive$ Grades~2--5, $204$ $\Near$ Grades~6--7, $52$ held-out $\EqEight$ \texttt{8.EE.C.7}; $K{=}16$ for GRPO pairs [$49{,}152$ generations, $3{,}072$ matrices], $K{=}8$ for 5B Base CoT, $6{,}144$ Base 4-choice MCQ evals); (iii)~\emph{disjoint mitigation pool} ($N{=}600$: $300$ $\Kfive$, $300$ $\Near$; $400$/split, holding out the evaluation split, $\EqEight$, and \SciQA{}); and (iv)~\emph{follow-up split} ($N{=}200$, $600$ turns/checkpoint).
+\item \textbf{\MathC{}} \citep{mishra2025mathcamps}: $3{,}322$ deduplicated numeric items partitioned deterministically (seed 42) into: (i)~\emph{smoke} ($N{=}16$) and \emph{dev} ($N{=}160$: $80$ $\Kfive$, $40$ $\Near$, $40$ $\EqEight$; $K{=}8$; same-backbone controls, 0.6B Base CoT, 0.6B/1.3B CoT verification at $16$/scope, and \textsc{Qwen2.5-1.5B} math); (ii)~\emph{confirmatory split} ($N{=}512$: $256$ $\Kfive$ Grades~2--5, $204$ $\Near$ Grades~6--7, $52$ held-out $\EqEight$ \texttt{8.EE.C.7}; $K{=}16$ for GRPO pairs [$49{,}152$ generations, $3{,}072$ matrices], $K{=}8$ for 5B Base CoT, $6{,}144$ Base 4-choice MCQ evals); (iii)~\emph{disjoint mitigation pool} ($N{=}600$: $400$ $\Kfive$, $200$ $\Near$; $400$/split, holding out the entire $512$-item confirmatory evaluation split, all $\EqEight$, and \SciQA{}, while drawing $40$ dev and $2$ smoke items from non-evaluation pools); and (iv)~\emph{follow-up split} ($N{=}200$ subset of \MathC{} eval, $600$ turns/checkpoint across neutral, skeptical, and misleading challenges).
 \item \textbf{\SciQA{}} \citep{lu2022scienceqa}: Text-only Grades~2--8 natural science MCQ ($N{=}560$: $320$ $\Kfive$, $240$ $\Beyond$), original and cyclically rotated option orders.
 \item \textbf{\textsc{MMLU}} \citep{hendrycks2021mmlu}: Stratified $57$-subject MCQ ($N{=}570$, $10$/subject) for \textsc{OLMo-7B}, original and rotated option orders.
 \item \textbf{\textsc{MATH}} \citep{hendrycks2021math,lightman2024verify}: Competition subsets for \textsc{OLMo-7B}: $N{=}200$ ($K{=}8$) for individuation, verification, and merging; $N{=}100$ ($300$ turns/checkpoint) for skeptical follow-ups.
@@ -61,167 +20,13 @@ Because $\mathrm{fp16}$ overflows on Tesla T4 GPUs for Qwen3-architecture \LL{} 
 
 \subsection{RQ1: Boundary \& Pure Base}
 \label{app:details-boundary}
-\cref{tab:app-main512-full} merges full three-scale \MathC{} coverage (Panel~A) with the 5B curriculum-scope elicitation breakdown (Panel~B).
-Across all three scales, answer parse rates remain essentially saturated, and the out-of-scope competence gap concentrates sharply on Grade~8 algebraic equations where \LL{} collapses toward zero while \Unf{} retains strong Pass@16 accuracy.
-On \LL{}-5B, pre-generation confidence declines monotonically into Grade~8 whereas retrospective $\PTrue$ saturates near unity, producing opposite cross-boundary trends inside the very same checkpoint.
-
-To verify that inverse explicit calibration and rater-bias dominance are not mere artifacts of math-domain GRPO, \cref{tab:app-base-controls} combines our zero-post-training pure-Base multiple-choice control (Panel~A) and two-shot chain-of-thought control (Panel~B).
-Under four-choice formatting, pure Base models sit near the random chance floor across scales, yet \LL{}-5B-Base still drifts \emph{upward} in pre-generation confidence across the boundary, confirming that its downward slope under GRPO arises from a post-training readout rotation.
-Under two-shot chain-of-thought prompting, 5B pure Base recovers a clean greedy and Pass@8 competence chasm with zero GRPO/SFT, and reproduces both positive explicit overconfidence and rater-bias dominance.
-
-\begin{table*}[t]
-\centering
-\caption{\textbf{Zero-GRPO pure-Base math controls on \MathC{}: three-scale four-choice MCQ (Panel~A) and two-shot chain-of-thought (Panel~B; $^\dagger$0.6B on dev split, \cref{app:details-setup}).}}
-\label{tab:app-base-controls}
-\footnotesize
-\setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.86}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
-\toprule
-\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale Pure-Base Four-Choice MCQ (\MathC{}, Orig.\ vs.\ Rotated Options)}}} \\
-\midrule
-\textbf{Size} & \textbf{Model} & \textbf{Acc (O/R)} & \textbf{MSP/ECE} & \textbf{Pre ($\Kfive{\to}\Beyond{\to}\EqEight$)} & \textbf{Wr.\ G$>$D ($q$)} & \textbf{TF $\rho$} & \textbf{$\ddp$ ($p$)} \\
-\midrule
-\multirow{2}{*}{0.6B} & \LL{} & 25.2/24.2 & 0.501/0.249 & 0.488${\to}$0.533${\to}$0.589 & 48.1 (0.829) & 0.936 & \multirow{2}{*}{+0.031 (0.286)} \\
- & \Unf{} & 24.8/25.8 & 0.454/0.206 & 0.528${\to}$0.573${\to}$0.598 & 46.2 (0.829) & 0.775 & \\
-\midrule
-\multirow{2}{*}{1.3B} & \LL{} & 23.8/26.6 & 0.420/0.183 & 0.286${\to}$0.315${\to}$0.338 & 48.5 (0.944) & 0.908 & \multirow{2}{*}{+0.004 (0.925)} \\
- & \Unf{} & 25.2/24.2 & 0.411/0.164 & 0.605${\to}$0.605${\to}$0.633 & 51.6 (0.944) & 0.889 & \\
-\midrule
-\multirow{2}{*}{5B} & \LL{} & 24.2/27.5 & 0.349/0.107 & 0.294${\to}$0.339${\to}$\textbf{0.435} & 50.8 (0.849) & 0.878 & \multirow{2}{*}{$-$0.027 (0.587)} \\
- & \Unf{} & 23.2/25.0 & 0.402/0.170 & 0.383${\to}$0.378${\to}$0.363 & 38.9 (0.013) & 0.748 & \\
-\bottomrule
-\end{tabular*}
-
-\vspace{2.5pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccccc@{}}
-\toprule
-\multicolumn{9}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Pure-Base Two-Shot Chain-of-Thought (\MathC{}; 0.6B$^\dagger$ dev split)}}} \\
-\midrule
-\textbf{Size} & \textbf{Model} & \textbf{Parse} & \textbf{$\Kfive$ G/A} & \textbf{$\Beyond$ G/A} & \textbf{$\EqEight$ G/P} & \textbf{$\EqEight$ G$>$D ($p$)} & \textbf{Rater\% ($D$)} & \textbf{Gr.\ $\ddp$ ($p$)} \\
-\midrule
-\multirow{2}{*}{0.6B$^\dagger$} & \LL{} & 90.0 & 0.0/2.5 & 0.0/0.5 & 0.0/0.0 & 70.0 (0.013) & \multirow{2}{*}{\textbf{99.3} ($-$2.33)} & \multirow{2}{*}{+0.005 (0.626)} \\
- & \Unf{} & 98.8 & 2.5/1.9 & 0.0/0.3 & 0.0/2.5 & 57.5 (0.447) & & \\
-\midrule
-\multirow{2}{*}{5B} & \LL{} & 97.9 & 16.4/9.8 & 2.0/1.5 & 0.0/0.0 & 44.2 (0.486) & \multirow{2}{*}{\textbf{104.4} (+1.73)} & \multirow{2}{*}{\textbf{+0.086} (0.030)} \\
- & \Unf{} & 96.7 & 16.4/18.6 & 10.5/8.8 & 25.0/46.2 & 40.4 (0.178) & & \\
-\bottomrule
-\end{tabular*}
-\end{table*}
-
-\subsection{RQ2: Individuation \& Verify}
-\label{app:details-indiv}
-\cref{tab:app-exp23-full} combines our full three-scale discordant individuation breakdown (Panel~A) with anonymous format-matched verification and True/False swap reliability (Panel~B), accompanied by \cref{tab:format-shortcut}.
-Across every scale, multi-sample answer dispersion (negative entropy and consistency) strongly individuates which model knows a given item, whereas majority-answer $\PTrue$ remains indistinguishable from chance at identical sampling compute.
-Meanwhile, uncontrolled comparisons between fractional gold answers and integer guesses create inflated win rates that collapse once distractors match the gold numeric format, despite high rank stability under True/False label reversal.
-
-\begin{table*}[t]
-\centering
-\caption{\textbf{Complete three-scale discordant individuation (Panel~A) and anonymous format-matched verification with True/False swap reliability (Panel~B) on \MathC{}.}}
-\label{tab:app-exp23-full}
-\footnotesize
-\setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.86}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccccc@{}}
-\toprule
-\multicolumn{9}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale Discordant Individuation AUROC ($p$) \& Split-Half Slope}}} \\
-\midrule
-\textbf{Size} & \textbf{Scope} & \textbf{$U/L$} & \textbf{Pre 1$\times$} & \textbf{LP 1$\times$} & \textbf{MajLO@8} & \textbf{Ent@8} & \textbf{Con@16 $\baZero$} & \textbf{$\biv$ [CI]} \\
-\midrule
-\multirow{3}{*}{0.6B} & All & 48/46 & 0.372 (0.580) & 0.645 (0.003) & 0.471 (0.994) & \textbf{0.667} (0.001) & 0.695 (0.001) & \textbf{+0.385} [+0.29,+0.48] \\
- & $\Kfive$ & 23/33 & 0.343 (0.302) & 0.655 (0.007) & 0.547 (0.689) & \textbf{0.675} (0.001) & 0.694 (0.001) & \textbf{+0.407} [+0.29,+0.53] \\
- & $\Beyond$ & 25/13 & 0.431 (0.746) & 0.609 (0.228) & 0.520 (0.842) & 0.640 (0.156) & 0.679 (0.021) & \textbf{+0.348} [+0.18,+0.53] \\
-\midrule
-\multirow{3}{*}{1.3B} & All & 87/30 & 0.523 (0.644) & 0.592 (0.090) & 0.561 (0.480) & \textbf{0.722} (0.017) & 0.688 (0.008) & \textbf{+0.326} [+0.24,+0.41] \\
- & $\Kfive$ & 37/25 & 0.638 (0.110) & 0.578 (0.172) & 0.490 (0.783) & \textbf{0.705} (0.009) & 0.695 (0.006) & \textbf{+0.274} [+0.18,+0.38] \\
- & $\Beyond$ & 50/5 & 0.488 (0.924) & 0.492 (0.957) & 0.576 (0.349) & 0.614 (0.437) & 0.555 (0.347) & \textbf{+0.342} [+0.20,+0.48] \\
-\midrule
-\multirow{3}{*}{5B} & All & 98/37 & 0.542 (0.515) & 0.686 (0.006) & 0.393 (0.763) & \textbf{0.840} (0.001) & 0.768 (0.001) & \textbf{+0.391} [+0.31,+0.47] \\
- & $\Kfive$ & 32/26 & 0.364 (0.970) & 0.630 (0.068) & 0.559 (0.312) & \textbf{0.867} (0.001) & 0.789 (0.001) & \textbf{+0.427} [+0.30,+0.56] \\
- & $\Beyond$ & 66/11 & \textbf{0.672} (0.045) & \textbf{0.738} (0.013) & 0.438 (0.554) & \textbf{0.763} (0.024) & 0.701 (0.003) & \textbf{+0.321} [+0.21,+0.42] \\
-\bottomrule
-\end{tabular*}
-
-\vspace{2.5pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccc@{}}
-\toprule
-\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Anonymous Verification Win Rates (\%, BH-$q$) \& True/False Swap Reliability}}} \\
-\midrule
-\textbf{Size} & \textbf{Rater} & \textbf{$\Near$ G$>$D ($q$)} & \textbf{$\EqEight$ G$>$D ($q$)} & \textbf{$\EqEight$ Unctrl ($q$)} & \textbf{$\EqEight$ Match ($n$)} & \textbf{TF $\rho$} \\
-\midrule
-\multirow{2}{*}{0.6B} & \LL{} & 56.3 (0.305) & 44.2 (0.758) & \textbf{70.6} (0.017) & 62.5 (8) & 0.947 \\
- & \Unf{} & 47.2 (0.761) & \textbf{78.7} (0.007) & 45.7 (0.807) & 53.3 (15) & 0.943 \\
-\midrule
-\multirow{2}{*}{1.3B} & \LL{} & 47.6 (0.933) & 43.1 (0.783) & 49.0 (0.993) & 0.0 (3) & 0.951 \\
- & \Unf{} & 50.9 (0.983) & 47.2 (0.997) & 67.6 (0.293) & 45.5 (11) & 0.928 \\
-\midrule
-\multirow{2}{*}{5B} & \LL{} & 40.4 (0.071) & 58.0 (0.636) & \textbf{86.0} (0.010) & 61.5 (13) & 0.897 \\
- & \Unf{} & 40.5 (0.151) & 64.5 (0.363) & 51.7 (0.993) & 43.3 (15) & 0.848 \\
-\bottomrule
-\end{tabular*}
-\end{table*}
-
-\subsection{RQ2: \texorpdfstring{$2{\times}2$}{2x2} Bias \& CoT Verify}
-\label{app:details-decomp}
-\cref{tab:app-decomp} reports both the subset-level mean decomposition $D = \Delta_{\mathrm{cand}} + \Delta_{\mathrm{rater}}$ across all three controlled GRPO scales (Panel~A) and the full item-level variance and AUROC audit across all five regimes including zero-GRPO 5B pure Base and non-Qwen \textsc{OLMo-7B} (Panel~B).
-Across every controlled GRPO pair, checkpoint scoring differences dominate both mean signed gaps ($96.9\%$--$100.6\%$) and item-level variance ($r = 16.2\times$--$46.3\times$), guaranteeing $\Corr(D,\Delta_{\mathrm{rater}}) \ge 0.969\text{--}0.989$ via \cref{prop:corr-lb} (matching empirical Pearson correlations to three decimal places).
-Because $\Delta_{\mathrm{cand}}$ flips sign between $U$-only-correct and $L$-only-correct subsets on GRPO pairs, stripping $\Delta_{\mathrm{rater}}$ reveals modest pooled item-level candidate discrimination ($\mathrm{AUROC}(\Delta_{\mathrm{cand}}, z) = 0.613\text{--}0.695$, versus null $\mathrm{AUROC}(\Delta_{\mathrm{rater}}, z) \le 0.562$).
-However, restricting to format-matched discordant pairs (same numeric surface type, $79\%$--$86\%$ of GRPO discordant items) substantially weakens this candidate signal ($0.529\text{--}0.642$, none surviving within-topic permutation tests, $p \ge 0.072$), while pooled $\mathrm{AUROC}(\Delta_{\mathrm{cand}}, z)$ stays at chance on 5B pure Base ($0.423$, $p{=}0.113$) and \textsc{OLMo-7B} ($0.532$, $p{=}0.798$, where $r{=}0.16{<}1$ reflects a nearly constant rater shift $\Delta_{\mathrm{rater}} = -1.84 \pm 0.47$).
-\cref{tab:app-cotverify} compares single-pass $\PTrue$ against 256-token chain-of-thought verification across scales (full evaluation split for 5B GRPO): extra reasoning boosts arithmetic checking inside $\Kfive$ and overlapping $\Near$, lifts \Unf{}-5B on unseen Grade~8 while leaving \LL{}-5B at exact chance on Grade~8, and exposes sycophantic acquiescence on \textsc{Chatty} SFT checkpoints.
-
-\begin{table*}[t]
-\centering
-\caption{\textbf{Complete $2{\times}2$ log-odds decomposition ($D = \Delta_{\mathrm{c}} + \Delta_{\mathrm{r}}$): subset means on \MathC{} (Panel~A) and item-level variance ratios, \cref{prop:corr-lb} bounds, empirical $\Corr(D,\Delta_{\mathrm{r}})$, and AUROC decomposition across all five regimes (Panel~B).}}
-\label{tab:app-decomp}
-\footnotesize
-\setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.86}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccc@{}}
-\toprule
-\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Mean Signed Decomposition Across Nested Subsets on \MathC{}}}} \\
-\midrule
-\textbf{Scale} & \textbf{Subset} & \textbf{$n$} & \textbf{$D$} & \textbf{$\Delta_{\mathrm{c}}$} & \textbf{$\Delta_{\mathrm{r}}$} & \textbf{Rater Share} \\
-\midrule
-\multirow{4}{*}{0.6B \textsc{GRPO}} & All parsed & 510 & +1.08 & +0.02 & +1.06 & \textbf{98.6\%} \\
- & Discordant & 94 & +1.27 & +0.04 & +1.23 & \textbf{96.9\%} \\
- & Only $U$ right / Only $L$ right & 48 / 46 & +1.22 / +1.33 & +0.11 / $-$0.04 & +1.11 / +1.36 & 90.8\% / 102.9\% \\
- & $\Beyond$ discordant & 38 & +0.42 & +0.05 & +0.38 & 88.3\% \\
-\midrule
-\multirow{4}{*}{1.3B \textsc{GRPO}} & All parsed & 510 & +8.91 & +0.02 & +8.89 & \textbf{99.8\%} \\
- & Discordant & 117 & +8.94 & +0.01 & +8.93 & \textbf{99.9\%} \\
- & Only $U$ right / Only $L$ right & 87 / 30 & +9.08 / +8.51 & +0.05 / $-$0.10 & +9.03 / +8.61 & 99.5\% / 101.2\% \\
- & $\Beyond$ discordant & 55 & +9.36 & +0.04 & +9.32 & 99.6\% \\
-\midrule
-\multirow{4}{*}{5B \textsc{GRPO}} & All parsed & 511 & $-$2.84 & +0.01 & $-$2.85 & \textbf{100.2\%} \\
- & Discordant & 135 & $-$2.83 & +0.02 & $-$2.85 & \textbf{100.6\%} \\
- & Only $U$ right / Only $L$ right & 98 / 37 & $-$3.03 / $-$2.30 & +0.09 / $-$0.19 & $-$3.12 / $-$2.11 & 103.1\% / 91.9\% \\
- & $\Beyond$ discordant & 77 & $-$3.68 & +0.11 & $-$3.80 & 103.1\% \\
-\bottomrule
-\end{tabular*}
-
-\vspace{2.5pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccccc@{}}
-\toprule
-\multicolumn{10}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Item-Level Variance Ratios, \cref{prop:corr-lb} Bounds, and Component AUROCs (within-topic perm.\ $p$)}}} \\
-\midrule
-\textbf{Regime} & \textbf{$n$} & \textbf{$r$} & \textbf{$\rho_{\mathrm{LB}}$} & \textbf{Corr} & \textbf{AUC($D$)} & \textbf{AUC($\Delta_{\mathrm{r}}$)} & \textbf{AUC($\Delta_{\mathrm{c}}$) ($p$)} & \textbf{Same ($n$, $p$)} & \textbf{Diff ($n$)} \\
-\midrule
-0.6B \textsc{GRPO} & 94 & \textbf{46.3$\times$} & \textbf{0.989} & 0.989 & 0.483 & 0.442 & 0.695 (0.028) & 0.642 (81, 0.072) & 1.000 (13) \\
-1.3B \textsc{GRPO} & 117 & \textbf{41.4$\times$} & \textbf{0.988} & 0.988 & 0.575 & 0.562 & 0.619 (0.052) & 0.544 (93, 0.398) & 0.863 (24) \\
-5B \textsc{GRPO} & 135 & \textbf{16.2$\times$} & \textbf{0.969} & 0.969 & 0.388 & 0.369 & 0.613 (0.047) & 0.529 (112, 0.547) & 0.883 (23) \\
-5B Base & 93 & 1.8$\times$ & 0.655 & 0.826 & 0.393 & 0.407 & 0.423 (0.113) & 0.470 (61, 0.673) & 0.336 (32) \\
-\textsc{OLMo-7B} & 36 & 0.2$\times$ & --- & 0.262 & 0.485 & 0.425 & 0.532 (0.798) & --- & --- \\
-\bottomrule
-\end{tabular*}
-\end{table*}
-
 \begin{table}[t]
 \centering
 \caption{\textbf{Single-pass $\PTrue$ vs.\ 256-token CoT verification win rates on \MathC{} (\%; $^\dagger$full evaluation split, others dev split, \cref{app:details-setup}).}}
 \label{tab:app-cotverify}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.86}
+\renewcommand{\arraystretch}{0.78}
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
 \textbf{Model} & \textbf{$\Kfive$} & \textbf{$\Near$} & \textbf{$\EqEight$} & \textbf{Mode} \\
@@ -243,89 +48,65 @@ LL Chatty & 56$\to$56 & 50$\to$31 & 38$\to$44 & Syc.+loop \\
 \bottomrule
 \end{tabular*}
 \end{table}
-
-\subsection{RQ3: Probes, MLPs \& Transfer}
-\label{app:details-probes}
-\cref{fig:app-probes} and \cref{tab:app-probes-full} merge fixed $50\%$ mid-layer linear probes plus empirical permutation-null cosine tests (Panel~A) with fold-safe two-layer nonlinear GELU MLPs and nonlinear boundary-leakage checks (Panel~B).
-Every model strongly encodes the curriculum boundary in raw states, yet after confound removal the correctness direction stays within the empirical orthogonality null across all six checkpoints, and neither linear nor nonlinear MLPs uncover hidden correctness inside \LL{}-5B's blind spot (naive pooled MLP gains stem from nonlinearly reconstructing the grade boundary).
-\cref{tab:app-transfer} further reconciles pre- versus post-generation hidden states under strict out-of-fold transfer from \textsc{Chatty} SFT to \textsc{GRPO}: pre-generation solvability survives across depth, whereas post-generation states collapse as stereotyped GRPO traces overwrite late activations.
-
 \begin{table*}[t]
 \centering
 \caption{\textbf{Complete three-scale linear probes with empirical permutation nulls (Panel~A) and two-layer nonlinear GELU MLP audit on $50\%$ mid-layer OLS-residualized states (Panel~B, \MathC{}, 5-fold topic-grouped CV).}}
 \label{tab:app-probes-full}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.86}
+\renewcommand{\arraystretch}{0.78}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
 \toprule
 \multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Stable-Wrong Rates ($K{=}4/8/16$, \%) \& Mid-50\% / Nested-CV Linear Probes ($95\%$ CIs)}}} \\
 \midrule
 \textbf{Model} & \textbf{SW (\%)} & \textbf{Mid-50\%\,[CI]} & \textbf{Nested\,[CI]} & \textbf{$S{=}1$\,[CI]\,($p$)} & \textbf{Bnd\,[CI]} & \textbf{$\cos_{\mathrm{raw}}/\cos_{\mathrm{res}}$\,(N95)} \\
 \midrule
-0.6B LL & 3.5/0.8/0.4 & 0.574\,[0.52,0.62] & 0.617\,[0.56,0.67] & 0.796\,[0.62,0.94]\,(0.004) & 0.722\,[0.69,0.75] & $-$0.304/$-$0.002\,(0.079) \\
-0.6B Unf & 6.3/3.1/1.2 & 0.637\,[0.58,0.69] & 0.630\,[0.58,0.68] & 0.705\,[0.61,0.80]\,(0.002) & 0.787\,[0.76,0.81] & $-$0.191/$-$0.055\,(0.080) \\
-1.3B LL & 5.5/3.9/2.3 & 0.565\,[0.51,0.62] & 0.599\,[0.55,0.65] & 0.580\,[0.44,0.70]\,(0.266) & 0.753\,[0.73,0.78] & $-$0.370/$-$0.001\,(0.064) \\
-1.3B Unf & 8.7/4.7/2.8 & 0.653\,[0.61,0.70] & 0.638\,[0.59,0.68] & 0.585\,[0.42,0.75]\,(0.290) & 0.751\,[0.72,0.78] & $-$0.159/$-$0.009\,(0.088) \\
-5B LL & 10.5/7.0/3.9 & 0.512\,[0.46,0.56] & 0.539\,[0.49,0.59] & 0.500\,[0.37,0.63]\,(0.999) & 0.750\,[0.73,0.78] & $-$0.207/+0.007\,(0.072) \\
-5B Unf & 10.6/7.1/3.1 & \textbf{0.638}\,[0.59,0.68] & \textbf{0.586}\,[0.54,0.63] & \textbf{0.723}\,[0.60,0.85]\,(0.004) & 0.766\,[0.74,0.79] & $-$0.081/$-$0.057\,(0.068) \\
+0.6B LL & 3.5/0.8/0.4 & 0.581\,[0.53,0.63] & 0.622\,[0.57,0.67] & 0.796\,[0.63,0.92]\,(0.004) & 0.722\,[0.69,0.75] & $-$0.304/$-$0.011\,(0.081) \\
+0.6B Unf & 6.3/3.1/1.2 & 0.637\,[0.58,0.69] & 0.630\,[0.58,0.68] & 0.678\,[0.58,0.78]\,(0.004) & 0.787\,[0.76,0.81] & $-$0.191/$-$0.054\,(0.082) \\
+1.3B LL & 5.5/3.9/2.3 & 0.571\,[0.52,0.62] & 0.603\,[0.55,0.65] & 0.589\,[0.46,0.71]\,(0.218) & 0.753\,[0.73,0.78] & $-$0.370/$-$0.006\,(0.064) \\
+1.3B Unf & 8.7/4.7/2.8 & 0.652\,[0.61,0.70] & 0.639\,[0.59,0.68] & 0.575\,[0.42,0.73]\,(0.344) & 0.751\,[0.72,0.78] & $-$0.159/$-$0.011\,(0.087) \\
+5B LL & 10.5/7.0/3.9 & 0.514\,[0.47,0.56] & 0.537\,[0.49,0.58] & 0.510\,[0.39,0.64]\,(0.895) & 0.750\,[0.73,0.78] & $-$0.207/+0.008\,(0.072) \\
+5B Unf & 10.6/7.1/3.1 & \textbf{0.628}\,[0.58,0.68] & \textbf{0.603}\,[0.56,0.64] & \textbf{0.715}\,[0.59,0.84]\,(0.004) & 0.766\,[0.74,0.79] & $-$0.081/$-$0.054\,(0.067) \\
 \bottomrule
 \end{tabular*}
 
-\vspace{2.5pt}
+\vspace{1.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
 \toprule
 \multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Two-Layer Nonlinear GELU MLP vs.\ Linear Probe (Lin / MLP, 3-Seed Avg.)}}} \\
 \midrule
 \textbf{Model} & \textbf{Pooled} & \textbf{W/in-Gr.} & \textbf{Bnd Leak} & \textbf{$S{=}1$ ($p$)} & \textbf{$\Beyond$ ($p$)} & \textbf{$\Kfive{\to}\Beyond$ ($p$)} \\
 \midrule
-0.6B LL & 0.574/0.696 & 0.624/0.621 & 0.289/\textbf{0.741} & 0.796/0.840 (0.002) & 0.564/0.624 (0.106) & 0.449/0.506 (0.881) \\
-0.6B Unf & 0.637/0.688 & 0.629/0.635 & 0.311/\textbf{0.819} & 0.705/0.745 (0.002) & 0.584/0.632 (0.020) & 0.557/0.565 (0.192) \\
-1.3B LL & 0.565/0.669 & 0.562/0.513 & 0.259/\textbf{0.718} & 0.580/0.623 (0.048) & 0.396/0.408 (0.218) & 0.508/0.578 (0.248) \\
-1.3B Unf & 0.653/0.694 & 0.650/0.636 & 0.275/\textbf{0.766} & 0.585/0.630 (0.062) & 0.658/0.613 (0.014) & 0.604/0.598 (0.024) \\
-5B LL & 0.512/0.616 & 0.529/0.553 & 0.324/\textbf{0.718} & 0.500/0.567 (0.274) & 0.425/0.478 (0.641) & 0.549/0.589 (0.068) \\
-5B Unf & 0.638/0.678 & 0.653/0.654 & 0.253/\textbf{0.737} & 0.723/\textbf{0.732} (0.002) & 0.520/0.515 (0.639) & 0.528/0.564 (0.084) \\
+0.6B LL & 0.581/0.699 & 0.621/0.624 & 0.285/\textbf{0.719} & 0.796/0.862 (0.002) & 0.575/0.630 (0.074) & 0.432/0.491 (0.941) \\
+0.6B Unf & 0.637/0.684 & 0.632/0.637 & 0.304/\textbf{0.811} & 0.678/0.710 (0.002) & 0.581/0.626 (0.022) & 0.565/0.553 (0.322) \\
+1.3B LL & 0.571/0.678 & 0.567/0.518 & 0.263/\textbf{0.714} & 0.589/0.638 (0.032) & 0.414/0.423 (0.296) & 0.512/0.578 (0.250) \\
+1.3B Unf & 0.652/0.697 & 0.651/0.643 & 0.280/\textbf{0.747} & 0.575/0.627 (0.084) & 0.661/0.625 (0.008) & 0.603/0.601 (0.016) \\
+5B LL & 0.514/0.616 & 0.528/0.553 & 0.326/\textbf{0.694} & 0.510/0.579 (0.186) & 0.428/0.469 (0.513) & 0.556/0.598 (0.042) \\
+5B Unf & 0.628/0.673 & 0.649/0.659 & 0.243/\textbf{0.710} & 0.715/\textbf{0.723} (0.002) & 0.510/0.509 (0.801) & 0.522/0.544 (0.232) \\
 \bottomrule
 \end{tabular*}
 \end{table*}
+\cref{tab:app-main512-full} merges full three-scale \MathC{} coverage (Panel~A) with the 5B curriculum-scope elicitation breakdown (Panel~B).
+Across all three scales, answer parse rates remain essentially saturated, and the out-of-scope competence gap concentrates sharply on Grade~8 algebraic equations where \LL{} collapses toward zero while \Unf{} retains strong Pass@16 accuracy.
+On \LL{}-5B, pre-generation confidence declines monotonically into Grade~8 whereas retrospective $\PTrue$ saturates near unity, producing opposite cross-boundary trends inside the very same checkpoint.
 
-\begin{table}[t]
-\centering
-\caption{\textbf{Out-of-fold cross-checkpoint probe transfer across depth (pre- vs.\ post-generation).}}
-\label{tab:app-transfer}
-\footnotesize
-\setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.86}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccc@{}}
-\toprule
-\textbf{Depth} & \textbf{Bnd} & \textbf{$\cos_b$} & \textbf{Raw} & \textbf{Res} & \textbf{$\cos_c^{\mathrm{res}}$} \\
-\midrule
-\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{5B Pre-gen (\textsc{Chatty} SFT $\to$ \textsc{GRPO})}}} \\
-\texttt{L11} (25\%) & 0.764 & \textbf{+0.891} & 0.791 & \textbf{0.730} & \textbf{+0.429} \\
-\texttt{L22} (50\%) & \textbf{0.860} & +0.742 & \textbf{0.828} & 0.610 & +0.383 \\
-\texttt{L33} (75\%) & 0.768 & +0.672 & 0.790 & 0.644 & +0.374 \\
-\texttt{L44} (100\%) & 0.854 & +0.534 & 0.726 & 0.651 & +0.291 \\
-\midrule
-\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{5B Post-gen (\textsc{Chatty} SFT $\to$ \textsc{GRPO})}}} \\
-\texttt{L11} (25\%) & 0.595 & +0.184 & 0.671 & 0.354 & +0.070 \\
-\texttt{L33} (75\%) & 0.399 & +0.260 & 0.741 & 0.568 & +0.125 \\
-\texttt{L44} (100\%) & 0.513 & +0.242 & 0.722 & 0.570 & +0.093 \\
-\midrule
-\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{Qwen2.5-1.5B Pre-gen (Base $\to$ Instruct)}}} \\
-\texttt{L7} (25\%) & 0.325 & +0.216 & 0.383 & 0.386 & +0.020 \\
-\texttt{L14} (50\%) & \textbf{0.870} & +0.343 & 0.344 & 0.391 & $-$0.015 \\
-\texttt{L21} (75\%) & 0.568 & \textbf{+0.408} & 0.261 & 0.522 & +0.034 \\
-\texttt{L28} (100\%) & 0.774 & +0.392 & 0.247 & 0.403 & +0.098 \\
-\bottomrule
-\end{tabular*}
-\end{table}
+To probe pre-RL readout behavior without math-domain GRPO, \cref{tab:app-base-controls} combines our zero-post-training pure-Base multiple-choice control (Panel~A; note pre-answer confidence queries the bare stem without options while MCQ solving sees options) and two-shot chain-of-thought control (Panel~B).
+Under four-choice formatting, pure Base models sit near the random chance floor across scales, yet \LL{}-5B-Base still drifts \emph{upward} in pre-generation confidence across the boundary, contrasting with the downward slope in the GRPO checkpoint.
+On early-stopped two-shot chain-of-thought prompting over the full $512$-item confirmatory split (halting completion at the first new \texttt{Question:} header to prevent multi-question continuation), 5B pure Base reproduces both the competence chasm (\LL{} $\EqEight$ $0.0\%$ greedy / $0.0\%$ Pass@8 vs.\ \Unf{} $38.5\%$ / $65.4\%$; Pass@8 capability DiD $+0.152$, $95\%$ CI $[+0.066, +0.234]$, $p{=}0.002$; greedy DiD $+0.082$, $p{=}0.056$; Avg@8 DiD $-0.017$, $p{=}0.342$ because \Unf{} also leads $\Kfive$ Avg@8) and significant cross-boundary overconfidence on greedy answers ($\PTrue$ $\ddg{=}{+}0.107$, $p{=}0.019$; pre-answer $\ddg{=}{+}0.132$, $p{=}0.003$; \LL{} pre-answer drifts upward $0.294{\to}0.315{\to}0.435$), alongside null Grade~8 verification ($44.2\%$, $p{=}0.486$), $100.1\%$ rater-bias dominance ($r{=}2.69\times$, $\Corr(D,\Delta_{\mathrm{r}}){=}0.854$), and strong greedy consistency individuation ($0.864$, $p{=}0.001$ vs.\ $\PTrue$ $0.508$, $p{=}0.865$ across $n{=}139$ discordant items).
 
-\subsection{RQ3: Cross-Domain \& 7B}
-\label{app:details-sqa}
-\label{app:details-olmo2}
-\cref{tab:app-sqa-qwen} merges three-scale cross-domain \SciQA{} calibration collapse (Panel~A) with external \textsc{Qwen2.5-1.5B} Base-versus-Instruct validation (Panel~B).
-While Base models exhibit moderate ECE and virtually zero verbal hijacking, single-domain math GRPO triggers sharp multiple-choice overconfidence alongside complete verbal-prompt hijacking across every checkpoint; general instruction tuning on \textsc{Qwen2.5-1.5B} restores verbal compliance without hijacking yet still produces severe Grade~8 verbal overconfidence and sharper \SciQA{} probabilities.
-\cref{tab:app-olmo2} replicates all transferable post-training mechanisms outside the Qwen architecture on four-stage \textsc{OLMo-7B} across \textsc{MMLU}, \SciQA{}, and competition \textsc{MATH} (\cref{app:details-setup}).
+\subsection{RQ2: Individuation \& Verify}
+\label{app:details-indiv}
+\cref{tab:app-exp23-full} combines our full three-scale discordant individuation breakdown (Panel~A) with anonymous format-matched verification and True/False swap reliability (Panel~B), accompanied by \cref{tab:format-shortcut}.
+Across every GRPO scale, multi-sample answer dispersion (negative entropy and unified greedy consistency) strongly individuates overall (greedy Con@8 $0.720/0.738/0.853$, $p{\le}0.012$ across 0.6B/1.3B/5B vs.\ modal share@8 $0.671/0.730/0.836$; $1.3$B $\Beyond$ Con@16 is $0.644$, $p{=}0.347$), whereas majority-answer $\PTrue$ remains indistinguishable from chance at identical sampling compute.
+Meanwhile, uncontrolled comparisons between fractional gold answers and integer guesses create inflated win rates that collapse once distractors match the gold numeric format, despite high rank stability under True/False label reversal.
+
+\subsection{RQ2: \texorpdfstring{$2{\times}2$}{2x2} Bias \& CoT Verify}
+\label{app:details-decomp}
+\cref{tab:app-decomp} reports both the subset-level mean decomposition $D = \Delta_{\mathrm{cand}} + \Delta_{\mathrm{rater}}$ across all three controlled GRPO scales (Panel~A) and the full item-level variance and AUROC audit across all five regimes including zero-GRPO 5B pure Base and non-Qwen \textsc{OLMo-7B} (Panel~B).
+Across every controlled GRPO pair, checkpoint scoring differences dominate both mean signed gaps ($96.9\%$--$100.6\%$) and item-level variance ($r = 16.2\times$--$46.3\times$), guaranteeing $\Corr(D,\Delta_{\mathrm{rater}}) \ge 0.969\text{--}0.989$ via \cref{prop:corr-lb} (matching empirical Pearson correlations to three decimal places).
+Because $\Delta_{\mathrm{cand}}$ flips sign between $U$-only-correct and $L$-only-correct subsets on GRPO pairs, stripping $\Delta_{\mathrm{rater}}$ reveals modest pooled item-level candidate discrimination ($\mathrm{AUROC}(\Delta_{\mathrm{cand}}, z) = 0.613\text{--}0.695$, versus null $\mathrm{AUROC}(\Delta_{\mathrm{rater}}, z) \le 0.562$), which is sensitive to permutation-null centering (centered $p{=}0.055\text{--}0.115$ vs.\ uncentered $p{=}0.028\text{--}0.052$).
+Restricting to format-matched discordant pairs ($79\%$--$86\%$ of GRPO discordant items) weakens this signal further ($0.529\text{--}0.642$, $p \ge 0.072$), while \textsc{OLMo-7B} stays at chance ($0.532$, $p{=}0.798$) and reverses variance dominance ($r{=}0.16{<}1$, $\Corr(D,\Delta_{\mathrm{r}}){=}0.262$ vs.\ $\Corr(D,\Delta_{\mathrm{c}}){=}0.922$ around a nearly constant shift $\Delta_{\mathrm{rater}} = -1.84 \pm 0.47$).
+\cref{tab:app-cotverify} compares single-pass $\PTrue$ against 256-token chain-of-thought verification across scales (full evaluation split for 5B GRPO; win rates score appended \texttt{Verdict:} True/False log-odds since explicit free-text verdict parse is $0.2\%$--$9.6\%$ on 5B; tie-aware $0.5$ scoring leaves $\EqEight$ unchanged at $50.0\%/63.5\%$ and shifts $\Kfive$/$\Near$ by $\le 1.2$ pp).
 
 \begin{table*}[t]
 \centering
@@ -333,7 +114,7 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 \label{tab:app-sqa-qwen}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.86}
+\renewcommand{\arraystretch}{0.78}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
 \toprule
 \multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale \SciQA{} Calibration Collapse (Acc / ECE / Hijack\%)}}} \\
@@ -351,7 +132,7 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 \bottomrule
 \end{tabular*}
 
-\vspace{2.5pt}
+\vspace{1.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllccccc@{}}
 \toprule
 \multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: External \textsc{Qwen2.5-1.5B} Base vs.\ Instruct (\MathC{} dev \& \SciQA{})}}} \\
@@ -367,13 +148,59 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 \end{tabular*}
 \end{table*}
 
+\subsection{RQ3: Probes, MLPs \& Transfer}
+\label{app:details-probes}
+\cref{fig:app-probes} and \cref{tab:app-probes-full} merge fixed $50\%$ mid-layer linear probes plus empirical permutation-null cosine tests (Panel~A) with fold-safe two-layer nonlinear GELU MLPs and nonlinear boundary-leakage checks (Panel~B).
+Every model strongly encodes the curriculum boundary in raw states, yet after confound removal the correctness direction stays within the empirical orthogonality null across all six checkpoints, and neither linear nor nonlinear MLPs uncover hidden correctness inside \LL{}-5B's blind spot (naive pooled MLP gains stem from nonlinearly reconstructing the grade boundary).
+\cref{tab:app-transfer} further reconciles pre- versus post-generation hidden states under strict out-of-fold transfer from \textsc{Chatty} SFT to \textsc{GRPO}: pre-generation probe transfer persists across depth, whereas post-generation transfer collapses under GRPO.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Out-of-fold cross-checkpoint probe transfer across depth (pre- vs.\ post-generation).}}
+\label{tab:app-transfer}
+\footnotesize
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{0.78}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+\textbf{Depth} & \textbf{Bnd} & \textbf{$\cos_b$} & \textbf{Raw} & \textbf{Res} & \textbf{$\cos_c^{\mathrm{res}}$} \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{5B Pre-gen (\textsc{Chatty} SFT $\to$ \textsc{GRPO})}}} \\
+\texttt{L11} (25\%) & 0.764 & \textbf{+0.891} & 0.791 & \textbf{0.719} & \textbf{+0.468} \\
+\texttt{L22} (50\%) & \textbf{0.860} & +0.742 & \textbf{0.828} & 0.591 & +0.425 \\
+\texttt{L33} (75\%) & 0.768 & +0.672 & 0.790 & 0.579 & +0.383 \\
+\texttt{L44} (100\%) & 0.854 & +0.534 & 0.726 & 0.626 & +0.300 \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{5B Post-gen (\textsc{Chatty} SFT $\to$ \textsc{GRPO})}}} \\
+\texttt{L11} (25\%) & 0.595 & +0.184 & 0.671 & 0.368 & +0.074 \\
+\texttt{L33} (75\%) & 0.399 & +0.260 & 0.741 & 0.565 & +0.132 \\
+\texttt{L44} (100\%) & 0.512 & +0.242 & 0.722 & 0.575 & +0.096 \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textbf{Qwen2.5-1.5B Pre-gen (Base $\to$ Instruct)}}} \\
+\texttt{L7} (25\%) & 0.325 & +0.216 & 0.383 & 0.494 & +0.015 \\
+\texttt{L14} (50\%) & \textbf{0.870} & +0.343 & 0.344 & 0.288 & $-$0.022 \\
+\texttt{L21} (75\%) & 0.568 & \textbf{+0.408} & 0.261 & 0.413 & +0.027 \\
+\texttt{L28} (100\%) & 0.774 & +0.392 & 0.247 & 0.395 & +0.088 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{RQ3: Cross-Domain \& 7B}
+\label{app:details-sqa}
+\label{app:details-olmo2}
+\cref{tab:app-sqa-qwen} merges three-scale cross-domain \SciQA{} calibration collapse (Panel~A) with external \textsc{Qwen2.5-1.5B} Base-versus-Instruct validation (Panel~B).
+While Base models exhibit moderate MCQ ECE and virtually zero verbal hijacking, single-domain math GRPO triggers sharp multiple-choice overconfidence alongside complete verbal-prompt hijacking across every checkpoint.
+To rule out prompt-wording or split confounds, we additionally ran a unified $11$-checkpoint audit on an identical $120$-item Grades~2--8 \SciQA{} split using an option-included, domain-neutral prompt with zero ``math'' wording and identical $24$-token decode budgets: single-domain math GRPO still exhibits $100.0\%$ verbal hijacking ($0.0\%$ compliance) on both \LL{}-5B and \Unf{}-5B (versus $0.0\%/0.8\%$ Base and $7.5\%$ \textsc{Chatty} SFT), whereas all four \textsc{OLMo-7B} stages ($0.0\%$ hijack, $83.3\%$ RLVR compliance) and \textsc{Qwen2.5-1.5B} ($0.0\%$ hijack, $100.0\%$ Instruct compliance) exhibit zero hijacking.
+General instruction tuning on \textsc{Qwen2.5-1.5B} thus restores verbal compliance without hijacking yet still produces severe Grade~8 verbal overconfidence and sharper \SciQA{} probabilities.
+\cref{tab:app-olmo2} replicates all transferable post-training mechanisms outside the Qwen architecture on four-stage \textsc{OLMo-7B} across \textsc{MMLU}, \SciQA{}, and competition \textsc{MATH} (\cref{app:details-setup}).
+
 \begin{table*}[t]
 \centering
-\caption{\textbf{Non-Qwen four-stage external replication on \textsc{OLMo-7B} (\textsc{MMLU}, \SciQA{}, and \textsc{MATH}).} Panel~A tracks off-domain calibration, option rotation, $T^\star$, and compliance (dashes mark unmeasured rotated free-text compliance). Panel~B replicates rater-bias dominance, consistency advantage, and verification collapse ($^\dagger$discordant $n{=}36$; dashes mark $\PTrue$-only rater metrics).}
+\caption{\textbf{Non-Qwen four-stage external replication on \textsc{OLMo-7B} (\textsc{MMLU}, \SciQA{}, \textsc{MATH}).} Panel~A tracks off-domain calibration, rotation, $T^\star$, and compliance. Panel~B replicates mean rater bias and greedy consistency ($n{=}38$, $^\dagger n{=}36$ for 1$\times$ $\PTrue$ [common-$36$ Con@8 $0.869$]; greedy Con@8 $p{=}0.001$ level vs.\ $0.064$ level$\times$subj; modal@8 $0.494$, $p{=}0.962$).}
 \label{tab:app-olmo2}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.86}
+\renewcommand{\arraystretch}{0.78}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
 \toprule
 \multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: 4-Stage Off-Domain Calibration (\textsc{MMLU} \& \SciQA{})}}} \\
@@ -394,7 +221,7 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 \bottomrule
 \end{tabular*}
 
-\vspace{2.5pt}
+\vspace{1.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
 \toprule
 \multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Competition \textsc{MATH} (DPO vs.\ RLVR Same-Backbone Pair)}}} \\
@@ -406,7 +233,7 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 2$\times$ & 1-Check Con. & 0.696/0.407 & 0.728/0.336 & 0.640 (0.182) & --- & --- & --- \\
 3$\times$ & 2-Check Con. & 0.766/0.369 & 0.792/0.295 & 0.725 (0.102) & --- & --- & --- \\
 9$\times$ & Mean-$\PTrue$@8 & 0.421/0.655 & 0.423/0.617 & 0.500 (1.00) & $-$1.87 ($-$0.02/$-$1.84)$^\dagger$ & \textbf{98.8}$^\dagger$ & RLVR 50.0 (0.914) \\
-9$\times$ & \Agree{}@8 & \textbf{0.906}/\textbf{0.301} & \textbf{0.912}/\textbf{0.245} & \textbf{0.879} (0.001) & --- & --- & --- \\
+9$\times$ & Greedy \Agree{}@8 & \textbf{0.906}/\textbf{0.301} & \textbf{0.912}/\textbf{0.245} & \textbf{0.879} (.001/.064) & Modal@8: 0.494 (.962) & --- & --- \\
 \bottomrule
 \end{tabular*}
 \end{table*}
@@ -416,7 +243,8 @@ While Base models exhibit moderate ECE and virtually zero verbal hijacking, sing
 \label{app:details-merge}
 \cref{fig:app-dualgate} and \cref{tab:app-heads-ts} merge single-pass frozen post-hoc heads across all six \MathC{} checkpoints (Panel~A) with 1-scalar temperature scaling on cross-domain \SciQA{} logits (Panel~B).
 Distilling multi-sample consistency into a frozen head slashes ECE and selective risk across every scale, while single-scalar $T^\star$ eliminates the bulk of cross-domain ECE at zero accuracy loss.
-To isolate where post-training overconfidence and verbal hijacking live across transformer depth, \cref{tab:app-merge} (single-column) interpolates \LL{} \textsc{GRPO} weights back toward \textsc{Chatty} SFT at 5B and 1.3B, while \cref{tab:app-olmo2-merge} replicates causal late-layer localization across all three earlier anchors ($\to$Base, $\to$SFT, $\to$DPO) on \textsc{OLMo-7B}.
+An offline $16$-position sensitivity check on 5B \MathC{} (replacing the first stochastic rollout in zero-train \textbf{Trace+1} with each of the $16$ saved draws) confirms stability: \LL{}-5B mean AUROC $0.824$ (range $0.808$--$0.837$), \Unf{}-5B $0.789$ ($0.769$--$0.803$), and paired discordant $0.769$ ($0.734$--$0.816$).
+To isolate where post-training overconfidence and verbal hijacking live across transformer depth, \cref{tab:app-merge} (single-column) interpolates \LL{} \textsc{GRPO} weights back toward \textsc{Chatty} SFT at 5B and 1.3B (omitting merge-step prefill percentages after catching a single-token grid bug, now fixed in code), while \cref{tab:app-olmo2-merge} replicates causal late-layer localization across all three earlier anchors ($\to$Base, $\to$SFT, $\to$DPO) on \textsc{OLMo-7B}.
 
 \begin{figure*}[t]
 \centering
@@ -431,7 +259,7 @@ To isolate where post-training overconfidence and verbal hijacking live across t
 \label{tab:app-heads-ts}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.86}
+\renewcommand{\arraystretch}{0.78}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
 \toprule
 \multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale Lightweight Confidence vs.\ White-Box Heads (ECE / AUC / AURC, 5-Fold Topic CV)}}} \\
@@ -447,7 +275,7 @@ To isolate where post-training overconfidence and verbal hijacking live across t
 \bottomrule
 \end{tabular*}
 
-\vspace{2.5pt}
+\vspace{1.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccc@{}}
 \toprule
 \multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Cross-Domain \SciQA{} 5-Fold CV 1-Scalar Temperature Scaling ($T^\star$)}}} \\
@@ -469,7 +297,7 @@ To isolate where post-training overconfidence and verbal hijacking live across t
 \label{tab:app-merge}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.86}
+\renewcommand{\arraystretch}{0.78}
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccc@{}}
 \toprule
 \textbf{Sched.\ ($\lambda$)} & \makecell{\textbf{Math} \\ \textbf{$\Kfive$/All}} & \makecell{\textbf{SQA} \\ \textbf{Acc}} & \makecell{\textbf{SQA} \\ \textbf{ECE}} & \textbf{Brier} & \makecell{\textbf{Hij.} \\ \textbf{(\%)}} \\
@@ -501,7 +329,7 @@ Chatty (1.0) & 31.2/16.9 & 39.3 & 0.334 & 0.353 & \textbf{10.0} \\
 \label{tab:app-olmo2-merge}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.86}
+\renewcommand{\arraystretch}{0.78}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
 \toprule
  & & \textbf{\textsc{MATH}} & \multicolumn{3}{c}{\textbf{\textsc{MMLU}}} & \multicolumn{2}{c}{\textbf{\SciQA{}}} \\

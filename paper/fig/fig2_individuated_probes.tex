@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Compute-matched individuation (a; AUROC, 95\% CI) and 5B CoT verification (b; Gold$>$Dist.\ \%, 95\% CI) on \MathC{}.} (a)~$\PTrue$ stays near chance at $1{\times}$ and $8{\times}$ while consistency scales across sizes. (b)~256-token CoT lifts $\Kfive$/$\Near$ checking yet leaves \LL{}-5B at chance on Grade~8.}
+\caption{\textbf{Compute-matched individuation (a; AUROC, 95\% CI) and 5B CoT verification (b; Gold$>$Dist.\ \%, 95\% CI) on \MathC{}.} (a)~$\PTrue$ log-odds ($1{\times}$) and $\PTrue$@8 stay near chance while unified greedy Con@8 and Con@16 scale cleanly across sizes. (b)~256-token CoT (appended \texttt{Verdict:} log-odds; \cref{app:details-decomp}) lifts $\Kfive$/$\Near$ checking yet leaves \LL{}-5B at chance on Grade~8.}
 \label{tab:rq2-indiv-verify}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -11,11 +11,11 @@
 \toprule
 \textbf{Scale} & \textbf{$\PTrue$ 1$\times$} & \textbf{$\PTrue$@8} & \textbf{Con@8} & \textbf{Con@16} \\
 \midrule
-0.6B & \makecell{0.483 \\[-2pt] {\scriptsize [0.39,0.57]}} & \makecell{0.449 \\[-2pt] {\scriptsize [0.36,0.53]}} & \makecell{\textbf{0.671} \\[-2pt] {\scriptsize [0.58,0.75]}} & \makecell{\textbf{0.763} \\[-2pt] {\scriptsize [0.68,0.84]}} \\
+0.6B & \makecell{0.483 \\[-2pt] {\scriptsize [0.39,0.57]}} & \makecell{0.449 \\[-2pt] {\scriptsize [0.36,0.53]}} & \makecell{\textbf{0.720} \\[-2pt] {\scriptsize [0.65,0.79]}} & \makecell{\textbf{0.763} \\[-2pt] {\scriptsize [0.68,0.84]}} \\
 \addlinespace[1.5pt]
-1.3B & \makecell{0.575 \\[-2pt] {\scriptsize [0.47,0.69]}} & \makecell{0.481 \\[-2pt] {\scriptsize [0.37,0.59]}} & \makecell{\textbf{0.730} \\[-2pt] {\scriptsize [0.64,0.82]}} & \makecell{\textbf{0.754} \\[-2pt] {\scriptsize [0.67,0.84]}} \\
+1.3B & \makecell{0.575 \\[-2pt] {\scriptsize [0.47,0.69]}} & \makecell{0.481 \\[-2pt] {\scriptsize [0.37,0.59]}} & \makecell{\textbf{0.738} \\[-2pt] {\scriptsize [0.66,0.82]}} & \makecell{\textbf{0.754} \\[-2pt] {\scriptsize [0.67,0.84]}} \\
 \addlinespace[1.5pt]
-5B & \makecell{0.388 \\[-2pt] {\scriptsize [0.30,0.47]}} & \makecell{0.449 \\[-2pt] {\scriptsize [0.37,0.53]}} & \makecell{\textbf{0.836} \\[-2pt] {\scriptsize [0.77,0.90]}} & \makecell{\textbf{0.869} \\[-2pt] {\scriptsize [0.81,0.92]}} \\
+5B & \makecell{0.388 \\[-2pt] {\scriptsize [0.30,0.47]}} & \makecell{0.449 \\[-2pt] {\scriptsize [0.37,0.53]}} & \makecell{\textbf{0.853} \\[-2pt] {\scriptsize [0.79,0.91]}} & \makecell{\textbf{0.869} \\[-2pt] {\scriptsize [0.81,0.92]}} \\
 \bottomrule
 \end{tabular*}
 \end{minipage}\hfill

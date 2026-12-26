@@ -164,6 +164,9 @@ def stratified_bootstrap_ci(
     """
     if not items or n_boot <= 0:
         return None, None, None, 0
+    if len(items) < 2:
+        # A single item has no sampling variability to estimate: report the count only.
+        return None, None, None, 0
     by_stratum: dict[str, list[Record]] = defaultdict(list)
     for row in items:
         by_stratum[str(row[strata_key])].append(row)
@@ -198,6 +201,9 @@ def stratified_bootstrap_ci(
         return None, None, None, len(draws)
     arr = np.asarray(draws, dtype=float)
     lo, hi = (float(np.quantile(arr, 0.025)), float(np.quantile(arr, 0.975)))
+    if float(np.ptp(arr)) <= 1e-12:
+        # Degenerate (zero-variance) bootstrap distribution: no valid p-value.
+        return lo, hi, None, len(draws)
     # Two-sided bootstrap p-value against null_value
     p_hi = float((np.sum(arr >= null_value) + 1) / (len(arr) + 1))
     p_lo = float((np.sum(arr <= null_value) + 1) / (len(arr) + 1))

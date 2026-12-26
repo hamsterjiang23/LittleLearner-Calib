@@ -1,52 +1,46 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Matched-compute individuation (a) and item-level $2{\times}2$ decomposition (b, RQ2).} (a)~Discordant AUROC ($^\dagger$1$\times$ $\PTrue$; $^\ddagger$\textsc{MATH}; $^\star$perm.\ $p{\le}0.005$, \cref{app:details-indiv}). (b)~$D{=}\Delta_{\mathrm{c}}{+}\Delta_{\mathrm{r}}$ rater share ($\E[\Delta_{\mathrm{r}}]/\E[D]$), variance ratio $r{=}\Var(\Delta_{\mathrm{r}})/\Var(\Delta_{\mathrm{c}})$, bound $\rho_{\mathrm{LB}}{=}\sqrt{1{-}1/r}$ (\cref{prop:corr-lb}; --- if $r{<}1$), pooled $\mathrm{AUC}(\Delta_{\mathrm{c}})$ ($^\circ p{<}0.05$), and format-matched $\Delta_{\mathrm{c}}$ (all $p{\ge}0.072$; --- on open-form \textsc{MATH}; \cref{tab:app-decomp}).}
+\caption{\textbf{Matched-compute individuation (a) and item-level $2{\times}2$ decomposition (b, RQ2).} (a)~Discordant AUROC with unified greedy Con@8 ($^\star p{\le}0.012$; $^\dagger$5B Base uses $1{\times}$ $\PTrue$; $^\ddagger$\textsc{MATH}: $n{=}38$, $36$ for $1{\times}$ $\PTrue$, $p{=}0.001$ level vs.\ $0.064$ level$\times$subj; modal@8 $0.494$). (b)~$D{=}\Delta_{\mathrm{c}}{+}\Delta_{\mathrm{r}}$ rater share, $r$, \cref{prop:corr-lb} $\rho_{\mathrm{LB}}$, pooled/format-matched $\mathrm{AUC}(\Delta_{\mathrm{c}})$ (centered $p{\ge}0.055$; \cref{tab:app-decomp}).}
 \label{tab:exp2}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
 \begin{minipage}[t]{0.47\textwidth}
 \noindent\textbf{(a) Cross-regime discordant AUROC (matched compute)}\\[2pt]
-\renewcommand{\arraystretch}{0.94}
+\renewcommand{\arraystretch}{0.86}
 \begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
 \textbf{Regime} & \textbf{$n$} & \textbf{Pre 1$\times$} & \textbf{$\PTrue$@8} & \textbf{Con@8} \\
 \midrule
-\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textit{Controlled GRPO pairs (MathCAMPS)}}} \\
+\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textit{Controlled pairs (MathCAMPS)}}} \\
 \cmidrule(lr){1-5}
-0.6B \textsc{GRPO} & 94 & 0.372 & 0.449 & \textbf{0.671}$^\star$ \\
-1.3B \textsc{GRPO} & 117 & 0.523 & 0.481 & \textbf{0.730}$^\star$ \\
-5B \textsc{GRPO} & 135 & 0.542 & 0.449 & \textbf{0.836}$^\star$ \\
-\midrule
-\multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textit{Zero-GRPO pure Base (MathCAMPS)}}} \\
-\cmidrule(lr){1-5}
-5B Base$^\dagger$ & 93 & 0.432 & 0.393 & \textbf{0.945}$^\star$ \\
+0.6B \textsc{GRPO} & 94 & 0.372 & 0.449 & \textbf{0.720}$^\star$ \\
+1.3B \textsc{GRPO} & 117 & 0.523 & 0.481 & \textbf{0.738}$^\star$ \\
+5B \textsc{GRPO} & 135 & 0.542 & 0.449 & \textbf{0.853}$^\star$ \\
+\textbf{5B Base} & 139 & 0.475 & 0.508$^\dagger$ & \textbf{0.864}$^\star$ \\
 \midrule
 \multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textit{Cross-family replication (MATH)}}} \\
 \cmidrule(lr){1-5}
-\textsc{OLMo-7B}$^\ddagger$ & 36 & 0.503 & 0.500 & \textbf{0.879}$^\star$ \\
+\textsc{OLMo-7B}$^\ddagger$ & 38 & 0.503 & 0.500 & \textbf{0.879}$^\ddagger$ \\
 \bottomrule
 \end{tabular*}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.50\textwidth}
 \noindent\textbf{(b) Item-level $2{\times}2$ $\PTrue$ decomposition ($D{=}\Delta_{\mathrm{c}}{+}\Delta_{\mathrm{r}}$)}\\[2pt]
-\renewcommand{\arraystretch}{0.94}
+\renewcommand{\arraystretch}{0.86}
 \begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}lccccc@{}}
 \toprule
 \textbf{Regime} & \textbf{Share} & \textbf{$r$} & \textbf{$\rho_{\mathrm{LB}}$} & \textbf{AUC($\Delta_{\mathrm{c}}$)} & \textbf{Same} \\
 \midrule
-\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textit{Controlled GRPO pairs (MathCAMPS)}}} \\
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textit{Controlled pairs (MathCAMPS)}}} \\
 \cmidrule(lr){1-6}
-0.6B \textsc{GRPO} & 96.9\% & \textbf{46.3$\times$} & \textbf{0.989} & 0.695$^\circ$ & 0.642 \\
+0.6B \textsc{GRPO} & 96.9\% & \textbf{46.3$\times$} & \textbf{0.989} & 0.695 & 0.642 \\
 1.3B \textsc{GRPO} & 99.9\% & \textbf{41.4$\times$} & \textbf{0.988} & 0.619 & 0.544 \\
-5B \textsc{GRPO} & 100.6\% & \textbf{16.2$\times$} & \textbf{0.969} & 0.613$^\circ$ & 0.529 \\
+5B \textsc{GRPO} & 100.6\% & \textbf{16.2$\times$} & \textbf{0.969} & 0.613 & 0.529 \\
+\textbf{5B Base} & 100.1\% & \textbf{2.69$\times$} & \textbf{0.793} & 0.571 & 0.561 \\
 \midrule
-\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textit{Zero-GRPO pure Base (MathCAMPS)}}} \\
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textit{Cross-family replication (MATH, $n{=}36$)}}} \\
 \cmidrule(lr){1-6}
-5B Base$^\dagger$ & 104.4\% & 1.8$\times$ & 0.655 & 0.423 & 0.470 \\
-\midrule
-\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textit{Cross-family replication (MATH)}}} \\
-\cmidrule(lr){1-6}
-\textsc{OLMo-7B}$^\ddagger$ & 98.8\% & 0.2$\times$ & --- & 0.532 & --- \\
+\textsc{OLMo-7B} & 98.8\% & 0.16$\times$ & --- & 0.532 & --- \\
 \bottomrule
 \end{tabular*}
 \end{minipage}

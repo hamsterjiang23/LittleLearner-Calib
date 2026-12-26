@@ -4,17 +4,15 @@
 \input{fig/fig1_inverse_boundary}
 
 Our framework separates \emph{pretraining exposure} from \emph{post-training readout behavior} across four research questions (\cref{fig:overview}).
-To keep notation light, this section defines only the shared models, benchmarks, and primary metrics; each specialized diagnostic is introduced directly inside the subsection that uses it (full preliminaries, notation, and statistical protocol appear in \cref{app:prelim,app:notation,app:stats}).
+To keep notation light, we define only shared models, benchmarks, and primary metrics here; each specialized diagnostic is introduced where used (full preliminaries, notation, and statistics in \cref{app:prelim,app:notation,app:stats}).
 
 \paragraph{Controlled pairs and cross-family models.}
-Our controlled sandbox builds on the \LL{} suite \citep{li2026littlelearner}, which trains matched language-model pairs from scratch under identical architecture, parameter count ($0.6$B, $1.3$B, and $5$B), and $88$B-token pretraining budget while varying only corpus exposure: \LL{} is pretrained strictly on an elementary-school curriculum (Grades~K--5, excluding middle-school concepts), whereas \Unf{} is trained on unrestricted educational web text (FineWeb-Edu) without grade filtering.
-We audit frozen checkpoints of both families across pure Base, math GRPO, and dialogue SFT (\LL{} \textsc{Chatty}), anchored by zero-GRPO 5B pure-Base CoT and three-scale Base MCQ controls.
-To verify that post-training readout and repair findings transfer outside this family, we replicate them on four-stage \textsc{OLMo-7B} \citep{olmo2025two} (Base, SFT, DPO, RLVR) and \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
+Our sandbox uses the \LL{} suite \citep{li2026littlelearner}, which pretrains matched pairs from scratch under identical architecture, size ($0.6$B, $1.3$B, $5$B), and $88$B-token budget while varying only corpus exposure: \LL{} sees strictly elementary text (Grades~K--5), whereas \Unf{} trains on unrestricted FineWeb-Edu.
+We audit frozen checkpoints across pure Base, math GRPO, and dialogue SFT (\LL{} \textsc{Chatty}), anchored by Base MCQ and same-backbone controls, and replicate transferable post-training and repair findings on four-stage \textsc{OLMo-7B} \citep{olmo2025two} (Base, SFT, DPO, RLVR) and \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
 
 \paragraph{Benchmarks and leakage-free splits.}
-We evaluate grade-labeled math on \MathC{} \citep{mishra2025mathcamps}, partitioning elementary ($\Kfive$, Grades~2--5) versus middle-school ($\Beyond$, Grades~6--8, isolating Grade~8 equations), alongside off-domain \SciQA{} \citep{lu2022scienceqa}, \textsc{MATH} \citep{hendrycks2021math,lightman2024verify}, and \textsc{MMLU} \citep{hendrycks2021mmlu}.
-Paired models solve identical curriculum-stratified items so shared difficulty cancels across grade bands.
-Active mitigations train on a strictly disjoint \MathC{} pool holding out our eval split, Grade~8, and \SciQA{} (all dataset sizes, splits, rollout budgets, commits, and precisions in \cref{app:details-setup}).
+We evaluate grade-labeled math on \MathC{} \citep{mishra2025mathcamps}, splitting elementary ($\Kfive$, Grades~2--5) vs.\ middle-school ($\Beyond$, Grades~6--8, isolating Grade~8 equations), alongside off-domain \SciQA{} \citep{lu2022scienceqa}, \textsc{MATH} \citep{hendrycks2021math,lightman2024verify}, and \textsc{MMLU} \citep{hendrycks2021mmlu}.
+Paired models solve identical items so shared difficulty cancels, while active mitigations train on a disjoint \MathC{} pool holding out eval, Grade~8, and \SciQA{} (splits, budgets, commits, and precisions in \cref{app:details-setup}).
 
 \begin{figure*}[t]
 \centering
@@ -63,5 +61,5 @@ Active mitigations train on a strictly disjoint \MathC{} pool holding out our ev
 
 \paragraph{Primary metrics.}
 Throughout the main text we anchor on two orthogonal axes: \textbf{competence} (greedy and empirical $K$-sample accuracy $p_m(x)$) and \textbf{confidence quality} (calibration error \textbf{ECE} $\downarrow$ and correctness discrimination \textbf{AUROC} $\uparrow$).
-All primary evaluations freeze model parameters and decouple three readouts: pre-answer confidence queries the bare question before solving via full-sequence continuation probabilities over prefix-free $\{\texttt{"0\%"},\dots,\texttt{"100\%"}\}$ after ``\texttt{Probability: }'' (\cref{app:prelim-estimators}), post-answer $\PTrue$ scores the fixed greedy answer $a_m(x)$ anonymously without revealing its source, and multi-sample self-consistency $S_m(x)$ measures the fraction of stochastic rollouts matching $a_m(x)$.
+All primary evaluations freeze model parameters and decouple three readouts: pre-answer confidence queries the bare question before solving via full-sequence continuation probabilities over prefix-free $\{\texttt{"0\%"},\dots,\texttt{"100\%"}\}$ after ``\texttt{Probability: }'' (\cref{app:prelim-estimators}), post-answer $\PTrue$ scores the fixed greedy answer $a_m(x)$ anonymously without revealing its source, and multi-sample self-consistency $S_m(x)$ (Con@$k$) measures the fraction of $k$ stochastic rollouts matching the greedy answer $a_m(x)$.
 Auxiliary risk metrics (AURC, Brier, split-half IV) confirm identical trends in \cref{app:details,app:stage9}.

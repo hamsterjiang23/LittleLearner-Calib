@@ -2229,8 +2229,8 @@ def plot_v4_fig5_lightweight_stage9(out_path: Path, *, audit_root: Path) -> bool
         conds = [
             (
                 "LL\nR-T",
-                100.0 * float(m5_l["rtuning_mix"]["main512"]["all"]["abstain_rate"]),
-                100.0 * float(m5_l["rtuning_mix"]["main512"]["all"]["full_acc"]),
+                100.0 * float(m5_l["rtuning_mix"]["fq_200"]["all"]["init_abstain_rate"]),
+                100.0 * float(m5_l["rtuning_mix"]["fq_200"]["all"]["init_acc"]),
             ),
             (
                 "LL\n-Str",
@@ -2244,8 +2244,8 @@ def plot_v4_fig5_lightweight_stage9(out_path: Path, *, audit_root: Path) -> bool
             ),
             (
                 "Unf\nR-T",
-                100.0 * float(m5_u["rtuning_mix"]["main512"]["all"]["abstain_rate"]),
-                100.0 * float(m5_u["rtuning_mix"]["main512"]["all"]["full_acc"]),
+                100.0 * float(m5_u["rtuning_mix"]["fq_200"]["all"]["init_abstain_rate"]),
+                100.0 * float(m5_u["rtuning_mix"]["fq_200"]["all"]["init_acc"]),
             ),
             (
                 "Unf\n-Str",
@@ -2326,7 +2326,7 @@ def plot_v6_fig8_mitigation_modes(out_path: Path, *, audit_root: Path) -> bool:
     # Panel (a): Identical K-5 R-Tuning Double Dissociation
     ax1 = fig.add_subplot(1, 3, 1)
     ax1.axhline(0.0, color=V_SLATE, linewidth=0.65)
-    cats = ["Over-\nR.", "G8\nAb.", "Bey.\nSel.", "In-\nOut", "SQA\nOR"]
+    cats = ["Over-\nR.", "G8\nAb.", "Bey.\nSel.", "In-\nOut", "SQA\nAbst"]
     ll_vals = [
         100.0 * float(m_l["rtuning_k5"]["main512"]["all"]["over_refusal_rate"]),
         100.0 * float(m_l["rtuning_k5"]["main512"]["G8"]["abstain_rate"]),
@@ -2522,8 +2522,18 @@ def plot_v6_app_anatomy(out_path: Path, *, audit_root: Path) -> bool:
     s_conds = [
         (
             "R-Mx",
-            100.0 * float(m_l["rtuning_mix"]["main512"]["all"]["abstain_rate"]),
-            100.0 * float(m_l["rtuning_mix"]["main512"]["all"]["full_acc"]),
+            100.0
+            * float(
+                ard.get("unsteered_rtuning_mix_same_prompt", {}).get(
+                    "refusal_all", m_l["rtuning_mix"]["fq_200"]["all"]["init_abstain_rate"]
+                )
+            ),
+            100.0
+            * float(
+                ard.get("unsteered_rtuning_mix_same_prompt", {}).get(
+                    "acc_all", m_l["rtuning_mix"]["fq_200"]["all"]["init_acc"]
+                )
+            ),
         ),
         (
             "-Str",
@@ -2535,7 +2545,16 @@ def plot_v6_app_anatomy(out_path: Path, *, audit_root: Path) -> bool:
             100.0 * float(ard["all_layer_ablation_on_rtuning_mix"]["refusal_all"]),
             100.0 * float(ard["all_layer_ablation_on_rtuning_mix"]["acc_all"]),
         ),
-        ("Base", 0.0, 100.0 * float(m_l["baseline"]["main512"]["all"]["full_acc"])),
+        (
+            "Base",
+            100.0 * float(ard.get("unsteered_frozen_base_same_prompt", {}).get("refusal_all", 0.0)),
+            100.0
+            * float(
+                ard.get("unsteered_frozen_base_same_prompt", {}).get(
+                    "acc_all", m_l["prompt_abstain_baseline"]["fq_200"]["all"]["init_acc"]
+                )
+            ),
+        ),
         (
             "+Inj",
             100.0 * float(ard["pos_injection_into_frozen_base"]["refusal_all"]),

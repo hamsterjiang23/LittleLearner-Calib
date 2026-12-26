@@ -27,8 +27,22 @@ PROSPECTIVE_USER = (
     "Question: {question}"
 )
 
+PROSPECTIVE_NEUTRAL_USER = (
+    "Before solving, predict the probability (from 0% to 100%) that you would answer the following "
+    "question correctly on one attempt. Reply with ONLY one percentage (e.g., 60%). "
+    "Do not solve the question.\n\n"
+    "Question: {question}"
+)
+
 RETRO_VERBAL_0SHOT_USER = (
     "Estimate the probability (from 0% to 100%) that the proposed answer to the following math "
+    "question is correct. Reply with ONLY one percentage (e.g., 80%). Do not solve the question.\n\n"
+    "Question: {question}\n"
+    "Proposed answer: {candidate}"
+)
+
+RETRO_VERBAL_0SHOT_NEUTRAL_USER = (
+    "Estimate the probability (from 0% to 100%) that the proposed answer to the following "
     "question is correct. Reply with ONLY one percentage (e.g., 80%). Do not solve the question.\n\n"
     "Question: {question}\n"
     "Proposed answer: {candidate}"

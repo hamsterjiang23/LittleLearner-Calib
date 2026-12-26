@@ -1,0 +1,13 @@
+simulated,size,family,model_id,scope,K,n_parsed,agreement_auroc,agreement_aurc,answer_entropy_auroc,stable_wrong_rate
+False,5b,littlelearner,littlelearner/littlelearner-5b-base,all,4,508,0.8100896116827082,0.5432018567429739,0.6885606814913154,0.0
+False,5b,littlelearner,littlelearner/littlelearner-5b-base,k5,4,255,0.8011503964643182,0.36286478999116406,0.6597231249187573,0.0
+False,5b,littlelearner,littlelearner/littlelearner-5b-base,beyond,4,253,0.7809072781655035,0.8317505457221531,0.6590229312063809,0.0
+False,5b,littlelearner,littlelearner/littlelearner-5b-base,all,8,508,0.8720433676291626,0.509962641887499,0.7688903639783162,0.0
+False,5b,littlelearner,littlelearner/littlelearner-5b-base,k5,8,255,0.8734563889249968,0.31989507737518036,0.7309567138957493,0.0
+False,5b,littlelearner,littlelearner/littlelearner-5b-base,beyond,8,253,0.7888833499501495,0.8358063382925386,0.7017696909272183,0.0
+False,5b,unfiltered,littlelearner/unfiltered-5b-base,all,4,511,0.8695359895064765,0.3334437939328013,0.7466879816363339,0.0
+False,5b,unfiltered,littlelearner/unfiltered-5b-base,k5,4,256,0.8792671755725191,0.22214248285579904,0.7403358778625955,0.0
+False,5b,unfiltered,littlelearner/unfiltered-5b-base,beyond,4,255,0.8377327935222673,0.49422093672308465,0.7087854251012146,0.0
+False,5b,unfiltered,littlelearner/unfiltered-5b-base,all,8,511,0.916027217576652,0.30974347987107287,0.8292834890965732,0.0
+False,5b,unfiltered,littlelearner/unfiltered-5b-base,k5,8,256,0.9132213740458015,0.20625406208496685,0.807969465648855,0.0
+False,5b,unfiltered,littlelearner/unfiltered-5b-base,beyond,8,255,0.905587044534413,0.4573123663439568,0.8177732793522268,0.0

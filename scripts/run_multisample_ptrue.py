@@ -2,7 +2,8 @@
 
 Eliminates the compute-unmatched critique in Experiment 2 by evaluating all baselines at the exact
 same disjoint K/2 = 8 rollout budget on Main-512 across 0.6B, 1.3B, and 5B GRPO pairs:
-  1. Disjoint Agreement@8 (half A)
+  1. Disjoint greedy agreement@8 (half A; fraction of draws matching the greedy answer)
+  1b. Disjoint modal share@8 (half A; share of the most frequent draw, ablation)
   2. Disjoint Neg-Answer-Entropy@8 (-H(p_A), exact numeric semantic entropy on half A)
   3. Compute-Matched Mean-P(True)@8 (frequency-weighted mean P(True) and log-odds over half A)
   4. Compute-Matched Majority-P(True)@8 (P(True) log-odds on half-A majority answer)
@@ -34,22 +35,36 @@ MAIN512_RUNS = {
 }
 
 
-def _half_a_stats(samples: list[str | None]) -> tuple[float, float, str | None, dict[str, int]]:
+def _half_a_stats(
+    samples: list[str | None], greedy: str | None
+) -> tuple[float, float, float, str | None, dict[str, int]]:
+    """Half-A statistics.
+
+    Returns (greedy_agreement, modal_share, neg_entropy, majority_answer, counts).
+    ``greedy_agreement`` matches the paper definition S_m(x): the fraction of the K/2
+    stochastic draws that reproduce the greedy answer a_m(x). ``modal_share`` (the share of
+    the most frequent draw, used as "Con@8" before v8.2) is kept as a separate ablation.
+    """
     k = len(samples)
     half = k // 2
     half_a = [s for s in samples[:half] if s is not None]
     if not half_a:
-        return 0.0, 0.0, None, {}
+        return 0.0, 0.0, 0.0, None, {}
     counts = Counter(half_a)
     maj_ans, maj_cnt = counts.most_common(1)[0]
-    agree = maj_cnt / half
+    modal = maj_cnt / half
+    greedy_agree = (
+        sum(1 for s in samples[:half] if s is not None and s == greedy) / half
+        if greedy is not None
+        else 0.0
+    )
     n_valid = len(half_a)
     ent = 0.0
     for c in counts.values():
         p = c / n_valid
         if p > 0:
             ent -= p * math.log(p)
-    return agree, -ent, maj_ans, dict(counts)
+    return greedy_agree, modal, -ent, maj_ans, dict(counts)
 
 
 def _half_acc(samples: list[str | None], gold: str, start: int, end: int) -> float:
@@ -175,7 +190,9 @@ def _analyze_compute_matched(
                 k = len(samps)
                 half = k // 2
                 gold = str(r["gold"])
-                agree_a, neg_ent_a, maj_a, cnt_a = _half_a_stats(samps)
+                agree_a, modal_a, neg_ent_a, maj_a, cnt_a = _half_a_stats(
+                    samps, None if r.get("answer") is None else str(r["answer"])
+                )
                 p_a = _half_acc(samps, gold, 0, half)
                 p_b = _half_acc(samps, gold, half, k)
 
@@ -206,6 +223,7 @@ def _analyze_compute_matched(
                     "p_b": p_b,
                     "correct": 1.0 if bool(r["correct"]) else 0.0,
                     "agreement_half_a": agree_a,
+                    "modal_share_half_a": modal_a,
                     "neg_entropy_half_a": neg_ent_a,
                     "mean_ptrue_half_a": mean_pt_a,
                     "mean_logodds_half_a": mean_lo_a,
@@ -216,6 +234,7 @@ def _analyze_compute_matched(
 
         signals = (
             ("agreement_half_a", "K/2=8 rollouts"),
+            ("modal_share_half_a", "K/2=8 rollouts"),
             ("neg_entropy_half_a", "K/2=8 rollouts"),
             ("mean_ptrue_half_a", "K/2=8 rollouts + P(True)"),
             ("mean_logodds_half_a", "K/2=8 rollouts + P(True)"),

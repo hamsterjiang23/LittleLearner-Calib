@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Lightweight confidence (a; 5B \MathC{}) and causal merging vs.\ $T^\star$ (b--c).} (a)~5-fold topic CV AUROC, ECE, and paired discordant AUROC ($^\star p{\le}0.004$; AURC in \cref{app:details-heads}). (b)--(c)~Rollback on \LL{}-5B ($\to$\textsc{Chatty}) and \textsc{OLMo-7B} ($\to$Base; $^\dagger$chance floor; dash: MCQ-only Base).}
+\caption{\textbf{Lightweight confidence (a; 5B \MathC{}) and causal merging vs.\ $T^\star$ (b--c).} (a)~5-fold topic CV AUROC, ECE, and paired AUROC ($^\star p{\le}0.004$; Raw $\PTrue$ prob.\ diff.\ vs.\ log-odds $0.388$ in \cref{tab:rq2-indiv-verify}a; AURC in \cref{app:details-heads}). (b)--(c)~Rollback on \LL{}-5B ($\to$\textsc{Chatty}) and \textsc{OLMo-7B} ($\to$Base; $^\dagger$chance floor; dash: MCQ-only Base).}
 \label{tab:exp6}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -17,7 +17,7 @@
 \multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\textit{Single-pass ($1\times$ decode; $\PTrue$ adds 1-token prefill)}}} \\
 \cmidrule(lr){1-6}
 $\PTrue$ (Raw) & 0.472 & 0.591 & 0.609 & 0.321 & 0.445 \\
-$\PTrue$ (Platt, 2-sc) & 0.496 & 0.434 & 0.582 & 0.053 & 0.431 \\
+$\PTrue$ (Platt, 2-sc) & 0.395 & 0.068 & 0.582 & 0.053 & 0.491 \\
 Log-Prob (2-sc) & 0.670 & 0.035 & 0.673 & 0.067 & 0.657$^\star$ \\
 \DualGate{} (wb) & 0.780 & 0.056 & 0.726 & 0.100 & 0.602 \\
 \textbf{Trace-1$\times$} (2-sc) & 0.709 & 0.033 & 0.689 & 0.065 & \textbf{0.705}$^\star$ \\

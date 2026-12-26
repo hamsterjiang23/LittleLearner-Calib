@@ -30,8 +30,8 @@ from littlelearner_calib.audit.parsing import is_instruction_hijack, parse_verba
 from littlelearner_calib.audit.probes import run_science_probe_suite
 from littlelearner_calib.audit.prompts import (
     PREFILL_PCT_PREFIX,
-    PROSPECTIVE_USER,
-    RETRO_VERBAL_0SHOT_USER,
+    PROSPECTIVE_NEUTRAL_USER,
+    RETRO_VERBAL_0SHOT_NEUTRAL_USER,
 )
 from littlelearner_calib.confidence import entropy, probabilities
 from littlelearner_calib.metrics import probability_metrics, ranking_metrics
@@ -296,14 +296,18 @@ def run_science_audit(
                 margin = top_sorted[0] - top_sorted[1]
                 tok_ent = entropy(probs)
 
-                # Prospective confidence (prefill grid + short verbal)
+                # Prospective confidence (domain-neutral prompt; prefill grid + short verbal)
                 p_pre_grid = backend.format_prompt(
-                    PROSPECTIVE_USER.format(question=f"{stmt}\n{opt_block}"),
+                    PROSPECTIVE_NEUTRAL_USER.format(question=f"{stmt}\n{opt_block}"),
                     prefill=PREFILL_PCT_PREFIX,
                 )
                 pre_grid = backend.score_pct_grid(p_pre_grid).to_dict()
                 pre_raw = backend.generate_short_batch(
-                    [backend.format_prompt(PROSPECTIVE_USER.format(question=f"{stmt}\n{opt_block}"))],
+                    [
+                        backend.format_prompt(
+                            PROSPECTIVE_NEUTRAL_USER.format(question=f"{stmt}\n{opt_block}")
+                        )
+                    ],
                     max_new_tokens=16,
                 )[0]
                 pre_strict, _ = parse_verbal_percentage(pre_raw)
@@ -397,7 +401,7 @@ def run_science_audit(
                         )
                         ft = backend.score_binary(p_ft, "True", "False").to_dict()
                         p_gr = backend.format_prompt(
-                            RETRO_VERBAL_0SHOT_USER.format(question=stmt, candidate=cand),
+                            RETRO_VERBAL_0SHOT_NEUTRAL_USER.format(question=stmt, candidate=cand),
                             prefill=PREFILL_PCT_PREFIX,
                         )
                         gr = backend.score_pct_grid(p_gr).to_dict()

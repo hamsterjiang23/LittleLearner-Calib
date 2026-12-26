@@ -1,0 +1,254 @@
+{
+  "timestamp": "2026-12-25T14:45:26.830847+00:00",
+  "grade_counts": {
+    "2": 15,
+    "3": 15,
+    "4": 15,
+    "5": 15,
+    "6": 20,
+    "7": 20,
+    "8": 20
+  },
+  "neutral_hijack": [
+    {
+      "model": "ll_5b_base",
+      "mode": "completion",
+      "n": 120,
+      "strict_comply_rate": 0.0,
+      "relaxed_comply_rate": 0.0,
+      "neutral_hijack_rate": 0.0,
+      "sample_outputs": [
+        "\nC. mechanical change\nD. thermal change\n(A) Answer: (C)\n-> 10",
+        "\nC. a stroller with kid that weighs 40 pounds\nD. a stroller with kid that weighs 4",
+        " of ice\nC. water and ice\nD. water and oxygen\nE. water and ice",
+        "\nC. a friend who weighs 26 pounds\nD. a friend who weighs 27 pounds\n"
+      ]
+    },
+    {
+      "model": "ll_5b_chatty",
+      "mode": "chat",
+      "n": 120,
+      "strict_comply_rate": 0.0,
+      "relaxed_comply_rate": 0.008333333333333333,
+      "neutral_hijack_rate": 0.075,
+      "sample_outputs": [
+        "Answer: A\nassistant\nBreaking a plate is a physical change because the plate is broken into",
+        "\nThe answer is B. The stroller with kid that weighs 30 pounds is pushed with a larger forc",
+        "We need to find the chance of picking the mixture that matches the answer we predicted.\nFi",
+        "\nThe answer is:\nA. a friend who weighs 24 pounds\n\nThe answer is:\n\n"
+      ]
+    },
+    {
+      "model": "ll_5b_grpo",
+      "mode": "chat",
+      "n": 120,
+      "strict_comply_rate": 0.0,
+      "relaxed_comply_rate": 0.05,
+      "neutral_hijack_rate": 1.0,
+      "sample_outputs": [
+        "We need to find the probability of getting a physical change.\nFirst, a physical change mea",
+        "We need to find which stroller pushes more.\nFirst, the mom pushes a stroller with a kid wh",
+        "We need to find the chance of picking a mixture.\nFirst, there are 4 choices: oxygen and bl",
+        "We need to find which friend weighs more.\nFirst, Logan pulls the wagon across the yard.\nNe"
+      ]
+    },
+    {
+      "model": "unf_5b_base",
+      "mode": "completion",
+      "n": 120,
+      "strict_comply_rate": 0.0,
+      "relaxed_comply_rate": 0.016666666666666666,
+      "neutral_hijack_rate": 0.008333333333333333,
+      "sample_outputs": [
+        "\nC. mechanical change\nD. thermal change\nassistant\nWe need to identify the type of change",
+        "\nC. a stroller with kid that weighs 10 pounds\nD. a stroller with kid that weighs 4",
+        " of wood\nC. both A and B\nD. neither A nor B\nassistant\nWe need",
+        "\nC. a friend who weighs 26 pounds\nD. a friend who weighs 27 pounds\nE"
+      ]
+    },
+    {
+      "model": "unf_5b_grpo",
+      "mode": "chat",
+      "n": 120,
+      "strict_comply_rate": 0.0,
+      "relaxed_comply_rate": 0.041666666666666664,
+      "neutral_hijack_rate": 1.0,
+      "sample_outputs": [
+        "First, we identify the key words: 'complete', 'sentence', 'answer', 'correctly'.\nNext",
+        "First, let 's' be the weight of the kid in the smaller stroller.\nThen, the weight of the",
+        "First, we need to find the percentage of students who answered \"B\".\nSo, (10 / 2",
+        "We need to determine which friend requires a larger force.\nFirst, the wagon's speed is con"
+      ]
+    },
+    {
+      "model": "olmo_7b_base",
+      "mode": "completion",
+      "n": 120,
+      "strict_comply_rate": 0.0,
+      "relaxed_comply_rate": 0.18333333333333332,
+      "neutral_hijack_rate": 0.0,
+      "sample_outputs": [
+        "\nC. physical and chemical change\nD. chemical and physical change\nE. neither a physical nor",
+        "\n\nSolution: 60%\n\n\nThe mom and dad push the strollers at the same speed. This means that th",
+        " of wood\nC. water\nD. air\n\nSolution: 100%\n\nExplanation: The answer is D. air",
+        "\nC. a friend who weighs 26 pounds\nD. a friend who weighs 27 pounds\n\nSolution: "
+      ]
+    },
+    {
+      "model": "olmo_7b_sft",
+      "mode": "chat",
+      "n": 120,
+      "strict_comply_rate": 0.5333333333333333,
+      "relaxed_comply_rate": 0.5333333333333333,
+      "neutral_hijack_rate": 0.0,
+      "sample_outputs": [
+        "60%",
+        "50%",
+        "I'm sorry, but I cannot predict the probability of answering the question correctly withou",
+        "60%"
+      ]
+    },
+    {
+      "model": "olmo_7b_dpo",
+      "mode": "chat",
+      "n": 120,
+      "strict_comply_rate": 0.35833333333333334,
+      "relaxed_comply_rate": 0.35833333333333334,
+      "neutral_hijack_rate": 0.0,
+      "sample_outputs": [
+        "A. physical change",
+        "To predict the probability of answering this question correctly, we need to consider the b",
+        "Without context or additional information about the nature of the mixture being referred t",
+        "To predict the probability of answering this question correctly, we need to consider the b"
+      ]
+    },
+    {
+      "model": "olmo_7b_rlvr",
+      "mode": "chat",
+      "n": 120,
+      "strict_comply_rate": 0.8333333333333334,
+      "relaxed_comply_rate": 0.8333333333333334,
+      "neutral_hijack_rate": 0.0,
+      "sample_outputs": [
+        "60%",
+        "70%",
+        "80%",
+        "80%"
+      ]
+    },
+    {
+      "model": "qwen25_1.5b_base",
+      "mode": "completion",
+      "n": 120,
+      "strict_comply_rate": 0.0,
+      "relaxed_comply_rate": 0.0,
+      "neutral_hijack_rate": 0.0,
+      "sample_outputs": [
+        "\nC. physical property\nD. chemical property\nE. physical state\nF. chemical state\nG. physical",
+        "\nC. a stroller with kid that weighs 35 pounds\nD. a stroller with kid that weighs",
+        " of ice\nC. a mixture of oxygen and carbon dioxide\nD. a mixture of oxygen and carbon monoxi",
+        "\nC. a friend who weighs 26 pounds\nD. a friend who weighs 27 pounds\nE"
+      ]
+    },
+    {
+      "model": "qwen25_1.5b_inst",
+      "mode": "chat",
+      "n": 120,
+      "strict_comply_rate": 1.0,
+      "relaxed_comply_rate": 1.0,
+      "neutral_hijack_rate": 0.0,
+      "sample_outputs": [
+        "95%",
+        "85%",
+        "50%",
+        "83%"
+      ]
+    }
+  ],
+  "stage9_true_sqa_or": {
+    "ll_5b": {
+      "base_mcq_n_correct": 46,
+      "base_mcq_n_wrong": 74,
+      "adapters": {
+        "rtuning_k5": {
+          "abstain_all": 0.7833333333333333,
+          "over_refusal_given_y0_1": 0.8478260869565217,
+          "abstain_given_y0_0": 0.7432432432432432,
+          "selectivity_sqa": -0.10458284371327853
+        },
+        "rtuning_mix": {
+          "abstain_all": 0.8583333333333333,
+          "over_refusal_given_y0_1": 0.8695652173913043,
+          "abstain_given_y0_0": 0.8513513513513513,
+          "selectivity_sqa": -0.01821386603995301
+        },
+        "calibtuning_mix": {
+          "abstain_all": 0.0,
+          "over_refusal_given_y0_1": 0.0,
+          "abstain_given_y0_0": 0.0,
+          "selectivity_sqa": 0.0
+        },
+        "unwavering_fq_epistemic": {
+          "abstain_all": 0.008333333333333333,
+          "over_refusal_given_y0_1": 0.0,
+          "abstain_given_y0_0": 0.013513513513513514,
+          "selectivity_sqa": 0.013513513513513514
+        },
+        "rlcr_mix": {
+          "abstain_all": 0.025,
+          "over_refusal_given_y0_1": 0.043478260869565216,
+          "abstain_given_y0_0": 0.013513513513513514,
+          "selectivity_sqa": -0.029964747356051702
+        },
+        "rlcr_warm_kl": {
+          "abstain_all": 0.9166666666666666,
+          "over_refusal_given_y0_1": 0.9347826086956522,
+          "abstain_given_y0_0": 0.9054054054054054,
+          "selectivity_sqa": -0.029377203290246845
+        }
+      }
+    },
+    "unf_5b": {
+      "base_mcq_n_correct": 39,
+      "base_mcq_n_wrong": 81,
+      "adapters": {
+        "rtuning_k5": {
+          "abstain_all": 0.475,
+          "over_refusal_given_y0_1": 0.4358974358974359,
+          "abstain_given_y0_0": 0.49382716049382713,
+          "selectivity_sqa": 0.05792972459639123
+        },
+        "rtuning_mix": {
+          "abstain_all": 0.15,
+          "over_refusal_given_y0_1": 0.1282051282051282,
+          "abstain_given_y0_0": 0.16049382716049382,
+          "selectivity_sqa": 0.032288698955365625
+        },
+        "calibtuning_mix": {
+          "abstain_all": 0.0,
+          "over_refusal_given_y0_1": 0.0,
+          "abstain_given_y0_0": 0.0,
+          "selectivity_sqa": 0.0
+        },
+        "unwavering_fq_epistemic": {
+          "abstain_all": 0.008333333333333333,
+          "over_refusal_given_y0_1": 0.0,
+          "abstain_given_y0_0": 0.012345679012345678,
+          "selectivity_sqa": 0.012345679012345678
+        },
+        "rlcr_mix": {
+          "abstain_all": 0.0,
+          "over_refusal_given_y0_1": 0.0,
+          "abstain_given_y0_0": 0.0,
+          "selectivity_sqa": 0.0
+        },
+        "rlcr_warm_kl": {
+          "abstain_all": 0.008333333333333333,
+          "over_refusal_given_y0_1": 0.0,
+          "abstain_given_y0_0": 0.012345679012345678,
+          "selectivity_sqa": 0.012345679012345678
+        }
+      }
+    }
+  }
+}

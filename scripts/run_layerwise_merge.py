@@ -93,6 +93,29 @@ def _apply_merge(
             param.copy_(merged.to(device=param.device, dtype=param.dtype))
 
 
+def _score_multitoken_labels(
+    model: Any, tokenizer: Any, prompt: str, labels: tuple[str, ...], device: Any, torch_mod: Any
+) -> list[float]:
+    """Exact autoregressive log-likelihood of multi-token candidate continuations (v8.2 fix)."""
+    p_ids = tokenizer.encode(prompt, add_special_tokens=False)
+    plen = len(p_ids)
+    out_scores: list[float] = []
+    with torch_mod.inference_mode():
+        for lab in labels:
+            full = tokenizer.encode(prompt + lab, add_special_tokens=False)
+            if len(full) <= plen or full[:plen] != p_ids:
+                c_ids = tokenizer.encode(lab, add_special_tokens=False)
+                full = p_ids + c_ids
+            inp = torch_mod.tensor([full], dtype=torch_mod.long, device=device)
+            logits = model(input_ids=inp, use_cache=False).logits[0].float()
+            logp = logits.log_softmax(dim=-1)
+            total = 0.0
+            for pos in range(plen, len(full)):
+                total += float(logp[pos - 1, full[pos]].item())
+            out_scores.append(total)
+    return out_scores
+
+
 def _score_single_token_labels(
     model: Any, tokenizer: Any, prompt: str, labels: tuple[str, ...], device: Any, torch_mod: Any
 ) -> list[float]:
@@ -240,7 +263,7 @@ def _eval_math_merge(
                 mode="chat",
                 prefill=PREFILL_PCT_PREFIX,
             )
-            lps = _score_single_token_labels(model, tokenizer, pp, pct_grid, device, torch_mod)
+            lps = _score_multitoken_labels(model, tokenizer, pp, pct_grid, device, torch_mod)
             ps = probabilities(lps, len(pct_grid))
             exp_p = sum(p * v for p, v in zip(ps, grid_vals, strict=True))
             if g <= 5:

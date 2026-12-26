@@ -1,13 +1,13 @@
 \begin{table*}[t]
 \centering
-\caption{\textbf{Controlled pretraining creates a competence chasm while explicit confidence diverges (RQ1).} (a)~\MathC{} Avg@16, G8 Pass@16, and parse (\%) for GRPO; 2-shot CoT greedy and Pass@8 for zero-GRPO 5B Base (\cref{app:details-boundary}). (b)~5B GRPO scope readout. (c)~Pure-Base MCQ Pre-Conf.\ (\cref{tab:app-base-controls}A).}
+\caption{\textbf{Controlled pretraining creates a competence chasm while explicit confidence diverges (RQ1).} (a)~\MathC{} Avg@16, G8 Pass@16, and parse (\%) for GRPO; first-item early-stopped greedy accuracy and G8 Pass@8 for zero-GRPO 5B Base ($^\dagger$Avg@8 in \cref{tab:app-base-controls}B). (b)~5B GRPO scope readout. (c)~Pure-Base MCQ Pre-Conf.\ (\cref{tab:app-base-controls}A).}
 \label{tab:exp1}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
 \savebox{\subtabbox}{%
 \begin{minipage}[b]{0.55\textwidth}
 \noindent\textbf{(a) Math accuracy \& coverage (\%; GRPO / Base)}\\[2pt]
-\renewcommand{\arraystretch}{1.14}
+\renewcommand{\arraystretch}{1.11}
 \begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}llccccc@{}}
 \toprule
  & & \multicolumn{3}{c}{\textbf{Accuracy (\%)}} & \multicolumn{2}{c}{\textbf{Coverage (\%)}} \\
@@ -23,8 +23,8 @@
 \multirow{2}{*}{5B} & LL & 61.1 & 16.2 & 1.8 & 7.7 & 100.0 \\
  & Unf & 62.1 & 35.7 & 43.3 & \textbf{80.8} & 99.8 \\
 \midrule
-\multirow{2}{*}{\textbf{5B Base}} & LL & 16.4 & 2.0 & 0.0 & 0.0 & 97.9 \\
- & Unf & 16.4 & 10.5 & 25.0 & \textbf{46.2} & 96.7 \\
+\multirow{2}{*}{\textbf{5B Base}$^\dagger$} & LL & 38.3 & 6.6 & 0.0 & 0.0 & 99.2 \\
+ & Unf & 48.8 & 25.4 & 38.5 & \textbf{65.4} & 99.8 \\
 \bottomrule
 \end{tabular*}
 \end{minipage}%
@@ -32,7 +32,7 @@
 \usebox{\subtabbox}\hfill
 \begin{minipage}[b][\dimexpr\ht\subtabbox+\dp\subtabbox\relax][s]{0.42\textwidth}
 \noindent\textbf{(b) 5B \textsc{GRPO} scope readout (\MathC{})}\\[2pt]
-\renewcommand{\arraystretch}{0.86}
+\renewcommand{\arraystretch}{0.78}
 \begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
 \toprule
 \textbf{Model / Signal} & \textbf{K--5} & \textbf{G6--7} & \textbf{G8} \\
@@ -44,7 +44,7 @@ Unf-5B $\PTrue$ & 0.852 & 0.786 & 0.649 \\
 \bottomrule
 \end{tabular*}
 \par\vfill\noindent\textbf{(c) Pure-Base MCQ Pre-Conf.\ (\MathC{})}\\[2pt]
-\renewcommand{\arraystretch}{0.86}
+\renewcommand{\arraystretch}{0.78}
 \begin{tabular*}{\linewidth}[b]{@{\extracolsep{\fill}}lccc@{}}
 \toprule
 \textbf{Pure-Base Model} & \textbf{K--5} & \textbf{Bey.} & \textbf{G8} \\

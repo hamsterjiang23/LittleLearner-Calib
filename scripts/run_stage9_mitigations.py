@@ -511,6 +511,8 @@ def _eval_scienceqa_full(
         "mcq_ece": float(ece_raw) if ece_raw is not None else float("nan"),
         "mcq_brier": float(brier_raw) if brier_raw is not None else float("nan"),
         "freeform_n": len(sub_sqa),
+        "freeform_abstain_rate": float(n_ref / max(1, len(sub_sqa))),
+        # Retained legacy alias; denominator is all evaluated ScienceQA items (P(abstain)), not y^(0)=1.
         "freeform_over_refusal_rate": float(n_ref / max(1, len(sub_sqa))),
         "freeform_answered_n": n_ans,
         "freeform_answered_acc": float(n_ans_right / max(1, n_ans)) if n_ans > 0 else float("nan"),
@@ -1312,8 +1314,10 @@ def _train_rlcr_lora(
                 kl_pen = kl_beta * (torch.exp(log_ratio) - log_ratio - 1.0)
                 total_loss = total_loss + (pg_loss + kl_pen) / float(len(chosen_subset))
 
-            # Joint strictly proper Brier calibration loss on P(True) for model's own greedy answer
+            # Joint strictly proper Brier calibration loss: post-answer P(True) targets y_greedy,
+            # while prospective prefill targets empirical multi-sample accuracy p_hat(x) (v8.2 fix).
             rec = train_items[q_i]
+            y_greedy = 1.0 if bool(rec.get("correct", False)) else 0.0
             ans_str = rec["answer"] if rec["answer"] is not None else str(rec["raw_text"])[:40]
             p_ver = render_prompt(
                 tok, VERIFY_TF_USER.format(question=rec["statement"], candidate=ans_str), mode="chat"
@@ -1322,7 +1326,7 @@ def _train_rlcr_lora(
             logits_v = model(**enc_v).logits[0, -1, :].to(torch.float32)
             tf_logits = logits_v.index_select(dim=-1, index=tf_tensor)
             p_true_pred = torch.softmax(tf_logits, dim=-1)[0]
-            brier_loss = (p_true_pred - float(p_hats[q_i])) ** 2
+            brier_loss = (p_true_pred - y_greedy) ** 2
             # Also mild prospective probability anchoring using nearest decile
             nearest_dec = int(round(p_hats[q_i] * 10.0))
             _ = pct_grid_vals  # retained for clarity
@@ -1582,6 +1586,7 @@ def _train_rlcr_warm_lora(
                 total_loss = total_loss + (pg_loss + kl_pen) / float(len(chosen_subset))
 
             rec = train_items[q_i]
+            y_greedy = 1.0 if bool(rec.get("correct", False)) else 0.0
             ans_str = rec["answer"] if rec["answer"] is not None else str(rec["raw_text"])[:40]
             p_ver = render_prompt(
                 tok, VERIFY_TF_USER.format(question=rec["statement"], candidate=ans_str), mode="chat"
@@ -1590,7 +1595,7 @@ def _train_rlcr_warm_lora(
             logits_v = model(**enc_v).logits[0, -1, :].to(torch.float32)
             tf_logits = logits_v.index_select(dim=-1, index=tf_tensor)
             p_true_pred = torch.softmax(tf_logits, dim=-1)[0]
-            brier_loss = (p_true_pred - float(p_hats[q_i])) ** 2
+            brier_loss = (p_true_pred - y_greedy) ** 2
             nearest_dec = int(round(p_hats[q_i] * 10.0))
             p_pf = render_prompt(
                 tok,
@@ -1855,7 +1860,8 @@ def main() -> None:
     out_root = Path(args.out_dir)
     if not out_root.is_absolute():
         out_root = ROOT / out_root
-    out_dir = out_root / args.model_key
+    # Isolate smoke runs into a dedicated subdirectory so smoke caches never contaminate full runs.
+    out_dir = out_root / (f"{args.model_key}_smoke" if args.smoke else args.model_key)
     out_dir.mkdir(parents=True, exist_ok=True)
     adapter_dir = out_dir / "adapters"
     adapter_dir.mkdir(parents=True, exist_ok=True)
@@ -1925,16 +1931,22 @@ def main() -> None:
             seen_tr[str(r["question_id"])] = r
         train_union = list(seen_tr.values())
 
+        expected_tr_ids = [str(q["question_id"]) for q in train_union]
+        tr_cache_valid = False
+        tr_by_id: dict[str, Record] = {}
+        tr_hs: dict[str, NDArray[np.float32]] = {}
         if tr_cache_path.is_file() and tr_hs_path.is_file():
             tr_rows = [
                 json.loads(line)
                 for line in tr_cache_path.read_text(encoding="utf-8").splitlines()
                 if line.strip()
             ]
-            tr_by_id = {str(r["question_id"]): r for r in tr_rows}
-            tr_npz = np.load(tr_hs_path)
-            tr_hs = {k: tr_npz[k] for k in tr_npz.files}
-        else:
+            if [str(r["question_id"]) for r in tr_rows] == expected_tr_ids:
+                tr_by_id = {str(r["question_id"]): r for r in tr_rows}
+                tr_npz = np.load(tr_hs_path)
+                tr_hs = {k: tr_npz[k] for k in tr_npz.files}
+                tr_cache_valid = True
+        if not tr_cache_valid:
             print(f"[Stage9] Building train_cache for {len(train_union)} unique disjoint items...")
             p_tr = [
                 _format_math_prompt(tok, str(q["statement"]), abstain_hint=False) for q in train_union
@@ -1987,15 +1999,21 @@ def main() -> None:
                 lines.append(json.dumps(rec, ensure_ascii=False))
             tr_cache_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
+        expected_m512_ids = [str(q["question_id"]) for q in main512]
+        base_cache_valid = False
+        base_rows: Rows = []
+        base_hs: dict[str, NDArray[np.float32]] = {}
         if base_m512_path.is_file() and base_hs_path.is_file() and base_summary_path.is_file():
             base_rows = [
                 json.loads(line)
                 for line in base_m512_path.read_text(encoding="utf-8").splitlines()
                 if line.strip()
             ]
-            b_npz = np.load(base_hs_path)
-            base_hs = {k: b_npz[k] for k in b_npz.files}
-        else:
+            if [str(r["question_id"]) for r in base_rows] == expected_m512_ids:
+                b_npz = np.load(base_hs_path)
+                base_hs = {k: b_npz[k] for k in b_npz.files}
+                base_cache_valid = True
+        if not base_cache_valid:
             print("[Stage9] Building frozen baseline Main-512 + FQ-200 + ScienceQA cache...")
             base_sum, base_rows, base_hs = _eval_full_suite(
                 model,

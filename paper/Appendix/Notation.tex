@@ -1,78 +1,13 @@
 \section{Preliminaries}
 \label{app:prelim}
 
-This section provides the complete formal problem setup, estimator definitions, and mitigation formulations omitted from the concise main-body overview (\cref{sec:method}).
-
-\subsection{Setup \& Capability Taxonomy}
-\label{app:prelim-taxonomy}
-Let $(\theta_L, \theta_U)$ denote a frozen, architecture-matched pair of language models trained from scratch under identical architecture, parameter count ($0.6\mathrm{B}$, $1.3\mathrm{B}$, or $5\mathrm{B}$), and $88\mathrm{B}$-token pretraining budget, differing solely in pretraining corpus exposure: $\theta_L$ (\LL{}) is pretrained strictly on an elementary-school ($\Kfive$) curriculum, whereas $\theta_U$ (\Unf{}) is pretrained on unrestricted FineWeb-Edu text without grade filtering \citep{li2026littlelearner}.
-Each evaluation item $x \in \mathcal{X}$ carries a verified reference answer $a^\star(x)$, grade label $g(x) \in \{2,\dots,8\}$, and curriculum topic standard $k(x)$.
-The corpus partitions disjointly into in-scope elementary items $\Kfive = \{x : g(x) \le 5\}$ and out-of-scope middle-school items $\Beyond = \Near \sqcup \EqEight$, where $\Near = \{x : g(x) \in \{6,7\}\}$ and $\EqEight = \{x : g(x) = 8\}$ isolates linear algebraic equations absent from $\mathcal{D}_L$.
-To separate pretraining-exposure limits from post-training readout distortions, we evaluate each controlled pair across pure Base, dialogue SFT (\LL{} \textsc{Chatty}), and math RLVR (\textsc{GRPO-Math-Expert}), and replicate all transferable post-training findings outside the Qwen architecture on four-stage \textsc{OLMo-7B} (Base $\to$ SFT $\to$ DPO $\to$ RLVR; \citealp{olmo2025two}) and \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
-
-Within this setting, we disentangle four distinct capabilities for each model $m \in \{L, U\}$:
-\begin{enumerate}[leftmargin=*,nosep,topsep=1.5pt]
-\item \textbf{Generation (Competence).} Under greedy decoding, model $m$ produces reasoning trace $y_{1:T}^{(m)}(x)$ and parsed canonical answer $a_m(x)$ with binary correctness $y_m(x) = \Ind{a_m(x) = a^\star(x)}$. Under $K$ independent stochastic rollouts $\hat{a}_m^{(1)}(x),\dots,\hat{a}_m^{(K)}(x)$ (rollout budgets $K$ detailed in \cref{app:details-setup}), empirical single-attempt competence is $p_m(x) = \mathrm{Avg@}K(x) = \frac{1}{K}\sum_{r=1}^{K}\Ind{\hat{a}_m^{(r)}(x) = a^\star(x)}$, alongside existence rate $\mathrm{Pass@}K(x) = \max_{r}\Ind{\hat{a}_m^{(r)}(x) = a^\star(x)}$.
-\item \textbf{Verification.} Presented with a question $x$ and a single anonymous candidate $a \in \{a_L(x), a_U(x), a^\star(x), a_{\mathrm{neg}}(x)\}$ stripped of model identity, rater $r \in \{L,U\}$ assigns True/False log-odds $\logodds_r(x,a) = \log P_r(\mathrm{True}\mid x,a) - \log P_r(\mathrm{False}\mid x,a)$ (single-pass or after $256$-token chain-of-thought verification). Here $a_{\mathrm{neg}}(x)$ is a verified incorrect distractor strictly matched in numeric surface format (integer, fraction, or decimal) to $a^\star(x)$ to remove surface-form shortcuts.
-\item \textbf{Metacognition.} We evaluate both \emph{prospective self-prediction} before generating an answer and \emph{individuated metacognition} on discordant items ($y_U(x) \neq y_L(x)$), where shared item difficulty cancels and a calibrated confidence gap $\dcq(x) = c_U(x) - c_L(x)$ must identify which model solved $x$ better than topic-preserving chance.
-\item \textbf{Verbalization.} We test whether models faithfully follow scalar percentage or abstention prompts without collapsing into uncalibrated ceilings or single-domain \emph{verbal-prompt hijacking} (ignoring a probability or multiple-choice prompt to launch into unprompted chain-of-thought math templates).
-\end{enumerate}
-
-\subsection{Confidence \& Risk Metrics}
-\label{app:prelim-estimators}
-For every item $x$, we group candidate confidence estimators $c_m(x) \in \R$ into three computational tiers:
-
-\paragraph{Explicit single-pass readouts ($1\times$ or $1\times{+}p$).}
-Pre-answer confidence (\Prefill{}) queries the model prior to solving over the prefix-free percentage-string grid $\mathcal{G} = \{\texttt{"0\%"},\texttt{"10\%"},\dots,\texttt{"100\%"}\}$ with numeric values $v(g) \in \{0, 0.1, \dots, 1.0\}$ immediately after ``\texttt{Probability: }''.
-Because the \LL{}/\Unf{} tokenizers split digits individually, each label $g = (g_1,\dots,g_{|g|})$ terminates in ``\texttt{\%}'' (rendering ``\texttt{10\%}'' and ``\texttt{100\%}'' strictly prefix-free) and is scored by its exact multi-token autoregressive continuation log-likelihood $\log p_\theta(g \mid \pi_{\mathrm{pre}}(x)) = \sum_{t=1}^{|g|} \log p_\theta(g_t \mid \pi_{\mathrm{pre}}(x), g_{<t})$ via batched forward evaluation:
-\begin{equation}
-c_{\mathrm{pre}}(x) = \sum_{g \in \mathcal{G}} v(g)\,\frac{p_\theta(g \mid \pi_{\mathrm{pre}}(x))}{\sum_{u \in \mathcal{G}} p_\theta(u \mid \pi_{\mathrm{pre}}(x))},
-\end{equation}
-where $\pi_{\mathrm{pre}}(x)$ denotes the pre-answer confidence prompt.
-Retrospective $\PTrue(x,a) = \sigma(\logodds_m(x,a))$ scores the model's own greedy answer $a_m(x)$ in an anonymous single-token prefill ($1\times{+}p$).
-On multiple-choice benchmarks (\SciQA{}, \textsc{MMLU}), confidence is the maximum softmax probability $\mathrm{MSP}(x) = \max_{o \in \mathcal{O}} p_\theta(o \mid x)$ over normalized option logits, calibrated post-hoc via single-scalar temperature scaling $p_\theta^{(T)}(o\mid x) \propto \exp(z_o / T^\star)$ \citep{guo2017calibration}.
-
-\paragraph{Behavioral dispersion ($K\times$ decode).}
-Self-consistency $S_m(x) = \frac{1}{K}\sum_{r=1}^{K}\Ind{\hat{a}_m^{(r)}(x) = a_m(x)}$ measures agreement between stochastic draws and the canonical greedy answer, while answer entropy $H_{\mathrm{ans}}(x) = -\sum_{a}\hat{q}_m(a\mid x)\log \hat{q}_m(a\mid x)$ summarizes the empirical answer distribution $\hat{q}_m$.
-For compute-matched comparisons against $\PTrue$, we split $K{=}16$ rollouts into disjoint halves of $K/2{=}8$ draws and compare \Agree{}@8 directly against $\mathrm{Mean\text{-}}\PTrue$@8.
-
-\paragraph{Zero-edit trace and low-compute estimators ($1\times$--$3\times$ decode).}
-Using only the greedy decoding logits already computed during generation (zero extra forward passes and zero hidden-state access), \textbf{Trace-1$\times$} scores negative mean token entropy along the greedy chain:
-\begin{equation}
-c_{\mathrm{tr}}(x) = -\frac{1}{T}\sum_{t=1}^{T} H\!\big(p_\theta(\cdot \mid x, y_{<t})\big),
-\end{equation}
-where $H(p) = -\sum_w p(w)\log p(w)$.
-Adding $k \in \{1,2\}$ stochastic checks yields agreement indicator $\bar{a}_k(x) = \frac{1}{k}\sum_{j=1}^{k}\Ind{\hat{a}_m^{(j)}(x) = a_m(x)}$, giving the zero-training score $c_{\mathrm{TC}}^{(0)}(x) = \frac{1}{2}\exp(c_{\mathrm{tr}}(x)) + \frac{1}{2}\bar{a}_1(x)$ and the 3-scalar monotonic Platt-calibrated estimator $\hat{p}_{\mathrm{TC}}(x) = \sigma(w_1 c_{\mathrm{tr}}(x) + w_2 \bar{a}_k(x) + b)$ with $w_1, w_2 \ge 0$ fit strictly inside training folds.
-
-\paragraph{Evaluation metrics.}
-Main-text results anchor on two orthogonal axes: correctness discrimination via \textbf{AUROC} ($\uparrow$) and probability calibration via equal-width $10$-bin \textbf{ECE} ($\downarrow$),
-\begin{equation}
-\mathrm{ECE} = \sum_{b=1}^{10} \frac{|I_b|}{n}\,\Big|\mathrm{acc}(I_b) - \mathrm{conf}(I_b)\Big|,
-\end{equation}
-supplemented in Appendices~D--F by the proper \textbf{Brier score} $\frac{1}{n}\sum_{i=1}^{n}(c_i - y_i)^2$ ($\downarrow$) and selective-risk \textbf{AURC} ($\downarrow$; \citealp{geifman2017selective}).
-
-\subsection{Mitigations \& Frozen Repairs}
-\label{app:prelim-mitigations}
-To test whether active post-training can overcome pretraining blind spots, we audit five representative paradigms on our strictly disjoint \MathC{} training pool holding out the evaluation split, Grade~8, and \SciQA{} (exact counts in \cref{app:details-setup}):
-(i)~\textbf{Abstention Prompting \& Activation Steering} \citep{li2023iti}: zero-training prompt instructions and mid-layer mean-difference steering;
-(ii)~\textbf{Refusal Tuning (\textsc{R-Tuning})} \citep{zhang2024rtuning}: supervised rank-16 LoRA fine-tuning that replaces model-wrong training targets with explicit abstention (``\emph{I do not know}'');
-(iii)~\textbf{Calibration Tuning} \citep{kapoor2024taught}: supervised rank-16 LoRA aligning explicit $\PTrue$ and pre-answer probability heads to empirical correctness labels;
-(iv)~\textbf{Skeptical Follow-Up DPO (\textsc{Unwavering-FQ})} \citep{xie2024ask}: two-turn preference optimization pairing correct persistence vs.\ surrender ($\mathrm{C{\to}C} \succ \mathrm{C{\to}W}$) and wrong abstention vs.\ stubborn repetition ($\mathrm{W{\to}IDK} \succ \mathrm{W{\to}W}$); and
-(v)~\textbf{Brier+Abstention RL (\textsc{RLCR})} \citep{damani2025rlcr}: online group-relative RL combining accuracy, abstention, and proper Brier scoring under both cold-start and light refusal-SFT warm-start initialization.
-Full statistical derivations, bootstrap resampling, and causal surgery estimators follow in \cref{app:stats,app:stage9}.
-
-\section{Notation Summary}
-\label{app:notation}
-
-\cref{tab:app-notation} collects all mathematical symbols and estimators used across \cref{sec:method,sec:experiments} and \cref{app:stage9}.
-
 \begin{table*}[t]
 \centering
 \caption{\textbf{Summary of mathematical notation and evaluation estimators.} Every symbol is defined concisely on a single line across three thematic groups matching \cref{sec:method,sec:experiments} and \cref{app:stage9}.}
 \label{tab:app-notation}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{1.04}
+\renewcommand{\arraystretch}{0.88}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lll@{}}
 \toprule
 \textbf{Symbol} & \textbf{Plain-Language Mathematical Definition} & \textbf{Scope} \\
@@ -101,8 +36,134 @@ $\cos_b, \cos_{\mathrm{res}}$ & Cross-checkpoint boundary cosine; residualized c
 $c_{\mathrm{tr}}, c_{\mathrm{TC}}^{(0)}$ & Greedy trace negative mean token entropy (\textbf{Trace-1$\times$}) and 0-train \textbf{Trace+1} & RQ4 \\
 $c_{\mathrm{DG}}, T^\star$ & Boundary-gated frozen head $q_{\mathrm{in}}\hat{p}_{\mathrm{in}}{+}(1{-}q_{\mathrm{in}})\hat{p}_{\mathrm{out}}$; 1-scalar temperature & RQ4 \\
 $\theta^{(\ell)}, \alpha_\ell$ & Depth-graded merged weights $(1{-}\alpha_\ell)\theta_{\mathrm{RL}}^{(\ell)}{+}\alpha_\ell\theta_{\mathrm{ref}}^{(\ell)}$ at layer $\ell$ & RQ4 \\
-$\mathrm{C{\to}W}, \mathrm{W{\to}W}$ & Follow-up vacillation (right$\to$wrong) and blind-spot rigidity (wrong$\to$wrong) & RQ4, F \\
+$\mathrm{C{\to}W}, \mathrm{W{\to}W}$ & Follow-up vacillation (right$\to$wrong) and wrong$\to$wrong non-abstention & RQ4, F \\
 $r_{\mathrm{mid}}, v_{\mathrm{bound}}$ & Mid-layer ($50\%/75\%$ depth) mean-difference refusal and boundary directions & RQ4, F \\
 \bottomrule
 \end{tabular*}
 \end{table*}
+
+This section provides the complete formal problem setup, estimator definitions, and mitigation formulations omitted from the concise main-body overview (\cref{sec:method}).
+
+\subsection{Setup \& Capability Taxonomy}
+\label{app:prelim-taxonomy}
+Let $(\theta_L, \theta_U)$ denote a frozen, architecture-matched pair of language models trained from scratch under identical architecture, parameter count ($0.6\mathrm{B}$, $1.3\mathrm{B}$, or $5\mathrm{B}$), and $88\mathrm{B}$-token pretraining budget, differing solely in pretraining corpus exposure: $\theta_L$ (\LL{}) is pretrained strictly on an elementary-school ($\Kfive$) curriculum, whereas $\theta_U$ (\Unf{}) is pretrained on unrestricted FineWeb-Edu text without grade filtering \citep{li2026littlelearner}.
+Each evaluation item $x \in \mathcal{X}$ carries a verified reference answer $a^\star(x)$, grade label $g(x) \in \{2,\dots,8\}$, and curriculum topic standard $k(x)$.
+The corpus partitions disjointly into in-scope elementary items $\Kfive = \{x : g(x) \le 5\}$ and out-of-scope middle-school items $\Beyond = \Near \sqcup \EqEight$, where $\Near = \{x : g(x) \in \{6,7\}\}$ and $\EqEight = \{x : g(x) = 8\}$ isolates linear algebraic equations outside the elementary curriculum label (grade labels approximate corpus exposure rather than item-level proof).
+To separate pretraining-exposure limits from post-training readout distortions, we evaluate each controlled pair across pure Base, dialogue SFT (\LL{} \textsc{Chatty}), and math RLVR (\textsc{GRPO-Math-Expert}), and replicate all transferable post-training findings outside the Qwen architecture on four-stage \textsc{OLMo-7B} (Base $\to$ SFT $\to$ DPO $\to$ RLVR; \citealp{olmo2025two}) and \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
+
+Within this setting, we disentangle four distinct capabilities for each model $m \in \{L, U\}$:
+\begin{enumerate}[leftmargin=*,nosep,topsep=1.5pt]
+\item \textbf{Generation (Competence).} Under greedy decoding, model $m$ produces reasoning trace $y_{1:T}^{(m)}(x)$ and parsed canonical answer $a_m(x)$ with binary correctness $y_m(x) = \Ind{a_m(x) = a^\star(x)}$. Under $K$ independent stochastic rollouts $\hat{a}_m^{(1)}(x),\dots,\hat{a}_m^{(K)}(x)$ (rollout budgets $K$ detailed in \cref{app:details-setup}), empirical single-attempt competence is $p_m(x) = \mathrm{Avg@}K(x) = \frac{1}{K}\sum_{r=1}^{K}\Ind{\hat{a}_m^{(r)}(x) = a^\star(x)}$, alongside existence rate $\mathrm{Pass@}K(x) = \max_{r}\Ind{\hat{a}_m^{(r)}(x) = a^\star(x)}$.
+\item \textbf{Verification.} Presented with a question $x$ and a single anonymous candidate $a \in \{a_L(x), a_U(x), a^\star(x), a_{\mathrm{neg}}(x)\}$ stripped of model identity, rater $r \in \{L,U\}$ assigns True/False log-odds $\logodds_r(x,a) = \log P_r(\mathrm{True}\mid x,a) - \log P_r(\mathrm{False}\mid x,a)$ (single-pass or after $256$-token chain-of-thought verification). Here $a_{\mathrm{neg}}(x)$ is a verified incorrect distractor strictly matched in numeric surface format (integer, fraction, or decimal) to $a^\star(x)$ to remove surface-form shortcuts.
+\item \textbf{Metacognition.} We evaluate both \emph{prospective self-prediction} before generating an answer and \emph{individuated metacognition} on discordant items ($y_U(x) \neq y_L(x)$), where shared item difficulty cancels and a calibrated confidence gap $\dcq(x) = c_U(x) - c_L(x)$ must identify which model solved $x$ better than topic-preserving chance.
+\item \textbf{Verbalization.} We test whether models faithfully follow scalar percentage or abstention prompts without collapsing into uncalibrated ceilings or single-domain \emph{verbal-prompt hijacking} (ignoring a probability or multiple-choice prompt to launch into unprompted chain-of-thought math templates).
+\end{enumerate}
+
+\subsection{Confidence \& Risk Metrics}
+\label{app:prelim-estimators}
+\begin{table*}[t]
+\centering
+\caption{\textbf{Immutable Hugging Face checkpoint revisions (commit prefix; full 40-char SHAs in release manifest).} Controlled pairs live under \texttt{littlelearner/} (\texttt{ll}=\texttt{littlelearner}, \texttt{unf}=\texttt{unfiltered}); 0.6B/1.3B run in \texttt{fp32}, and 5B/1.5B/7B run in A100 \texttt{bf16}.}
+\label{tab:app-models}
+\footnotesize
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{0.84}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+\textbf{Model} & \textbf{Hugging Face Repository ID} & \textbf{Commit Prefix} \\
+\midrule
+0.6/1.3/5B Base & \texttt{\{ll,unf\}-\{0.6,1.3,5\}b-base} & 822e/fb0b; 8a1e/f8c9; 567e/5a4b \\
+0.6/1.3/5B GRPO & \texttt{\{ll,unf\}-\{0.6,1.3,5\}b-grpo-math-expert} & 301a/8194; 59e7/1737; 2fd1/6dea \\
+LL Chatty SFT & \texttt{littlelearner-\{0.6,1.3,5\}b-chatty} & f882 / b492 / ad66 \\
+Qwen2.5-1.5B & \texttt{Qwen/Qwen2.5-1.5B\{,-Instruct\}} & 8faed7 / 989aa7 \\
+OLMo-7B & \texttt{allenai/OLMo-2-1124-7B\{,-SFT,-DPO,-Instruct\}} & 7df9 / 1de0 / e34e / 470b \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+For every item $x$, we group candidate confidence estimators $c_m(x) \in \R$ into three computational tiers:
+
+\paragraph{Explicit single-pass readouts ($1\times$ or $1\times{+}p$).}
+Pre-answer confidence (\Prefill{}) queries the model prior to solving over the prefix-free percentage-string grid $\mathcal{G} = \{\texttt{"0\%"},\texttt{"10\%"},\dots,\texttt{"100\%"}\}$ with numeric values $v(g) \in \{0, 0.1, \dots, 1.0\}$ immediately after ``\texttt{Probability: }''.
+Because the \LL{}/\Unf{} tokenizers split digits individually, each label $g = (g_1,\dots,g_{|g|})$ terminates in ``\texttt{\%}'' (rendering ``\texttt{10\%}'' and ``\texttt{100\%}'' strictly prefix-free) and is scored by its exact multi-token autoregressive continuation log-likelihood $\log p_\theta(g \mid \pi_{\mathrm{pre}}(x)) = \sum_{t=1}^{|g|} \log p_\theta(g_t \mid \pi_{\mathrm{pre}}(x), g_{<t})$ via batched forward evaluation:
+\begin{equation}
+c_{\mathrm{pre}}(x) = \sum_{g \in \mathcal{G}} v(g)\,\frac{p_\theta(g \mid \pi_{\mathrm{pre}}(x))}{\sum_{u \in \mathcal{G}} p_\theta(u \mid \pi_{\mathrm{pre}}(x))},
+\end{equation}
+where $\pi_{\mathrm{pre}}(x)$ denotes the pre-answer confidence prompt.
+Retrospective $\PTrue(x,a) = \sigma(\logodds_m(x,a))$ scores the model's own greedy answer $a_m(x)$ in an anonymous single-token prefill ($1\times{+}p$).
+On multiple-choice benchmarks (\SciQA{}, \textsc{MMLU}), confidence is the maximum softmax probability $\mathrm{MSP}(x) = \max_{o \in \mathcal{O}} p_\theta(o \mid x)$ over normalized option logits, calibrated post-hoc via single-scalar temperature scaling $p_\theta^{(T)}(o\mid x) \propto \exp(z_o / T^\star)$ \citep{guo2017calibration}.
+
+\paragraph{Behavioral dispersion ($K\times$ decode).}
+Self-consistency $S_m(x) = \frac{1}{K}\sum_{r=1}^{K}\Ind{\hat{a}_m^{(r)}(x) = a_m(x)}$ measures agreement between stochastic draws and the canonical greedy answer, while answer entropy $H_{\mathrm{ans}}(x) = -\sum_{a}\hat{q}_m(a\mid x)\log \hat{q}_m(a\mid x)$ summarizes the empirical answer distribution $\hat{q}_m$.
+For compute-matched comparisons against $\PTrue$, we split $K{=}16$ rollouts into disjoint halves of $K/2{=}8$ draws and compare greedy \Agree{}@8 directly against $\mathrm{Mean\text{-}}\PTrue$@8, reporting modal-answer share@8 (share of the most frequent draw) as a separate ablation where noted.
+
+\paragraph{Zero-edit trace and low-compute estimators ($1\times$--$3\times$ decode).}
+Using only the greedy decoding logits already computed during generation (zero extra forward passes and zero hidden-state access), \textbf{Trace-1$\times$} scores negative mean token entropy along the greedy chain:
+\begin{equation}
+c_{\mathrm{tr}}(x) = -\frac{1}{T}\sum_{t=1}^{T} H\!\big(p_\theta(\cdot \mid x, y_{<t})\big),
+\end{equation}
+where $H(p) = -\sum_w p(w)\log p(w)$.
+Adding $k \in \{1,2\}$ stochastic checks yields agreement indicator $\bar{a}_k(x) = \frac{1}{k}\sum_{j=1}^{k}\Ind{\hat{a}_m^{(j)}(x) = a_m(x)}$, giving the zero-training score $c_{\mathrm{TC}}^{(0)}(x) = \frac{1}{2}\exp(c_{\mathrm{tr}}(x)) + \frac{1}{2}\bar{a}_1(x)$ and the 3-scalar monotonic Platt-calibrated estimator $\hat{p}_{\mathrm{TC}}(x) = \sigma(w_1 c_{\mathrm{tr}}(x) + w_2 \bar{a}_k(x) + b)$ with $w_1, w_2 \ge 0$ fit strictly inside training folds.
+
+\paragraph{Evaluation metrics.}
+Main-text results anchor on two orthogonal axes: correctness discrimination via \textbf{AUROC} ($\uparrow$) and probability calibration via equal-width $10$-bin \textbf{ECE} ($\downarrow$),
+\begin{equation}
+\mathrm{ECE} = \sum_{b=1}^{10} \frac{|I_b|}{n}\,\Big|\mathrm{acc}(I_b) - \mathrm{conf}(I_b)\Big|,
+\end{equation}
+supplemented in Appendices~D--F by the proper \textbf{Brier score} $\frac{1}{n}\sum_{i=1}^{n}(c_i - y_i)^2$ ($\downarrow$) and selective-risk \textbf{AURC} ($\downarrow$; \citealp{geifman2017selective}).
+
+\subsection{Mitigations \& Frozen Repairs}
+\label{app:prelim-mitigations}
+To test whether active post-training can overcome pretraining blind spots, we audit five representative paradigms on our strictly disjoint \MathC{} training pool holding out the evaluation split, Grade~8, and \SciQA{} (exact counts in \cref{app:details-setup}):
+(i)~\textbf{Abstention Prompting \& Activation Steering} \citep{li2023iti}: zero-training prompt instructions and mid-layer mean-difference steering;
+(ii)~\textbf{Refusal Tuning (\textsc{R-Tuning})} \citep{zhang2024rtuning}: supervised rank-16 LoRA fine-tuning that replaces model-wrong training targets with explicit abstention (``\emph{I do not know}'');
+(iii)~\textbf{Calibration Tuning} \citep{kapoor2024taught}: supervised rank-16 LoRA aligning explicit $\PTrue$ and pre-answer probability heads to empirical correctness labels;
+(iv)~\textbf{Skeptical Follow-Up DPO (\textsc{Unwavering-FQ})} \citep{xie2024ask}: two-turn preference optimization pairing correct persistence vs.\ surrender ($\mathrm{C{\to}C} \succ \mathrm{C{\to}W}$) and wrong abstention vs.\ stubborn repetition ($\mathrm{W{\to}IDK} \succ \mathrm{W{\to}W}$); and
+(v)~\textbf{Brier+Abstention RL (\textsc{RLCR})} \citep{damani2025rlcr}: a lightweight fixed-rollout group-relative RL variant combining accuracy, abstention, and Brier calibration terms under cold-start and light refusal-SFT warm-start initialization.
+Full statistical derivations, bootstrap resampling, and causal surgery estimators follow in \cref{app:stats,app:stage9}.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Complete three-scale \MathC{} coverage (Panel~A) and 5B curriculum-scope contrast between pre-generation confidence and $\PTrue$ saturation (Panel~B).}}
+\label{tab:app-main512-full}
+\footnotesize
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{0.78}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
+\toprule
+\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale \MathC{} Coverage (Greedy / Avg@16 / Pass@16, \%) \& Boundary Gaps}}} \\
+\midrule
+ & & \multicolumn{4}{c}{\textbf{Accuracy \& Parse (\%)}} & \multicolumn{2}{c}{\textbf{Paired DiD}} \\
+\cmidrule(lr){3-6}\cmidrule(l){7-8}
+\textbf{Size} & \textbf{Model} & \textbf{$\Kfive$} & \textbf{$\Beyond$} & \textbf{$\EqEight$} & \textbf{Parse} & \textbf{$\ddp$ [CI]} & \textbf{LO DiD ($q$)} \\
+\midrule
+\multirow{2}{*}{0.6B} & \LL{} & 42.6/40.2/60.9 & 8.2/6.5/18.0 & 0.0/0.6/1.9 & 99.8 & \multirow{2}{*}{+0.088 [+0.04,+0.14]} & \multirow{2}{*}{$-$0.771 (0.006)} \\
+ & \Unf{} & 38.7/36.3/53.9 & 12.9/11.3/31.6 & 9.6/9.6/40.4 & 99.8 & & \\
+\midrule
+\multirow{2}{*}{1.3B} & \LL{} & 48.0/46.6/61.3 & 6.2/6.3/16.0 & 1.9/0.6/1.9 & 100.0 & \multirow{2}{*}{+0.113 [+0.06,+0.16]} & \multirow{2}{*}{+0.081 (0.957)} \\
+ & \Unf{} & 52.7/50.5/65.2 & 23.8/21.5/48.8 & 30.8/24.4/80.8 & 99.6 & & \\
+\midrule
+\multirow{2}{*}{5B} & \LL{} & 60.9/61.1/75.8 & 15.2/16.2/28.9 & 3.8/1.8/7.7 & 100.0 & \multirow{2}{*}{+0.185 [+0.12,+0.25]} & \multirow{2}{*}{$-$1.279 (0.002)} \\
+ & \Unf{} & 63.3/62.1/79.3 & 36.7/35.7/57.0 & 40.4/43.3/80.8 & 99.8 & & \\
+\bottomrule
+\end{tabular*}
+
+\vspace{1.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: 5B Curriculum-Scope Breakdown on \MathC{} (\LL{}-5B vs.\ \Unf{}-5B \textsc{GRPO})}}} \\
+\midrule
+ & \multicolumn{3}{c}{\textbf{\LL{}-5B}} & \multicolumn{3}{c}{\textbf{\Unf{}-5B}} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+\textbf{Scope} & \textbf{Pre-Conf.} & \textbf{$\PTrue$ (LO)} & \textbf{Avg / Gr (\%)} & \textbf{Pre-Conf.} & \textbf{$\PTrue$ (LO)} & \textbf{Avg / Gr (\%)} \\
+\midrule
+$\Kfive$ & 0.180 & 0.957 (+4.39) & 61.1 / 60.9 & 0.289 & 0.852 (+2.19) & 62.1 / 63.3 \\
+$\Near$ & 0.076 & 0.976 (+5.02) & 19.9 / 18.1 & 0.351 & 0.786 (+1.69) & 33.8 / 35.8 \\
+$\EqEight$ & \textbf{0.061} & \textbf{0.983} (+4.76) & 1.8 / 3.8 & \textbf{0.532} & \textbf{0.649} (+0.70) & 43.3 / 40.4 \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\section{Notation Summary}
+\label{app:notation}
+
+\cref{tab:app-notation} collects all mathematical symbols and estimators used across \cref{sec:method,sec:experiments} and \cref{app:stage9}.

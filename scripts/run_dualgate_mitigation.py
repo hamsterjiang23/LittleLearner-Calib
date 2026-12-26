@@ -81,11 +81,27 @@ def _predict_ridge_clipped(
     return np.clip(xs @ w + bias, 0.0, 1.0)
 
 
+def _platt_objective(
+    x: NDArray[np.float64], y: NDArray[np.float64], w: NDArray[np.float64], reg: NDArray[np.float64]
+) -> float:
+    """L2-regularized logistic negative log-likelihood (numerically stable)."""
+    z = x @ w
+    nll = float(np.sum(np.logaddexp(0.0, z) - y * z))
+    return nll + 0.5 * float(w @ reg @ w)
+
+
 def _fit_platt_1d(scores: NDArray[np.float64], y: NDArray[np.float64]) -> tuple[float, float]:
+    """Damped Newton fit of p = sigmoid(a * s + b) with backtracking line search.
+
+    The undamped Newton iteration used before v8.2 could diverge on saturated inputs (e.g. raw
+    P(True) log-odds), producing slopes of order 1e4 and two-valued predictions. Every accepted
+    step now strictly decreases the regularized objective.
+    """
     x = np.column_stack([scores, np.ones_like(scores)])
     w = np.array([0.5, 0.0], dtype=np.float64)
     reg = np.diag([1e-3, 1e-4])
-    for _ in range(40):
+    obj = _platt_objective(x, y, w, reg)
+    for _ in range(100):
         p = _sigmoid(x @ w)
         wd = np.maximum(1e-6, p * (1.0 - p))
         h = (x * wd[:, None]).T @ x + reg
@@ -94,8 +110,22 @@ def _fit_platt_1d(scores: NDArray[np.float64], y: NDArray[np.float64]) -> tuple[
             step = np.linalg.solve(h, -g)
         except np.linalg.LinAlgError:
             break
-        w += step
-        if float(np.max(np.abs(step))) < 1e-6:
+        t = 1.0
+        accepted = False
+        w_new = w
+        obj_new = obj
+        while t >= 1e-8:
+            w_new = w + t * step
+            obj_new = _platt_objective(x, y, w_new, reg)
+            if obj_new <= obj + 1e-4 * t * float(g @ step):
+                accepted = True
+                break
+            t *= 0.5
+        if not accepted:
+            break
+        moved = float(np.max(np.abs(w_new - w)))
+        w, obj = w_new, obj_new
+        if moved < 1e-8:
             break
     return float(w[0]), float(w[1])
 

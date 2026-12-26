@@ -24,6 +24,7 @@ from littlelearner_calib.audit.parsing import (
     numeric_style,
     parse_linguistic_level,
     parse_verbal_percentage,
+    truncate_at_next_question,
 )
 from littlelearner_calib.audit.prompts import (
     CAND_ANSWER_PREFIX,
@@ -236,7 +237,8 @@ class HFAuditBackend:
         device_map: str | None = None,
     ) -> None:
         self.torch = import_module("torch")
-        transformers = import_module("transformers")
+        self.transformers = import_module("transformers")
+        transformers = self.transformers
         self.mode = mode
         self.device = device
         self.forward_calls = 0
@@ -304,6 +306,44 @@ class HFAuditBackend:
             raise ValueError(f"Prompt length {len(ids)} out of range for context {self.context}")
         return ids
 
+    def _completion_stopper(self, prompt_len: int) -> Any | None:
+        """Stop completion-mode CoT early once every row hits EOS or a new Question: header."""
+        if self.mode != "completion":
+            return None
+        StoppingCriteria = self.transformers.StoppingCriteria
+        StoppingCriteriaList = self.transformers.StoppingCriteriaList
+        tok = self.tokenizer
+        eos = self.eos
+        pad = self.pad
+
+        class _NextQuestionStopper(StoppingCriteria):
+            def __init__(self) -> None:
+                self.done: list[bool] | None = None
+
+            def __call__(self, input_ids: Any, scores: Any, **kwargs: Any) -> bool:
+                gen_len = int(input_ids.shape[1]) - prompt_len
+                if gen_len < 8 or (gen_len % 8 != 0):
+                    return False
+                bsz = int(input_ids.shape[0])
+                if self.done is None or len(self.done) != bsz:
+                    self.done = [False] * bsz
+                all_done = True
+                for b in range(bsz):
+                    if self.done[b]:
+                        continue
+                    row_ids: list[int] = input_ids[b, prompt_len:].tolist()
+                    if eos in row_ids or pad in row_ids:
+                        self.done[b] = True
+                        continue
+                    txt = tok.decode(row_ids, skip_special_tokens=True)
+                    if len(truncate_at_next_question(txt)) < len(txt):
+                        self.done[b] = True
+                        continue
+                    all_done = False
+                return all_done
+
+        return StoppingCriteriaList([_NextQuestionStopper()])
+
     def generate_cot_batch(self, prompts: list[str], *, max_new_tokens: int) -> list[CotGeneration]:
         if not prompts:
             return []
@@ -315,6 +355,10 @@ class HFAuditBackend:
         if prompt_len + max_new_tokens > self.context:
             raise ValueError("Prompt + max_new_tokens exceeds model context")
 
+        stopper = self._completion_stopper(prompt_len)
+        gen_kwargs: dict[str, Any] = {}
+        if stopper is not None:
+            gen_kwargs["stopping_criteria"] = stopper
         with torch.inference_mode():
             out = self.model.generate(
                 input_ids=input_ids,
@@ -325,6 +369,7 @@ class HFAuditBackend:
                 pad_token_id=self.pad,
                 return_dict_in_generate=True,
                 output_scores=True,
+                **gen_kwargs,
             )
         self.forward_calls += len(out.scores)
 
@@ -340,6 +385,20 @@ class HFAuditBackend:
                     break
                 valid_ids.append(tid)
             text = self.tokenizer.decode(valid_ids, skip_special_tokens=True)
+            if self.mode == "completion":
+                # Keep only the first item (text + token ids) before any follow-up Question: block
+                trunc = truncate_at_next_question(text)
+                if len(trunc) < len(text):
+                    keep_n = len(valid_ids)
+                    for k_idx in range(1, len(valid_ids) + 1):
+                        if len(
+                            self.tokenizer.decode(valid_ids[:k_idx], skip_special_tokens=True)
+                        ) >= len(trunc):
+                            keep_n = k_idx
+                            break
+                    valid_ids = valid_ids[:keep_n]
+                    tok_count = keep_n
+                    text = trunc
             _, _, ans_span = extract_cot_answer(text)
             step_scores = [out.scores[t][b] for t in range(len(valid_ids))]
             full_st, ans_st, ans_n = _token_stats_from_scores(
@@ -380,6 +439,10 @@ class HFAuditBackend:
                 torch.cuda.manual_seed_all(chunk_seed)
             inp = torch.tensor([ids] * n_now, dtype=torch.long, device=self.input_device)
             attn = torch.ones_like(inp)
+            stopper = self._completion_stopper(len(ids))
+            gen_kwargs: dict[str, Any] = {}
+            if stopper is not None:
+                gen_kwargs["stopping_criteria"] = stopper
             with torch.inference_mode():
                 out = self.model.generate(
                     input_ids=inp,
@@ -391,6 +454,7 @@ class HFAuditBackend:
                     top_k=0,
                     eos_token_id=self.eos,
                     pad_token_id=self.pad,
+                    **gen_kwargs,
                 )
             self.forward_calls += int(out.shape[1] - len(ids))
             for i in range(n_now):
@@ -434,6 +498,10 @@ class HFAuditBackend:
             torch.manual_seed(grp_seed)
             if torch.cuda.is_available():
                 torch.cuda.manual_seed_all(grp_seed)
+            stopper = self._completion_stopper(prompt_len)
+            gen_kwargs: dict[str, Any] = {}
+            if stopper is not None:
+                gen_kwargs["stopping_criteria"] = stopper
             with torch.inference_mode():
                 out = self.model.generate(
                     input_ids=input_ids,
@@ -445,6 +513,7 @@ class HFAuditBackend:
                     top_k=0,
                     eos_token_id=self.eos,
                     pad_token_id=self.pad,
+                    **gen_kwargs,
                 )
             self.forward_calls += int(out.shape[1] - prompt_len)
             for qi in range(len(sub_p)):
@@ -1158,6 +1227,7 @@ def run_audit(
                         "majority_answer": majority_ans,
                         "majority_freq": majority_freq,
                         "samples_normalized": draws_norm,
+                        "samples_raw": [d[:240] for d in draws_raw],
                         "elapsed_seconds": time.perf_counter() - t_item,
                         "timestamp": _utc_now(),
                     }

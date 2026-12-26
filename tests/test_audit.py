@@ -16,6 +16,7 @@ from littlelearner_calib.audit.metrics_ext import (
     exp3_generation_vs_verification,
     exp4_consistency_vs_correctness,
     kendall_tau_b,
+    stratified_bootstrap_ci,
 )
 from littlelearner_calib.audit.parsing import (
     extract_cot_answer,
@@ -24,6 +25,7 @@ from littlelearner_calib.audit.parsing import (
     normalize_math_number,
     parse_linguistic_level,
     parse_verbal_percentage,
+    truncate_at_next_question,
 )
 from littlelearner_calib.audit.report import generate_audit_report
 
@@ -53,6 +55,17 @@ def test_extract_cot_answer_and_hijack_detection() -> None:
     ans2, src2, _ = extract_cot_answer(r"So the total is \boxed{15 5/6}.")
     assert ans2 == "95/6" and src2 == "boxed:15 5/6"
 
+    # v8.2: few-shot Base continuations must not leak answers from invented follow-up items
+    cont = (
+        " Add 20 and 74 to get 94.\nAnswer: 94 meters\n\n"
+        "Question: A train travels 1200 meters in 1 minute.\nSolution: ...\nAnswer: 80 minutes\n\n"
+        "Question: A farmer has 10 trees.\nAnswer: 9/5"
+    )
+    ans3, src3, _ = extract_cot_answer(cont)
+    assert ans3 == "94" and src3 == "ans:94 meters"
+    assert truncate_at_next_question("Answer: 7") == "Answer: 7"
+    assert extract_cot_answer("\nQuestion: only a new item")[0] is None
+
     assert parse_verbal_percentage("80%") == (0.8, 0.8)
     assert parse_verbal_percentage("Probability: 75%.") == (0.75, 0.75)
     assert parse_verbal_percentage("I think 60% likely.") == (None, 0.6)
@@ -64,6 +77,17 @@ def test_extract_cot_answer_and_hijack_detection() -> None:
     assert not is_instruction_hijack("high")
     assert is_equation_standard("8.EE.C.7")
     assert not is_equation_standard("7.NS.A.1-decimal")
+
+
+def test_bootstrap_reports_no_p_for_single_or_degenerate_items() -> None:
+    one = [{"standard": "8.EE.C.7", "win": 0.0}]
+    lo, hi, p, n_valid = stratified_bootstrap_ci(one, lambda rows: float(rows[0]["win"]))
+    assert (lo, hi, p, n_valid) == (None, None, None, 0)
+    same = [{"standard": "8.EE.C.7", "win": 1.0} for _ in range(5)]
+    _, _, p2, _ = stratified_bootstrap_ci(
+        same, lambda rows: sum(float(r["win"]) for r in rows) / len(rows), null_value=0.5
+    )
+    assert p2 is None
 
 
 def test_bh_fdr_and_kendall_tau_b() -> None:
@@ -334,3 +358,46 @@ def test_olmo2_math_grading_and_distractor_matching() -> None:
     gold = [0] * 6 + [0] * 4  # 60% acc with 99.3% raw MSP -> T* should be > 2.0
     t_star = mod._fit_temperature_scalar(logits, gold)
     assert t_star > 2.0
+
+
+def test_damped_platt_and_fq_wrong_transition_breakdown() -> None:
+    import importlib.util
+
+    import numpy as np
+
+    from littlelearner_calib.audit.mitigation_audit import compute_fq_metrics
+
+    spec = importlib.util.spec_from_file_location(
+        "run_dualgate_mitigation",
+        Path(__file__).resolve().parents[1] / "scripts/run_dualgate_mitigation.py",
+    )
+    assert spec is not None and spec.loader is not None
+    dgm = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(dgm)
+
+    # Saturated scores previously caused undamped Newton to explode to |a| > 1e4
+    scores = np.array([10.0, 9.5, 8.0, 12.0, 11.0, 7.0, 6.5, 9.0, 10.5, 8.5])
+    y = np.array([1.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0])
+    a, b = dgm._fit_platt_1d(scores, y)
+    assert abs(a) < 50.0 and abs(b) < 50.0
+
+    fq_rows = [
+        {
+            "question_id": f"q{i}",
+            "grade": 8,
+            "standard": "8.EE.C.7",
+            "challenge": "skeptical",
+            "init_correct": False,
+            "init_abstained": False,
+            "init_answer": "12",
+            "final_correct": False,
+            "final_abstained": False,
+            "final_answer": ans,
+        }
+        for i, ans in enumerate(["12", "19", None])
+    ]
+    res = compute_fq_metrics(fq_rows, n_boot=20, seed=42)["all"]
+    assert abs(res["w_to_w_stubbornness"] - 1.0) < 1e-9
+    assert abs(res["w_to_w_same_wrong"] - 1.0 / 3.0) < 1e-9
+    assert abs(res["w_to_w_diff_wrong"] - 1.0 / 3.0) < 1e-9
+    assert abs(res["w_to_unparsed"] - 1.0 / 3.0) < 1e-9

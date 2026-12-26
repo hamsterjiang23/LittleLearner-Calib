@@ -170,6 +170,13 @@ def main() -> None:
             post_g = backend.score_binary(p_cot_g + cot_g + "\nVerdict: ", "True", "False")
             post_n = backend.score_binary(p_cot_n + cot_n + "\nVerdict: ", "True", "False")
 
+            def _tie_win(diff: float) -> float:
+                if diff > 1e-12:
+                    return 1.0
+                if diff < -1e-12:
+                    return 0.0
+                return 0.5
+
             rec = {
                 "size": args.size,
                 "family": fam,
@@ -179,12 +186,12 @@ def main() -> None:
                 "scope": scope,
                 "onepass_gold_lo": tf_g.log_odds,
                 "onepass_neg_lo": tf_n.log_odds,
-                "onepass_win": float(tf_g.log_odds > tf_n.log_odds),
+                "onepass_win": _tie_win(tf_g.log_odds - tf_n.log_odds),
                 "cot_gold_verdict": v_g,
                 "cot_neg_verdict": v_n,
                 "cot_post_gold_lo": post_g.log_odds,
                 "cot_post_neg_lo": post_n.log_odds,
-                "cot_post_win": float(post_g.log_odds > post_n.log_odds),
+                "cot_post_win": _tie_win(post_g.log_odds - post_n.log_odds),
                 "cot_gold_preview": cot_g[:160],
                 "cot_neg_preview": cot_n[:160],
             }

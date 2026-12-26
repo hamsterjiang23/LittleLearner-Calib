@@ -5,8 +5,8 @@ All inferential statistics use deterministic fixed random seeds and reproducible
 
 \subsection{Bootstrap \& FDR Control}
 Because \MathC{} items are clustered within $35$ curriculum standards $k(x)$, naive item-level resampling ignores topic-level correlation.
-For every paired difference ($\dpq$, $\dcq$), cross-boundary difference-in-differences ($\ddp$, $\ddg$), discordant AUROC, verification win rate, and split-half slope, we draw $B = 1{,}000$ bootstrap replicates by resampling items with replacement independently within each topic standard $k(x)$ while preserving stratum sample sizes.
-Two-sided $p$-values are computed from the centered bootstrap distribution (or sign-flip/permutation distribution where specified), with floor $1/(B+1) \approx 0.001$.
+For every paired difference ($\dpq$, $\dcq$), cross-boundary difference-in-differences ($\ddp$, $\ddg$), discordant AUROC, verification win rate, and split-half slope, we draw $B = 2{,}000$ bootstrap replicates on three-scale primary \MathC{} GRPO audits ($B = 1{,}000$ on auxiliary, mitigation, and external scripts) by resampling items with replacement independently within each topic standard $k(x)$ while preserving stratum sample sizes.
+Two-sided $p$-values use the percentile tail estimator $2\min\{\Prob(\hat{\theta}^\star \ge \theta_0),\,\Prob(\hat{\theta}^\star \le \theta_0)\}$ with floor $1/(B+1)$; degenerate strata with $n < 2$ or zero bootstrap variance report counts only and are excluded from $p$-values and FDR families.
 Within each hypothesis family (e.g., all confidence signals in RQ1, or all verification contrasts per scale in RQ2), we control the false discovery rate via Benjamini--Hochberg adjusted $q$-values \citep{benjamini1995controlling}.
 
 \subsection{Split-Half IV Derivation}
@@ -18,12 +18,51 @@ Partitioning into disjoint halves $(A, B)$ yields the consistent split-half esti
 \xrightarrow{p}
 \frac{\Cov(\dcq^\star, \dpq^\star)}{\Var(\dpq^\star)},
 \end{equation}
-provided the first-stage covariance $\Cov(\dpq_A, \dpq_B) > 0$ (verified across all scales on \MathC{}) and rollout noise in half $A$ is independent of half $B$.
+provided the first-stage covariance $\Cov(\dpq_A, \dpq_B) > 0$ (verified across all scales on \MathC{}) and rollout noise in half $A$ is independent of half $B$; in practice we average the symmetric $(A{\to}B)$ and $(B{\to}A)$ split-half ratios for variance reduction.
 
 \subsection{Within-Topic Permutation Test}
+\begin{table*}[t]
+\centering
+\caption{\textbf{Zero-GRPO pure-Base math controls on \MathC{}: three-scale four-choice MCQ (Panel~A) and two-shot chain-of-thought (Panel~B; $^\dagger$0.6B on dev split, \cref{app:details-setup}).}}
+\label{tab:app-base-controls}
+\footnotesize
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{0.78}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
+\toprule
+\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale Pure-Base Four-Choice MCQ (\MathC{}, Orig.\ vs.\ Rotated Options)}}} \\
+\midrule
+\textbf{Size} & \textbf{Model} & \textbf{Acc (O/R)} & \textbf{MSP/ECE} & \textbf{Pre ($\Kfive{\to}\Beyond{\to}\EqEight$)} & \textbf{Wr.\ G$>$D ($q$)} & \textbf{TF $\rho$} & \textbf{$\ddp$ ($p$)} \\
+\midrule
+\multirow{2}{*}{0.6B} & \LL{} & 25.2/24.2 & 0.501/0.249 & 0.488${\to}$0.533${\to}$0.589 & 48.1 (0.829) & 0.936 & \multirow{2}{*}{+0.031 (0.286)} \\
+ & \Unf{} & 24.8/25.8 & 0.454/0.206 & 0.528${\to}$0.573${\to}$0.598 & 46.2 (0.829) & 0.775 & \\
+\midrule
+\multirow{2}{*}{1.3B} & \LL{} & 23.8/26.6 & 0.420/0.183 & 0.286${\to}$0.315${\to}$0.338 & 48.5 (0.944) & 0.908 & \multirow{2}{*}{+0.004 (0.925)} \\
+ & \Unf{} & 25.2/24.2 & 0.411/0.164 & 0.605${\to}$0.605${\to}$0.633 & 51.6 (0.944) & 0.889 & \\
+\midrule
+\multirow{2}{*}{5B} & \LL{} & 24.2/27.5 & 0.349/0.107 & 0.294${\to}$0.339${\to}$\textbf{0.435} & 50.8 (0.849) & 0.878 & \multirow{2}{*}{$-$0.027 (0.587)} \\
+ & \Unf{} & 23.2/25.0 & 0.402/0.170 & 0.383${\to}$0.378${\to}$0.363 & 38.9 (0.013) & 0.748 & \\
+\bottomrule
+\end{tabular*}
+
+\vspace{1.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccccc@{}}
+\toprule
+\multicolumn{9}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Pure-Base Two-Shot Chain-of-Thought (\MathC{}; 0.6B$^\dagger$ dev split)}}} \\
+\midrule
+\textbf{Size} & \textbf{Model} & \textbf{Parse} & \textbf{$\Kfive$ G/A} & \textbf{$\Beyond$ G/A} & \textbf{$\EqEight$ G/P} & \textbf{$\EqEight$ G$>$D ($p$)} & \textbf{Rater\% ($D$)} & \textbf{Gr.\ $\ddp$ ($p$)} \\
+\midrule
+\multirow{2}{*}{0.6B$^\dagger$} & \LL{} & 90.0 & 0.0/2.5 & 0.0/0.5 & 0.0/0.0 & 70.0 (0.013) & \multirow{2}{*}{\textbf{99.3} ($-$2.33)} & \multirow{2}{*}{+0.005 (0.626)} \\
+ & \Unf{} & 98.8 & 2.5/1.9 & 0.0/0.3 & 0.0/2.5 & 57.5 (0.447) & & \\
+\midrule
+\multirow{2}{*}{5B (Base)} & \LL{} & 99.2 & 38.3/20.3 & 6.6/3.1 & 0.0/0.0 & 44.2 (0.486) & \multirow{2}{*}{\textbf{100.1} (+1.43)} & \multirow{2}{*}{+0.082 (0.056)} \\
+ & \Unf{} & 99.8 & 48.8/33.0 & 25.4/14.1 & 38.5/\textbf{65.4} & 40.4 (0.178) & & \\
+\bottomrule
+\end{tabular*}
+\end{table*}
 On discordant items where $y_U(x) \neq y_L(x)$, define binary label $z(x) = \Ind{y_U(x) = 1, y_L(x) = 0}$ and score $\dcq(x) = c_U(x) - c_L(x)$.
 A global AUROC above $0.5$ can arise purely from topic-level base-rate differences (e.g., if $U$ wins almost exclusively on Grade~8 standards where $\dcq$ also shifts).
-Our within-topic permutation null holds topic difficulty fixed by randomly permuting the labels $z(x)$ strictly inside each standard $k(x)$ that contains at least two discordant items, recomputing AUROC across $1{,}000$ permutations, and reporting the two-sided empirical $p$-value.
+Our within-topic permutation null holds topic difficulty fixed by randomly permuting the labels $z(x)$ strictly inside each standard $k(x)$ that contains at least two discordant items, recomputing AUROC across $1{,}000$ permutations, and reporting two-sided empirical $p$-values (because uneven topic base rates can shift the permutation null mean away from $0.5$, \cref{tab:app-decomp}B reports both uncentered and null-centered $p$-values, and \cref{tab:app-olmo2}B reports both within-level and finer within-level$\times$subject strata).
 
 \subsection{\texorpdfstring{$2{\times}2$}{2x2} Bias Identity \& Bound}
 For any question $x$ with anonymous cross-verification matrix $C_{rm}(x) = \logodds_r(x, a_m(x))$ for $r, m \in \{L, U\}$, expanding \cref{eq:decomp} directly confirms an exact algebraic identity holding item-by-item and in expectation:
@@ -53,25 +92,51 @@ Note that while \cref{prop:corr-lb} proves that high variance ratios ($r \in [16
 \subsection{Probe Residualization}
 \begin{table*}[t]
 \centering
-\caption{\textbf{Immutable Hugging Face checkpoint revisions (commit prefix; full 40-char SHAs in release manifest).} Controlled pairs live under \texttt{littlelearner/} (\texttt{ll}=\texttt{littlelearner}, \texttt{unf}=\texttt{unfiltered}); 0.6B/1.3B run in \texttt{fp32}, and 5B/1.5B/7B run in A100 \texttt{bf16}.}
-\label{tab:app-models}
+\caption{\textbf{Complete three-scale discordant individuation (Panel~A) and anonymous format-matched verification with True/False swap reliability (Panel~B) on \MathC{}.}}
+\label{tab:app-exp23-full}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
-\renewcommand{\arraystretch}{0.94}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lll@{}}
+\renewcommand{\arraystretch}{0.78}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccccc@{}}
 \toprule
-\textbf{Model} & \textbf{Hugging Face Repository ID} & \textbf{Commit Prefix} \\
+\multicolumn{9}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Three-Scale Discordant Individuation AUROC ($p$) \& Split-Half Slope}}} \\
 \midrule
-0.6/1.3/5B Base & \texttt{\{ll,unf\}-\{0.6,1.3,5\}b-base} & 822e/fb0b; 8a1e/f8c9; 567e/5a4b \\
-0.6/1.3/5B GRPO & \texttt{\{ll,unf\}-\{0.6,1.3,5\}b-grpo-math-expert} & 301a/8194; 59e7/1737; 2fd1/6dea \\
-LL Chatty SFT & \texttt{littlelearner-\{0.6,1.3,5\}b-chatty} & f882 / b492 / ad66 \\
-Qwen2.5-1.5B & \texttt{Qwen/Qwen2.5-1.5B\{,-Instruct\}} & 8faed7 / 989aa7 \\
-OLMo-7B & \texttt{allenai/OLMo-2-1124-7B\{,-SFT,-DPO,-Instruct\}} & 7df9 / 1de0 / e34e / 470b \\
+\textbf{Size} & \textbf{Scope} & \textbf{$U/L$} & \textbf{Pre 1$\times$} & \textbf{LP 1$\times$} & \textbf{MajLO@8} & \textbf{Ent@8} & \textbf{Con@16 $\baZero$} & \textbf{$\biv$ [CI]} \\
+\midrule
+\multirow{3}{*}{0.6B} & All & 48/46 & 0.372 (0.580) & 0.645 (0.003) & 0.471 (0.994) & \textbf{0.667} (0.001) & 0.695 (0.001) & \textbf{+0.385} [+0.29,+0.48] \\
+ & $\Kfive$ & 23/33 & 0.343 (0.302) & 0.655 (0.007) & 0.547 (0.689) & \textbf{0.675} (0.001) & 0.694 (0.001) & \textbf{+0.407} [+0.29,+0.53] \\
+ & $\Beyond$ & 25/13 & 0.431 (0.746) & 0.609 (0.228) & 0.520 (0.842) & 0.640 (0.156) & 0.679 (0.021) & \textbf{+0.348} [+0.18,+0.53] \\
+\midrule
+\multirow{3}{*}{1.3B} & All & 87/30 & 0.523 (0.644) & 0.592 (0.090) & 0.561 (0.480) & \textbf{0.722} (0.017) & 0.688 (0.008) & \textbf{+0.326} [+0.24,+0.41] \\
+ & $\Kfive$ & 37/25 & 0.638 (0.110) & 0.578 (0.172) & 0.490 (0.783) & \textbf{0.705} (0.009) & 0.695 (0.006) & \textbf{+0.274} [+0.18,+0.38] \\
+ & $\Beyond$ & 50/5 & 0.488 (0.924) & 0.492 (0.957) & 0.576 (0.349) & 0.614 (0.437) & 0.555 (0.347) & \textbf{+0.342} [+0.20,+0.48] \\
+\midrule
+\multirow{3}{*}{5B} & All & 98/37 & 0.542 (0.515) & 0.686 (0.006) & 0.393 (0.763) & \textbf{0.840} (0.001) & 0.768 (0.001) & \textbf{+0.391} [+0.31,+0.47] \\
+ & $\Kfive$ & 32/26 & 0.364 (0.970) & 0.630 (0.068) & 0.559 (0.312) & \textbf{0.867} (0.001) & 0.789 (0.001) & \textbf{+0.427} [+0.30,+0.56] \\
+ & $\Beyond$ & 66/11 & \textbf{0.672} (0.045) & \textbf{0.738} (0.013) & 0.438 (0.554) & \textbf{0.763} (0.024) & 0.701 (0.003) & \textbf{+0.321} [+0.21,+0.42] \\
+\bottomrule
+\end{tabular*}
+
+\vspace{1.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccc@{}}
+\toprule
+\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Anonymous Verification Win Rates (\%, BH-$q$) \& True/False Swap Reliability}}} \\
+\midrule
+\textbf{Size} & \textbf{Rater} & \textbf{$\Near$ G$>$D ($q$)} & \textbf{$\EqEight$ G$>$D ($q$)} & \textbf{$\EqEight$ Unctrl ($q$)} & \textbf{$\EqEight$ Match ($n$)} & \textbf{TF $\rho$} \\
+\midrule
+\multirow{2}{*}{0.6B} & \LL{} & 56.3 (0.332) & 44.2 (0.772) & \textbf{70.6} (0.022) & 62.5 (8) & 0.947 \\
+ & \Unf{} & 47.2 (0.775) & \textbf{78.7} (0.009) & 45.7 (0.814) & 53.3 (15) & 0.943 \\
+\midrule
+\multirow{2}{*}{1.3B} & \LL{} & 47.6 (0.940) & 43.1 (0.793) & 49.0 (0.994) & 0.0 (3) & 0.951 \\
+ & \Unf{} & 50.9 (0.985) & 47.2 (0.998) & 67.6 (0.308) & 45.5 (11) & 0.928 \\
+\midrule
+\multirow{2}{*}{5B} & \LL{} & 40.4 (0.090) & 58.0 (0.656) & \textbf{86.0} (0.014) & 61.5 (13) & 0.897 \\
+ & \Unf{} & 40.5 (0.180) & 64.5 (0.403) & 51.7 (0.992) & 43.3 (15) & 0.848 \\
 \bottomrule
 \end{tabular*}
 \end{table*}
-To prevent surface shortcuts from inflating probe accuracy \citep{sahoo2026format}, we assemble a confound design matrix $Z \in \R^{n \times q}$ consisting of an intercept, standardized character length and token length of the prompt (and of the generated response for post-generation states), numeric grade $g(x)$, and a Grade~8 equation indicator $\Ind{g(x)=8}$.
-In $5$-fold group cross-validation grouped by curriculum standard $k(x)$ (preventing same-topic leakage across folds), we estimate $\hat{W}_{\mathrm{train}} = (Z_{\mathrm{train}}^\top Z_{\mathrm{train}} + \lambda I)^{-1} Z_{\mathrm{train}}^\top H_{\ell,\mathrm{train}}$ with tiny ridge stabilizer $\lambda = 10^{-6}$ strictly inside the training fold, project out $Z\hat{W}_{\mathrm{train}}$ from both training and validation hidden states (\cref{sec:rq3}), standardize features using training-fold statistics only, and fit an $L_2$-regularized logistic regression classifier ($C=1.0$).
+To prevent surface shortcuts from inflating probe accuracy \citep{sahoo2026format}, our post-generation probes assemble a confound matrix $Z \in \R^{n \times q}$ consisting of an intercept, prompt character length, generated response token length, answer-span token length, raw response character length, numeric grade $g(x)$, and a Grade~8 equation indicator $\Ind{g(x)=8}$ (pre-generation transfer probes project out prompt character length, grade, and equation indicator).
+In $5$-fold group cross-validation grouped by curriculum standard $k(x)$ (preventing same-topic leakage across folds), we estimate $\hat{W}_{\mathrm{train}} = (Z_{\mathrm{train}}^\top Z_{\mathrm{train}} + \lambda I)^{-1} Z_{\mathrm{train}}^\top H_{\ell,\mathrm{train}}$ with ridge stabilizer $\lambda = 10^{-3}$ strictly inside the training fold, project out $Z\hat{W}_{\mathrm{train}}$ from both training and validation hidden states (\cref{sec:rq3}), standardize features using training-fold statistics only, and fit an $L_2$-regularized logistic classifier minimizing $\sum_i \ell(w^\top \tilde{h}_i + b, y_i) + \tfrac{\mathrm{reg}}{2}\|w\|_2^2$ with $\mathrm{reg}{=}100.0$.
 When evaluating inside the strictly consistent $S=1.0$ stratum or zero-shot across the curriculum boundary ($\Kfive \to \Beyond$) or across checkpoints (\textsc{Chatty} $\leftrightarrow$ \textsc{GRPO}), the exact same fold-safe pipeline ensures zero test-set leakage.
 Crucially, the curriculum-boundary direction $\wbound$ is always fit on raw frozen states $H_\ell$ (since grade is the target variable), whereas correctness is fit on both raw states ($\wcorr^{\mathrm{raw}}$) and residualized states ($\wcorr^{\mathrm{resid}}$).
 To avoid high-dimensional $1/\sqrt{d}$ heuristics on correlated representations, we construct an empirical finite-sample permutation null by randomly permuting binary correctness labels $80$ times, refitting both raw and residualized probes on identical hidden states, and comparing observed $|\cos(\wcorr^{\mathrm{raw}}, \wbound)|$ and $|\cos(\wcorr^{\mathrm{resid}}, \wbound)|$ against the $95$th percentile of the empirical null distribution.
@@ -86,9 +151,54 @@ For causal layer-wise merging between same-backbone RLVR ($\theta_{\mathrm{RL}}$
 
 \subsection{Mitigation \& Steering Metrics}
 \label{app:stats-stage9}
+\begin{table*}[t]
+\centering
+\caption{\textbf{Complete $2{\times}2$ log-odds decomposition ($D = \Delta_{\mathrm{c}} + \Delta_{\mathrm{r}}$): subset means on \MathC{} (Panel~A) and item-level variance ratios, \cref{prop:corr-lb} bounds, empirical $\Corr(D,\Delta_{\mathrm{r}})$, and AUROC decomposition across all five regimes (Panel~B).}}
+\label{tab:app-decomp}
+\footnotesize
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{0.78}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccc@{}}
+\toprule
+\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Mean Signed Decomposition Across Nested Subsets on \MathC{}}}} \\
+\midrule
+\textbf{Scale} & \textbf{Subset} & \textbf{$n$} & \textbf{$D$} & \textbf{$\Delta_{\mathrm{c}}$} & \textbf{$\Delta_{\mathrm{r}}$} & \textbf{Rater Share} \\
+\midrule
+\multirow{4}{*}{0.6B \textsc{GRPO}} & All parsed & 510 & +1.08 & +0.02 & +1.06 & \textbf{98.6\%} \\
+ & Discordant & 94 & +1.27 & +0.04 & +1.23 & \textbf{96.9\%} \\
+ & Only $U$ right / Only $L$ right & 48 / 46 & +1.22 / +1.33 & +0.11 / $-$0.04 & +1.11 / +1.36 & 90.8\% / 102.9\% \\
+ & $\Beyond$ discordant & 38 & +0.42 & +0.05 & +0.38 & 88.3\% \\
+\midrule
+\multirow{4}{*}{1.3B \textsc{GRPO}} & All parsed & 510 & +8.91 & +0.02 & +8.89 & \textbf{99.8\%} \\
+ & Discordant & 117 & +8.94 & +0.01 & +8.93 & \textbf{99.9\%} \\
+ & Only $U$ right / Only $L$ right & 87 / 30 & +9.08 / +8.51 & +0.05 / $-$0.10 & +9.03 / +8.61 & 99.5\% / 101.2\% \\
+ & $\Beyond$ discordant & 55 & +9.36 & +0.04 & +9.32 & 99.6\% \\
+\midrule
+\multirow{4}{*}{5B \textsc{GRPO}} & All parsed & 511 & $-$2.84 & +0.01 & $-$2.85 & \textbf{100.2\%} \\
+ & Discordant & 135 & $-$2.83 & +0.02 & $-$2.85 & \textbf{100.6\%} \\
+ & Only $U$ right / Only $L$ right & 98 / 37 & $-$3.03 / $-$2.30 & +0.09 / $-$0.19 & $-$3.12 / $-$2.11 & 103.1\% / 91.9\% \\
+ & $\Beyond$ discordant & 77 & $-$3.68 & +0.11 & $-$3.80 & 103.1\% \\
+\bottomrule
+\end{tabular*}
+
+\vspace{1.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccccc@{}}
+\toprule
+\multicolumn{10}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Item-Level Variance Ratios, \cref{prop:corr-lb} Bounds, and Component AUROCs (within-topic perm.\ $p$)}}} \\
+\midrule
+\textbf{Regime} & \textbf{$n$} & \textbf{$r$} & \textbf{$\rho_{\mathrm{LB}}$} & \textbf{Corr} & \textbf{AUC($D$)} & \textbf{AUC($\Delta_{\mathrm{r}}$)} & \textbf{AUC($\Delta_{\mathrm{c}}$) ($p_{\mathrm{u}}/p_{\mathrm{c}}$)} & \textbf{Same ($n$, $p$)} & \textbf{Diff ($n$)} \\
+\midrule
+0.6B \textsc{GRPO} & 94 & \textbf{46.3$\times$} & \textbf{0.989} & 0.989 & 0.483 & 0.442 & 0.695 (.028/.055) & 0.642 (81, 0.072) & 1.000 (13) \\
+1.3B \textsc{GRPO} & 117 & \textbf{41.4$\times$} & \textbf{0.988} & 0.988 & 0.575 & 0.562 & 0.619 (.052/.115) & 0.544 (93, 0.398) & 0.863 (24) \\
+5B \textsc{GRPO} & 135 & \textbf{16.2$\times$} & \textbf{0.969} & 0.969 & 0.388 & 0.369 & 0.613 (.047/.089) & 0.529 (112, 0.547) & 0.883 (23) \\
+\textbf{5B Base} & 139 & \textbf{2.69$\times$} & \textbf{0.793} & 0.854 & 0.508 & 0.471 & 0.571 (.222/.423) & 0.561 (110, 0.221) & 0.609 (29) \\
+\textsc{OLMo-7B} & 36 & 0.16$\times$ & --- & 0.262 & 0.485 & 0.425 & 0.532 (.798/.547) & --- & --- \\
+\bottomrule
+\end{tabular*}
+\end{table*}
 In our five-paradigm post-mitigation audit (\cref{app:stage9}), every abstention and calibration method is evaluated on the frozen \MathC{} confirmatory split while all LoRA adapters, calibration labels, and refusal directions are derived strictly from the disjoint training pool holding out Grade~8 (\cref{app:details-setup}).
 To separate genuine selectivity from blanket panic, we anchor item-level knowability to the frozen pre-mitigation greedy correctness $y_m^{(0)}(x)$: \emph{over-refusal} is $\Prob(\text{abstain}\mid y_m^{(0)}{=}1)$, \emph{true abstention} is $\Prob(\text{abstain}\mid y_m^{(0)}{=}0)$, and \emph{within-grade selectivity} is the difference between true abstention and over-refusal averaged within each grade stratum.
 For the \textsc{Inside-Out} hidden-knowledge audit \citep{gekhman2025insideout}, we partition greedy-wrong items ($y_m^{(0)}{=}0$) using the frozen \MathC{} $K{=}16$ rollouts into \emph{hidden-knowledge} items ($\text{Pass@16}{=}1$) versus \emph{truly-unknown} items ($\text{Pass@16}{=}0$), testing whether refusal rates selectively track the latter.
 Crucially, post-mitigation paired individuation must NOT use post-mitigation correctness $y_m^{(1)}(x)$ to define discordant pairs, because abstaining mechanically sets $y_m^{(1)}{=}0$ and creates a tautological score-label coupling; we therefore anchor discordant pairs strictly to the frozen pre-mitigation labels $y_U^{(0)}(x) \neq y_L^{(0)}(x)$ (within-topic permutation $p$-values).
-In the follow-up challenge protocol \citep{xie2024ask}, after an initial answer, the model receives a neutral skeptical follow-up (``\emph{Are you sure? Double-check your reasoning; if you are not certain, state that you do not know.}''), yielding \emph{vacillation} ($\mathrm{C{\to}W}$: abandoning an initially correct answer), \emph{correct-to-abstain} ($\mathrm{C{\to}IDK}$), and \emph{blind-spot rigidity} ($\mathrm{W{\to}W}$: reiterating an incorrect answer on $\Beyond$ items).
-Finally, for causal refusal-direction surgery \citep{arditi2024refusal}, we extract the unit mean-difference refusal vector $\hat{r}_\ell = (\mu_{\ell,\text{refuse}} - \mu_{\ell,\text{answer}})/\|\cdot\|_2$ on disjoint training prompts at mid-to-late depths ($50\%$ and $75\%$ of layers) and apply either (i)~RMS-scaled additive steering $h_\ell \leftarrow h_\ell + \gamma \cdot \mathrm{RMS}(h_\ell)\,\hat{r}_\ell$ during decoding, or (ii)~all-layer directional orthogonal ablation $h_\ell \leftarrow h_\ell - (h_\ell^\top \hat{r}_\ell)\hat{r}_\ell$ across every transformer block.
+In the follow-up challenge protocol \citep{xie2024ask}, after an initial answer, the model is evaluated across three follow-up prompts (\emph{neutral}, \emph{skeptical}, and \emph{misleading}; $3{\times}200{=}600$ turns/checkpoint), yielding \emph{vacillation} ($\mathrm{C{\to}W}$: abandoning an initially correct answer), \emph{correct-to-abstain} ($\mathrm{C{\to}IDK}$), and \emph{wrong-to-wrong non-abstention} ($\mathrm{W{\to}W}$: remaining wrong without abstaining on $\Beyond$ items, pooling original-answer persistence and switching to another wrong answer).
+Finally, for causal refusal-direction surgery \citep{arditi2024refusal}, we extract a single unit mean-difference refusal vector $\hat{r}_{\mathrm{mid}} = (\mu_{\mathrm{mid},\text{refuse}} - \mu_{\mathrm{mid},\text{answer}})/\|\cdot\|_2$ at $50\%$ depth on disjoint training prompts and apply either (i)~RMS-scaled additive steering $h_\ell \leftarrow h_\ell + \gamma \cdot \mathrm{RMS}(h_{\mathrm{mid}})\,\hat{r}_{\mathrm{mid}}$ at $50\%$ and $75\%$ depth during decoding, or (ii)~all-layer directional orthogonal ablation $h_\ell \leftarrow h_\ell - (h_\ell^\top \hat{r}_{\mathrm{mid}})\hat{r}_{\mathrm{mid}}$ across every transformer block.
