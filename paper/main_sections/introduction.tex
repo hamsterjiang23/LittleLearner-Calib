@@ -19,7 +19,7 @@ Asking the same question controls for difficulty, but each model still judges a 
 
 We compare \LL{} and \Unf{} \citep{li2026littlelearner}, which differ in their pretraining curricula but share an architecture at each scale.
 Given reports of overconfidence \citep{bereket2025grpo,wang2026capo} after reinforcement learning with verifiable rewards (RLVR), we compare GRPO \citep{shao2024deepseekmath} with earlier checkpoints and test which findings transfer to \textsc{OLMo-7B} \citep{olmo2025two} and \textsc{Qwen2.5-1.5B} \citep{qwen2025qwen25}.
-\mbox{\Cref{tab:intro-comparison}} compares our paired evaluation with earlier studies of calibration and abstention.
+\mbox{\Cref{tab:intro-comparison}} compares our tests with those in previous studies. We make three contributions to model calibration.
 
 \begin{itemize}[leftmargin=*,nosep,topsep=0pt,partopsep=0pt]
 \item \textbf{Confidence across grades.} Beyond elementary school, the \LL{}-5B math expert expects to solve fewer problems but gives its own answers higher confidence scores even as accuracy falls (\cref{sec:method,sec:rq1}).

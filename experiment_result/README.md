@@ -24,7 +24,8 @@
 | v8.6 论文修订 | 2026-12-26 | 历史快照 2ec929f | [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.6.zip)。删除原首页交叉表，图 3 的 15 个读数来自 5B 开发集，详见附录表 17。相关工作分为两段，附录补充采样限制和监督目标示例。`[verified: ../paper/report.md 的 v8.6 复核，../paper/main.pdf 第 3、8、26、28 页]` |
 | v8.7 正文逐栏复核 | 2026-12-26 | 历史快照 5f283d9 | [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.7.zip) · [版面对照](stages/v87_layout.png)。1.3B 接近饱和的 P(True) 限于 Unfiltered。5B Unfiltered 小学均值按 0.851454 取三位，正文表 2 与附录表 13 均为 0.851。未改题单、原始记录或统计协议。`[verified: audit/audit-grpo-main512-1.3b-9dafc8131eed/report/exp1_metrics.csv 和 audit/audit-grpo-main512-5b-77271e42d136/report/exp1_metrics.csv 中 p_true 的 mean_score，../paper/report.md]` |
 | v8.8 引言与首页 | 2026-12-26 | 历史快照 84d414d | [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.8.zip)。文献对比表 1 移至首页，合并引言开头三段，第二段补充表 1 的说明，三项贡献完整移至第 2 页。两版匿名包仅引言源文件有差异。`[verified: v8.7 与 v8.8 工程逐文件比对，../paper/main.pdf 第 1–2 页]` |
-| v8.9 引言贡献列表 | 2026-12-26 | 沿用既有实验 | [匿名 PDF](../paper/main.pdf) · [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.9.zip)。去掉独立引导句，第二项注明 5B GRPO 的 135 道分歧题和每个模型相同的八次采样。无新增实验。`[verified: ../paper/main.pdf 第 2 页和表 6a，../paper/report.md]` |
+| v8.9 引言贡献列表 | 2026-12-26 | 历史快照 484943e | [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.9.zip)。去掉独立引导句，第二项注明 5B GRPO 的 135 道分歧题和每个模型相同的八次采样。无新增实验。`[verified: ../paper/main.pdf 第 2 页和表 6a，../paper/report.md]` |
+| v8.10 引言衔接 | 2026-12-26 | 沿用既有实验 | [匿名 PDF](../paper/main.pdf) · [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.10.zip)。仅改引言第二段末尾，一句贡献引导语排满首页第 56 行，三项贡献及其实验数据不变。`[verified: ../paper/main_sections/introduction.tex，../paper/report.md]` |
 
 <a id="v84-check"></a>
 ## v8.4 投稿前复核

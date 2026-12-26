@@ -1,3 +1,13 @@
+# v8.10 复核（2026-12-26）
+
+[匿名稿](main.pdf) · [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.10.zip)
+
+- **引言**　缩短表 1 的说明，使其在第 055 行结束。第二段末句 “We make three contributions to model calibration.” 排满第 056 行。文字右边界距栏边约 0.3 磅，未调整字号、字距或栏宽。第 2 页第 057 行直接开始第一条贡献。两版匿名包仅引言源文件的一行有变化。`[verified: main_sections/introduction.tex，main.pdf 第 1–2 页，两版 ZIP 逐文件比对]`
+- **核查**　按 144 dpi 逐页比较 v8.9 和 v8.10，仅首页渲染有变化。正文 8 页，全文 28 页。本机独立解压重编后，匿名包与本地稿的文字和渲染逐页一致。475 个内部链接及 28 个附录目录目标页有效。两次编译各有 97 条 Underfull 提示，均无 Overfull 或未解析引用。写作检查保留 3 条句长及标点提示、1 条图数提示，无错误。未在 Overleaf 在线编译。`[verified: latexmk、pdftotext、PyMuPDF、pdfinfo -dests、check_draft.py、check_figures.py]`
+- **SHA-256**　PDF `cd28a0016f3d216f2ce0d449c75a5c94eadea20500a47729979c6f30b15c1da8`，ZIP `05457bdd7f0a5625c6a1f17f51726264345e851ddbfe3b60109b5da801ab2ab4`。`[verified: shasum -a 256]`
+
+以下 v8.9 对应历史提交 `484943e`。`[verified: git log]`
+
 # v8.9 复核（2026-12-26）
 
 [匿名稿](main.pdf) · [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.9.zip)

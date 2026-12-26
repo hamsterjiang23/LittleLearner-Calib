@@ -11,7 +11,8 @@
 
 ## 当前项目状态（2026-12-26）
 
-- **v8.9 引言贡献列表**　[匿名 PDF](paper/main.pdf) 与[匿名工程](LittleLearner_Calib_ACL_Overleaf_v8.9.zip) 已独立复核。仅第 2 页渲染有变化。三项贡献紧接图 2，去掉单独的引导句。正文 8 页，全文 28 页。`[verified: paper/main_sections/introduction.tex、paper/report.md 的 v8.9 复核]`
+- **v8.10 引言衔接**　[匿名 PDF](paper/main.pdf) 和[匿名工程](LittleLearner_Calib_ACL_Overleaf_v8.10.zip) 已独立复核。首页引言第二段以一句贡献引导语排满第 56 行，三条贡献仍在第 2 页。第 2–28 页渲染与 v8.9 相同。`[verified: paper/main.pdf、paper/report.md 的 v8.10 复核]`
+- **v8.9 引言贡献列表（历史快照 484943e）**　[匿名工程](LittleLearner_Calib_ACL_Overleaf_v8.9.zip) 已独立复核。仅第 2 页渲染有变化。三项贡献紧接图 2，去掉单独的引导句。正文 8 页，全文 28 页。`[verified: paper/main_sections/introduction.tex、paper/report.md 的 v8.9 复核]`
 - **v8.8 引言与首页（历史快照 84d414d）**　[匿名工程](LittleLearner_Calib_ACL_Overleaf_v8.8.zip) 已独立重编。首页右栏为图 1 和文献对比表 1，原前三段合为一段，第二段结束于首页。贡献引导句和三项贡献均在第 2 页。第 3–28 页版心与 v8.7 一致，审稿行号顺延。`[verified: paper/main_sections/introduction.tex，paper/main.pdf，paper/report.md 的 v8.8 复核]`
 - **v8.7 正文逐栏复核（历史快照 5f283d9）**　[匿名工程](LittleLearner_Calib_ACL_Overleaf_v8.7.zip) 独立编译后逐页文字与渲染一致。正文 8 页，局限性从第 9 页开始，首页无表，图 3 保留两个面板。第 3、5 页补入预测目标和评分解释，附录表 13 统一 Unf-5B 小学 P(True) 的取整。无新增实验。[栏底对照](experiment_result/stages/v87_layout.png)。`[verified: paper/main.pdf，paper/report.md 的 v8.7 复核]`
 - **v8.6 正文与附录修订（历史快照 2ec929f）**　[匿名工程](LittleLearner_Calib_ACL_Overleaf_v8.6.zip) 独立编译后逐页文字一致。首页仅保留图 1，文献对比表在第 2 页。图 3 用开发集均值绘制两幅子图。第 8 页含两段相关工作与结论，第 26、28 页双栏已对齐。`[verified: paper/main.pdf，paper/report.md 的 v8.6 复核]`
