@@ -42,7 +42,10 @@ def main() -> None:
     if paper_fig.parent.is_dir():
         # Print-native 1:1 (6.30 in) v6.0 VERPO/GLES red-orange-blue figures (all 10)
         plot_v3_fig1_boundary_flip(runs, paper_fig / "fig1_rq1_boundary_flip.pdf", audit_root=audit_root)
-        plot_v5_fig_overview(paper_fig / "fig_overview.pdf")
+        # Keep the manually typeset overview when refreshing data-driven plots.
+        overview = paper_fig / "fig_overview.pdf"
+        if not overview.exists():
+            plot_v5_fig_overview(overview)
         plot_v3_app_gen_verify(runs, paper_fig / "fig_app_gen_verify.pdf")
         plot_v3_fig3_indiv_verify(runs, paper_fig / "fig3_rq2_indiv_verify.pdf", audit_root=audit_root)
         plot_v3_app_probes(paper_fig / "fig_app_probes.pdf", audit_root=audit_root)

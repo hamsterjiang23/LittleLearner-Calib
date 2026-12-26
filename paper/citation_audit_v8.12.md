@@ -1,6 +1,6 @@
 # v8.12 全文公式与引文复核
 
-2026-12-26 · [匿名稿](main.pdf) · [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.12.zip) · [论文参考文献库](references.bib)
+2026-12-26 · [匿名稿](https://github.com/hamsterjiang23/LittleLearner-Calib/blob/9b3fee6af48b3799798e8b3badd2a76fecf4c9c4/paper/main.pdf) · [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.12.zip) · [论文参考文献库](references.bib)
 
 ## 结论
 

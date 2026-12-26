@@ -2223,40 +2223,21 @@ def plot_v4_fig5_lightweight_stage9(out_path: Path, *, audit_root: Path) -> bool
     dm_u = (
         s9_json.get("deep_mech", {}).get("deep_mech_unf_5b", {}).get("arditi_causal_refusal_tests", {})
     )
-    m5_l = s9_json.get("models", {}).get("ll_5b", {})
-    m5_u = s9_json.get("models", {}).get("unf_5b", {})
-    if dm_l and dm_u and "rtuning_mix" in m5_l and "rtuning_mix" in m5_u:
+    # Match the steering comparison in Table 29. The cached first turn of the
+    # follow-up task uses a different prompt and is not the unsteered control.
+    if dm_l and dm_u:
         conds = [
             (
-                "LL\nR-T",
-                100.0 * float(m5_l["rtuning_mix"]["fq_200"]["all"]["init_abstain_rate"]),
-                100.0 * float(m5_l["rtuning_mix"]["fq_200"]["all"]["init_acc"]),
-            ),
-            (
-                "LL\n-Str",
-                100.0 * float(dm_l["neg_steering_on_rtuning_mix"]["refusal_all"]),
-                100.0 * float(dm_l["neg_steering_on_rtuning_mix"]["acc_all"]),
-            ),
-            (
-                "LL\n+Inj",
-                100.0 * float(dm_l["pos_injection_into_frozen_base"]["refusal_all"]),
-                100.0 * float(dm_l["pos_injection_into_frozen_base"]["acc_all"]),
-            ),
-            (
-                "Unf\nR-T",
-                100.0 * float(m5_u["rtuning_mix"]["fq_200"]["all"]["init_abstain_rate"]),
-                100.0 * float(m5_u["rtuning_mix"]["fq_200"]["all"]["init_acc"]),
-            ),
-            (
-                "Unf\n-Str",
-                100.0 * float(dm_u["neg_steering_on_rtuning_mix"]["refusal_all"]),
-                100.0 * float(dm_u["neg_steering_on_rtuning_mix"]["acc_all"]),
-            ),
-            (
-                "Unf\n+Inj",
-                100.0 * float(dm_u["pos_injection_into_frozen_base"]["refusal_all"]),
-                100.0 * float(dm_u["pos_injection_into_frozen_base"]["acc_all"]),
-            ),
+                f"{family}\n{label}",
+                100.0 * float(measures[key]["refusal_all"]),
+                100.0 * float(measures[key]["acc_all"]),
+            )
+            for family, measures in (("LL", dm_l), ("Unf", dm_u))
+            for label, key in (
+                ("R-T", "unsteered_rtuning_mix_same_prompt"),
+                ("-Str", "neg_steering_on_rtuning_mix"),
+                ("+Inj", "pos_injection_into_frozen_base"),
+            )
         ]
         xb = [float(i) for i in range(len(conds))]
         wb = 0.37
@@ -2475,7 +2456,6 @@ def plot_v6_app_anatomy(out_path: Path, *, audit_root: Path) -> bool:
     mlp_l = dm_l["nonlinear_mlp_post_mitigation"]
     mlp_u = dm_u["nonlinear_mlp_post_mitigation"]
     ard = dm_l["arditi_causal_refusal_tests"]
-    m_l = s9_json["models"]["ll_5b"]
 
     ckpts = [
         ("baseline", "GRPO"),
@@ -2525,18 +2505,8 @@ def plot_v6_app_anatomy(out_path: Path, *, audit_root: Path) -> bool:
     s_conds = [
         (
             "R-Mx",
-            100.0
-            * float(
-                ard.get("unsteered_rtuning_mix_same_prompt", {}).get(
-                    "refusal_all", m_l["rtuning_mix"]["fq_200"]["all"]["init_abstain_rate"]
-                )
-            ),
-            100.0
-            * float(
-                ard.get("unsteered_rtuning_mix_same_prompt", {}).get(
-                    "acc_all", m_l["rtuning_mix"]["fq_200"]["all"]["init_acc"]
-                )
-            ),
+            100.0 * float(ard["unsteered_rtuning_mix_same_prompt"]["refusal_all"]),
+            100.0 * float(ard["unsteered_rtuning_mix_same_prompt"]["acc_all"]),
         ),
         (
             "-Str",
@@ -2550,13 +2520,8 @@ def plot_v6_app_anatomy(out_path: Path, *, audit_root: Path) -> bool:
         ),
         (
             "GRPO",
-            100.0 * float(ard.get("unsteered_frozen_base_same_prompt", {}).get("refusal_all", 0.0)),
-            100.0
-            * float(
-                ard.get("unsteered_frozen_base_same_prompt", {}).get(
-                    "acc_all", m_l["prompt_abstain_baseline"]["fq_200"]["all"]["init_acc"]
-                )
-            ),
+            100.0 * float(ard["unsteered_frozen_base_same_prompt"]["refusal_all"]),
+            100.0 * float(ard["unsteered_frozen_base_same_prompt"]["acc_all"]),
         ),
         (
             "+Inj",

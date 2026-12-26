@@ -27,7 +27,7 @@ where $c$ denotes the score and $p$ its target, Avg@$K$ for forecasts or greedy 
 \end{figure*}
 
 \paragraph{Accuracy and overconfidence.}
-Averaged over the elementary questions, GRPO accuracy differs by at most $3.9$ percentage points in either direction within a pair. Beyond $\Kfive$, the \Unf{} lead grows from $4.8$ to $19.5$ points across scales (\cref{tab:exp1}a, \cref{fig:app-gen-vs-verify}).
+Averaged over the elementary questions, GRPO accuracy differs by at most $4.0$ percentage points in either direction within a pair. Beyond $\Kfive$, the \Unf{} lead grows from $4.8$ to $19.6$ points across scales (\cref{tab:exp1}a, \cref{fig:app-gen-vs-verify}).
 The $\PTrue$ shift is positive at all scales and significant at 0.6B and 5B (\cref{tab:did-ci}). On \LL{}-5B, $\PTrue$ rises as forecasts fall (\cref{tab:exp1}b). Only GRPO forecasts fall from elementary school to Grades~6--7 and again in Grade~8 on development questions (\cref{fig:pre-grade}).
 
 \paragraph{Coverage.}
@@ -121,7 +121,7 @@ The most frequent sample can differ from the greedy answer. Using its share inst
 A large mean gap could be a constant offset. We therefore compare how much the two terms vary across items. For $r=\Var(\Delta_{\mathrm{rater}})/\Var(\Delta_{\mathrm{cand}})>1$, \cref{prop:corr-lb} gives $\Corr(D,\Delta_{\mathrm{rater}})\geq\sqrt{1-1/r}$ without assuming independence. On the GRPO pairs the lower bounds range from $0.969$ to $0.989$ (\cref{tab:exp2}b). On \textsc{OLMo-7B}, the rater term accounts for $98.8\%$ of the mean gap, yet the candidate term varies more across items and correlates with $D$ at $0.922$. A term can track the gap closely even if it gives little information about which of the two models is right.
 
 \paragraph{Verification under format controls.}
-At 0.6B, the log-odds gap scores $0.483$ AUROC, above its within-topic null mean of $0.384$ despite falling below $0.5$ (centered $p{=}0.010$). Topic-level differences in how often each model wins can move the null away from $0.5$. The candidate term alone fails the centered tests on the matched pairs ($p{\geq}0.055$), including when both answers have the same format ($p{\geq}0.072$).
+At 0.6B, the log-odds gap scores $0.483$ AUROC, above its within-topic null mean of $0.384$ despite falling below $0.5$ (centered $p{=}0.010$). Topic-level differences in how often each model wins can move the null away from $0.5$. The candidate term alone fails the centered tests on the matched pairs ($p{\geq}0.055$), and on pairs with the same answer format (minimum $p{=}0.145$).
 On Grade~8 equations, \LL{}-5B prefers gold to its own errors more often than to same-format distractors (\cref{tab:format-shortcut}a). With 256 tokens of reasoning it favors gold in half the Grade~8 comparisons, despite gains in earlier grades (\cref{tab:rq2-indiv-verify}b).
 
 \subsection{RQ3: Probes and Post-Training}
@@ -140,7 +140,7 @@ On Grade~8 equations, \LL{}-5B prefers gold to its own errors more often than to
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Refusal and accuracy.} (a)~Elementary accuracy, Grade~8 abstention and refusal on previously correct items (\%). (b)~$\Beyond$ selectivity and \SciQA{} refusal (\%), by frozen correctness at 5B and overall at 1.3B. (c)~\LL{}-5B follow-ups (\%). C, I and W denote correct, abstention and all other answers.}
+\caption{\textbf{Refusal and accuracy (\%).} (a)~Rerun elementary accuracy, Grade~8 abstention and refusal on originally correct items. (b)~$\Beyond$ selectivity and \SciQA{} refusal, by frozen correctness at 5B and overall at 1.3B. (c)~\LL{}-5B follow-ups start from correct (C) $\Kfive$ or wrong (W) $\Beyond$ answers. I denotes abstention.}
 \label{tab:stage9-main}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -216,7 +216,7 @@ Math GRPO raises \SciQA{} ECE (\cref{tab:app-sqa-qwen}A). Under a neutral prompt
 We compare prompting and steering \citep{li2023iti} with rank-16 LoRA interventions (\cref{tab:stage9-main}, \cref{fig:lightweight-stage9,fig:app-stage9-mit}, \cref{app:stage9}). We adapt \textsc{R-Tuning} \citep{zhang2024rtuning}, calibration tuning \citep{kapoor2024taught}, follow-up DPO (\textsc{Unwavering-FQ}; \citealp{xie2024ask}), and \textsc{RLCR} \citep{damani2026rlcr}, adding abstention and using fixed rollouts.
 Neither frozen 5B model explicitly refuses under the abstention prompt on \MathC{}.
 We group frozen errors by whether any of $16$ samples succeeded (\cref{tab:app-stage9-paired-io}B). After $\Kfive$ \textsc{R-Tuning}, \Unf{}-5B refuses more often when all samples fail, while \LL{}-5B refuses almost all items in both groups.
-Calibration tuning improves $\PTrue$ ranking within the 5B models. Epistemic follow-up DPO increases refusal on both correct and incorrect answers (\cref{tab:app-stage9-fq}).
+Calibration tuning improves $\PTrue$ ranking within the 5B models. Epistemic DPO raises follow-up refusal after both correct and wrong answers (\cref{tab:app-stage9-fq}).
 On frozen discordant items, \textsc{RLCR} yields $\PTrue$ AUROCs of $0.557$ (Cold) and $0.464$ (W-KL). This contrast cannot isolate the effect of the penalty because the warm start also changes (\cref{tab:app-stage9-5b,tab:app-stage9-paired-io}).
 The \LL{}-5B W-KL probe scores $0.483$ beyond the curriculum at L22 and $0.597$ at the final layer (\cref{app:stage9-mech}).
 
@@ -267,4 +267,4 @@ Late-layer rollback lowers \LL{}-5B \SciQA{} ECE and halves \textsc{OLMo-7B} \te
 
 \subsection{Controls and Robustness}
 \label{sec:robustness}
-We swap True and False and rotate multiple-choice options to test order effects. The 5B verification rankings remain correlated after the label swap (\cref{tab:format-shortcut}b). Using each of the $16$ draws in turn, raw Trace+1 scores $0.808$--$0.837$ AUROC on \LL{}-5B (\cref{app:details-heads}). We compare Trace+1 and one check with $2{,}000$ paired bootstrap draws. We group refusals by the original greedy answer's correctness (\cref{app:stats-stage9,tab:app-stage9-5b}).
+We swap True and False and rotate multiple-choice options to test order effects. The 5B verification rankings remain correlated after the label swap (\cref{tab:format-shortcut}b). For each model, 1-Check and Trace+1 use the same first sample (\cref{app:details-heads}). We resample questions jointly $2{,}000$ times to estimate uncertainty in the AUROC gain. We group refusals by the original greedy answer's correctness (\cref{app:stats-stage9,tab:app-stage9-5b}).

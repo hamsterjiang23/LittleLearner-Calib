@@ -1,6 +1,6 @@
 # v8.12 正文与附录数值核查
 
-核查对象为提交 `9b3fee6` 的 [28 页匿名稿](main.pdf) 和 [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.12.zip)。本轮只记录差异，未改论文或实验记录。[逐行数据](../experiment_result/stages/v812_numeric_audit.csv) 覆盖 26 张实验表的 348 行，计入重复出现的结果、区间端点、样本量和显著性数值。2,698 项中 2,687 项在显示精度容许的舍入范围内，11 项超出，分布在 8 行。正文、图和协议中的差异另列，不计入这 11 项。表 1、10 是文献比较，表 11 是符号表，表 12 的 21 个版本前缀单独核对。 `[verified: v812_numeric_audit.csv，configs/models.yaml，external-olmo2-7b/manifest.json]`
+核查对象为提交 `9b3fee6` 的 [28 页匿名稿](https://github.com/hamsterjiang23/LittleLearner-Calib/blob/9b3fee6af48b3799798e8b3badd2a76fecf4c9c4/paper/main.pdf) 和 [匿名工程](../LittleLearner_Calib_ACL_Overleaf_v8.12.zip)。本轮只记录差异，未改论文或实验记录。[逐行数据](../experiment_result/stages/v812_numeric_audit.csv) 覆盖 26 张实验表的 348 行，计入重复出现的结果、区间端点、样本量和显著性数值。2,698 项中 2,687 项在显示精度容许的舍入范围内，11 项超出，分布在 8 行。正文、图和协议中的差异另列，不计入这 11 项。表 1、10 是文献比较，表 11 是符号表，表 12 的 21 个版本前缀单独核对。 `[verified: v812_numeric_audit.csv，configs/models.yaml，external-olmo2-7b/manifest.json]`
 
 **最影响读法的是表 14B 的符号、表 20B 的年级范围和表 26 的零拒答记录。** 已核数值没有改变摘要关于 5B 模型选择、六个模型的排序增益及配对增益不确定的结论。 `[opinion: 依据下列逐项核查]`
 

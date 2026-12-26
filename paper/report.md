@@ -1,6 +1,31 @@
+# v8.13 复核（2026-12-26）
+
+[匿名 PDF](main.pdf) · [匿名 LaTeX 工程](../LittleLearner_Calib_ACL_Overleaf_v8.13.zip) · [本版逐行核对](../experiment_result/stages/v813_numeric_audit.csv) · [v8.12 差异与来源代码](numeric_audit_v8.12.md)
+
+**修订结果**　上版超出舍入范围的 11 项均已更正。另行统一了样本范围、检验中心和图示。26 张实验表共 348 行、2,706 个数值与仓库记录在显示末位半单位内相符。与上版相比，表 18 增加 9 个题数，表 20B 的 1 个合并斜率移至 E.6。5B 配对 Con@8 与平均 P(True)@8 仍为 0.853 和 0.449。 `[verified: v812_numeric_audit.csv、v813_numeric_audit.csv、表 5、表 6、附录 E.6]`
+
+| 位置 | 本版处理 |
+|---|---|
+| 正文 RQ1、图 2 | 由未舍入的 Avg@16 重算，小学最大差距和 5B 超纲差距分别为 4.0、19.6 个百分点。图 2 标出负平均熵的指数，图注明确八年级比较的是平均 P(True) 与贪心准确率。 `[verified: M 的 exp1_coverage.csv、表 13B、式（4）、fig/fig_overview.pdf]` |
+| 表 14B、表 6 | 贪心口径下 0.6B Base 的跨年级差分为 −0.025，p = 0.166。表 14B 用全部双边解析题，0.6B 和 5B 各有 142、507 题，5B 的评分者占比为 98.2%，D = +1.45。表 6 的 100.1% 对应 139 道分歧题。 `[verified: Dev、B 的 exp1_paired.csv 与 exp3_decomposition.csv、D]` |
+| 正文 RQ2、表 16、E.4 | 同格式候选的中心化 p 值按三个 GRPO 规模和 5B Base 依次为 0.145、0.443、0.525、0.278。表 16A 从各自未舍入的均值直接取 +1.32、+0.37、+8.92、−2.84。5B 分歧题的评分者项仍为 −2.85。 `[verified: D 的 same_style 和 dc_same_format、P 的 decomp_subsets]` |
+| 表 14A、18、19A、20、23B | 区分超纲错题、全部超纲题和全部八年级题。表 18 以题数替代行为标签，5B Unf 的八年级 CoT 胜率为 33/52，即 63.5%。Qwen Instruct 的 0.957 为八年级 AUROC，+0.878 为六至八年级 64 道有效题的合并斜率。LL-1.3B 的原始 ECE 为 0.615。 `[verified: MCQ、CoT、M、SciQA、Qwen 的 exp2_split_iv.csv、P 的 scienceqa_temp_scaling]` |
+| 表 8、26、29、图 9c | 冻结基线重跑的准确率与原贪心标签分开报告。Unf-1.3B 的 FQ-Epistemic 在 316 道原答错题中拒答 1 次，TA 为 0.3%，选择性 +0.003，AUROC 为 0.511。图 9c 的 Unf-5B 对照改用同提示的 140/200。绘图代码同步修改，刷新数据图时保留已有的图 2。 `[verified: S 的 main512、paper_audit、arditi_causal_refusal_tests、audit/synthesize.py、scripts/synthesize_paper.py]` |
+| D.1、E.1、E.8、F.1 | 写明 0.6B Base 开发集和 Qwen 数学的 2,000 次重采样。3,072 按评分者和题目计数。34 按评估配置计数，同一配置合并开发集和正式评估。两个 400 题训练集共享 200 道小学题，并集与 512 题正式集无交集。 `[verified: 各 report/summary.json、build_mitigation_splits、E.8 十项合计]` |
+
+**证据范围**　仅用仓库既有记录。移除缺少明细的 16 个采样位置的 Trace+1 范围、OLMo 共同 36 题的 Con@8 以及平局计分变化上限。正文与 E.7 改报同一次首样本比较，表 22 分列 38 道分歧题与单次评分有效的 36 题。缺少三规模完整生成及交叉评分日志，无法从逐题输出独立重建全部 AUROC、置换检验和区间。 `[verified: numeric_audit_v8.12.md 的复算范围、H、S 的 paper_audit.check_position、O 的 phase2_math]`
+
+**复算与测试**　9 组数学汇总的 CSV 和 JSON 共 9,656 行一致。重查 1,615 行验答统计和有效 p 值的 BH 校正，复算 4 组共 2,400 条追问记录、11 个检查点的中性提示标志、图 8 的 9 组配对增益，并核对图 9c 在内的主要绘图数据。60 项 pytest 测试、Ruff 检查、格式检查及 basedpyright 均通过。 `[verified: checked_verification、compute_fq_metrics、v83_replay.json、S、uv run 本机检查]`
+
+**交付核对**　正文 8 页，全文 28 页，表 1 和第 56 行贡献引导句仍在首页。第 26、28 页两栏底部位置与 v8.12 一致。独立解压 36 个文件后用 latexmk 编译，文字与 144 dpi 逐页渲染均和本地 PDF 一致。两次编译各有 83 条 Underfull 提示，无 Overfull、未解析引用或 BibTeX 警告。9 组公式、11 幅图、30 张表、28 个目录项、483 个内部链接及 46 个文献标识均通过目标检查。未在线编译或投稿。 `[verified: main.log、main.blg、main.aux、main.toc、pdftotext、PyMuPDF、pdfinfo、pdffonts]`
+
+**SHA-256**　PDF `b60db70e58f2bea11ce7f681d8ba032de68fc67444a4d95065e5e36f0d36d2db`，ZIP `dc3e7c54d575ad36d0e4ee8d90ebefc5a1cef1e14e2fd6988aa61e4efc286050`。 `[verified: shasum -a 256]`
+
+以下 v8.12 对应历史提交 `9b3fee6`。 `[verified: git log]`
+
 # v8.12 复核（2026-12-26）
 
-[匿名稿](main.pdf) · [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.12.zip) · [公式与 46 条文献逐条核查清单](citation_audit_v8.12.md)
+[匿名稿](https://github.com/hamsterjiang23/LittleLearner-Calib/blob/9b3fee6af48b3799798e8b3badd2a76fecf4c9c4/paper/main.pdf) · [Overleaf 工程](../LittleLearner_Calib_ACL_Overleaf_v8.12.zip) · [公式与 46 条文献逐条核查清单](citation_audit_v8.12.md)
 
 - **论文与来源**　原 45 条文献均查到来源。修正作者名、出版版本、表 1 和表 10 的归类。区分 RLCR 原始奖励和本稿拒答改编，明确表 27B 是基于 Pass@16 的分层。新增 Geifman 等（2019）作为经验 AURC 定义的依据。实验记录与协议未改。`[verified: citation_audit_v8.12.md、references.bib、Appendix/Extended_Related_Work.tex]`
 - **编号和引用**　式（1）至（9）均有标签和实际引用。图表独立目标、28 个目录项、484 个 PDF 内部链接、46 个文献条目的外部标识均已核对。原始引用位置与修正理由见清单。`[verified: main.aux、main.toc、main.bbl、PyMuPDF、pdfinfo -dests]`

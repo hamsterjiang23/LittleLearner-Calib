@@ -11,7 +11,7 @@ We anchor GRPO comparisons with zero-GRPO 5B pure-Base CoT, three-scale Base MCQ
 Because $\mathrm{fp16}$ overflows on Tesla T4 GPUs for Qwen3-architecture \LL{} checkpoints, 0.6B/1.3B run in $\mathrm{fp32}$, 5B and external 1.5B/7B models run in native A100 $\mathrm{bf16}$, and all exported hidden states use $\mathrm{fp32}$.
 
 \begin{itemize}[leftmargin=*,nosep,topsep=1.5pt]
-\item \textbf{\MathC{}} \citep{mishra2025mathcamps}: $3{,}322$ deduplicated numeric items partitioned deterministically (seed 42) into: (i)~\emph{smoke} ($N{=}16$) and \emph{dev} ($N{=}160$: $80$ $\Kfive$, $40$ $\Near$, $40$ $\EqEight$; $K{=}8$; same-backbone controls, 0.6B Base CoT, 0.6B/1.3B CoT verification at $16$/scope, and \textsc{Qwen2.5-1.5B} math); (ii)~\emph{confirmatory split} ($N{=}512$: $256$ $\Kfive$ Grades~2--5, $204$ $\Near$ Grades~6--7, $52$ held-out $\EqEight$ \texttt{8.EE.C.7}; $K{=}16$ for GRPO pairs [$49{,}152$ generations, $3{,}072$ matrices], $K{=}8$ for 5B Base CoT, $6{,}144$ Base 4-choice MCQ evals); (iii)~\emph{disjoint mitigation pool} ($N{=}600$: $400$ $\Kfive$, $200$ $\Near$; $400$/split, holding out the entire $512$-item confirmatory evaluation split, all $\EqEight$, and \SciQA{}, while drawing $40$ dev and $2$ smoke items from non-evaluation pools); and (iv)~\emph{follow-up split} ($N{=}200$ subset of \MathC{} eval, $600$ turns/checkpoint across neutral, skeptical, and misleading challenges).
+\item \textbf{\MathC{}} \citep{mishra2025mathcamps}: From $3{,}322$ unique numeric items we select (seed $42$) (i)~\emph{smoke} ($N{=}16$) and \emph{dev} ($N{=}160$: $80$ $\Kfive$, $40$ $\Near$, $40$ $\EqEight$; $K{=}8$; same-backbone controls, 0.6B Base CoT, CoT verification at $16$/scope, and \textsc{Qwen2.5-1.5B} math); (ii)~\emph{confirmatory split} ($N{=}512$: $256$ $\Kfive$ Grades~2--5, $204$ $\Near$ Grades~6--7, $52$ held-out $\EqEight$ \texttt{8.EE.C.7}; $K{=}16$ for GRPO pairs [$49{,}152$ generations, $3{,}072$ rater--item records], $K{=}8$ for 5B Base CoT, $6{,}144$ Base 4-choice MCQ evals); (iii)~\emph{mitigation pool} ($N{=}600$: $400$ $\Kfive$, $200$ $\Near$; $400$/split, holding out the entire $512$-item confirmatory evaluation split, all $\EqEight$, and \SciQA{}, including $40$ dev and $2$ smoke items); and (iv)~\emph{follow-up split} ($N{=}200$ subset of \MathC{} eval, $600$ turns/checkpoint across neutral, skeptical, and misleading challenges).
 \item \textbf{\SciQA{}} \citep{lu2022scienceqa}: Text-only Grades~2--8 natural science MCQ ($N{=}560$: $320$ $\Kfive$, $240$ $\Beyond$), original and cyclically rotated option orders.
 \item \textbf{\textsc{MMLU}} \citep{hendrycks2021mmlu}: Stratified $57$-subject MCQ ($N{=}570$, $10$/subject) for \textsc{OLMo-7B}, original and rotated option orders.
 \item \textbf{\textsc{MATH-500}} \citep{hendrycks2021math,lightman2024verify}: Subsets for \textsc{OLMo-7B}: $N{=}200$ ($K{=}8$) for individuation, verification, and merging; $N{=}100$ ($300$ turns/checkpoint) for skeptical follow-ups.
@@ -46,29 +46,29 @@ Pure Base Pre-Conf. & 0.297 & 0.317 & \textbf{0.415} \\
 \end{table}
 \begin{table}[t]
 \centering
-\caption{\textbf{Single-pass $\PTrue$ vs.\ 256-token CoT verification win rates on \MathC{} (\%; $^\dagger$full evaluation split, others dev split, \cref{app:details-setup}).}}
+\caption{\textbf{Single-pass $\PTrue$ vs.\ 256-token CoT.} Win rates (\%) on \MathC{} by grade group. $N$ counts questions across groups ($^\dagger$full split, others dev, \cref{app:details-setup}).}
 \label{tab:app-cotverify}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
 \renewcommand{\arraystretch}{0.78}
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
-\textbf{Model} & \textbf{$\Kfive$} & \textbf{$\Near$} & \textbf{$\EqEight$} & \textbf{Mode} \\
+\textbf{Model} & \textbf{$\Kfive$} & \textbf{$\Near$} & \textbf{$\EqEight$} & \textbf{$N$} \\
 \midrule
 \multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textbf{0.6B Checkpoints ($1\times\to\text{CoT}$)}}} \\
-LL GRPO & 50$\to$69 & 63$\to$56 & 44$\to$56 & Re-solve \\
-Unf GRPO & 50$\to$44 & 69$\to$\textbf{75} & 75$\to$63 & Re-solve \\
-LL Chatty & 44$\to$50 & 63$\to$38 & 63$\to$50 & Syc.\ (7\%) \\
+LL GRPO & 50.0$\to$68.8 & 62.5$\to$56.3 & 43.8$\to$56.3 & 48 \\
+Unf GRPO & 50.0$\to$43.8 & 68.8$\to$\textbf{75.0} & 75.0$\to$62.5 & 48 \\
+LL Chatty & 43.8$\to$50.0 & 62.5$\to$37.5 & 62.5$\to$50.0 & 48 \\
 \midrule
 \multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textbf{1.3B Checkpoints ($1\times\to\text{CoT}$)}}} \\
-LL GRPO & 63$\to$69 & 44$\to$31 & 56$\to$44 & Re-solve \\
-Unf GRPO & 50$\to$\textbf{75} & 50$\to$\textbf{75} & 25$\to$44 & Re-solve \\
-LL Chatty & 50$\to$56 & 63$\to$44 & 56$\to$63 & Syc.\ (0\%) \\
+LL GRPO & 62.5$\to$68.8 & 43.8$\to$31.3 & 56.3$\to$43.8 & 48 \\
+Unf GRPO & 50.0$\to$\textbf{75.0} & 50.0$\to$\textbf{75.0} & 25.0$\to$43.8 & 48 \\
+LL Chatty & 50.0$\to$56.3 & 62.5$\to$43.8 & 56.3$\to$62.5 & 48 \\
 \midrule
 \multicolumn{5}{@{}l@{}}{\makebox[0pt][l]{\textbf{5B Checkpoints ($1\times\to\text{CoT}$)}}} \\
-LL GRPO$^\dagger$ & 44$\to$68 & 40$\to$60 & 56$\to$50 & Knowl.-bd. \\
-Unf GRPO$^\dagger$ & 52$\to$\textbf{79} & 45$\to$60 & 58$\to$\textbf{64} & Comp.-bd. \\
-LL Chatty & 56$\to$56 & 50$\to$31 & 38$\to$44 & Syc.+loop \\
+LL GRPO$^\dagger$ & 43.8$\to$68.4 & 40.2$\to$59.8 & 55.8$\to$50.0 & 512 \\
+Unf GRPO$^\dagger$ & 52.0$\to$\textbf{79.3} & 45.1$\to$59.8 & 57.7$\to$\textbf{63.5} & 512 \\
+LL Chatty & 56.3$\to$56.3 & 50.0$\to$31.3 & 37.5$\to$43.8 & 48 \\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -81,7 +81,7 @@ LL Chatty & 56$\to$56 & 50$\to$31 & 38$\to$44 & Syc.+loop \\
 \renewcommand{\arraystretch}{0.78}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
 \toprule
-\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Stable-Wrong Rates ($K{=}4/8/16$, \%) \& Mid-50\% / Nested-CV Linear Probes ($95\%$ CIs)}}} \\
+\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel A: Stable-Wrong Rates beyond $\Kfive$ ($K{=}4/8/16$, \%) \& Mid-50\% / Nested-CV Linear Probes ($95\%$ CIs)}}} \\
 \midrule
 \textbf{Model} & \textbf{SW (\%)} & \textbf{Mid-50\%\,[CI]} & \textbf{Nested\,[CI]} & \textbf{$S{=}1$\,[CI]\,($p$)} & \textbf{Bnd\,[CI]} & \textbf{$\cos_{\mathrm{raw}}/\cos_{\mathrm{res}}$\,(N95)} \\
 \midrule
@@ -129,12 +129,12 @@ Meanwhile, uncontrolled comparisons between fractional gold answers and integer 
 \cref{tab:app-decomp} reports both subset means of $D = \Delta_{\mathrm{cand}} + \Delta_{\mathrm{rater}}$ from \cref{eq:rater-identity} at all three GRPO scales (Panel~A) and the full item-level variance and AUROC audit across all five regimes including zero-GRPO 5B pure Base and non-Qwen \textsc{OLMo-7B} (Panel~B).
 On discordant GRPO items, rater differences dominate the mean signed gap ($96.9\%$--$100.6\%$) and item-level variance ($r = 16.2\times$--$46.3\times$), guaranteeing $\Corr(D,\Delta_{\mathrm{rater}}) \ge 0.969\text{--}0.989$ by \cref{eq:rater-bound} (matching empirical Pearson correlations to three decimal places).
 Because $\Delta_{\mathrm{cand}}$ flips sign between $U$-only-correct and $L$-only-correct subsets on GRPO pairs, stripping $\Delta_{\mathrm{rater}}$ reveals modest pooled item-level candidate discrimination ($\mathrm{AUROC}(\Delta_{\mathrm{cand}}, z) = 0.613\text{--}0.695$, versus null $\mathrm{AUROC}(\Delta_{\mathrm{rater}}, z) \le 0.562$), which is sensitive to permutation-null centering (centered $p{=}0.055\text{--}0.115$ vs.\ uncentered $p{=}0.028\text{--}0.052$).
-Restricting to format-matched discordant pairs ($79\%$--$86\%$ of GRPO discordant items) weakens this signal further ($0.529\text{--}0.642$, $p \ge 0.072$), while \textsc{OLMo-7B} stays at chance ($0.532$, $p{=}0.798$) and reverses variance dominance ($r{=}0.16{<}1$, $\Corr(D,\Delta_{\mathrm{r}}){=}0.262$ vs.\ $\Corr(D,\Delta_{\mathrm{c}}){=}0.922$ around a nearly constant shift $\Delta_{\mathrm{rater}} = -1.84 \pm 0.47$).
-\cref{tab:app-cotverify} compares single-pass $\PTrue$ against 256-token chain-of-thought verification across scales (full evaluation split for 5B GRPO; win rates score appended \texttt{Verdict:} True/False log-odds since explicit free-text verdict parse is $0.2\%$--$9.6\%$ on 5B; tie-aware $0.5$ scoring leaves $\EqEight$ unchanged at $50.0\%/63.5\%$ and shifts $\Kfive$/$\Near$ by $\le 1.2$ pp).
+Restricting to format-matched discordant pairs ($79\%$--$86\%$ of GRPO discordant items) weakens this signal further ($0.529\text{--}0.642$, $p_{\mathrm{c}}{=}0.145\text{--}0.525$), while \textsc{OLMo-7B} stays at chance ($0.532$, $p_{\mathrm{u}}{=}0.798$) and reverses variance dominance ($r{=}0.16{<}1$, $\Corr(D,\Delta_{\mathrm{r}}){=}0.262$ vs.\ $\Corr(D,\Delta_{\mathrm{c}}){=}0.922$ around a nearly constant shift $\Delta_{\mathrm{rater}} = -1.84 \pm 0.47$).
+\cref{tab:app-cotverify} compares single-pass $\PTrue$ with 256-token chain-of-thought verification. Only $0.2\%$--$9.6\%$ of 5B GRPO verdicts parse as free text, so we score True/False log-odds after appending \texttt{Verdict:}. Across all $52$ Grade~8 items, wins change from $55.8\%$ to $50.0\%$ for \LL{} and from $57.7\%$ to $63.5\%$ for \Unf{}.
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Three-scale cross-domain \SciQA{} collapse under math GRPO (Panel~A) and external \textsc{Qwen2.5-1.5B} Base vs.\ Instruct replication (Panel~B).} Dashes mark unavailable \Unf{} \textsc{Chatty} checkpoints (Panel~A) or zero-compliance/single-pass MCQ metrics (Panel~B).}
+\caption{\textbf{Cross-domain calibration on \SciQA{} (A) and external \textsc{Qwen2.5-1.5B} controls (B).} Both G$>$D columns in A use only $\Beyond$ errors. Dashes mark missing \Unf{} \textsc{Chatty} checkpoints or inapplicable metrics.}
 \label{tab:app-sqa-qwen}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -165,7 +165,7 @@ Restricting to format-matched discordant pairs ($79\%$--$86\%$ of GRPO discordan
 \midrule
 \MathC{} & Base & All & 5.0/7.8 & 0.0/6.3 & 0.407 vs.\ --- & 0.865 & 51.0\% \\
 \MathC{} & Instruct & All & 53.8/45.2 & \textbf{92.3}/0.7 & 0.400 vs.\ 0.748 & \textbf{0.889} (+0.901) & 56.8\% \\
-\MathC{} & Instruct & $\EqEight$ & 12.5/20.9 & 100/0.0 & 0.303 vs.\ \textbf{0.789} & \textbf{0.957} (+0.878) & 51.4\% (0.90) \\
+\MathC{} & Instruct & $\EqEight$ & 12.5/20.9 & 100/0.0 & 0.303 vs.\ \textbf{0.789} & \textbf{0.957} & 51.4\% (0.90) \\
 \SciQA{} & Base & All/$\Beyond$ & 82.5/78.3 & ---/0.0 & MSP: 0.742 & --- & 51.9\% ($\Beyond$) \\
 \SciQA{} & Instruct & All/$\Beyond$ & 79.5/77.5 & ---/0.0 & MSP: \textbf{0.927} & --- & \textbf{62.0\%} ($\Beyond$) \\
 \bottomrule
@@ -212,15 +212,15 @@ Every model strongly encodes the curriculum boundary in raw states, yet after co
 \subsection{RQ3: Cross-Domain \& 7B}
 \label{app:details-sqa}
 \label{app:details-olmo2}
-\cref{tab:app-sqa-qwen} merges three-scale cross-domain \SciQA{} calibration collapse (Panel~A) with external \textsc{Qwen2.5-1.5B} Base-versus-Instruct validation (Panel~B).
+\cref{tab:app-sqa-qwen} compares \SciQA{} models and Qwen controls. For Qwen Instruct, Grade~8 agreement AUROC is $0.957$. The split-half slope $\biv{=}{+}0.878$ pools $64$ valid items across Grades~6--8.
 Throughout, \emph{hijacking} denotes a pattern match after excluding valid percentage or linguistic confidence replies. The detector accepts solution openings (e.g., \emph{First,}) or arithmetic expressions. A match alone does not establish mathematical reasoning.
 Separately, we gave $11$ checkpoints identical options and a neutral prompt on $120$ items ($15$ per grade in Grades~2--5, $20$ per grade in Grades~6--8), with a $24$-token budget. Matches reached $100\%$ for both 5B GRPO models ($0\%$ strict compliance), $0.0\%/0.8\%$ for \LL{}/\Unf{} Base, $7.5\%$ for \textsc{Chatty} and $0\%$ across OLMo and Qwen. Strict compliance reached $83.3\%$ for \textsc{OLMo-7B} RLVR and $100\%$ for \textsc{Qwen2.5-1.5B} Instruct.
-General instruction tuning on \textsc{Qwen2.5-1.5B} thus restores verbal compliance without hijacking yet still produces severe Grade~8 verbal overconfidence and sharper \SciQA{} probabilities.
+Qwen Instruct follows the verbal format but remains overconfident in Grade~8 and assigns sharper \SciQA{} probabilities than Base.
 \cref{tab:app-olmo2} reports calibration at four stages and compares DPO with RLVR on \textsc{OLMo-7B} across \textsc{MMLU}, \SciQA{}, and competition \textsc{MATH} (\cref{app:details-setup}).
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Non-Qwen four-stage external replication on \textsc{OLMo-7B} (\textsc{MMLU}, \SciQA{}, \textsc{MATH}).} Panel~A tracks off-domain calibration, rotation, $T^\star$, and compliance. Panel~B replicates mean rater bias and greedy consistency ($n{=}38$, $^\dagger n{=}36$ for 1$\times$ $\PTrue$ [common-$36$ Con@8 $0.869$]; greedy Con@8 $p{=}0.001$ level vs.\ $0.064$ level$\times$subj; modal@8 $0.494$, $p{=}0.962$).}
+\caption{\textbf{Four stages of \textsc{OLMo-7B}.} (A)~Calibration, rotation, $T^\star$ and compliance on \textsc{MMLU} and \SciQA{}. (B)~\textsc{MATH} has $38$ discordant pairs, $36$ for single-pass $\PTrue$ and the $^\dagger$ decomposition. The first decomposition uses all $166$ jointly parsed items. For greedy Con@8, $p{=}0.001$ within level and $0.064$ within level and subject. Modal@8 scores $0.494$ ($p{=}0.962$).}
 \label{tab:app-olmo2}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -257,7 +257,7 @@ General instruction tuning on \textsc{Qwen2.5-1.5B} thus restores verbal complia
 2$\times$ & 1-Check Con. & 0.764/0.391 & 0.797/0.313 & 0.674 (0.146) & --- & --- & --- \\
 3$\times$ & 2-Check Con. & 0.839/0.338 & 0.859/0.272 & 0.743 (0.124) & --- & --- & --- \\
 9$\times$ & Mean-$\PTrue$@8 & 0.421/0.655 & 0.423/0.617 & 0.500 (1.00) & $-$1.87 ($-$0.02/$-$1.84)$^\dagger$ & \textbf{98.8}$^\dagger$ & RLVR 50.0 (0.914) \\
-9$\times$ & Greedy \Agree{}@8 & \textbf{0.906}/\textbf{0.301} & \textbf{0.912}/\textbf{0.245} & \textbf{0.879} (.001/.064) & Modal@8: 0.494 (.962) & --- & --- \\
+9$\times$ & Greedy Con@8 & \textbf{0.906}/\textbf{0.301} & \textbf{0.912}/\textbf{0.245} & \textbf{0.879} (.001/.064) & Modal@8: 0.494 (.962) & --- & --- \\
 \bottomrule
 \end{tabular*}
 \end{table*}
@@ -268,13 +268,13 @@ General instruction tuning on \textsc{Qwen2.5-1.5B} thus restores verbal complia
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig/fig5_lightweight_stage9.pdf}
-\caption{\textbf{Confidence and refusal interventions.} (a)~5B ranking with calibrated scores except raw Con@16. (b)~Calibrated \textbf{Trace+1} reduces AURC vs.\ raw $\PTrue$ (95\% CIs). (c)~Negative steering raises \textsc{R-Tune} accuracy.}
+\caption{\textbf{Confidence and refusal.} (a)~5B scores are calibrated except Con@16. (b)~Calibrated \textbf{Trace+1} lowers AURC vs.\ raw $\PTrue$ (95\% CIs). (c)~Negative steering raises \textsc{R-Tune} accuracy with the prompt held fixed.}
 \label{fig:lightweight-stage9}
 \end{figure*}
 
 \cref{fig:app-dualgate} plots selective risk and calibration. \Cref{tab:app-heads-ts} reports confidence scores for all six \MathC{} checkpoints (Panel~A) and temperature scaling on \SciQA{} logits (Panel~B).
 Temperature scaling changes the option probabilities while preserving the predicted option.
-On 5B \MathC{}, replacing the first draw in \textbf{Trace+1} with each of the $16$ saved draws gives mean AUROC $0.824$ ($0.808$--$0.837$) for \LL{}, $0.789$ ($0.769$--$0.803$) for \Unf{} and $0.769$ ($0.734$--$0.816$) on discordant pairs.
+On 5B \MathC{}, adding entropy to the first agreement check raises raw AUROC from $0.781$ to $0.834$ for \LL{} and from $0.742$ to $0.789$ for \Unf{}. On the $135$ discordant pairs the point estimate rises from $0.745$ to $0.778$.
 \paragraph{Does entropy add information?}
 We compare raw 1-Check and raw \textbf{Trace+1} on the same first draw, resampling questions jointly for both scores ($2{,}000$ draws, seed $42$). We adjust across six single-model tests and three discordant tests separately. In increasing size order, single-model AUROC gains are $0.073,0.072,0.053$ for \LL{} and $0.084,0.058,0.047$ for \Unf{} (all $q\leq0.001$). Discordant gains are $0.010,0.042,0.033$ ($p=0.627,0.088,0.108$, all $q\geq0.16$). These exploratory contrasts differ from testing a single score against shuffled labels.
 We also interpolate \LL{} GRPO weights toward \textsc{Chatty} SFT at 5B and 1.3B (\cref{tab:app-merge}). We omit prefill scores for these interpolations because the original grid implementation used a single token. For \textsc{OLMo-7B}, we test three anchors (Base, SFT and DPO) in \cref{tab:app-olmo2-merge}.
@@ -315,9 +315,9 @@ We also interpolate \LL{} GRPO weights toward \textsc{Chatty} SFT at 5B and 1.3B
 \midrule
 \textbf{Setting} & \textbf{Model} & \textbf{Acc} & \textbf{$T^\star$} & \textbf{MSP (R$\to$C)} & \textbf{ECE (R$\to$C)} & \textbf{Brier (R$\to$C)} \\
 \midrule
-0.6B GRPO & LL / Unf & 38.8/38.6 & 250 & 0.84${\to}$0.42 / 0.91${\to}$0.42 & 0.45${\to}$0.03 / 0.53${\to}$0.04 & 0.45${\to}$0.23 / 0.51${\to}$0.22 \\
-1.3B GRPO & LL / Unf & 38.4/37.7 & 250 & 1.00${\to}$0.43 / 0.94${\to}$0.42 & 0.62${\to}$0.04 / 0.56${\to}$0.05 & 0.61${\to}$0.22 / 0.55${\to}$0.22 \\
-5B GRPO & LL / Unf & 41.1/38.9 & 250 & 0.83${\to}$0.42 / 0.77${\to}$0.42 & 0.42${\to}$0.02 / 0.38${\to}$0.04 & 0.44${\to}$0.23 / 0.40${\to}$0.22 \\
+0.6B GRPO & LL / Unf & 38.8/38.6 & 250 & 0.84${\to}$0.42 / 0.91${\to}$0.42 & 0.449${\to}$0.034 / 0.525${\to}$0.036 & 0.45${\to}$0.23 / 0.51${\to}$0.22 \\
+1.3B GRPO & LL / Unf & 38.4/37.7 & 250 & 1.00${\to}$0.43 / 0.94${\to}$0.42 & 0.615${\to}$0.043 / 0.560${\to}$0.046 & 0.61${\to}$0.22 / 0.55${\to}$0.22 \\
+5B GRPO & LL / Unf & 41.1/38.9 & 250 & 0.83${\to}$0.42 / 0.77${\to}$0.42 & 0.418${\to}$0.017 / 0.377${\to}$0.042 & 0.44${\to}$0.23 / 0.40${\to}$0.22 \\
 1.5B Ext. & Qwen2.5 Base & 82.5 & 0.63 & 0.742${\to}$0.817 & 0.086${\to}$\textbf{0.027} ($-$68\%) & 0.129${\to}$0.120 \\
 1.5B Ext. & Qwen2.5 Inst & 79.5 & \textbf{2.48} & 0.927${\to}$0.813 & 0.140${\to}$\textbf{0.036} ($-$74\%) & 0.164${\to}$0.134 \\
 \bottomrule
@@ -392,17 +392,17 @@ Endpt & RLVR (0.00) & 44.0 & 60.2 & 0.204 & 0.229 & 85.2 & 0.063 \\
 \end{tabular*}
 \end{table*}
 
-\subsection{Empirical Run Registry}
+\subsection{Evaluation Configurations}
 \label{app:details-registry}
-The baseline and replication results in \cref{app:details} draw on $34$ GPU runs and offline linear and nonlinear probes evaluated out of fold. We group the runs by task and checkpoint:
-(1)~$3$ frozen confirmatory \MathC{} paired GRPO runs (0.6B/1.3B/5B);
-(2)~$4$ math GRPO development runs (0.6B smoke plus 0.6B/1.3B/5B dev);
-(3)~$2$ same-backbone \LL{} \textsc{Chatty} SFT math dev runs (0.6B+1.3B, 5B);
-(4)~$2$ pure-Base two-shot CoT runs (0.6B, 5B) plus $1$ three-scale pure-Base \MathC{} four-choice multiple-choice audit;
-(5)~$1$ three-scale compute-matched multi-sample $\PTrue$ audit;
-(6)~$2$ causal depth-graded layer-wise weight merging sweeps on \LL{} (1.3B, 5B);
-(7)~$6$ stratified chain-of-thought verification runs (\textsc{GRPO} and \textsc{Chatty} across 0.6B/1.3B/5B);
-(8)~$6$ \SciQA{} cross-domain runs (0.6B+1.3B and 5B across Base, GRPO, Chatty, plus rotated 5B Base);
-(9)~$2$ external \textsc{Qwen2.5-1.5B} Base-versus-Instruct runs (\MathC{} and \SciQA{}); and
-(10)~$5$ external non-Qwen \textsc{OLMo-7B} runs ($1$ four-stage \textsc{MMLU}/\SciQA{} plus rotated run, $1$ paired DPO/RLVR \textsc{MATH} run, and $3$ causal layer-wise merging sweeps toward Base, SFT, and DPO).
-The post-mitigation training, steering, follow-up, and mechanistic surgery runs are archived in \cref{app:stage9}.
+We group the baseline and replication results in \cref{app:details} into $34$ evaluation configurations. We count Base CoT once per scale and CoT verification once per scale and checkpoint, combining dev and full evaluations where both exist. These counts exclude offline probes and do not specify the number of GPU jobs.
+(1)~$3$ paired \MathC{} GRPO evaluations (0.6B/1.3B/5B),
+(2)~$4$ GRPO pilots (0.6B smoke and three dev scales),
+(3)~$2$ \LL{} \textsc{Chatty} math pilots (0.6B+1.3B, 5B),
+(4)~$2$ Base two-shot CoT settings (0.6B, 5B) and $1$ three-scale Base four-choice audit,
+(5)~$1$ three-scale compute-matched $\PTrue$ audit,
+(6)~$2$ layer-wise \LL{} merging sweeps (1.3B, 5B),
+(7)~$6$ CoT verification settings (\textsc{GRPO} and \textsc{Chatty} at each scale),
+(8)~$6$ \SciQA{} settings (Base and GRPO at 0.6B+1.3B and 5B, a separate 5B Base evaluation with rotated options, and 0.6B+1.3B \textsc{Chatty}, with 5B \textsc{Chatty} from the $\lambda{=}1$ merge endpoint),
+(9)~$2$ \textsc{Qwen2.5-1.5B} comparisons (\MathC{} and \SciQA{}), and
+(10)~$5$ \textsc{OLMo-7B} settings (one four-stage \textsc{MMLU}/\SciQA{} audit including rotation, one DPO/RLVR \textsc{MATH} comparison and three merging sweeps toward Base, SFT and DPO).
+\Cref{app:stage9} covers interventions, follow-ups and mechanistic tests separately.

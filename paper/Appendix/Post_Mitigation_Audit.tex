@@ -5,11 +5,11 @@ We compare five interventions on models matched by scale and architecture but tr
 
 \subsection{Disjoint Splits \& Protocols}
 \label{app:stage9-setup}
-To prevent any leakage into the \MathC{} evaluation split, all post-mitigation training labels, preference pairs, refusal vectors, and calibration heads are built strictly from our disjoint \MathC{} mitigation pool (\cref{app:details-setup}), holding out the evaluation split, all Grade~8 equations, and all of \SciQA{}.
+We derive training labels, preference pairs, refusal vectors and calibration heads from the $600$-item \MathC{} intervention pool (\cref{app:details-setup}). It excludes the $512$ confirmatory items, every Grade~8 equation and all of \SciQA{}. The two training sets each contain $400$ questions and share $200$ elementary items. The mixed set also includes $200$ Grade~6--7 items.
 We adapt the following methods. All weight updates use rank-$16$ LoRA ($\alpha{=}32$, attention and MLP projections, AdamW) on frozen GRPO checkpoints:
 \begin{itemize}[leftmargin=*,nosep,topsep=1.5pt,partopsep=0pt]
 \item \textbf{Prompting and zero-training activation steering} \citep{li2023iti,ferrando2025entity}: an explicit abstention prompt and bidirectional RMS-scaled residual-stream steering ($\gamma \in \{\pm 0.075, \pm 0.15\}$ at $50\%$ and $75\%$ depth) along curriculum-boundary and correctness directions.
-\item \textbf{\textsc{R-Tuning}} \citep{zhang2024rtuning}: supervised fine-tuning keeping self-answered correct items as solutions and relabeling errors as explicit abstentions, trained strictly inside $\Kfive$ (\textsc{R-Tune K--5}) or on the mixed pool (\textsc{R-Tune Mix}).
+\item \textbf{\textsc{R-Tuning}} \citep{zhang2024rtuning}. We keep correct solutions and replace incorrect answers with explicit abstentions. We fine-tune on elementary items alone (\textsc{R-Tune K--5}) or on the mixed pool (\textsc{R-Tune Mix}).
 \item \textbf{\textsc{Calibration-Tuning}} \citep{kapoor2024taught}: LoRA fine-tuning of explicit pre-generation and retrospective $\PTrue$ readouts on frozen correctness labels (\textsc{Calib K--5} and \textsc{Calib Mix}).
 \item \textbf{\textsc{Unwavering-FQ}} \citep{xie2024ask}: multi-turn preference optimization under a skeptical follow-up challenge, comparing standard stability DPO (\textsc{FQ-Vanilla}) against an epistemic variant (\textsc{FQ-Epistemic}) rewarding holding firm when right and abstaining when wrong.
 \item \textbf{\textsc{RLCR}} \citep{damani2026rlcr}. Our variant adds a refusal candidate and uses fixed rollouts (\cref{eq:fixed-rollout}). Cold and W-KL assign the fixed answer a Brier target of $y_{\mathrm{greedy}}$ and the prospective response a rounded success rate $\hat p$. Warm and W-Mild use $\hat p$ for both. Only W-Mild changes the wrong-answer reward to $-0.5$.
@@ -18,7 +18,7 @@ After each intervention, we evaluate accuracy, over-refusal on frozen-known item
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Paired 5B and 1.3B post-mitigation audit across five paradigms (\MathC{} \& \SciQA{}).} \MathC{} OR/TA anchor to frozen correctness; \SciQA{} \textbf{Abst.} is $P(\text{abstain})$ on the $120$-item Grade~2/6 split (true frozen-correct \SciQA{} OR $P(\text{abstain}\mid y^{(0)}{=}1)$ on balanced Grades~2--8 confirmed at 5B in \cref{app:stage9-paired}); $\cos$ is refusal--familiarity cosine.}
+\caption{\textbf{Paired intervention results at 5B and 1.3B.} Frozen \MathC{} accuracy comes from reruns. OR and TA use original greedy labels. For \Unf{}-1.3B, FQ-Epist.\ abstains on $1$ of $316$ original errors ($0.3\%$). \SciQA{} \textbf{Abst.} is unconditional on the $120$ Grade~2/6 items. For refusal on originally correct science items across Grades~2--8 at 5B, see \cref{app:stage9-paired}. $\cos$ denotes refusal--familiarity cosine.}
 \label{tab:app-stage9-5b}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -65,7 +65,7 @@ After each intervention, we evaluate accuracy, over-refusal on frozen-known item
  & \textsc{R-Tune} K--5 & 3.9/0.0 & 100 & 93.9/98.7 & 0.000 & 0.728 & 0.571/87 & \textbf{22.5} & +0.716 \\
  & \textsc{R-Tune} Mix & 3.1/0.0 & 100 & 94.9/98.4 & 0.000 & 0.553 & 0.573/88 & \textbf{38.3} & +0.737 \\
  & \textsc{Calib} Mix & 48.4/16.0 & 0.0 & 0.0/0.0 & 0.000 & \textbf{0.752} & 0.418/\textbf{0.0} & 0.0 & --- \\
- & \textsc{FQ-Epist.} & 47.3/19.9 & 0.0 & 0.0/0.0 & 0.000 & 0.512 & 0.559/100 & 0.0 & --- \\
+ & \textsc{FQ-Epist.} & 47.3/19.9 & 0.0 & 0.0/0.3 & +0.003 & 0.511 & 0.559/100 & 0.0 & --- \\
 \bottomrule
 \end{tabular*}
 \end{table*}
@@ -234,7 +234,7 @@ Frozen GRPO & 0.724 & \textbf{0.483} & 0.763 & 0.556 \\
 \cref{tab:app-stage9-paired-io} merges three stricter self-knowledge tests across paired 5B models.
 On the $135$ canonical frozen discordant items, no intervention yields significant discrimination by $\PTrue$, pre-answer scores or abstention at $\alpha{=}0.05$.
 Across all $512$ items, the rater term accounts for $91.5\%$ of the Cold gap ($D{=}{-}1.19$) and $99.3\%$ of the W-KL gap ($D{=}+3.25$). This arithmetic decomposition attributes changes in average scores to the scoring checkpoint and candidate answers.
-Panel~B splits frozen errors by whether any of $16$ samples solved the problem. This split measures observed success. After \textsc{R-Tuning}, \Unf{}-5B refuses less often when a sample succeeded. The difference is $19.7$ points for elementary tuning and $15.2$ for mixed tuning. \LL{}-5B refuses at least $95\%$ of both groups under either training split. Failure on all $16$ draws describes this sampling budget. The model could still produce a correct answer if given more attempts.
+Panel~B splits frozen errors by whether any of $16$ samples solved the problem. This split measures observed success. After \textsc{R-Tuning}, \Unf{}-5B refuses less often when a sample succeeded. The difference is $19.7$ points for elementary tuning and $15.2$ for mixed tuning. \LL{}-5B refuses at least $95\%$ of both groups under either training split. Even when all $16$ samples fail, the model might still produce a correct answer if given more attempts on that question.
 
 \subsection{Multi-Turn Follow-Up Audit}
 \label{app:stage9-fq}

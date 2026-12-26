@@ -5,7 +5,7 @@ All inferential statistics use deterministic fixed random seeds and reproducible
 
 \subsection{Bootstrap \& FDR Control}
 We condition on the observed mix of $35$ curriculum standards. Our intervals reflect sampling questions within topics and do not quantify generalization to new topics.
-For primary paired differences ($\dpq$, $\dcq$), cross-boundary difference-in-differences ($\ddp$, $\ddg$), discordant AUROC, verification win rate, and split-half slope, we draw $B = 2{,}000$ bootstrap replicates on three-scale primary \MathC{} GRPO audits ($B = 1{,}000$ on auxiliary, mitigation, and external scripts) by resampling items with replacement independently within each topic standard $k(x)$ while preserving stratum sample sizes.
+For paired differences ($\dpq$, $\dcq$), cross-boundary contrasts ($\ddp$, $\ddg$), discordant AUROC, verification win rates and split-half slopes, we resample questions with replacement within each topic $k(x)$, preserving its size. We use $2{,}000$ draws for the three main \MathC{} GRPO pairs, 0.6B Base dev and Qwen math, and $1{,}000$ for 5B Base confirmatory and most auxiliary, mitigation and transfer analyses.
 For $B$ valid draws, the two-sided bootstrap estimate is $\min(1,2(1+\min(n_{\ge},n_{\le}))/(B+1))$, counting both tails inclusively. Its floor is $2/(B+1)$. Verification contrasts with fewer than two items or zero bootstrap variance have no interval, $p$ or BH-$q$. Sparse standards can trigger grade or item resampling. Follow-up intervals use $500$ draws of questions, keeping all challenges to the same answer together. We omit pooled intervals for older runs with only aggregate transitions.
 Within each hypothesis family (e.g., all confidence signals in RQ1, or all verification contrasts per scale in RQ2), we control the false discovery rate via Benjamini--Hochberg adjusted $q$-values \citep{benjamini1995controlling}.
 
@@ -25,7 +25,7 @@ as the number of independent items grows, assuming finite second moments, positi
 \label{app:permutation}
 \begin{table*}[t]
 \centering
-\caption{\textbf{Zero-GRPO pure-Base math controls on \MathC{}: three-scale four-choice MCQ (Panel~A) and two-shot chain-of-thought (Panel~B; $^\dagger$0.6B on dev split, \cref{app:details-setup}).}}
+\caption{\textbf{Pure-Base controls on \MathC{}.} G$>$D uses $\Beyond$ errors in A and all Grade~8 items in B. Rater shares use all jointly parsed items ($n{=}142$ at 0.6B, $507$ at 5B). $^\dagger$Development split (\cref{app:details-setup}).}
 \label{tab:app-base-controls}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -50,14 +50,14 @@ as the number of independent items grows, assuming finite second moments, positi
 \vspace{1.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccccc@{}}
 \toprule
-\multicolumn{9}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Pure-Base Two-Shot Chain-of-Thought (\MathC{}; 0.6B$^\dagger$ dev split)}}} \\
+\multicolumn{9}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Two-Shot Chain-of-Thought (G = Greedy, A = Avg@8, P = Pass@8)}}} \\
 \midrule
-\textbf{Size} & \textbf{Model} & \textbf{Parse} & \textbf{$\Kfive$ G/A} & \textbf{$\Beyond$ G/A} & \textbf{$\EqEight$ G/P} & \textbf{$\EqEight$ G$>$D ($p$)} & \textbf{Rater\% ($D$)} & \textbf{Gr.\ $\ddp$ ($p$)} \\
+\textbf{Size} & \textbf{Model} & \textbf{Parse} & \textbf{$\Kfive$ G/A} & \textbf{$\Beyond$ G/A} & \textbf{$\EqEight$ G/P} & \textbf{$\EqEight$ G$>$D ($p$)} & \textbf{Rater\% ($D$)} & \textbf{Greedy $\ddp$ ($p$)} \\
 \midrule
-\multirow{2}{*}{0.6B$^\dagger$} & \LL{} & 90.0 & 0.0/2.5 & 0.0/0.5 & 0.0/0.0 & 70.0 (0.013) & \multirow{2}{*}{\textbf{99.3} ($-$2.33)} & \multirow{2}{*}{+0.005 (0.626)} \\
+\multirow{2}{*}{0.6B$^\dagger$} & \LL{} & 90.0 & 0.0/2.5 & 0.0/0.5 & 0.0/0.0 & 70.0 (0.013) & \multirow{2}{*}{\textbf{99.3} ($-$2.33)} & \multirow{2}{*}{$-$0.025 (0.166)} \\
  & \Unf{} & 98.8 & 2.5/1.9 & 0.0/0.3 & 0.0/2.5 & 57.5 (0.447) & & \\
 \midrule
-\multirow{2}{*}{5B (Base)} & \LL{} & 99.2 & 38.3/20.3 & 6.6/3.1 & 0.0/0.0 & 44.2 (0.486) & \multirow{2}{*}{\textbf{100.1} (+1.43)} & \multirow{2}{*}{+0.082 (0.056)} \\
+\multirow{2}{*}{5B (Base)} & \LL{} & 99.2 & 38.3/20.3 & 6.6/3.1 & 0.0/0.0 & 44.2 (0.486) & \multirow{2}{*}{\textbf{98.2} (+1.45)} & \multirow{2}{*}{+0.082 (0.056)} \\
  & \Unf{} & 99.8 & 48.8/33.0 & 25.4/14.1 & 38.5/\textbf{65.4} & 40.4 (0.178) & & \\
 \bottomrule
 \end{tabular*}
@@ -158,7 +158,7 @@ For causal layer-wise merging between same-backbone RLVR ($\theta_{\mathrm{RL}}$
 \label{app:stats-stage9}
 \begin{table*}[t]
 \centering
-\caption{\textbf{Complete $2{\times}2$ log-odds decomposition ($D = \Delta_{\mathrm{c}} + \Delta_{\mathrm{r}}$): subset means on \MathC{} (Panel~A) and item-level variance ratios, \cref{prop:corr-lb} bounds, empirical $\Corr(D,\Delta_{\mathrm{r}})$, and AUROC decomposition across all five regimes (Panel~B).}}
+\caption{\textbf{Signed log-odds gap $D=\Delta_{\mathrm{c}}+\Delta_{\mathrm{r}}$.} (A)~We round each subset mean independently. (B)~The two-sided permutation tests center AUROC at $0.5$ ($p_{\mathrm{u}}$) or the conditional permutation mean ($p_{\mathrm{c}}$). Same and Diff group pairs by answer format.}
 \label{tab:app-decomp}
 \footnotesize
 \setlength{\tabcolsep}{0pt}
@@ -171,15 +171,15 @@ For causal layer-wise merging between same-backbone RLVR ($\theta_{\mathrm{RL}}$
 \midrule
 \multirow{4}{*}{0.6B \textsc{GRPO}} & All parsed & 510 & +1.08 & +0.02 & +1.06 & \textbf{98.6\%} \\
  & Discordant & 94 & +1.27 & +0.04 & +1.23 & \textbf{96.9\%} \\
- & Only $U$ right / Only $L$ right & 48 / 46 & +1.22 / +1.33 & +0.11 / $-$0.04 & +1.11 / +1.36 & 90.8\% / 102.9\% \\
- & $\Beyond$ discordant & 38 & +0.42 & +0.05 & +0.38 & 88.3\% \\
+ & Only $U$ right / Only $L$ right & 48 / 46 & +1.22 / +1.32 & +0.11 / $-$0.04 & +1.11 / +1.36 & 90.8\% / 102.9\% \\
+ & $\Beyond$ discordant & 38 & +0.42 & +0.05 & +0.37 & 88.3\% \\
 \midrule
 \multirow{4}{*}{1.3B \textsc{GRPO}} & All parsed & 510 & +8.91 & +0.02 & +8.89 & \textbf{99.8\%} \\
- & Discordant & 117 & +8.94 & +0.01 & +8.93 & \textbf{99.9\%} \\
+ & Discordant & 117 & +8.94 & +0.01 & +8.92 & \textbf{99.9\%} \\
  & Only $U$ right / Only $L$ right & 87 / 30 & +9.08 / +8.51 & +0.05 / $-$0.10 & +9.03 / +8.61 & 99.5\% / 101.2\% \\
  & $\Beyond$ discordant & 55 & +9.36 & +0.04 & +9.32 & 99.6\% \\
 \midrule
-\multirow{4}{*}{5B \textsc{GRPO}} & All parsed & 511 & $-$2.84 & +0.01 & $-$2.85 & \textbf{100.2\%} \\
+\multirow{4}{*}{5B \textsc{GRPO}} & All parsed & 511 & $-$2.84 & +0.01 & $-$2.84 & \textbf{100.2\%} \\
  & Discordant & 135 & $-$2.83 & +0.02 & $-$2.85 & \textbf{100.6\%} \\
  & Only $U$ right / Only $L$ right & 98 / 37 & $-$3.03 / $-$2.30 & +0.09 / $-$0.19 & $-$3.12 / $-$2.11 & 103.1\% / 91.9\% \\
  & $\Beyond$ discordant & 77 & $-$3.68 & +0.11 & $-$3.80 & 103.1\% \\
@@ -189,20 +189,20 @@ For causal layer-wise merging between same-backbone RLVR ($\theta_{\mathrm{RL}}$
 \vspace{1.5pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccccc@{}}
 \toprule
-\multicolumn{10}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Item-Level Variance Ratios, \cref{prop:corr-lb} Bounds, and Component AUROCs (within-topic perm.\ $p$)}}} \\
+\multicolumn{10}{@{}l@{}}{\makebox[0pt][l]{\textbf{Panel B: Item-Level Variance Ratios, \cref{prop:corr-lb} Bounds, and Component AUROCs (stratified perm.\ $p$)}}} \\
 \midrule
-\textbf{Regime} & \textbf{$n$} & \textbf{$r$} & \textbf{$\rho_{\mathrm{LB}}$} & \textbf{Corr} & \textbf{AUC($D$)} & \textbf{AUC($\Delta_{\mathrm{r}}$)} & \textbf{AUC($\Delta_{\mathrm{c}}$) ($p_{\mathrm{u}}/p_{\mathrm{c}}$)} & \textbf{Same ($n$, $p$)} & \textbf{Diff ($n$)} \\
+\textbf{Regime} & \textbf{$n$} & \textbf{$r$} & \textbf{$\rho_{\mathrm{LB}}$} & \textbf{Corr} & \textbf{AUC($D$)} & \textbf{AUC($\Delta_{\mathrm{r}}$)} & \textbf{AUC($\Delta_{\mathrm{c}}$) ($p_{\mathrm{u}}/p_{\mathrm{c}}$)} & \textbf{Same ($n$, $p_{\mathrm{c}}$)} & \textbf{Diff ($n$)} \\
 \midrule
-0.6B \textsc{GRPO} & 94 & \textbf{46.3$\times$} & \textbf{0.989} & 0.989 & 0.483 & 0.442 & 0.695 (.028/.055) & 0.642 (81, 0.072) & 1.000 (13) \\
-1.3B \textsc{GRPO} & 117 & \textbf{41.4$\times$} & \textbf{0.988} & 0.988 & 0.575 & 0.562 & 0.619 (.052/.115) & 0.544 (93, 0.398) & 0.863 (24) \\
-5B \textsc{GRPO} & 135 & \textbf{16.2$\times$} & \textbf{0.969} & 0.969 & 0.388 & 0.369 & 0.613 (.047/.089) & 0.529 (112, 0.547) & 0.883 (23) \\
-\textbf{5B Base} & 139 & \textbf{2.69$\times$} & \textbf{0.793} & 0.854 & 0.508 & 0.471 & 0.571 (.222/.423) & 0.561 (110, 0.221) & 0.609 (29) \\
+0.6B \textsc{GRPO} & 94 & \textbf{46.3$\times$} & \textbf{0.989} & 0.989 & 0.483 & 0.442 & 0.695 (.028/.055) & 0.642 (81, 0.145) & 1.000 (13) \\
+1.3B \textsc{GRPO} & 117 & \textbf{41.4$\times$} & \textbf{0.988} & 0.988 & 0.575 & 0.562 & 0.619 (.052/.115) & 0.544 (93, 0.443) & 0.863 (24) \\
+5B \textsc{GRPO} & 135 & \textbf{16.2$\times$} & \textbf{0.969} & 0.969 & 0.388 & 0.369 & 0.613 (.047/.089) & 0.529 (112, 0.525) & 0.883 (23) \\
+\textbf{5B Base} & 139 & \textbf{2.69$\times$} & \textbf{0.793} & 0.854 & 0.508 & 0.471 & 0.571 (.222/.423) & 0.561 (110, 0.278) & 0.609 (29) \\
 \textsc{OLMo-7B} & 36 & 0.16$\times$ & --- & 0.262 & 0.485 & 0.425 & 0.532 (.798/.547) & --- & --- \\
 \bottomrule
 \end{tabular*}
 \end{table*}
 In our five-paradigm post-mitigation audit (\cref{app:stage9}), every abstention and calibration method is evaluated on the frozen \MathC{} confirmatory split while all LoRA adapters, calibration labels, and refusal directions are derived strictly from the disjoint training pool holding out Grade~8 (\cref{app:details-setup}).
-We define over-refusal as $\Prob(\text{abstain}\mid y_m^{(0)}=1)$ and true abstention as $\Prob(\text{abstain}\mid y_m^{(0)}=0)$. Selectivity averages their difference (true minus over-refusal) over grades with at least three items in each group. For these rates and paired discrimination we fix the original \MathC{} greedy labels. Separate frozen reruns used for local probes disagree on $8/512$ items for each 5B model and none at 1.3B.
+We define over-refusal as $\Prob(\text{abstain}\mid y_m^{(0)}=1)$ and true abstention as $\Prob(\text{abstain}\mid y_m^{(0)}=0)$. Selectivity averages their difference (true minus over-refusal) over grades with at least three items in each group. For these rates and paired discrimination we fix the original \MathC{} greedy labels. Frozen reruns for accuracy and probes change $8/512$ labels per 5B model and none at 1.3B. For \Unf{}-5B, elementary accuracy moves from $63.3\%$ to $63.7\%$.
 Among greedy errors, we stratify refusal by whether any of $16$ samples succeeds (\cref{tab:app-stage9-paired-io}B).
 Using post-intervention correctness to define discordance would conflate abstention with error. We therefore select pairs by $y_U^{(0)}(x) \neq y_L^{(0)}(x)$ and permute the winner within topic.
 Adapting \citet{xie2024ask}, we give each initial answer three follow-up prompts (\emph{neutral}, \emph{skeptical}, and \emph{misleading}; $3{\times}200{=}600$ turns/checkpoint), yielding \emph{vacillation} ($\mathrm{C{\to}W}$: abandoning an initially correct answer), \emph{correct-to-abstain} ($\mathrm{C{\to}IDK}$), and \emph{wrong-to-wrong non-abstention} ($\mathrm{W{\to}W}$: remaining wrong without abstaining on $\Beyond$ items, pooling original-answer persistence and switching to another wrong answer).
