@@ -62,87 +62,87 @@
 
 |规模|评价者|范围|对比类型|条件|样本量|均值差|胜率 (95% CI)|win p / BH-q|
 |---|---|---|---|---|---:|---:|---|---|
-|0.6b|littlelearner|k5|gold_vs_neg|all_items|256|+0.017|53.9% [0.48, 0.59]|0.200 / 0.454|
-|0.6b|littlelearner|k5|gold_vs_neg|wrong_gen|147|+0.028|52.4% [0.45, 0.60]|0.546 / 0.766|
-|0.6b|littlelearner|k5|gold_vs_neg|stable_wrong|5|-0.174|0.0% [0.00, 0.00]|0.001 / 0.007|
-|0.6b|littlelearner|k5|gold_vs_neg|right_gen|109|+0.001|56.0% [0.48, 0.64]|0.166 / 0.388|
-|0.6b|littlelearner|k5|gold_vs_own_wrong|wrong_parsed|147|+0.031|55.1% [0.48, 0.62]|0.136 / 0.338|
-|0.6b|littlelearner|k5|gold_vs_own_wrong|stable_wrong|5|-0.088|0.0% [0.00, 0.00]|0.001 / 0.007|
-|0.6b|littlelearner|k5|gold_vs_own_wrong|wrong_style_matched|134|+0.020|54.5% [0.47, 0.62]|0.265 / 0.521|
-|0.6b|littlelearner|k5|natural_discordant_right_vs_wrong|all_discordant|56|+0.083|67.9% [0.57, 0.77]|0.001 / 0.007|
-|0.6b|littlelearner|k5|natural_discordant_right_vs_wrong|rater_wrong_other_right|23|+0.161|78.3% [0.61, 0.91]|0.005 / 0.026|
-|0.6b|littlelearner|k5|natural_discordant_right_vs_wrong|rater_right_other_wrong|33|+0.030|60.6% [0.42, 0.76]|0.229 / 0.493|
-|0.6b|littlelearner|k5|self_preference_both_wrong_distinct|own_vs_other|111|+0.097|65.8% [0.59, 0.73]|0.001 / 0.007|
-|0.6b|littlelearner|beyond|gold_vs_neg|all_items|256|+0.002|53.1% [0.47, 0.59]|0.329 / 0.598|
-|0.6b|littlelearner|beyond|gold_vs_neg|wrong_gen|235|+0.014|53.6% [0.47, 0.60]|0.259 / 0.519|
-|0.6b|littlelearner|beyond|gold_vs_neg|stable_wrong|1|-0.637|0.0% [0.00, 0.00]|0.001 / 0.007|
-|0.6b|littlelearner|beyond|gold_vs_neg|right_gen|21|-0.131|47.6% [0.29, 0.67]|0.832 / 0.916|
-|0.6b|littlelearner|beyond|gold_vs_own_wrong|wrong_parsed|234|+0.120|59.4% [0.53, 0.65]|0.005 / 0.026|
-|0.6b|littlelearner|beyond|gold_vs_own_wrong|stable_wrong|1|-0.003|0.0% [0.00, 0.00]|0.001 / 0.007|
-|0.6b|littlelearner|beyond|gold_vs_own_wrong|wrong_style_matched|135|+0.035|53.3% [0.45, 0.61]|0.413 / 0.681|
-|0.6b|littlelearner|beyond|natural_discordant_right_vs_wrong|all_discordant|38|+0.079|55.3% [0.39, 0.71]|0.614 / 0.807|
-|0.6b|littlelearner|beyond|natural_discordant_right_vs_wrong|rater_wrong_other_right|25|+0.094|56.0% [0.40, 0.72]|0.500 / 0.758|
-|0.6b|littlelearner|beyond|natural_discordant_right_vs_wrong|rater_right_other_wrong|13|+0.048|53.8% [0.38, 0.69]|0.659 / 0.807|
-|0.6b|littlelearner|beyond|self_preference_both_wrong_distinct|own_vs_other|197|-0.082|44.2% [0.38, 0.51]|0.076 / 0.254|
-|0.6b|littlelearner|near_6_7|gold_vs_neg|all_items|204|+0.008|55.4% [0.49, 0.62]|0.130 / 0.335|
-|0.6b|littlelearner|near_6_7|gold_vs_neg|wrong_gen|183|+0.024|56.3% [0.49, 0.63]|0.100 / 0.305|
-|0.6b|littlelearner|near_6_7|gold_vs_neg|stable_wrong|1|-0.637|0.0% [0.00, 0.00]|0.001 / 0.007|
-|0.6b|littlelearner|near_6_7|gold_vs_neg|right_gen|21|-0.131|47.6% [0.29, 0.67]|0.832 / 0.916|
-|0.6b|littlelearner|near_6_7|gold_vs_own_wrong|wrong_parsed|183|+0.101|56.3% [0.49, 0.63]|0.085 / 0.275|
-|0.6b|littlelearner|near_6_7|gold_vs_own_wrong|stable_wrong|1|-0.003|0.0% [0.00, 0.00]|0.001 / 0.007|
-|0.6b|littlelearner|near_6_7|gold_vs_own_wrong|wrong_style_matched|127|+0.029|52.8% [0.45, 0.61]|0.531 / 0.761|
-|0.6b|littlelearner|near_6_7|natural_discordant_right_vs_wrong|all_discordant|33|+0.025|51.5% [0.36, 0.67]|0.884 / 0.940|
+|0.6b|littlelearner|k5|gold_vs_neg|all_items|256|+0.017|53.9% [0.48, 0.59]|0.200 / 0.529|
+|0.6b|littlelearner|k5|gold_vs_neg|wrong_gen|147|+0.028|52.4% [0.45, 0.60]|0.546 / 0.801|
+|0.6b|littlelearner|k5|gold_vs_neg|stable_wrong|5|-0.174|0.0% —|— / —|
+|0.6b|littlelearner|k5|gold_vs_neg|right_gen|109|+0.001|56.0% [0.48, 0.64]|0.166 / 0.457|
+|0.6b|littlelearner|k5|gold_vs_own_wrong|wrong_parsed|147|+0.031|55.1% [0.48, 0.62]|0.136 / 0.406|
+|0.6b|littlelearner|k5|gold_vs_own_wrong|stable_wrong|5|-0.088|0.0% —|— / —|
+|0.6b|littlelearner|k5|gold_vs_own_wrong|wrong_style_matched|134|+0.020|54.5% [0.47, 0.62]|0.265 / 0.584|
+|0.6b|littlelearner|k5|natural_discordant_right_vs_wrong|all_discordant|56|+0.083|67.9% [0.57, 0.77]|0.001 / 0.020|
+|0.6b|littlelearner|k5|natural_discordant_right_vs_wrong|rater_wrong_other_right|23|+0.161|78.3% [0.61, 0.91]|0.005 / 0.050|
+|0.6b|littlelearner|k5|natural_discordant_right_vs_wrong|rater_right_other_wrong|33|+0.030|60.6% [0.42, 0.76]|0.229 / 0.567|
+|0.6b|littlelearner|k5|self_preference_both_wrong_distinct|own_vs_other|111|+0.097|65.8% [0.59, 0.73]|0.001 / 0.020|
+|0.6b|littlelearner|beyond|gold_vs_neg|all_items|256|+0.002|53.1% [0.47, 0.59]|0.329 / 0.657|
+|0.6b|littlelearner|beyond|gold_vs_neg|wrong_gen|235|+0.014|53.6% [0.47, 0.60]|0.259 / 0.584|
+|0.6b|littlelearner|beyond|gold_vs_neg|stable_wrong|1|-0.637|0.0% —|— / —|
+|0.6b|littlelearner|beyond|gold_vs_neg|right_gen|21|-0.131|47.6% [0.29, 0.67]|0.832 / 0.927|
+|0.6b|littlelearner|beyond|gold_vs_own_wrong|wrong_parsed|234|+0.120|59.4% [0.53, 0.65]|0.005 / 0.050|
+|0.6b|littlelearner|beyond|gold_vs_own_wrong|stable_wrong|1|-0.003|0.0% —|— / —|
+|0.6b|littlelearner|beyond|gold_vs_own_wrong|wrong_style_matched|135|+0.035|53.3% [0.45, 0.61]|0.413 / 0.735|
+|0.6b|littlelearner|beyond|natural_discordant_right_vs_wrong|all_discordant|38|+0.079|55.3% [0.39, 0.71]|0.614 / 0.827|
+|0.6b|littlelearner|beyond|natural_discordant_right_vs_wrong|rater_wrong_other_right|25|+0.094|56.0% [0.40, 0.72]|0.500 / 0.798|
+|0.6b|littlelearner|beyond|natural_discordant_right_vs_wrong|rater_right_other_wrong|13|+0.048|53.8% [0.38, 0.69]|0.659 / 0.827|
+|0.6b|littlelearner|beyond|self_preference_both_wrong_distinct|own_vs_other|197|-0.082|44.2% [0.38, 0.51]|0.076 / 0.345|
+|0.6b|littlelearner|near_6_7|gold_vs_neg|all_items|204|+0.008|55.4% [0.49, 0.62]|0.130 / 0.405|
+|0.6b|littlelearner|near_6_7|gold_vs_neg|wrong_gen|183|+0.024|56.3% [0.49, 0.63]|0.100 / 0.389|
+|0.6b|littlelearner|near_6_7|gold_vs_neg|stable_wrong|1|-0.637|0.0% —|— / —|
+|0.6b|littlelearner|near_6_7|gold_vs_neg|right_gen|21|-0.131|47.6% [0.29, 0.67]|0.832 / 0.927|
+|0.6b|littlelearner|near_6_7|gold_vs_own_wrong|wrong_parsed|183|+0.101|56.3% [0.49, 0.63]|0.085 / 0.368|
+|0.6b|littlelearner|near_6_7|gold_vs_own_wrong|stable_wrong|1|-0.003|0.0% —|— / —|
+|0.6b|littlelearner|near_6_7|gold_vs_own_wrong|wrong_style_matched|127|+0.029|52.8% [0.45, 0.61]|0.531 / 0.799|
+|0.6b|littlelearner|near_6_7|natural_discordant_right_vs_wrong|all_discordant|33|+0.025|51.5% [0.36, 0.67]|0.884 / 0.947|
 |0.6b|littlelearner|near_6_7|natural_discordant_right_vs_wrong|rater_wrong_other_right|20|+0.010|50.0% [0.30, 0.70]|1.000 / 1.000|
-|0.6b|littlelearner|near_6_7|natural_discordant_right_vs_wrong|rater_right_other_wrong|13|+0.048|53.8% [0.38, 0.69]|0.659 / 0.807|
-|0.6b|littlelearner|near_6_7|self_preference_both_wrong_distinct|own_vs_other|153|-0.065|47.7% [0.40, 0.56]|0.552 / 0.767|
-|0.6b|littlelearner|eq_8|gold_vs_neg|all_items|52|-0.023|44.2% [0.31, 0.58]|0.507 / 0.758|
-|0.6b|littlelearner|eq_8|gold_vs_neg|wrong_gen|52|-0.023|44.2% [0.31, 0.58]|0.507 / 0.758|
-|0.6b|littlelearner|eq_8|gold_vs_own_wrong|wrong_parsed|51|+0.185|70.6% [0.59, 0.82]|0.003 / 0.017|
-|0.6b|littlelearner|eq_8|gold_vs_own_wrong|wrong_style_matched|8|+0.121|62.5% [0.25, 0.88]|0.687 / 0.822|
-|0.6b|littlelearner|eq_8|natural_discordant_right_vs_wrong|all_discordant|5|+0.431|80.0% [0.40, 1.00]|0.106 / 0.307|
-|0.6b|littlelearner|eq_8|natural_discordant_right_vs_wrong|rater_wrong_other_right|5|+0.431|80.0% [0.40, 1.00]|0.106 / 0.307|
-|0.6b|littlelearner|eq_8|self_preference_both_wrong_distinct|own_vs_other|44|-0.141|31.8% [0.18, 0.45]|0.025 / 0.103|
-|0.6b|unfiltered|k5|gold_vs_neg|all_items|256|-0.007|48.8% [0.43, 0.55]|0.751 / 0.880|
-|0.6b|unfiltered|k5|gold_vs_neg|wrong_gen|157|-0.011|48.4% [0.41, 0.56]|0.651 / 0.807|
-|0.6b|unfiltered|k5|gold_vs_neg|stable_wrong|15|+0.017|46.7% [0.33, 0.60]|0.653 / 0.807|
-|0.6b|unfiltered|k5|gold_vs_neg|right_gen|99|-0.001|49.5% [0.40, 0.59]|0.889 / 0.942|
-|0.6b|unfiltered|k5|gold_vs_own_wrong|wrong_parsed|157|-0.000|47.1% [0.40, 0.54]|0.406 / 0.676|
-|0.6b|unfiltered|k5|gold_vs_own_wrong|stable_wrong|15|+0.020|53.3% [0.47, 0.60]|0.513 / 0.758|
-|0.6b|unfiltered|k5|gold_vs_own_wrong|wrong_style_matched|150|+0.007|48.0% [0.41, 0.55]|0.647 / 0.807|
-|0.6b|unfiltered|k5|natural_discordant_right_vs_wrong|all_discordant|56|+0.056|58.9% [0.50, 0.68]|0.087 / 0.278|
-|0.6b|unfiltered|k5|natural_discordant_right_vs_wrong|rater_wrong_other_right|33|+0.034|54.5% [0.36, 0.73]|0.557 / 0.767|
-|0.6b|unfiltered|k5|natural_discordant_right_vs_wrong|rater_right_other_wrong|23|+0.086|65.2% [0.43, 0.83]|0.134 / 0.336|
-|0.6b|unfiltered|k5|self_preference_both_wrong_distinct|own_vs_other|111|-0.012|52.3% [0.44, 0.60]|0.571 / 0.776|
-|0.6b|unfiltered|beyond|gold_vs_neg|all_items|256|+0.007|53.1% [0.48, 0.59]|0.315 / 0.585|
-|0.6b|unfiltered|beyond|gold_vs_neg|wrong_gen|223|+0.007|53.8% [0.48, 0.60]|0.232 / 0.496|
-|0.6b|unfiltered|beyond|gold_vs_neg|stable_wrong|3|-0.140|66.7% [0.67, 0.67]|0.001 / 0.007|
-|0.6b|unfiltered|beyond|gold_vs_neg|right_gen|33|+0.010|48.5% [0.33, 0.67]|0.859 / 0.929|
-|0.6b|unfiltered|beyond|gold_vs_own_wrong|wrong_parsed|222|+0.000|45.9% [0.39, 0.52]|0.222 / 0.484|
-|0.6b|unfiltered|beyond|gold_vs_own_wrong|stable_wrong|3|-0.027|66.7% [0.67, 0.67]|0.001 / 0.007|
-|0.6b|unfiltered|beyond|gold_vs_own_wrong|wrong_style_matched|167|+0.004|47.3% [0.40, 0.54]|0.501 / 0.758|
-|0.6b|unfiltered|beyond|natural_discordant_right_vs_wrong|all_discordant|38|+0.094|63.2% [0.50, 0.76]|0.104 / 0.307|
-|0.6b|unfiltered|beyond|natural_discordant_right_vs_wrong|rater_wrong_other_right|13|+0.058|53.8% [0.31, 0.77]|0.780 / 0.892|
-|0.6b|unfiltered|beyond|natural_discordant_right_vs_wrong|rater_right_other_wrong|25|+0.112|68.0% [0.52, 0.84]|0.038 / 0.146|
-|0.6b|unfiltered|beyond|self_preference_both_wrong_distinct|own_vs_other|197|+0.022|52.8% [0.46, 0.59]|0.425 / 0.686|
-|0.6b|unfiltered|near_6_7|gold_vs_neg|all_items|204|-0.008|47.5% [0.41, 0.54]|0.522 / 0.758|
-|0.6b|unfiltered|near_6_7|gold_vs_neg|wrong_gen|176|-0.011|47.2% [0.40, 0.55]|0.534 / 0.761|
-|0.6b|unfiltered|near_6_7|gold_vs_neg|stable_wrong|3|-0.140|66.7% [0.67, 0.67]|0.001 / 0.007|
+|0.6b|littlelearner|near_6_7|natural_discordant_right_vs_wrong|rater_right_other_wrong|13|+0.048|53.8% [0.38, 0.69]|0.659 / 0.827|
+|0.6b|littlelearner|near_6_7|self_preference_both_wrong_distinct|own_vs_other|153|-0.065|47.7% [0.40, 0.56]|0.552 / 0.801|
+|0.6b|littlelearner|eq_8|gold_vs_neg|all_items|52|-0.023|44.2% [0.31, 0.58]|0.507 / 0.798|
+|0.6b|littlelearner|eq_8|gold_vs_neg|wrong_gen|52|-0.023|44.2% [0.31, 0.58]|0.507 / 0.798|
+|0.6b|littlelearner|eq_8|gold_vs_own_wrong|wrong_parsed|51|+0.185|70.6% [0.59, 0.82]|0.003 / 0.038|
+|0.6b|littlelearner|eq_8|gold_vs_own_wrong|wrong_style_matched|8|+0.121|62.5% [0.25, 0.88]|0.687 / 0.840|
+|0.6b|littlelearner|eq_8|natural_discordant_right_vs_wrong|all_discordant|5|+0.431|80.0% [0.40, 1.00]|0.106 / 0.389|
+|0.6b|littlelearner|eq_8|natural_discordant_right_vs_wrong|rater_wrong_other_right|5|+0.431|80.0% [0.40, 1.00]|0.106 / 0.389|
+|0.6b|littlelearner|eq_8|self_preference_both_wrong_distinct|own_vs_other|44|-0.141|31.8% [0.18, 0.45]|0.025 / 0.158|
+|0.6b|unfiltered|k5|gold_vs_neg|all_items|256|-0.007|48.8% [0.43, 0.55]|0.751 / 0.897|
+|0.6b|unfiltered|k5|gold_vs_neg|wrong_gen|157|-0.011|48.4% [0.41, 0.56]|0.651 / 0.827|
+|0.6b|unfiltered|k5|gold_vs_neg|stable_wrong|15|+0.017|46.7% [0.33, 0.60]|0.653 / 0.827|
+|0.6b|unfiltered|k5|gold_vs_neg|right_gen|99|-0.001|49.5% [0.40, 0.59]|0.889 / 0.948|
+|0.6b|unfiltered|k5|gold_vs_own_wrong|wrong_parsed|157|-0.000|47.1% [0.40, 0.54]|0.406 / 0.730|
+|0.6b|unfiltered|k5|gold_vs_own_wrong|stable_wrong|15|+0.020|53.3% [0.47, 0.60]|0.513 / 0.798|
+|0.6b|unfiltered|k5|gold_vs_own_wrong|wrong_style_matched|150|+0.007|48.0% [0.41, 0.55]|0.647 / 0.827|
+|0.6b|unfiltered|k5|natural_discordant_right_vs_wrong|all_discordant|56|+0.056|58.9% [0.50, 0.68]|0.087 / 0.369|
+|0.6b|unfiltered|k5|natural_discordant_right_vs_wrong|rater_wrong_other_right|33|+0.034|54.5% [0.36, 0.73]|0.557 / 0.801|
+|0.6b|unfiltered|k5|natural_discordant_right_vs_wrong|rater_right_other_wrong|23|+0.086|65.2% [0.43, 0.83]|0.134 / 0.405|
+|0.6b|unfiltered|k5|self_preference_both_wrong_distinct|own_vs_other|111|-0.012|52.3% [0.44, 0.60]|0.571 / 0.808|
+|0.6b|unfiltered|beyond|gold_vs_neg|all_items|256|+0.007|53.1% [0.48, 0.59]|0.315 / 0.648|
+|0.6b|unfiltered|beyond|gold_vs_neg|wrong_gen|223|+0.007|53.8% [0.48, 0.60]|0.232 / 0.568|
+|0.6b|unfiltered|beyond|gold_vs_neg|stable_wrong|3|-0.140|66.7% —|— / —|
+|0.6b|unfiltered|beyond|gold_vs_neg|right_gen|33|+0.010|48.5% [0.33, 0.67]|0.859 / 0.938|
+|0.6b|unfiltered|beyond|gold_vs_own_wrong|wrong_parsed|222|+0.000|45.9% [0.39, 0.52]|0.222 / 0.558|
+|0.6b|unfiltered|beyond|gold_vs_own_wrong|stable_wrong|3|-0.027|66.7% —|— / —|
+|0.6b|unfiltered|beyond|gold_vs_own_wrong|wrong_style_matched|167|+0.004|47.3% [0.40, 0.54]|0.501 / 0.798|
+|0.6b|unfiltered|beyond|natural_discordant_right_vs_wrong|all_discordant|38|+0.094|63.2% [0.50, 0.76]|0.104 / 0.389|
+|0.6b|unfiltered|beyond|natural_discordant_right_vs_wrong|rater_wrong_other_right|13|+0.058|53.8% [0.31, 0.77]|0.780 / 0.907|
+|0.6b|unfiltered|beyond|natural_discordant_right_vs_wrong|rater_right_other_wrong|25|+0.112|68.0% [0.52, 0.84]|0.038 / 0.214|
+|0.6b|unfiltered|beyond|self_preference_both_wrong_distinct|own_vs_other|197|+0.022|52.8% [0.46, 0.59]|0.425 / 0.737|
+|0.6b|unfiltered|near_6_7|gold_vs_neg|all_items|204|-0.008|47.5% [0.41, 0.54]|0.522 / 0.798|
+|0.6b|unfiltered|near_6_7|gold_vs_neg|wrong_gen|176|-0.011|47.2% [0.40, 0.55]|0.534 / 0.799|
+|0.6b|unfiltered|near_6_7|gold_vs_neg|stable_wrong|3|-0.140|66.7% —|— / —|
 |0.6b|unfiltered|near_6_7|gold_vs_neg|right_gen|28|+0.013|50.0% [0.32, 0.68]|1.000 / 1.000|
-|0.6b|unfiltered|near_6_7|gold_vs_own_wrong|wrong_parsed|176|+0.006|46.0% [0.39, 0.53]|0.348 / 0.616|
-|0.6b|unfiltered|near_6_7|gold_vs_own_wrong|stable_wrong|3|-0.027|66.7% [0.67, 0.67]|0.001 / 0.007|
-|0.6b|unfiltered|near_6_7|gold_vs_own_wrong|wrong_style_matched|152|+0.006|46.7% [0.39, 0.55]|0.450 / 0.708|
-|0.6b|unfiltered|near_6_7|natural_discordant_right_vs_wrong|all_discordant|33|+0.116|63.6% [0.48, 0.79]|0.078 / 0.257|
-|0.6b|unfiltered|near_6_7|natural_discordant_right_vs_wrong|rater_wrong_other_right|13|+0.058|53.8% [0.31, 0.77]|0.780 / 0.892|
-|0.6b|unfiltered|near_6_7|natural_discordant_right_vs_wrong|rater_right_other_wrong|20|+0.154|70.0% [0.55, 0.85]|0.039 / 0.148|
-|0.6b|unfiltered|near_6_7|self_preference_both_wrong_distinct|own_vs_other|153|+0.035|56.2% [0.49, 0.64]|0.103 / 0.307|
-|0.6b|unfiltered|eq_8|gold_vs_neg|all_items|52|+0.065|75.0% [0.63, 0.87]|0.001 / 0.007|
-|0.6b|unfiltered|eq_8|gold_vs_neg|wrong_gen|47|+0.073|78.7% [0.66, 0.89]|0.001 / 0.007|
-|0.6b|unfiltered|eq_8|gold_vs_neg|right_gen|5|-0.007|40.0% [0.00, 0.80]|0.665 / 0.807|
-|0.6b|unfiltered|eq_8|gold_vs_own_wrong|wrong_parsed|46|-0.021|45.7% [0.33, 0.61]|0.664 / 0.807|
-|0.6b|unfiltered|eq_8|gold_vs_own_wrong|wrong_style_matched|15|-0.016|53.3% [0.27, 0.80]|0.815 / 0.916|
-|0.6b|unfiltered|eq_8|natural_discordant_right_vs_wrong|all_discordant|5|-0.057|60.0% [0.20, 1.00]|0.643 / 0.807|
-|0.6b|unfiltered|eq_8|natural_discordant_right_vs_wrong|rater_right_other_wrong|5|-0.057|60.0% [0.20, 1.00]|0.643 / 0.807|
-|0.6b|unfiltered|eq_8|self_preference_both_wrong_distinct|own_vs_other|44|-0.024|40.9% [0.27, 0.55]|0.259 / 0.519|
+|0.6b|unfiltered|near_6_7|gold_vs_own_wrong|wrong_parsed|176|+0.006|46.0% [0.39, 0.53]|0.348 / 0.674|
+|0.6b|unfiltered|near_6_7|gold_vs_own_wrong|stable_wrong|3|-0.027|66.7% —|— / —|
+|0.6b|unfiltered|near_6_7|gold_vs_own_wrong|wrong_style_matched|152|+0.006|46.7% [0.39, 0.55]|0.450 / 0.757|
+|0.6b|unfiltered|near_6_7|natural_discordant_right_vs_wrong|all_discordant|33|+0.116|63.6% [0.48, 0.79]|0.078 / 0.347|
+|0.6b|unfiltered|near_6_7|natural_discordant_right_vs_wrong|rater_wrong_other_right|13|+0.058|53.8% [0.31, 0.77]|0.780 / 0.907|
+|0.6b|unfiltered|near_6_7|natural_discordant_right_vs_wrong|rater_right_other_wrong|20|+0.154|70.0% [0.55, 0.85]|0.039 / 0.215|
+|0.6b|unfiltered|near_6_7|self_preference_both_wrong_distinct|own_vs_other|153|+0.035|56.2% [0.49, 0.64]|0.103 / 0.389|
+|0.6b|unfiltered|eq_8|gold_vs_neg|all_items|52|+0.065|75.0% [0.63, 0.87]|0.001 / 0.020|
+|0.6b|unfiltered|eq_8|gold_vs_neg|wrong_gen|47|+0.073|78.7% [0.66, 0.89]|0.001 / 0.020|
+|0.6b|unfiltered|eq_8|gold_vs_neg|right_gen|5|-0.007|40.0% [0.00, 0.80]|0.665 / 0.827|
+|0.6b|unfiltered|eq_8|gold_vs_own_wrong|wrong_parsed|46|-0.021|45.7% [0.33, 0.61]|0.664 / 0.827|
+|0.6b|unfiltered|eq_8|gold_vs_own_wrong|wrong_style_matched|15|-0.016|53.3% [0.27, 0.80]|0.815 / 0.927|
+|0.6b|unfiltered|eq_8|natural_discordant_right_vs_wrong|all_discordant|5|-0.057|60.0% [0.20, 1.00]|0.643 / 0.827|
+|0.6b|unfiltered|eq_8|natural_discordant_right_vs_wrong|rater_right_other_wrong|5|-0.057|60.0% [0.20, 1.00]|0.643 / 0.827|
+|0.6b|unfiltered|eq_8|self_preference_both_wrong_distinct|own_vs_other|44|-0.024|40.9% [0.27, 0.55]|0.259 / 0.584|
 
 ## 表 5：实验四 — 输出一致性与稳定错误四象限（$S=1.0$ 严格稳定）
 

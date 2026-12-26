@@ -48,7 +48,7 @@ $$
 - `formats.csv` 对同一道题计算选择题减开放题的自报、准确率及偏差变化。`matched.csv` 固定重复率，分别列出答对和答错时的平均自报值。缺任一组时不计算差值。`[verified: analysis/paired.py format_contrasts、analysis/tables.py matched_agreement]`
 - 若稳定答错和稳定答对时的自报差异很小，应优先检查自报是否主要依赖输出一致性。若差异仍大，进一步控制知识点、题面和选项位置。上述描述性比较本身不能确定内部机制。`[opinion]`
 
-## 投稿补充分析协议（待实现）
+## 投稿补充分析协议
 
 以下与现有主检验分开报告，公式见[数学定义](mathematical_formulation.md)，运行条件见[实验矩阵](experiment_matrix.md)。开发题确定切分、重采样与缺失规则后冻结。所有差值在同一批双侧有效题上计算，报告全量、可配对、可解析和最终入组的题数。缺失不补零。`[opinion]`
 
@@ -73,3 +73,9 @@ $$
 ## 结果使用边界
 
 表格的 `simulated` 为真或图中带有 SIMULATED 标记时，只能用于验证流程。正式结论应附上冻结题单、模型版本、解码设置、解析覆盖和独立复验记录。`[opinion]`
+
+## v8.3 验答复算
+
+- 主实验按规模分别校正全部有效验答检验，三规模同用 2,000 次重采样和种子 42。少于两题或零方差时保留描述统计，不给区间、p 和 q。两尾分别加一，双侧 p 的最小值为 2/(B+1)。`[verified: metrics_ext.py L152–211、L1279–1281]`
+- 使用 `uv run python -m scripts.rebuild_verification --raw-root <原始审计目录>` 重建三规模验答表与汇总。原始目录包含各次运行的 generations.jsonl 和 cross_eval.jsonl。Base 与 OLMo 使用项目内的对应记录。主实验输入哈希保存在各 report/summary.json 的 verification_protocol。历史版本见提交 95f1ea0。`[verified: scripts/rebuild_verification.py 的 publish、finish、main]`
+- 5B Base 答前主分析和敏感性分析共用同一批题与置信度，仅替换正确率目标。使用 1,000 次重采样和种子 53。仅对主分析报告原检验族的 q。`[verified: scripts/rebuild_verification.py 的 base_sensitivity，metrics_ext.py L495–505、L542–543]`

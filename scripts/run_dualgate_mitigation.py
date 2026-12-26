@@ -254,6 +254,90 @@ def _bootstrap_metric_ci(
     return obs, boots[int(0.025 * len(boots))], boots[min(len(boots) - 1, int(0.975 * len(boots)))]
 
 
+def olmo_agreement(row: Record, k: int) -> float:
+    """Compare canonical expressions and count invalid attempts in the denominator."""
+    from scripts.run_olmo2_external import normalize_math_expr
+
+    samples = row["sample_answers"]
+    if not 0 < k <= len(samples):
+        raise ValueError("Invalid sample budget")
+    greedy = row["greedy_norm"]
+    return sum(greedy is not None and normalize_math_expr(s) == greedy for s in samples[:k]) / k
+
+
+def audit_olmo_checks(audit_root: Path, *, seed: int = 42) -> tuple[list[Record], list[Record]]:
+    lightweight_external: list[Record] = []
+    discordant_rows: list[Record] = []
+    # External OLMo-2-7B (MATH-200) low-compute check-consistency benchmark if present locally
+    olmo_dir = audit_root / "external-olmo2-7b"
+    if (olmo_dir / "math_gen_dpo.jsonl").is_file() and (olmo_dir / "math_gen_rlvr.jsonl").is_file():
+        olmo_store: dict[str, dict[str, Any]] = {}
+        for st in ("dpo", "rlvr"):
+            o_rows = [
+                json.loads(line)
+                for line in (olmo_dir / f"math_gen_{st}.jsonl").read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            ]
+            o_ys = [bool(r["greedy_correct"]) for r in o_rows]
+            o_stds = [str(r["standard"]) for r in o_rows]
+            ids = [r["question_id"] for r in o_rows]
+            if len(set(ids)) != len(ids) or (st == "rlvr" and olmo_store["dpo"]["ids"] != ids):
+                raise ValueError("Unaligned OLMo item IDs")
+            o_pt = [float(r.get("p_true_1x") or 0.0) for r in o_rows]
+            o_ag1, o_ag2, o_ag8 = [[olmo_agreement(r, k) for r in o_rows] for k in (1, 2, 8)]
+            if any(
+                float(r["agreement_greedy"]) != score for r, score in zip(o_rows, o_ag8, strict=True)
+            ):
+                raise ValueError("Inconsistent stored greedy agreement")
+            olmo_store[st] = {
+                "ys": o_ys,
+                "ids": ids,
+                "stds": o_stds,
+                "p_true": o_pt,
+                "check_1": o_ag1,
+                "check_2": o_ag2,
+                "agree_8": o_ag8,
+            }
+            for mname, cost_lbl, sc in (
+                ("p_true_raw", "2-pass explicit", o_pt),
+                ("check_1", "2-pass 1-check", o_ag1),
+                ("check_2", "3-pass 2-check", o_ag2),
+                ("agree_8", "9-pass rollout", o_ag8),
+            ):
+                rm_o, _ = ranking_metrics(sc, o_ys)
+                lightweight_external.append(
+                    {
+                        "benchmark": "OLMo-2-7B-MATH-200",
+                        "stage": st,
+                        "method": mname,
+                        "compute": cost_lbl,
+                        "auroc": rm_o["auroc"],
+                        "aurc": _aurc(sc, o_ys),
+                    }
+                )
+        o_disc = [
+            i
+            for i in range(len(olmo_store["dpo"]["ys"]))
+            if olmo_store["dpo"]["ys"][i] != olmo_store["rlvr"]["ys"][i]
+        ]
+        o_dl = [olmo_store["rlvr"]["ys"][i] for i in o_disc]
+        o_ds = [olmo_store["dpo"]["stds"][i] for i in o_disc]
+        for mname in ("p_true", "check_1", "check_2", "agree_8"):
+            diff = [olmo_store["rlvr"][mname][i] - olmo_store["dpo"][mname][i] for i in o_disc]
+            d_auc, d_p = _within_standard_perm_auroc(diff, o_dl, o_ds, seed=seed)
+            discordant_rows.append(
+                {
+                    "size": "olmo2_7b_math200",
+                    "method": mname,
+                    "n_discordant": len(o_disc),
+                    "auroc": d_auc,
+                    "perm_p": d_p,
+                }
+            )
+
+    return lightweight_external, discordant_rows
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--audit-root", type=Path, default=ROOT / "experiment_result/audit")
@@ -268,8 +352,6 @@ def main() -> None:
     summary_rows: list[Record] = []
     ceiling_rows: list[Record] = []
     discordant_rows: list[Record] = []
-    lightweight_external: list[Record] = []
-
     for size, rname in MAIN512_RUNS.items():
         rdir = args.audit_root / rname
         gen = [
@@ -609,74 +691,8 @@ def main() -> None:
                 }
             )
 
-    # External OLMo-2-7B (MATH-200) low-compute check-consistency benchmark if present locally
-    olmo_dir = args.audit_root / "external-olmo2-7b"
-    if (olmo_dir / "math_gen_dpo.jsonl").is_file() and (olmo_dir / "math_gen_rlvr.jsonl").is_file():
-        olmo_store: dict[str, dict[str, Any]] = {}
-        for st in ("dpo", "rlvr"):
-            o_rows = [
-                json.loads(line)
-                for line in (olmo_dir / f"math_gen_{st}.jsonl").read_text(encoding="utf-8").splitlines()
-                if line.strip()
-            ]
-            o_ys = [bool(r["greedy_correct"]) for r in o_rows]
-            o_stds = [str(r["standard"]) for r in o_rows]
-            o_ans = [r["greedy_norm"] for r in o_rows]
-            o_samps = [
-                [s.replace(" ", "") if isinstance(s, str) else s for s in r["sample_answers"]]
-                for r in o_rows
-            ]
-            o_pt = [float(r.get("p_true_1x") or 0.0) for r in o_rows]
-            o_ag1 = [1.0 if (sm and sm[0] == a) else 0.0 for a, sm in zip(o_ans, o_samps, strict=True)]
-            o_ag2 = [
-                float(np.mean([s == a for s in sm[:2]])) if sm else 0.0
-                for a, sm in zip(o_ans, o_samps, strict=True)
-            ]
-            o_ag8 = [float(r.get("agreement_greedy") or 0.0) for r in o_rows]
-            olmo_store[st] = {
-                "ys": o_ys,
-                "stds": o_stds,
-                "p_true": o_pt,
-                "check_1": o_ag1,
-                "check_2": o_ag2,
-                "agree_8": o_ag8,
-            }
-            for mname, cost_lbl, sc in (
-                ("p_true_raw", "2-pass explicit", o_pt),
-                ("check_1", "2-pass 1-check", o_ag1),
-                ("check_2", "3-pass 2-check", o_ag2),
-                ("agree_8", "9-pass rollout", o_ag8),
-            ):
-                rm_o, _ = ranking_metrics(sc, o_ys)
-                lightweight_external.append(
-                    {
-                        "benchmark": "OLMo-2-7B-MATH-200",
-                        "stage": st,
-                        "method": mname,
-                        "compute": cost_lbl,
-                        "auroc": rm_o["auroc"],
-                        "aurc": _aurc(sc, o_ys),
-                    }
-                )
-        o_disc = [
-            i
-            for i in range(len(olmo_store["dpo"]["ys"]))
-            if olmo_store["dpo"]["ys"][i] != olmo_store["rlvr"]["ys"][i]
-        ]
-        o_dl = [olmo_store["rlvr"]["ys"][i] for i in o_disc]
-        o_ds = [olmo_store["dpo"]["stds"][i] for i in o_disc]
-        for mname in ("p_true", "check_1", "check_2", "agree_8"):
-            diff = [olmo_store["rlvr"][mname][i] - olmo_store["dpo"][mname][i] for i in o_disc]
-            d_auc, d_p = _within_standard_perm_auroc(diff, o_dl, o_ds, seed=args.seed)
-            discordant_rows.append(
-                {
-                    "size": "olmo2_7b_math200",
-                    "method": mname,
-                    "n_discordant": len(o_disc),
-                    "auroc": d_auc,
-                    "perm_p": d_p,
-                }
-            )
+    lightweight_external, olmo_disc = audit_olmo_checks(args.audit_root, seed=args.seed)
+    discordant_rows.extend(olmo_disc)
 
     payload = {
         "timestamp": datetime.now(UTC).isoformat(),

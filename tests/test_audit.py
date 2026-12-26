@@ -84,10 +84,10 @@ def test_bootstrap_reports_no_p_for_single_or_degenerate_items() -> None:
     lo, hi, p, n_valid = stratified_bootstrap_ci(one, lambda rows: float(rows[0]["win"]))
     assert (lo, hi, p, n_valid) == (None, None, None, 0)
     same = [{"standard": "8.EE.C.7", "win": 1.0} for _ in range(5)]
-    _, _, p2, _ = stratified_bootstrap_ci(
+    lo2, hi2, p2, _ = stratified_bootstrap_ci(
         same, lambda rows: sum(float(r["win"]) for r in rows) / len(rows), null_value=0.5
     )
-    assert p2 is None
+    assert lo2 is hi2 is p2 is None
 
 
 def test_bh_fdr_and_kendall_tau_b() -> None:
@@ -401,3 +401,60 @@ def test_damped_platt_and_fq_wrong_transition_breakdown() -> None:
     assert abs(res["w_to_w_same_wrong"] - 1.0 / 3.0) < 1e-9
     assert abs(res["w_to_w_diff_wrong"] - 1.0 / 3.0) < 1e-9
     assert abs(res["w_to_unparsed"] - 1.0 / 3.0) < 1e-9
+
+
+def test_bootstrap_two_sided_floor() -> None:
+    rows = [{"standard": "a", "x": i + 1} for i in range(5)]
+    lo, hi, p, n = stratified_bootstrap_ci(rows, lambda sample: sum(r["x"] for r in sample), n_boot=100)
+    assert lo and hi and lo < hi
+    assert p == 2 / (n + 1)
+
+
+def test_olmo_checks_normalize_every_budget() -> None:
+    from scripts.run_dualgate_mitigation import olmo_agreement
+    from scripts.run_olmo2_external import normalize_math_expr
+
+    row = {
+        "greedy_norm": normalize_math_expr(r"\frac{1}{2}"),
+        "sample_answers": [r"\dfrac{1}{2}", None] * 4,
+    }
+    assert [olmo_agreement(row, k) for k in (1, 2, 8)] == [1.0, 0.5, 0.5]
+    assert olmo_agreement({"greedy_norm": None, "sample_answers": [None]}, 1) == 0
+    with pytest.raises(ValueError):
+        olmo_agreement(row, 9)
+
+
+def test_reject_mixed_verification_exports(tmp_path: Path) -> None:
+    from scripts.run_revision_audits import checked_verification
+
+    summary = {"bootstrap": 2000, "seed": 42, "tables": {"exp3_verification": [{"n": 1, "win_q": None}]}}
+    (tmp_path / "summary.json").write_text(json.dumps(summary), encoding="utf-8")
+    csv_file = tmp_path / "exp3_verification.csv"
+    csv_file.write_text("n,win_q\n1,\n", encoding="utf-8")
+    assert checked_verification(tmp_path) == [{"n": 1, "win_q": None}]
+    csv_file.write_text("n,win_q\n1,0.01\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="mismatch"):
+        checked_verification(tmp_path)
+
+
+def test_base_sensitivity_keeps_distinct_targets() -> None:
+    from scripts.rebuild_verification import base_sensitivity
+
+    rows = [
+        {
+            "family": family,
+            "question_id": str(grade),
+            "grade": grade,
+            "standard": str(grade),
+            "prospective": {"prefill_pct": 0.5},
+            "correct": grade == 8 and family == "unfiltered",
+            "sample_accuracy": 0.25,
+        }
+        for family in ("littlelearner", "unfiltered")
+        for grade in (4, 8)
+    ]
+    result = base_sensitivity(rows)
+    assert result["sample_accuracy"]["ddg"] == 0
+    assert result["correct"]["ddg"] == 1
+    with pytest.raises(ValueError):
+        base_sensitivity(rows[:-1])

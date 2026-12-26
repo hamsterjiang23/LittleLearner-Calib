@@ -203,7 +203,7 @@ def stratified_bootstrap_ci(
     lo, hi = (float(np.quantile(arr, 0.025)), float(np.quantile(arr, 0.975)))
     if float(np.ptp(arr)) <= 1e-12:
         # Degenerate (zero-variance) bootstrap distribution: no valid p-value.
-        return lo, hi, None, len(draws)
+        return None, None, None, len(draws)
     # Two-sided bootstrap p-value against null_value
     p_hi = float((np.sum(arr >= null_value) + 1) / (len(arr) + 1))
     p_lo = float((np.sum(arr <= null_value) + 1) / (len(arr) + 1))

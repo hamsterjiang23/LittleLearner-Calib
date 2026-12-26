@@ -19,6 +19,7 @@ and Qwen2.5-1.5B runs:
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import math
 import random
@@ -143,7 +144,22 @@ def _bootstrap_aurc_ci(
     return obs, boots[int(0.025 * len(boots))], boots[min(len(boots) - 1, int(0.975 * len(boots)))]
 
 
-def audit_exp3_decomp_and_bhq(audit_root: Path, *, seed: int = 42) -> dict[str, Any]:
+def checked_verification(report: Path) -> list[Record]:
+    """Reject mixed report versions before extracting paper statistics."""
+    summary = json.loads((report / "summary.json").read_text(encoding="utf-8"))
+    if summary["bootstrap"] != 2000 or summary["seed"] != 42:
+        raise ValueError(f"Unexpected Main-512 bootstrap protocol in {report}")
+    rows: list[Record] = summary["tables"]["exp3_verification"]
+    with (report / "exp3_verification.csv").open(encoding="utf-8", newline="") as stream:
+        for n, (row, flat) in enumerate(zip(rows, csv.DictReader(stream), strict=True), 2):
+            if any(flat[k] != ("" if val is None else str(val)) for k, val in row.items()):
+                raise ValueError(f"CSV/JSON verification mismatch at {report} row {n}")
+    return rows
+
+
+def audit_exp3_decomp_and_bhq(
+    audit_root: Path, *, seed: int = 42, report_root: Path | None = None
+) -> dict[str, Any]:
     """Audit 1: Exact 2x2 decomposition on ALL vs. DISCORDANT-ONLY items + strict uniform BH-q."""
     decomp_rows: list[Record] = []
     bhq_rows: list[Record] = []
@@ -222,8 +238,7 @@ def audit_exp3_decomp_and_bhq(audit_root: Path, *, seed: int = 42) -> dict[str, 
                 )
 
         # Pull uniform BH-q from existing summary.json exp3_verification table for exact Table 4 audit
-        summ = json.loads((rdir / "report/summary.json").read_text(encoding="utf-8"))
-        for row in summ.get("tables", {}).get("exp3_verification", []):
+        for row in checked_verification((report_root or audit_root) / rname / "report"):
             if (
                 row.get("score_kind") == "p_true_logodds"
                 and row.get("scope") in ("near_6_7", "eq_8", "beyond")

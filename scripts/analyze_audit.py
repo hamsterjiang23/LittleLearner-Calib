@@ -21,7 +21,11 @@ def main() -> None:
 
     if args.run_dir is not None:
         run_dir = args.run_dir
-        n_boot = args.bootstrap if args.bootstrap is not None else 1000
+        n_boot = (
+            args.bootstrap
+            if args.bootstrap is not None
+            else (2000 if run_dir.name.startswith("audit-grpo-main512-") else 1000)
+        )
         seed = 42
     elif args.config is not None:
         cfg = load_audit_config(args.config, simulated=args.simulate, dtype_override=args.dtype)

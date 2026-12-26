@@ -2665,15 +2665,15 @@
       "size": "olmo2_7b_math200",
       "method": "check_1",
       "n_discordant": 38,
-      "auroc": 0.6398809523809523,
-      "perm_p": 0.18181818181818182
+      "auroc": 0.6741071428571429,
+      "perm_p": 0.14585414585414586
     },
     {
       "size": "olmo2_7b_math200",
       "method": "check_2",
       "n_discordant": 38,
-      "auroc": 0.7247023809523809,
-      "perm_p": 0.1018981018981019
+      "auroc": 0.7425595238095238,
+      "perm_p": 0.12387612387612387
     },
     {
       "size": "olmo2_7b_math200",
@@ -2697,16 +2697,16 @@
       "stage": "dpo",
       "method": "check_1",
       "compute": "2-pass 1-check",
-      "auroc": 0.6957755359394704,
-      "aurc": 0.4069597341745556
+      "auroc": 0.7641866330390921,
+      "aurc": 0.391460226666562
     },
     {
       "benchmark": "OLMo-2-7B-MATH-200",
       "stage": "dpo",
       "method": "check_2",
       "compute": "3-pass 2-check",
-      "auroc": 0.7659205548549811,
-      "aurc": 0.3687413517322675
+      "auroc": 0.8389029003783102,
+      "aurc": 0.3384871145547381
     },
     {
       "benchmark": "OLMo-2-7B-MATH-200",
@@ -2729,16 +2729,16 @@
       "stage": "rlvr",
       "method": "check_1",
       "compute": "2-pass 1-check",
-      "auroc": 0.7276785714285714,
-      "aurc": 0.33566612826931286
+      "auroc": 0.7974837662337663,
+      "aurc": 0.31269451234527934
     },
     {
       "benchmark": "OLMo-2-7B-MATH-200",
       "stage": "rlvr",
       "method": "check_2",
       "compute": "3-pass 2-check",
-      "auroc": 0.7919541396103896,
-      "aurc": 0.2952349435243804
+      "auroc": 0.859273538961039,
+      "aurc": 0.2719744369029588
     },
     {
       "benchmark": "OLMo-2-7B-MATH-200",
@@ -2748,5 +2748,6 @@
       "auroc": 0.9121854707792207,
       "aurc": 0.24503088069868284
     }
-  ]
+  ],
+  "olmo_normalization": "normalize_math_expr for every budget"
 }
